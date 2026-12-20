@@ -4,7 +4,7 @@
 
 Le cockpit permet à une personne de piloter ses projets et ses engagements, de quitter un contexte de travail puis de le retrouver avec suffisamment d'informations pour décider de la suite. À terme, elle peut déléguer une tâche, travailler sur un autre projet et revenir au résultat sans perdre son brouillon ni sa position. Le texte, la voix et l'écran donnent accès aux mêmes objets métier et aux mêmes droits.
 
-Cette spécification organise le premier livrable et la trajectoire décrits dans la [spécification d'architecture de référence](../specification-cockpit-local.md), qui conserve le détail des choix, des treize cas d'utilisation et des critères de recette transversaux. Le MVP correspond au **lot 1**, et non à l'ensemble de la cible.
+Cette spécification organise le premier livrable et la trajectoire décrits dans la [spécification d'architecture de référence](../reference/specification-cockpit-local.md), qui conserve le détail des choix, des treize cas d'utilisation et des critères de recette transversaux. Le MVP correspond au **lot 1**, et non à l'ensemble de la cible.
 
 ## Objectifs
 
@@ -28,19 +28,20 @@ Cette spécification organise le premier livrable et la trajectoire décrits dan
 
 Ces capacités restent dans la cible et ne sont pas supprimées du projet :
 
-- Délégation à un agent, comparaison de variantes, file durable, worker, boîte de réception et carte de résultat A2UI/AG-UI : lot 2.
+- Comparaison de variantes déléguée à un agent du registre, file durable, worker, boîte de réception et carte de résultat A2UI/AG-UI : lot 2. La délégation à un service autonome via A2A et son suivi durable relèvent du lot 8.
 - Reconnaissance et synthèse vocales, interruptions et continuité entre voix et texte : lot 3.
 - Indexation documentaire, base de connaissances, recherche sémantique, wiki Markdown et accès MCP aux connaissances : lot 4.
 - Simulation de planning et analyse des impacts sur les dépendances et les jalons : lot 5.
 - Déclenchement automatique par calendrier ou messagerie et rattrapage après veille : lot 6.
-- Chaîne de développement, worktrees, intégration et publication de binaires : lot 7.
+- Chaîne de développement, worktrees, intégration et publication de binaires ; ACP reste une option à évaluer avec un couple client/agent compatible : lot 7.
 - Connecteurs NAS et Drive, recherche Web, synchronisation entre postes et autres extensions : lot 8 ou décision ultérieure.
 - Import complet ou synchronisation continue du Space, client Tauri et restauration des fenêtres natives : décisions ultérieures.
 
 ## Acteurs / Utilisateurs
 
 - **Utilisateur principal** : personne qui organise ses projets, passe ses engagements en revue et décide des modifications à appliquer, depuis son poste local.
-- **Agent et worker, à partir du lot 2** : exécutent une tâche déléguée dans les limites du projet et transmettent un résultat à l'utilisateur ; ils ne sont pas nécessaires au MVP.
+- **Agent et worker, à partir du lot 2** : le profil sélectionné est exécuté par un worker Quarkus dans les limites du projet et transmet un résultat à l'utilisateur ; ils ne sont pas nécessaires au MVP.
+- **Service agent autonome, au lot 8** : service autorisé, d'abord en conteneur pour le pilote de revue d'architecture, appelé via A2A par l'intermédiaire de la passerelle ; il est distinct du worker local.
 - **Services et sources externes, ultérieurement** : calendrier, messagerie, dépôts ou sources documentaires, uniquement au travers des connecteurs et droits autorisés.
 
 ## Fonctionnalités principales du MVP
@@ -105,13 +106,13 @@ Les vues sont des projections des mêmes données enregistrées. Les identifiant
 - Prévoir la sauvegarde et un essai de restauration de PostgreSQL, des dépôts et des livrables persistants concernés au fil des lots.
 - Afficher uniquement les succès confirmés. Les sources et futurs résultats de recherche héritent de leurs droits ; les contextes personnel et professionnel restent séparés.
 
-## Architecture / Stack
+## Architecture / Stack (proposé)
 
 ### Constat et proposition pour le MVP
 
-Le dépôt contient actuellement une configuration Gradle avec le plugin Java et JUnit, mais aucun code applicatif ni interface identifiés. La référence propose, pour le cockpit, **React/TypeScript** côté navigateur et un **backend TypeScript modulaire** avec API HTTP, événements SSE lorsque nécessaires, passerelle logique et **PostgreSQL** sur volume persistant, déployés avec Docker Compose. Il s'agit de la cible proposée, pas d'une pile déjà implémentée ; la présence de Gradle ne démontre pas un backend Java existant.
+Le dépôt contient actuellement une configuration Gradle avec le plugin Java et JUnit, mais aucun code applicatif ni interface identifiés. La référence retient **Java avec Quarkus** pour les services métier et **React/TypeScript** pour l'interface. Au lot 1, Docker Compose démarre deux services : une application Quarkus modulaire qui sert le frontend compilé et l'API HTTP, et PostgreSQL sur volume persistant. L'API publie son contrat OpenAPI ; le client TypeScript est généré à partir de ce contrat. La passerelle est un module obligatoire dès le lot 1 et contrôle les accès métier. Il s'agit de la cible retenue, pas d'une pile déjà implémentée ; la présence de Gradle ne démontre pas que Quarkus est configuré ou que l'application existe.
 
-Le lot 1 peut démarrer avec les seuls composants nécessaires au parcours écrit. Pour la cible, la référence retient Docker Compose, PostgreSQL/pgvector, Docker Model Runner, MCP, A2UI et AG-UI ; ces choix sont introduits selon les lots plutôt que tous au démarrage. Les services de traitement et connecteurs sont introduits avec les usages correspondants ; la passerelle est étendue au fur et à mesure. Les données internes persistent hors du cycle de vie des conteneurs.
+Le lot 1 démarre avec le parcours écrit, Quarkus, React compilé et servi par Quarkus, PostgreSQL et la passerelle. Docker Model Runner est introduit pour le dialogue au lot 2 et les embeddings au lot 4 ; pgvector, MCP, A2UI et AG-UI arrivent avec les usages des lots concernés. Le worker Quarkus distinct est ajouté au lot 2. Les services de traitement et les connecteurs sont introduits avec les usages correspondants, sans accès direct aux ressources gérées hors passerelle. Les données internes persistent hors du cycle de vie des conteneurs.
 
 ### Trajectoire après le MVP
 
@@ -122,14 +123,14 @@ Le lot 1 peut démarrer avec les seuls composants nécessaires au parcours écri
 | 4 | Dossier Markdown local, connecteur en lecture seule, faits versionnés, plein texte puis pgvector ; recherche et lecture par MCP ; wiki Markdown navigable avec recherche par titre et contenu. | Retrouver une décision par paraphrase, ouvrir sa preuve, vérifier sa version après correction et retrouver sa fiche dans le wiki. |
 | 5 | Simulation de report et conséquences sur créneaux, dépendances, durées connues ou inconnues et jalons. | Abandonner ou accepter la simulation et vérifier le planning. |
 | 6 | Un connecteur calendrier ou messagerie, règle ciblée, curseur et déduplication. | Livrer deux fois le même événement après veille et obtenir une seule préparation ; une réponse ambiguë maintient l'attente. |
-| 7 | Chaîne de cadrage, spécification, réalisation et build, profils sélectionnés par capacité, espaces de travail hôtes isolés, intégration et binaire ; ACP à évaluer avec un couple compatible. | Résoudre un conflit, tester le commit intégré et exécuter le binaire sur la cible annoncée. |
-| 8 | NAS puis Drive, contrôle des droits, façades MCP, second harnais et extensions utiles. | Rejouer les parcours existants et vérifier les droits et la convergence avant tout partage entre postes. |
+| 7 | Chaîne de cadrage, spécification, réalisation et build, profils sélectionnés par capacité, espaces de travail hôtes isolés, intégration et binaire ; ACP à évaluer avec un couple client/agent compatible pour piloter une session de développement. | Résoudre un conflit, tester le commit intégré et exécuter le binaire sur la cible annoncée. |
+| 8 | NAS puis Drive avec contrôle des droits, façades MCP, second harnais sur un même dossier de transfert et pilote de revue d'architecture via un service autonome A2A. L'adaptateur A2A Java de la passerelle Quarkus suit durablement les tâches dans PostgreSQL ; le service du pilote tourne en conteneur. Le contrat peut aussi référencer un service sur une machine autorisée. | Rejouer les parcours existants et vérifier droits et convergence avant tout partage entre postes. Pour A2A-01, lancer une revue de X, passer à Carrière et fermer le cockpit, puis le rouvrir, répondre depuis la notification de X et retrouver un seul rapport pour la révision soumise ; vérifier qu'une seule revue a démarré. Si la première réponse est perdue, rapprocher la tâche ou la laisser « à vérifier » et suspendre toute nouvelle soumission automatique. |
 
-Les lots 3, 5 et 7 peuvent avancer indépendamment après le lot 2. Les protocoles, garanties de concurrence, scénarios complets et critères détaillés restent décrits dans la référence.
+Les lots 3, 5 et 7 peuvent avancer indépendamment après le lot 2. Le mode A2A du lot 8 délègue à un service agent autonome via la passerelle ; il ne désigne ni l'exécution par un worker local du lot 2, ni ACP, qui concerne au lot 7 le pilotage d'une session de développement compatible. Les protocoles, garanties de concurrence, scénarios complets et critères détaillés restent décrits dans la référence.
 
-## Hypothèses résiduelles et décisions à prendre en temps utile
+## Hypothèses résiduelles
 
 - La saisie manuelle des premiers engagements constitue l'amorçage du lot 1 ; elle ne préjuge pas d'une future stratégie d'import du Space.
 - La position de travail et le brouillon sont les éléments minimaux de reprise du lot 1 ; la comparaison de documents et ses panneaux relèvent du lot 2.
-- Les versions compatibles A2UI/AG-UI, les modèles et les mesures de mémoire et de latence seront choisis et vérifiés aux lots 2 à 4. Le matériel du projet connexe ne doit pas être présumé identique.
+- Les versions compatibles A2UI/AG-UI, les modèles et les mesures de mémoire et de latence seront choisis et vérifiés aux lots 2 à 4 ; le service et les modalités de reprise A2A seront validés au lot 8. Le matériel du projet connexe ne doit pas être présumé identique.
 - Le premier connecteur d'événements, l'IDE et la plateforme de compilation sont à choisir aux lots 6 et 7. Le partage entre postes, les caches hors ligne et les conflits de réplication sont à définir avant le lot 8.
