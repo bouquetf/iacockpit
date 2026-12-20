@@ -1,0 +1,37 @@
+# Story #016 : Isoler les tâches Git et ouvrir leur worktree
+
+**Lot :** 7
+
+## Description
+
+En tant qu’utilisateur, je veux attribuer un espace de travail isolé à chaque tâche et l’ouvrir dans mon IDE afin d’examiner les modifications sans exposer les autres worktrees.
+
+## Critères d'acceptation
+
+- [ ] L’adaptateur Git crée une branche et un worktree par tâche concurrente depuis un commit de référence identifié ; les métadonnées Git partagées sont manipulées uniquement par l’adaptateur mandaté.
+- [ ] Chaque exécuteur reçoit uniquement le dossier alloué ; les worktrees persistent après remplacement ou redémarrage du conteneur.
+- [ ] Le cockpit affiche l’identifiant du worktree, la branche, le commit de référence, l’agent, l’étape et les changements visibles.
+- [ ] L’ouverture dans l’IDE résout le chemin hôte à partir de l’identifiant logique ; le chemin hôte/conteneur et l’accès en écriture sont documentés.
+- [ ] L’observation peut se faire en lecture seule ou sur instantané ; le transfert du droit d’écriture attend l’arrêt effectif des écritures de l’agent.
+- [ ] Un conflit ou état Git indéterminé suspend le relais et conserve le dossier pour inspection ; aucun travail utile n’est supprimé lors d’une reprise.
+- [ ] Les opérations de lecture ou publication via une autre façade appliquent les mêmes droits et arbitrages de concurrence.
+
+## Tests automatisés
+
+- Test unitaire : résolution d’identifiant worktree et des chemins hôte/conteneur.
+- Test d’intégration : deux worktrees isolés, reprise d’un dossier après redémarrage et refus d’accès à un worktree voisin.
+- Test E2E : ouvrir la branche voulue dans l’IDE, écrire un fichier non commité, redémarrer l’exécuteur et retrouver le fichier.
+
+## Documentation
+
+- Documenter l’allocation, l’ouverture native, le transfert du contrôle et les limites des montages en lecture seule.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), DEV-01 et DEV-03.
+
+## Valeur utilisateur
+
+Les tâches parallèles ne se mélangent pas et restent accessibles depuis le poste après une panne d’exécution.
+
+## Dépendances
+
+- Story #015 — étape et tentative auxquelles rattacher le worktree.
+- Story #007 — stockage durable des worktrees et livrables.
