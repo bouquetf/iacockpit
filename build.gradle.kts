@@ -43,6 +43,27 @@ tasks.withType<JavaCompile> {
     options.compilerArgs.addAll(listOf("-parameters", "-Xlint:all", "-Werror"))
 }
 
+val buildWeb = tasks.register<Exec>("buildWeb") {
+    description = "Compile TypeScript and bundle the cockpit web application."
+    workingDir = file("web")
+    if (org.apache.tools.ant.taskdefs.condition.Os.isFamily(org.apache.tools.ant.taskdefs.condition.Os.FAMILY_WINDOWS)) {
+        commandLine("cmd", "/c", "npm run build")
+    } else {
+        commandLine("npm", "run", "build")
+    }
+}
+
+val copyWeb = tasks.register<Copy>("copyWeb") {
+    description = "Copy the web bundle into Quarkus static resources."
+    dependsOn(buildWeb)
+    from("web/dist")
+    into("src/main/resources/META-INF/resources")
+}
+
+tasks.named("processResources") {
+    dependsOn(copyWeb)
+}
+
 tasks.withType<Test> {
     systemProperty("java.util.logging.manager", "org.jboss.logmanager.LogManager")
 }

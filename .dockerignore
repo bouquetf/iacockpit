@@ -1,0 +1,15 @@
+.git/
+.idea/
+.gradle/
+build/
+**/node_modules/
+**/dist/
+**/playwright-report/
+**/test-results/
+web/.openapi-temp-*/
+*.mv.db
+*.trace.db
+.playwright-cli/
+.agents/
+.codex/
+src/main/resources/META-INF/resources/
