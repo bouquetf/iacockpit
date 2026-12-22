@@ -1,0 +1,2 @@
+# The Linux container executes the Gradle wrapper from the host checkout.
+/gradlew text eol=lf

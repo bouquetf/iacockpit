@@ -41,3 +41,17 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Web build outputs ###
+web/node_modules/
+web/dist/
+web/playwright-report/
+web/test-results/
+web/.openapi-temp-*/
+src/main/resources/META-INF/resources/
+
+### Local database artifacts ###
+*.mv.db
+*.trace.db
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

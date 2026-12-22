@@ -1,0 +1,392 @@
+package org.jaalon.iacockpit.project;
+
+import org.jaalon.iacockpit.InputValidationAssertions;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.jaalon.iacockpit.ConcurrentPatchAssertions;
+import org.jaalon.iacockpit.audit.AuditService;
+import io.quarkus.test.InjectMock;
+import io.quarkus.test.junit.mockito.InjectSpy;
+import io.restassured.response.Response;
+import org.jaalon.iacockpit.gateway.AuthorizationService;
+import org.jaalon.iacockpit.gateway.ReplayAssertions;
+import java.util.function.Supplier;
+import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.http.ContentType;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import org.jaalon.iacockpit.core.identity.Actor;
+import org.jaalon.iacockpit.core.identity.ActorProvider;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+
+import java.util.UUID;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.CoreMatchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@QuarkusTest
+public class ProjectResourceTest {
+
+    @ParameterizedTest
+    @CsvSource({"false,key", "true,key", "false,name", "true,name", "false,missing", "false,blank", "true,blank"})
+    void inputLimits(boolean patch, String invalid) {
+        InputValidationAssertions.check(entityManager, "Project", "name", patch, invalid);
+    }
+
+    @InjectSpy
+    AuditService audit;
+
+    @Test
+    void concurrentPatchesCommitOnlyOneUpdate() throws Exception {
+        ConcurrentPatchAssertions.check(audit, entityManager, "project", "name");
+    }
+
+    @InjectSpy
+    AuthorizationService authorization;
+
+    @Test
+    void concurrentRequestsShareOneCreation() throws Exception {
+        var barrier = new CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            java.util.concurrent.Callable<Response> create = () -> {
+                barrier.await(10, TimeUnit.SECONDS);
+                return given().header("Idempotency-Key", "race").contentType(ContentType.JSON)
+                    .body(new ProjectCreateRequest("Aa", null)).post("/api/v1/projects");
+            };
+            var first = pool.submit(create);
+            var second = pool.submit(create);
+            var result = first.get(20, TimeUnit.SECONDS).then().statusCode(201).extract();
+            second.get(20, TimeUnit.SECONDS).then().statusCode(201)
+                .header("Location", result.header("Location")).header("ETag", result.header("ETag"))
+                .body(is(result.asString()));
+        }
+        // "Aa" and "BB" collide under the old String.hashCode().
+        given().header("Idempotency-Key", "race").contentType(ContentType.JSON)
+            .body(new ProjectCreateRequest("BB", null)).post("/api/v1/projects").then().statusCode(409);
+        assertEquals(1L, entityManager.createQuery("select count(k) from IdempotencyKey k").getSingleResult());
+        assertEquals(1L, entityManager.createQuery("select count(p) from Project p").getSingleResult());
+        assertEquals(1L, entityManager.createQuery("select count(a) from AuditLog a").getSingleResult());
+    }
+
+    @Test
+    void historicalCreationWithActorKeepsItsStoredBody() {
+        var request = new ProjectCreateRequest("Original", null);
+        Supplier<Response> create = historicalCreation(request);
+        var initial = create.get().then().statusCode(201).extract();
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() ->
+            entityManager.createNativeQuery("""
+                update idempotency_keys set request_hash = :hash, response_headers = null where key = 'old'
+                """).setParameter("hash", String.valueOf(request.toString().hashCode())).executeUpdate());
+        given().header("Idempotency-Key", "edit").header("If-Match", initial.header("ETag"))
+            .contentType(ContentType.JSON).body(new ProjectPatchRequest("Renamed", null, null))
+            .patch("/api/v1/projects/" + initial.path("id")).then().statusCode(200);
+        create.get().then().statusCode(201).header("Location", initial.header("Location"))
+            .header("ETag", initial.header("ETag")).body(is(initial.asString()));
+        assertEquals(2L, entityManager.createQuery("select count(a) from AuditLog a").getSingleResult());
+    }
+
+    @Test
+    void historicalKeyWithoutActorRemainsReserved() {
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() ->
+            entityManager.createNativeQuery("""
+                insert into idempotency_keys (key, method, path, response_status)
+                values ('legacy', 'POST', '/api/v1/projects', 201)
+                """).executeUpdate());
+        given().header("Idempotency-Key", "legacy").contentType(ContentType.JSON)
+            .body(new ProjectCreateRequest("Private", null)).post("/api/v1/projects")
+            .then().statusCode(404).body(is(""));
+        assertEquals(1L, entityManager.createQuery("select count(k) from IdempotencyKey k").getSingleResult());
+        assertEquals(0L, entityManager.createQuery("select count(p) from Project p").getSingleResult());
+        assertEquals(0L, entityManager.createQuery("select count(a) from AuditLog a").getSingleResult());
+    }
+
+    @Test
+    void projectReadsRequirePermissionEvenForOwner() {
+        var access = new ReplayAssertions(entityManager, actorProvider, authorization, ADMIN_ACTOR, USER_ACTOR);
+        String path = "/api/v1/projects";
+        String id = given().header("Idempotency-Key", "private").contentType(ContentType.JSON)
+            .body(new ProjectCreateRequest("Private", null)).post(path)
+            .then().statusCode(201).extract().path("id");
+        org.junit.jupiter.api.Assertions.assertAll(
+            () -> access.checkProjectAccess(() -> given().get(path)),
+            () -> access.checkProjectAccess(() -> given().get(path + "/" + id)));
+    }
+
+    @Test
+    void projectReplayChecksCurrentPermissions() {
+        var replay = new ReplayAssertions(entityManager, actorProvider, authorization, ADMIN_ACTOR, USER_ACTOR);
+        String path = "/api/v1/projects";
+        Supplier<Response> create = () -> given().header("Idempotency-Key", "create")
+            .contentType(ContentType.JSON).body(new ProjectCreateRequest("Private", null)).post(path);
+        var created = create.get().then().statusCode(201).extract();
+        replay.check(create, "project", "create", 201);
+        replay.checkProjectAccess(create);
+
+        Supplier<Response> patch = () -> given().header("Idempotency-Key", "patch")
+            .header("If-Match", created.header("ETag")).contentType(ContentType.JSON)
+            .body(new ProjectPatchRequest("Changed", null, null)).patch(path + "/" + created.path("id"));
+        var updated = patch.get().then().statusCode(200).extract();
+        replay.check(patch, "project", "update", 200);
+        replay.checkProjectAccess(patch);
+        given().header("Idempotency-Key", "later").header("If-Match", updated.header("ETag"))
+            .contentType(ContentType.JSON).body(new ProjectPatchRequest("Later", null, null))
+            .patch(path + "/" + created.path("id")).then().statusCode(200);
+        create.get().then().statusCode(201).header("Location", created.header("Location"))
+            .header("ETag", created.header("ETag")).body(is(created.asString()));
+        patch.get().then().statusCode(200).header("ETag", updated.header("ETag")).body(is(updated.asString()));
+        assertEquals(3L, entityManager.createQuery("select count(a) from AuditLog a").getSingleResult());
+    }
+
+    @InjectMock
+    ActorProvider actorProvider;
+
+    @Inject
+    EntityManager entityManager;
+
+    private static final String ADMIN_ID = "local-admin";
+    private static final Actor ADMIN_ACTOR = new Actor(ADMIN_ID, "Admin");
+    private static final String USER_ID = "other-user";
+    private static final Actor USER_ACTOR = new Actor(USER_ID, "User");
+
+    @BeforeEach
+    @jakarta.transaction.Transactional
+    void setup() {
+        Mockito.when(actorProvider.getCurrentActor()).thenReturn(ADMIN_ACTOR);
+        entityManager.createQuery("DELETE FROM Action").executeUpdate();
+        entityManager.createQuery("DELETE FROM IdempotencyKey").executeUpdate();
+        entityManager.createQuery("DELETE FROM Project").executeUpdate();
+        entityManager.createQuery("DELETE FROM AuditLog").executeUpdate();
+    }
+
+    @Test
+    void closedProjectRejectsReopeningAtomically() {
+        InputValidationAssertions.checkTerminalState(entityManager, "Project", "name", "status", "CLOSED", "ACTIVE");
+    }
+
+    @Inject
+    com.fasterxml.jackson.databind.ObjectMapper mapper;
+
+    @Test
+    void projectResponseContracts() throws Exception {
+        String path = "/api/v1/projects";
+        var schema = mapper.readTree(given().get("/q/openapi?format=json")
+            .then().statusCode(200).extract().asString());
+        InputValidationAssertions.assertProblemContract(schema, path);
+        var paths = schema.required("paths");
+        var post = paths.required(path).at("/post/responses");
+        var detail = paths.required(path + "/{id}");
+        InputValidationAssertions.assertIfMatch(detail.required("patch"));
+        org.junit.jupiter.api.Assertions.assertFalse(post.has("200"));
+        assertEquals("string", post.at("/201/headers/Location/schema/type").asText());
+        for (var response : java.util.List.of(post.required("201"), detail.at("/get/responses/200"),
+                detail.at("/patch/responses/200"))) {
+            assertEquals("#/components/schemas/ProjectDTO", response.at("/content/application~1json/schema/$ref").asText());
+            assertEquals("string", response.at("/headers/ETag/schema/type").asText());
+        }
+        var properties = schema.at("/components/schemas/ProjectDTO/properties");
+        assertEquals("#/components/schemas/UUID", properties.at("/id/$ref").asText());
+        assertEquals("uuid", schema.at("/components/schemas/UUID/format").asText());
+        assertEquals("integer", properties.at("/revision/type").asText());
+
+        Response created = given().contentType(ContentType.JSON).header("Idempotency-Key", "create")
+            .body(java.util.Map.of("name", "original")).post(path).then().statusCode(201)
+            .contentType(ContentType.JSON).header("ETag", "\"0\"").body("revision", is(0))
+            .body("name", is("original")).extract().response();
+        String id = UUID.fromString(created.jsonPath().getString("id")).toString();
+        String url = created.header("Location");
+        assertEquals(path + "/" + id, java.net.URI.create(url).getPath());
+        given().get(url).then().statusCode(200).contentType(ContentType.JSON)
+            .header("ETag", created.header("ETag")).body("id", is(id))
+            .body("name", is("original")).body("revision", is(0));
+        given().contentType(ContentType.JSON).header("Idempotency-Key", "edit")
+            .header("If-Match", created.header("ETag")).body(java.util.Map.of("name", "edited"))
+            .patch(url).then().statusCode(200).contentType(ContentType.JSON).header("ETag", "\"1\"")
+            .body("id", is(id)).body("name", is("edited")).body("revision", is(1));
+    }
+
+    @Test
+    void testFullProjectLifecycle() {
+        String idempotencyKey = UUID.randomUUID().toString();
+
+        // 1. Create Project
+        String projectId = given()
+            .header("Idempotency-Key", idempotencyKey)
+            .contentType(ContentType.JSON)
+            .body(new ProjectCreateRequest("Test Project", "Initial Description"))
+            .when().post("/api/v1/projects")
+            .then()
+            .log().ifValidationFails()
+            .statusCode(201)
+            .header("Location", containsString("/api/v1/projects/"))
+            .header("ETag", any(String.class))
+            .body("name", is("Test Project"))
+            .body("status", is("INCUBATION"))
+            .extract().path("id");
+
+        String etag = given()
+            .pathParam("id", projectId)
+            .when().get("/api/v1/projects/{id}")
+            .then().statusCode(200).header("ETag", any(String.class)).extract().header("ETag");
+
+        // 2. List Projects (Admin)
+        given()
+            .when().get("/api/v1/projects")
+            .then()
+            .statusCode(200)
+            .body("$.size()", is(1))
+            .body("[0].id", is(projectId));
+
+        // 3. Get Project
+        String currentEtag = given()
+            .pathParam("id", projectId)
+            .when().get("/api/v1/projects/{id}")
+            .then()
+            .statusCode(200)
+            .body("name", is("Test Project"))
+            .header("ETag", is(etag))
+            .extract().header("ETag");
+
+        // 4. Patch Project (Success)
+        String patchIdempotencyKey = UUID.randomUUID().toString();
+        given()
+            .pathParam("id", projectId)
+            .header("Idempotency-Key", patchIdempotencyKey)
+            .header("If-Match", currentEtag)
+            .contentType(ContentType.JSON)
+            .body(new ProjectPatchRequest("Updated Name", null, ProjectStatus.ACTIVE))
+            .when().patch("/api/v1/projects/{id}")
+            .then()
+            .statusCode(200)
+            .body("name", is("Updated Name"))
+            .body("status", is("ACTIVE"));
+
+        // 5. Patch Project (Precondition Failed - Wrong ETag)
+        given()
+            .pathParam("id", projectId)
+            .header("Idempotency-Key", UUID.randomUUID().toString())
+            .header("If-Match", "\"999\"")
+            .contentType(ContentType.JSON)
+            .body(new ProjectPatchRequest("Should Fail", null, null))
+            .when().patch("/api/v1/projects/{id}")
+            .then()
+            .statusCode(412);
+
+        // 6. Patch Project (Precondition Required - Missing If-Match)
+        given()
+            .pathParam("id", projectId)
+            .header("Idempotency-Key", UUID.randomUUID().toString())
+            .contentType(ContentType.JSON)
+            .body(new ProjectPatchRequest("Should Fail", null, null))
+            .when().patch("/api/v1/projects/{id}")
+            .then()
+            .statusCode(428);
+
+        // 7. Visibility (Other user)
+        Mockito.when(actorProvider.getCurrentActor()).thenReturn(USER_ACTOR);
+        Mockito.doReturn(true).when(authorization).isAuthorized(USER_ACTOR, "project", "read");
+
+        given()
+            .when().get("/api/v1/projects")
+            .then()
+            .statusCode(200)
+            .body("$.size()", is(0));
+
+        given()
+            .pathParam("id", projectId)
+            .when().get("/api/v1/projects/{id}")
+            .then()
+            .statusCode(404);
+
+        // 8. Idempotency (Replay Create)
+        Mockito.when(actorProvider.getCurrentActor()).thenReturn(ADMIN_ACTOR);
+        given()
+            .header("Idempotency-Key", idempotencyKey)
+            .contentType(ContentType.JSON)
+            .body(new ProjectCreateRequest("Test Project", "Initial Description"))
+            .when().post("/api/v1/projects")
+            .then()
+            .statusCode(201)
+            .body("id", is(projectId));
+
+        // 9. Idempotency (Conflict - Same key, different body)
+        given()
+            .header("Idempotency-Key", idempotencyKey)
+            .contentType(ContentType.JSON)
+            .body(new ProjectCreateRequest("Different Project", "Different Description"))
+            .when().post("/api/v1/projects")
+            .then()
+            .statusCode(409);
+    }
+
+    @Test
+    void testAudit() {
+        String idempotencyKey = UUID.randomUUID().toString();
+        given()
+            .header("Idempotency-Key", idempotencyKey)
+            .contentType(ContentType.JSON)
+            .body(new ProjectCreateRequest("Audited Project", "Desc"))
+            .when().post("/api/v1/projects")
+            .then()
+            .statusCode(201);
+
+        // Check DB for audit log
+        long count = (long) entityManager.createQuery("SELECT count(a) FROM AuditLog a WHERE a.action = 'CREATE' AND a.resource LIKE 'project/%'").getSingleResult();
+        assertEquals(1, count);
+
+        // Replay should not add audit log
+        given()
+            .header("Idempotency-Key", idempotencyKey)
+            .contentType(ContentType.JSON)
+            .body(new ProjectCreateRequest("Audited Project", "Desc"))
+            .when().post("/api/v1/projects")
+            .then()
+            .statusCode(201);
+
+        count = (long) entityManager.createQuery("SELECT count(a) FROM AuditLog a WHERE a.action = 'CREATE' AND a.resource LIKE 'project/%'").getSingleResult();
+        assertEquals(1, count);
+    }
+
+    private Supplier<Response> historicalCreation(ProjectCreateRequest request) {
+        return () -> given().header("Idempotency-Key", "old").contentType(ContentType.JSON)
+            .body(request).post("/api/v1/projects");
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.NullSource
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"{}", "{\"id\":null}", "{\"id\":\"invalid\"}"})
+    void incompleteHistoricalCreationRemainsReserved(String body) {
+        var request = new ProjectCreateRequest("Original", null);
+        var create = historicalCreation(request);
+        var initial = create.get().then().statusCode(201).extract();
+        var keyType = org.jaalon.iacockpit.core.idempotency.IdempotencyKey.class;
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() -> {
+            var key = entityManager.find(keyType, "old");
+            key.requestHash = String.valueOf(request.toString().hashCode());
+            key.responseHeaders = null;
+            key.responseBody = body;
+        });
+
+        create.get().then().statusCode(409);
+        assertEquals(body, entityManager.find(keyType, "old").responseBody);
+        given().get("/api/v1/projects/" + initial.path("id")).then().statusCode(200)
+            .header("ETag", initial.header("ETag")).body("name", is("Original"));
+        assertEquals(1L, entityManager.createQuery("select count(p) from Project p").getSingleResult());
+        assertEquals(1L, entityManager.createQuery("select count(a) from AuditLog a").getSingleResult());
+    }
+
+    @Test
+    void forbiddenResponsePreservesProblemDetails() {
+        Mockito.when(actorProvider.getCurrentActor()).thenReturn(USER_ACTOR);
+        given().get("/api/v1/projects").then().statusCode(403).contentType("application/problem+json")
+            .body("type", is("https://iacockpit.jaalon.org/errors/unauthorized"))
+            .body("title", is("Forbidden")).body("status", is(403))
+            .body("detail", is("Actor other-user is not authorized to read on project"))
+            .body("instance", nullValue());
+    }
+}
