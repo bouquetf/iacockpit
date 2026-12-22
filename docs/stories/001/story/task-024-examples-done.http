@@ -1,0 +1,41 @@
+# Pile locale isolée uniquement. Définir baseUrl sans barre finale et les UUID de test.
+# Fournir les ETag avec leurs guillemets. Choisir des clés inédites pour chaque série.
+# actionId appartient à A, sans lien vers projectB. Relever initialEtag par GET.
+# Lancer les deux requêtes de chaque paire en parallèle avec des clés distinctes.
+# La barrière du test Java assure le chevauchement que ce client seul ne garantit pas.
+
+### Lire la révision initiale
+GET {{baseUrl}}/api/v1/actions/{{actionId}}
+
+### Ajout 1 — un 204 et un 412 par paire
+POST {{baseUrl}}/api/v1/actions/{{actionId}}/project-links
+Idempotency-Key: {{addKey1}}
+If-Match: {{initialEtag}}
+Content-Type: application/json
+
+{"projectId":"{{projectB}}"}
+
+### Ajout 2 — un 204 et un 412 par paire
+POST {{baseUrl}}/api/v1/actions/{{actionId}}/project-links
+Idempotency-Key: {{addKey2}}
+If-Match: {{initialEtag}}
+Content-Type: application/json
+
+{"projectId":"{{projectB}}"}
+
+### Rejouer le gagnant à l’identique puis vérifier une seule avance de révision
+GET {{baseUrl}}/api/v1/actions/{{actionId}}
+
+### Retrait après ajout, utiliser le nouvel ETag dans linkedEtag 1 — un 204 et un 412 par paire
+DELETE {{baseUrl}}/api/v1/actions/{{actionId}}/project-links/{{projectB}}
+Idempotency-Key: {{removeKey1}}
+If-Match: {{linkedEtag}}
+
+### Retrait après ajout, utiliser le nouvel ETag dans linkedEtag 2 — un 204 et un 412 par paire
+DELETE {{baseUrl}}/api/v1/actions/{{actionId}}/project-links/{{projectB}}
+Idempotency-Key: {{removeKey2}}
+If-Match: {{linkedEtag}}
+
+### Rejouer le gagnant à l’identique puis vérifier une seule avance de révision
+GET {{baseUrl}}/api/v1/actions/{{actionId}}
+

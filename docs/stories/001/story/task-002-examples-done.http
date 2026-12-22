@@ -1,0 +1,84 @@
+### Créer un projet
+POST http://localhost:8080/api/v1/projects
+Content-Type: application/json
+Idempotency-Key: first-project-key
+
+{
+  "name": "Mon Premier Projet",
+  "description": "Description du projet"
+}
+
+> {%
+    client.global.clear("project_revision");
+    client.global.clear("stale_project_revision");
+    const revision = response.headers.valueOf("ETag");
+    if (!revision || !/^"[0-9]+"$/.test(revision)) {
+        throw new Error("Missing or invalid ETag");
+    }
+    if (response.status < 200 || response.status >= 300) {
+        throw new Error("Project creation failed");
+    }
+    client.global.set("project_id", response.body.id);
+    client.global.set("project_revision", revision);
+    client.global.set("stale_project_revision", revision);
+%}
+
+### Lister les projets
+GET http://localhost:8080/api/v1/projects
+
+### Lire le projet créé
+GET http://localhost:8080/api/v1/projects/{{project_id}}
+
+### Modifier le projet (succès)
+PATCH http://localhost:8080/api/v1/projects/{{project_id}}
+Content-Type: application/json
+Idempotency-Key: patch-project-key
+If-Match: {{project_revision}}
+
+{
+  "name": "Mon Projet Modifié",
+  "status": "ACTIVE"
+}
+
+> {%
+    client.global.clear("project_revision");
+    const revision = response.headers.valueOf("ETag");
+    if (!revision || !/^"[0-9]+"$/.test(revision)) {
+        client.global.clear("stale_project_revision");
+        throw new Error("Missing or invalid ETag");
+    }
+    if (response.status < 200 || response.status >= 300) {
+        client.global.clear("stale_project_revision");
+        throw new Error("Project update failed");
+    }
+    client.global.set("project_revision", revision);
+%}
+
+### Modifier le projet (échec - révision obsolète 412)
+PATCH http://localhost:8080/api/v1/projects/{{project_id}}
+Content-Type: application/json
+Idempotency-Key: patch-conflict-key-v2
+If-Match: {{stale_project_revision}}
+
+{
+  "name": "Ceci va échouer"
+}
+
+### Modifier le projet (échec - précondition manquante 428)
+PATCH http://localhost:8080/api/v1/projects/{{project_id}}
+Content-Type: application/json
+Idempotency-Key: patch-missing-precondition-key
+
+{
+  "name": "Ceci va aussi échouer"
+}
+
+### Rejeu de création (Idempotence)
+POST http://localhost:8080/api/v1/projects
+Content-Type: application/json
+Idempotency-Key: first-project-key
+
+{
+  "name": "Mon Premier Projet",
+  "description": "Description du projet"
+}

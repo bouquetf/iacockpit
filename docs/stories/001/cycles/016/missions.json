@@ -1,0 +1,130 @@
+[
+  {
+    "id": "sdk16",
+    "role": "fix_contrat",
+    "scope": "task-043",
+    "paths": [
+      "build/validation/sdk16"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "rev43",
+    "role": "qa_regression",
+    "scope": "task-043",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "sdk16"
+  },
+  {
+    "id": "jpa16",
+    "role": "fix_outillage",
+    "scope": "task-046",
+    "paths": [
+      "build/validation/jpa16"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "rev46",
+    "role": "qa_statique",
+    "scope": "task-046",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "jpa16"
+  },
+  {
+    "id": "mock16",
+    "role": "fix_interface",
+    "scope": "task-063",
+    "paths": [
+      "web/tests/project-editor.test.tsx"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "rev63",
+    "role": "qa_navigation",
+    "scope": "task-063",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "mock16"
+  },
+  {
+    "id": "space16",
+    "role": "fix_interface",
+    "scope": "task-064",
+    "paths": [
+      "web/tests/components.test.tsx",
+      "web/tests/project-editor.test.tsx",
+      "web/tests/e2e/workflow.test.ts",
+      "web/src/components/ProjectEditor.tsx",
+      "web/src/components/ProjectList.tsx"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "rev64",
+    "role": "qa_navigation",
+    "scope": "task-064",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "space16"
+  },
+  {
+    "id": "ui16",
+    "role": "qa_execution",
+    "scope": "cycle-016",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "audit16",
+    "role": "story_validation",
+    "scope": "cycle-016",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "summary16",
+    "role": "story_bilan",
+    "scope": "cycle-016",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "retry64",
+    "role": "fix_interface",
+    "scope": "task-064",
+    "paths": [
+      "web/tests/components.test.tsx",
+      "web/tests/project-editor.test.tsx",
+      "web/tests/e2e/workflow.test.ts",
+      "web/src/components/ProjectEditor.tsx",
+      "web/src/components/ProjectList.tsx"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "check64",
+    "role": "qa_navigation",
+    "scope": "task-064",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "retry64"
+  },
+  {
+    "id": "finalui16",
+    "role": "qa_execution",
+    "scope": "task-064",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "measure16",
+    "role": "qa_execution",
+    "scope": "task-064",
+    "paths": [],
+    "minutes": 15
+  }
+]

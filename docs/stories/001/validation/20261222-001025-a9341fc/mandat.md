@@ -1,0 +1,7 @@
+# Mandat des relecteurs 018
+
+Depuis F:/work/Current/dev/iacockpit, audit de la story 001 entière, UI incluse. Base master 494158b, branche story/001-projets-actions a9341fc avec état local. Lire AGENTS.md et CONTRIBUTING.md (code, commentaires, tests et commits en anglais) et .agents/skills/validation-workflow-fr/references/qualite.md. Lecture des fichiers et journaux seulement. Aucune délégation, écriture, publication, commande npm, Gradle, Docker ou script. Retour concis en français avec gravité, impact, preuve fichier et ligne ou commande et code, recommandation et limites. Budget par mission trois minutes maximum, viser une minute.
+
+Examiner les six critères dans [story](../../story.md) et [suivi](../../cycles/018/suivi.md). Création et modification persistantes, identité et planification, liens sans duplication, droits et audit, rejeu et conflit, confirmation UI. De la passerelle Quarkus et des migrations aux tests, client généré, React, Playwright et exemples HTTP. Détail cumulatif dans build/validation/correctifs001-018.patch. Seul delta technique 018 dans docs/guides/gestion-projets-actions.md. Exclure les autres stories, plan, spécifications, ADR et guide workflow modifiés localement. Préserver index Git, préférences et historiques.
+
+Preuves sous build/validation, notamment ide018, junit018, framework018, env018, generation018/final, verify052, build018.log, ui018.log, iac-ui-ea9e5403c56e avec results.json, html/index.html et traces. Zéro avertissement brut, sans changer les règles ni supprimer les usages indirects.

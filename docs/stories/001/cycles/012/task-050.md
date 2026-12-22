@@ -1,0 +1,3 @@
+# Tâche 050 — clôturée
+
+Sur a9341fc, avis favorables t50 (fix_outillage), i50 (qa_increment), v50 (qa_statique). Les 79 alertes d’en-tête de six fichiers ont disparu des deux inspections. Les noms Java et TypeScript concordent. La faute volontaire reste détectée et la forme correcte acceptée, voir [040](task-040.md). Les 64 tests des ressources passent dont le conflit 409 et la reprise sans doublon. Build Java 21 code 0, tests à jour. Aucun changement de source. Les alertes de variables restent distinctes en 057. Empreinte et destinations vérifiées, renommage de task-050-examples-done.http puis task-050-done.md.

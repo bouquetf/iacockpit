@@ -1,0 +1,7 @@
+# Mandat 001 UI, cycle 019
+
+F:/work/Current/dev/iacockpit, story/001-projets-actions master 494158b à a9341fc avec état local, audit intégral. Lire AGENTS.md et CONTRIBUTING.md, code tests commentaires commits en anglais. Lecture Git, fichiers et journaux seulement. Aucun script, npm, Gradle ou Docker, aucune écriture, publication ou délégation. Lire .agents/skills/validation-workflow-fr/references/qualite.md. Fournir en français gravité, impact, preuve ligne ou journal, suite et limites en 150 mots, budget 90 secondes.
+
+Carte et critères selon la [matrice de référence](../20261222-001025-a9341fc/index.md) et la [story](../../story.md). App, ProjectList, ProjectDetail, ProjectEditor et ActionForm vers SDK OpenAPI, REST et IfMatch non suivi, passerelle, services et PostgreSQL. Vérifier saisie, identifiants et états, références, droits et audit, rejeu et conflit, confirmation. Inclure les huit nouveaux fichiers src et web. Ignorer documents étrangers, réglages IDE externes. Aucun delta produit 019, empreinte des 45 fichiers du correctif 018 identique.
+
+Preuves sous build/validation et [suivi 019](../../cycles/019/suivi.md). UI unique par ui19, ui019.log, iac-ui-37610c23517b/results.json, html/index.html et traces. Autres contrôles via build018.log, generation018/final, junit018, framework018, python012-*, ide018/export et synthèses, inspect019/retry/report.json, java019.json. Zéro avertissement brut maintenu.

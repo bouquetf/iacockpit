@@ -1,0 +1,78 @@
+[
+  {
+    "id": "key61",
+    "role": "fix_backend",
+    "scope": "task-061",
+    "paths": [
+      "src/main/java/org/jaalon/iacockpit/audit/AuditLog.java",
+      "src/test/java/org/jaalon/iacockpit/core/db/FlywayMigrationTest.java",
+      "src/test/java/org/jaalon/iacockpit/audit/AuditLogTest.java",
+      "build/validation/key013"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "ik61",
+    "role": "qa_increment",
+    "scope": "task-061",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "key61"
+  },
+  {
+    "id": "rk61",
+    "role": "qa_robustesse",
+    "scope": "task-061",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "key61"
+  },
+  {
+    "id": "color62",
+    "role": "fix_accessibilite",
+    "scope": "task-062",
+    "paths": [
+      "web/src/index.css",
+      "web/tests/e2e/ui.test.ts",
+      "build/validation/color013"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "ic62",
+    "role": "qa_increment",
+    "scope": "task-062",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "color62"
+  },
+  {
+    "id": "rc62",
+    "role": "qa_accessibilite",
+    "scope": "task-062",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "color62"
+  },
+  {
+    "id": "ui13",
+    "role": "qa_execution",
+    "scope": "cycle-013",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "audit13",
+    "role": "story_validation",
+    "scope": "cycle-013",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "summary13",
+    "role": "story_bilan",
+    "scope": "cycle-013",
+    "paths": [],
+    "minutes": 15
+  }
+]

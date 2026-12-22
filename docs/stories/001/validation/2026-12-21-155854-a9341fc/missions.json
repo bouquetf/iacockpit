@@ -1,0 +1,128 @@
+[
+  {
+    "id": "v0",
+    "role": "qa_perimetre",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v1",
+    "role": "qa_metier",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v2",
+    "role": "qa_regression",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v3",
+    "role": "qa_architecture",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v4",
+    "role": "qa_robustesse",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v5",
+    "role": "qa_securite",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v6",
+    "role": "qa_performance",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v7",
+    "role": "qa_navigation",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v8",
+    "role": "qa_accessibilite",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v9",
+    "role": "qa_couverture",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v10",
+    "role": "qa_statique",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v11",
+    "role": "qa_nonfunctional",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v12",
+    "role": "qa_navigation",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v13",
+    "role": "qa_accessibilite",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14",
+    "role": "qa_trace",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v15",
+    "role": "qa_governance",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v16",
+    "role": "qa_synthese",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v17",
+    "role": "qa_planification",
+    "scope": "001-ui-audit",
+    "paths": [],
+    "minutes": 3
+  }
+]

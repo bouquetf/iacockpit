@@ -1,0 +1,80 @@
+{
+  "git": {
+    "racine": "F:/work/Current/dev/iacockpit",
+    "branche": "master",
+    "head": "494158bbca867727b8e539cac36f518aaf73cdf3"
+  },
+  "audits": [
+    "2026-12-20-1054-494158b",
+    "2026-12-20-1110-494158b",
+    "2026-12-20-1316-494158b",
+    "2026-12-20-1405-494158b"
+  ],
+  "ordre": [
+    "024",
+    "025",
+    "026",
+    "027"
+  ],
+  "disponibles": [
+    "024",
+    "025",
+    "026",
+    "027"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005",
+    "006",
+    "007",
+    "008",
+    "009",
+    "010",
+    "011",
+    "012",
+    "013",
+    "014",
+    "015",
+    "016",
+    "017",
+    "018",
+    "019",
+    "020",
+    "021",
+    "022",
+    "023"
+  ],
+  "taches": {
+    "024": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "41043de460e47b4b77890f83f5c9cbfd4697ab5d34220b714dd213b0ee4b863e"
+    },
+    "025": {
+      "priorite": 2,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "3aefd923cff0ef1fcec4acef5f10391b12a0dc8de755e86a3b178f9c982c061e"
+    },
+    "026": {
+      "priorite": 2,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "35c889af0d9cacf1fdda9a40439ee05c7807128bb6832ed693d7d2d4033998b2"
+    },
+    "027": {
+      "priorite": 3,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "a6c36478e890402e55ec40bfa8e8899b066ccf89de1c0e48a8d8f01d92153d96"
+    }
+  }
+}

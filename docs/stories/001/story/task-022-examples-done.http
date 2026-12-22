@@ -1,0 +1,29 @@
+# Définir baseUrl pour une pile locale isolée sans barre finale, les UUID de test,
+# les clés inédites et les ETag avec leurs guillemets selon les requêtes.
+# Action du projet A, projets B et C distincts sans lien au départ.
+### Lier B
+POST {{baseUrl}}/api/v1/actions/{{actionId}}/project-links
+Idempotency-Key: {{linkKey}}
+If-Match: {{actionEtag}}
+Content-Type: application/json
+
+{"projectId":"{{projectB}}"}
+
+### Reporter la nouvelle révision dans linkedEtag
+GET {{baseUrl}}/api/v1/actions/{{actionId}}
+
+### Promotion de B, attendre 409 et vérifier la conservation du lien
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+Idempotency-Key: {{promoteKey}}
+If-Match: {{linkedEtag}}
+Content-Type: application/json
+
+{"primaryProjectId":"{{projectB}}"}
+
+### Promotion de C après refus, attendre 200
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+Idempotency-Key: {{transferKey}}
+If-Match: {{linkedEtag}}
+Content-Type: application/json
+
+{"primaryProjectId":"{{projectC}}"}

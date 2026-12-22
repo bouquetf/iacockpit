@@ -1,0 +1,25 @@
+### Read current ETag from an isolated test project
+GET {{testBaseUrl}}/api/v1/projects/{{projectId}}
+
+### Expect 428
+PATCH {{testBaseUrl}}/api/v1/projects/{{projectId}}
+Idempotency-Key: {{testRunId}}-043-missing
+Content-Type: application/json
+
+{"name":"Test 043"}
+
+### Expect 200 and the same result on replay
+PATCH {{testBaseUrl}}/api/v1/projects/{{projectId}}
+Idempotency-Key: {{testRunId}}-043-valid
+If-Match: {{projectETag}}
+Content-Type: application/json
+
+{"name":"Test 043"}
+
+### Expect 409
+PATCH {{testBaseUrl}}/api/v1/projects/{{projectId}}
+Idempotency-Key: {{testRunId}}-043-valid
+If-Match: {{projectETag}}
+Content-Type: application/json
+
+{"name":"Different 043"}

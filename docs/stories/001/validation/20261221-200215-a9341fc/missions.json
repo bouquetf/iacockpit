@@ -1,0 +1,128 @@
+[
+  {
+    "id": "v14perimetre",
+    "role": "qa_perimetre",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14metier",
+    "role": "qa_metier",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14regression",
+    "role": "qa_regression",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14architecture",
+    "role": "qa_architecture",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14robustesse",
+    "role": "qa_robustesse",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14securite",
+    "role": "qa_securite",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14performance",
+    "role": "qa_performance",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14navigation",
+    "role": "qa_navigation",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14accessibilite",
+    "role": "qa_accessibilite",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14couverture",
+    "role": "qa_couverture",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14statique",
+    "role": "qa_statique",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14navigation4",
+    "role": "qa_navigation",
+    "scope": "001 UI 014 traces",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14accessibilite4",
+    "role": "qa_accessibilite",
+    "scope": "001 UI 014 traces",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14trace",
+    "role": "qa_trace",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14governance",
+    "role": "qa_governance",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14synthese",
+    "role": "qa_synthese",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "v14planification",
+    "role": "qa_planification",
+    "scope": "001 UI audit 014",
+    "paths": [],
+    "minutes": 3
+  }
+]

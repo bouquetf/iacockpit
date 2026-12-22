@@ -1,0 +1,24 @@
+# Pile locale isolée. Renseigner actionId et etag (guillemets inclus).
+@baseUrl = http://127.0.0.1:8080
+# Action sans échéance. Fournir deux clés inédites distinctes keyA et keyB.
+# Lancer en parallèle. Le test Java synchronise les lectures, un envoi séquentiel ne prouve pas la course.
+# Attendre un 200 et un 412 puis rejouer à l’identique la requête gagnante pour retrouver le 200.
+
+### Première planification Europe/Paris
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+If-Match: {{etag}}
+Idempotency-Key: {{keyA}}
+Content-Type: application/json
+
+{"schedule":{"localDate":"2027-01-02","timeZone":"Europe/Paris","precision":"DAY","state":"PLANNED"}}
+
+### Première planification Europe/London
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+If-Match: {{etag}}
+Idempotency-Key: {{keyB}}
+Content-Type: application/json
+
+{"schedule":{"localDate":"2027-01-02","timeZone":"Europe/London","precision":"DAY","state":"PLANNED"}}
+
+### Vérifier le fuseau du gagnant et une seule révision supplémentaire
+GET {{baseUrl}}/api/v1/actions/{{actionId}}

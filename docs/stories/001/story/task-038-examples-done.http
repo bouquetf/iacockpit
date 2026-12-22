@@ -1,0 +1,64 @@
+# Instance Quarkus isolée sur PostgreSQL Dev Services. Fournir testBaseUrl sans slash final,
+# testRunId unique, projectId, secondaryId (autre projet) et actionId (action du premier sans lien).
+# Acteur autorisé. Reporter les ETag complets avec guillemets dans les variables indiquées.
+GET {{testBaseUrl}}/q/openapi?format=json
+
+### Relever projectETag
+GET {{testBaseUrl}}/api/v1/projects/{{projectId}}
+
+### 428 sans mutation
+PATCH {{testBaseUrl}}/api/v1/projects/{{projectId}}
+Idempotency-Key: {{testRunId}}-project
+Content-Type: application/json
+
+{"name":"Projet M28"}
+
+### 200 avec ETag
+PATCH {{testBaseUrl}}/api/v1/projects/{{projectId}}
+Idempotency-Key: {{testRunId}}-project
+If-Match: {{projectETag}}
+Content-Type: application/json
+
+{"name":"Projet M28"}
+
+### Relever actionETag
+GET {{testBaseUrl}}/api/v1/actions/{{actionId}}
+
+### 428 sans mutation
+PATCH {{testBaseUrl}}/api/v1/actions/{{actionId}}
+Idempotency-Key: {{testRunId}}-action
+Content-Type: application/json
+
+{"title":"Action M28"}
+
+### 200 avec ETag à reporter dans afterPatchETag
+PATCH {{testBaseUrl}}/api/v1/actions/{{actionId}}
+Idempotency-Key: {{testRunId}}-action
+If-Match: {{actionETag}}
+Content-Type: application/json
+
+{"title":"Action M28"}
+
+### 428 sans mutation
+POST {{testBaseUrl}}/api/v1/actions/{{actionId}}/project-links
+Idempotency-Key: {{testRunId}}-link
+Content-Type: application/json
+
+{"projectId":"{{secondaryId}}"}
+
+### 204 avec ETag à reporter dans afterLinkETag
+POST {{testBaseUrl}}/api/v1/actions/{{actionId}}/project-links
+Idempotency-Key: {{testRunId}}-link
+If-Match: {{afterPatchETag}}
+Content-Type: application/json
+
+{"projectId":"{{secondaryId}}"}
+
+### 428 sans mutation
+DELETE {{testBaseUrl}}/api/v1/actions/{{actionId}}/project-links/{{secondaryId}}
+Idempotency-Key: {{testRunId}}-unlink
+
+### 204 avec ETag
+DELETE {{testBaseUrl}}/api/v1/actions/{{actionId}}/project-links/{{secondaryId}}
+Idempotency-Key: {{testRunId}}-unlink
+If-Match: {{afterLinkETag}}

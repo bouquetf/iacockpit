@@ -1,0 +1,128 @@
+[
+  {
+    "id": "perimetre180",
+    "role": "qa_perimetre",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "metier181",
+    "role": "qa_metier",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "navigation182",
+    "role": "qa_navigation",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "accessibilite183",
+    "role": "qa_accessibilite",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "regression184",
+    "role": "qa_regression",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "architecture185",
+    "role": "qa_architecture",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "robustesse186",
+    "role": "qa_robustesse",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "securite187",
+    "role": "qa_securite",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "performance188",
+    "role": "qa_performance",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "couverture189",
+    "role": "qa_couverture",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "statique1810",
+    "role": "qa_statique",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "nonfunctional1811",
+    "role": "qa_nonfunctional",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "navigation1812",
+    "role": "qa_navigation",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "accessibilite1813",
+    "role": "qa_accessibilite",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "trace1814",
+    "role": "qa_trace",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "governance1815",
+    "role": "qa_governance",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "synthese1816",
+    "role": "qa_synthese",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "planification1817",
+    "role": "qa_planification",
+    "scope": "story-001 audit 018",
+    "paths": [],
+    "minutes": 3
+  }
+]

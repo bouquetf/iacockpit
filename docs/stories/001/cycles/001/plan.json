@@ -1,0 +1,153 @@
+{
+  "git": {
+    "racine": "F:/work/Current/dev/iacockpit",
+    "branche": "master",
+    "head": "494158bbca867727b8e539cac36f518aaf73cdf3"
+  },
+  "audits": [
+    "2026-12-20-1054-494158b",
+    "2026-12-20-1110-494158b"
+  ],
+  "ordre": [
+    "005",
+    "006",
+    "007",
+    "008",
+    "009",
+    "010",
+    "011",
+    "012",
+    "013",
+    "014",
+    "015",
+    "016"
+  ],
+  "disponibles": [
+    "005",
+    "006",
+    "007",
+    "010",
+    "011",
+    "012",
+    "013",
+    "014",
+    "015",
+    "016"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "003",
+    "004"
+  ],
+  "taches": {
+    "005": {
+      "priorite": 0,
+      "dependances": [
+        "004"
+      ],
+      "responsable": "fix_interface",
+      "relecture": "qa_navigation",
+      "empreinte": "79f96ef77f117602f44646ce5a9ece475a6623820ec48fe03bcffbc6ba2ebab5"
+    },
+    "006": {
+      "priorite": 0,
+      "dependances": [
+        "003"
+      ],
+      "responsable": "fix_droits",
+      "relecture": "qa_securite",
+      "empreinte": "f252d232af0614282321640aea0d5ed4cd0a71fe88053d100473368b48c6c526"
+    },
+    "007": {
+      "priorite": 0,
+      "dependances": [
+        "003"
+      ],
+      "responsable": "fix_backend",
+      "relecture": "qa_metier",
+      "empreinte": "dbb3884dbf1a6ddb22fcb7b2fdedde83ab33ec8012d2d5c2abe07532aa535c83"
+    },
+    "008": {
+      "priorite": 0,
+      "dependances": [
+        "006"
+      ],
+      "responsable": "fix_backend",
+      "relecture": "qa_robustesse",
+      "empreinte": "a63fe62df63ae6c5a3bbb03546d942f5d1561713de61786fb88aa9d1b2947fd8"
+    },
+    "009": {
+      "priorite": 0,
+      "dependances": [
+        "005"
+      ],
+      "responsable": "fix_interface",
+      "relecture": "qa_metier",
+      "empreinte": "ff9c65f6dd2ba4312d09679d7cdb58b635743cdd780b205dad41bdf9230f2654"
+    },
+    "010": {
+      "priorite": 1,
+      "dependances": [
+        "004"
+      ],
+      "responsable": "fix_contrat",
+      "relecture": "qa_regression",
+      "empreinte": "f1cfe92d1e334a22f48aa4a20f01a800807ddde37e6115f2552236fc6d1accc4"
+    },
+    "011": {
+      "priorite": 1,
+      "dependances": [
+        "004"
+      ],
+      "responsable": "fix_accessibilite",
+      "relecture": "qa_accessibilite",
+      "empreinte": "03078a91b48975763afa2c5b5888bd6c8c98840ff406aef3e7951e1e545e820e"
+    },
+    "012": {
+      "priorite": 1,
+      "dependances": [
+        "004"
+      ],
+      "responsable": "fix_accessibilite",
+      "relecture": "qa_accessibilite",
+      "empreinte": "40966f8cf1651f882d789fac717a40ce4439e1d1f10d4286e4ad618fdc4cf7bb"
+    },
+    "013": {
+      "priorite": 1,
+      "dependances": [
+        "004"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "93a427a8520953609dec04786fe685c2fffdb0c6e2cc161250b054b3c0b9943e"
+    },
+    "014": {
+      "priorite": 2,
+      "dependances": [
+        "003"
+      ],
+      "responsable": "fix_backend",
+      "relecture": "qa_performance",
+      "empreinte": "fd04188d2530376c5a7c5690d079f0ae38b2a6c32fbda25b352d355541f3ca56"
+    },
+    "015": {
+      "priorite": 2,
+      "dependances": [
+        "004"
+      ],
+      "responsable": "fix_contrat",
+      "relecture": "qa_regression",
+      "empreinte": "93f5e8d8f1555fe15202370ea23e81ebeb49bbc2a3539e3c5946012af82585dd"
+    },
+    "016": {
+      "priorite": 2,
+      "dependances": [
+        "004"
+      ],
+      "responsable": "fix_interface",
+      "relecture": "qa_navigation",
+      "empreinte": "96c09531ce5538edbc96fca42e9a0728084c8188035047f50beb37083c01360f"
+    }
+  }
+}

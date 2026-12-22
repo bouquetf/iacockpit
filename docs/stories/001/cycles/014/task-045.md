@@ -1,0 +1,5 @@
+# Tâche 045 — clôturée
+
+Sur a9341fc, gradletest (fix_outillage), q45 (qa_increment), v45final (qa_statique). Les deux descriptions anglaises sont présentes. Les commandes `.\gradlew.bat tasks --all` puis `.\gradlew.bat processResources --dry-run` sur ce script inchangé, codes 0, confirment buildWeb, copyWeb puis processResources. Voir tasks012.log et dry012.log. Build Java 21 complet code 0, 98 tests et Checkstyle verts, build014.log.
+
+Le premier import jetable échoue faute de JDK configuré. Avec Java 21 et deux projets Gradle neufs, inspect.bat -v2 code 0 pour chaque projet, six fichiers analysés. Retirer la description de buildWeb reproduit TaskMissingDescription WEAK WARNING ligne 46. La restaurer ramène le nombre de diagnostics à zéro. `python -B build/validation/gradle014/verify.py` code 0, comparaison et empreintes dans gradle014/comparison.json. La règle demeure active, l’export global et le relevé à la volée concordent. Les conditions de relecture sont levées. Aucun changement de source. Empreinte vérifiée, task-045-done.md sans exemple associé.

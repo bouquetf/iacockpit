@@ -1,0 +1,438 @@
+[
+  {
+    "id": "xml",
+    "role": "fix_outillage",
+    "scope": "task-040",
+    "paths": [
+      "build/validation/ide012"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "xmlcheck",
+    "role": "qa_statique",
+    "scope": "task-040",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "xml"
+  },
+  {
+    "id": "rights",
+    "role": "fix_droits",
+    "scope": "task-059",
+    "paths": [
+      "src/main/java/org/jaalon/iacockpit/gateway/DenyAllAuthorizationService.java",
+      "src/test/java/org/jaalon/iacockpit/gateway/DefaultGatewayTest.java",
+      "src/test/java/org/jaalon/iacockpit/action/ActionResourceTest.java",
+      "src/test/java/org/jaalon/iacockpit/project/ProjectResourceTest.java",
+      "build/validation/rights012"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "iq59",
+    "role": "qa_increment",
+    "scope": "task-059",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "rights"
+  },
+  {
+    "id": "r59",
+    "role": "qa_securite",
+    "scope": "task-059",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "rights"
+  },
+  {
+    "id": "witness",
+    "role": "fix_outillage",
+    "scope": "task-040",
+    "paths": [
+      "docs/stories/001/cycles/012/probes",
+      "build/validation/witness012"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "checkprobe",
+    "role": "qa_increment",
+    "scope": "task-040",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "witness"
+  },
+  {
+    "id": "t41",
+    "role": "fix_outillage",
+    "scope": "task-041",
+    "paths": [
+      "build/validation/t41c012"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i41",
+    "role": "qa_increment",
+    "scope": "task-041",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t41"
+  },
+  {
+    "id": "v41",
+    "role": "qa_statique",
+    "scope": "task-041",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t41"
+  },
+  {
+    "id": "t42",
+    "role": "fix_outillage",
+    "scope": "task-042",
+    "paths": [
+      "build/validation/t42c012"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i42",
+    "role": "qa_increment",
+    "scope": "task-042",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t42"
+  },
+  {
+    "id": "v42",
+    "role": "qa_statique",
+    "scope": "task-042",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t42"
+  },
+  {
+    "id": "t43",
+    "role": "fix_contrat",
+    "scope": "task-043",
+    "paths": [
+      "build/validation/t43c012"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i43",
+    "role": "qa_increment",
+    "scope": "task-043",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t43"
+  },
+  {
+    "id": "v43",
+    "role": "qa_regression",
+    "scope": "task-043",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t43"
+  },
+  {
+    "id": "t44",
+    "role": "fix_interface",
+    "scope": "task-044",
+    "paths": [
+      "build/validation/t44c012",
+      "web/tests/project-contract.test.ts",
+      "web/tests/action-contract.test.ts"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i44",
+    "role": "qa_increment",
+    "scope": "task-044",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t44"
+  },
+  {
+    "id": "v44",
+    "role": "qa_statique",
+    "scope": "task-044",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t44"
+  },
+  {
+    "id": "t45",
+    "role": "fix_outillage",
+    "scope": "task-045",
+    "paths": [
+      "build/validation/t45c012",
+      "docs/stories/001/cycles/012/gradle-probe/build.gradle.kts"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i45",
+    "role": "qa_increment",
+    "scope": "task-045",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t45"
+  },
+  {
+    "id": "v45",
+    "role": "qa_statique",
+    "scope": "task-045",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t45"
+  },
+  {
+    "id": "t46",
+    "role": "fix_outillage",
+    "scope": "task-046",
+    "paths": [
+      "build/validation/t46c012",
+      "docs/stories/001/cycles/012/sql-probe"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i46",
+    "role": "qa_increment",
+    "scope": "task-046",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t46"
+  },
+  {
+    "id": "v46",
+    "role": "qa_statique",
+    "scope": "task-046",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t46"
+  },
+  {
+    "id": "t47",
+    "role": "fix_backend",
+    "scope": "task-047",
+    "paths": [
+      "build/validation/t47c012"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i47",
+    "role": "qa_increment",
+    "scope": "task-047",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t47"
+  },
+  {
+    "id": "v47",
+    "role": "qa_statique",
+    "scope": "task-047",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t47"
+  },
+  {
+    "id": "t48",
+    "role": "fix_backend",
+    "scope": "task-048",
+    "paths": [
+      "build/validation/t48c012"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i48",
+    "role": "qa_increment",
+    "scope": "task-048",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t48"
+  },
+  {
+    "id": "v48",
+    "role": "qa_statique",
+    "scope": "task-048",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t48"
+  },
+  {
+    "id": "t50",
+    "role": "fix_outillage",
+    "scope": "task-050",
+    "paths": [
+      "build/validation/t50c012"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i50",
+    "role": "qa_increment",
+    "scope": "task-050",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t50"
+  },
+  {
+    "id": "v50",
+    "role": "qa_statique",
+    "scope": "task-050",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t50"
+  },
+  {
+    "id": "t57",
+    "role": "fix_outillage",
+    "scope": "task-057",
+    "paths": [
+      "build/validation/t57c012",
+      "docs/stories/001/cycles/012/http-probe"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i57",
+    "role": "qa_increment",
+    "scope": "task-057",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t57"
+  },
+  {
+    "id": "v57",
+    "role": "qa_statique",
+    "scope": "task-057",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t57"
+  },
+  {
+    "id": "t58",
+    "role": "fix_outillage",
+    "scope": "task-058",
+    "paths": [
+      "build/validation/t58c012",
+      "docs/stories/001/cycles/012/etag-probe"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i58",
+    "role": "qa_increment",
+    "scope": "task-058",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t58"
+  },
+  {
+    "id": "v58",
+    "role": "qa_statique",
+    "scope": "task-058",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "t58"
+  },
+  {
+    "id": "host",
+    "role": "fix_backend",
+    "scope": "task-060",
+    "paths": [
+      "src/main/resources/application.properties",
+      "src/test/java/org/jaalon/iacockpit/LocalBindingTest.java",
+      "build/validation/host012"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "iq60",
+    "role": "qa_increment",
+    "scope": "task-060",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "host"
+  },
+  {
+    "id": "r60",
+    "role": "qa_securite",
+    "scope": "task-060",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "host"
+  },
+  {
+    "id": "ui12",
+    "role": "qa_execution",
+    "scope": "cycle-012",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "audit12",
+    "role": "story_validation",
+    "scope": "cycle-012",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "summary12",
+    "role": "story_bilan",
+    "scope": "cycle-012",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "gradleproof",
+    "role": "fix_outillage",
+    "scope": "task-045",
+    "paths": [
+      "src/test/resources/probe012/build.gradle.kts",
+      "build/validation/gradleproof012"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "gradlecheck",
+    "role": "qa_statique",
+    "scope": "task-045",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "gradleproof"
+  },
+  {
+    "id": "persist54",
+    "role": "fix_interface",
+    "scope": "task-054",
+    "paths": [
+      "build/validation/persist54012"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "inc54new",
+    "role": "qa_increment",
+    "scope": "task-054",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "persist54"
+  },
+  {
+    "id": "cov54new",
+    "role": "qa_couverture",
+    "scope": "task-054",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "persist54"
+  }
+]

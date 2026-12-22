@@ -1,0 +1,40 @@
+[
+  {
+    "id": "inspect19",
+    "role": "fix_backend",
+    "scope": "task-047",
+    "paths": [
+      "build/validation/inspect019"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r4719",
+    "role": "qa_statique",
+    "scope": "task-047",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "inspect19"
+  },
+  {
+    "id": "audit19",
+    "role": "story_validation",
+    "scope": "cycle-019",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "summary19",
+    "role": "story_bilan",
+    "scope": "cycle-019",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "ui19",
+    "role": "qa_execution",
+    "scope": "cycle-019",
+    "paths": [],
+    "minutes": 15
+  }
+]

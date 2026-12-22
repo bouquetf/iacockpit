@@ -1,0 +1,121 @@
+[
+  {
+    "id": "v19perimetre",
+    "role": "qa_perimetre",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19metier",
+    "role": "qa_metier",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19regression",
+    "role": "qa_regression",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19architecture",
+    "role": "qa_architecture",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19robustesse",
+    "role": "qa_robustesse",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19securite",
+    "role": "qa_securite",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19performance",
+    "role": "qa_performance",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19navigation",
+    "role": "qa_navigation",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19accessibilite",
+    "role": "qa_accessibilite",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19couverture",
+    "role": "qa_couverture",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19statique",
+    "role": "qa_statique",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19execution",
+    "role": "qa_execution",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19trace",
+    "role": "qa_trace",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19governance",
+    "role": "qa_governance",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19synthese",
+    "role": "qa_synthese",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  },
+  {
+    "id": "v19planification",
+    "role": "qa_planification",
+    "scope": "001 UI audit 494158b..a9341fc + local",
+    "paths": [],
+    "minutes": 2
+  }
+]

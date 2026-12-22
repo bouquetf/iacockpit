@@ -1,0 +1,28 @@
+﻿# Cycle 001 sur master 494158b, F:/work/Current/dev/iacockpit
+Base HEAD, UI automatique, audit précédent 2026-12-20-1110-494158b. Préserver les 227 entrées initial.txt, sans indexation ni livraison. Docker isolé et outils hôte via Scoop si nécessaire.
+- 005 en réalisation, contrôles du prompt puis relecture.
+- 005 — tests et relecture validés, clôture locale. Voir task-005.md.
+- 006 disponible. Réalisation, contrôles du prompt puis relecture.
+- 006 — tests et relecture validés, clôture locale. Voir task-006.md.
+- 007 disponible. Réalisation, contrôles du prompt puis relecture.
+- 007 — tests et relecture validés, clôture locale. Voir task-007.md.
+- 008 disponible. Réalisation, contrôles du prompt puis relecture.
+- 008 — tests et relecture validés, clôture locale. Voir task-008.md.
+- 009 disponible. Réalisation, contrôles du prompt puis relecture.
+- 009 — tests et relecture validés, clôture locale. Voir task-009.md.
+- 010 disponible. Réalisation, contrôles du prompt puis relecture.
+- 010 — tests et relecture validés, clôture locale. Voir task-010.md.
+- 011 disponible. Réalisation, contrôles du prompt puis relecture.
+- 011 — tests et relecture validés, clôture locale. Voir task-011.md.
+- 012 disponible. Réalisation, contrôles du prompt puis relecture.
+- 012 — tests et relecture validés, clôture locale. Voir task-012.md.
+- 013 disponible. Réalisation, contrôles du prompt puis relecture.
+- 013 — tests et relecture validés, clôture locale. Voir task-013.md.
+- 014 disponible. Réalisation, contrôles du prompt puis relecture.
+- 014 — tests et relecture validés, clôture locale. Voir task-014.md.
+- 015 disponible. Réalisation, contrôles du prompt puis relecture.
+- 015 — tests et relecture validés, clôture locale. Voir task-015.md.
+- 016 disponible. Réalisation, contrôles du prompt puis relecture.
+- 016 — tests et relecture validés, clôture locale. Voir task-016.md.
+- 12 tâches clôturées. Audit complet indépendant de la story avec UI.
+- Bilan communiqué. Voir transmis.md.

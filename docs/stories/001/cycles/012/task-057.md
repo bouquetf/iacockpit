@@ -1,0 +1,3 @@
+# Tâche 057 — ouverte
+
+Sur a9341fc, t57 (fix_outillage), i57 (qa_increment), v57 (qa_statique). 264 avertissements XML et à la volée sur les entrées de 22 exemples sur 24. Aucun sur les 28 usages de sorties ou 26 usages locaux. Voir build/validation/t57c012/inventory.json et probe.json avant renommage du fichier 050. Sur copie 007, dix alertes identiques avec ou sans fichier synthétique, après retrait et restauration de baseUrl. Environnement non sélectionné, aucune preuve d’une résolution par le plugin. Aucune requête, copie retirée, commandes de sonde code 0. [Build](suivi.md) code 0. Relecture défavorable. Utiliser une copie avec sélection effective de l’environnement et refaire l’export avant clôture.

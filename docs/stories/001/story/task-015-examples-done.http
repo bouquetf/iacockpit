@@ -1,0 +1,8 @@
+# Définir baseUrl (origine isolée sans barre finale), actionId, projectId selon le cas.
+# Utiliser des clés inédites par scénario et des ETag incluant leurs guillemets.
+
+### Vérifier le schéma de réponse ActionDTO
+GET {{baseUrl}}/q/openapi?format=json
+
+### Vérifier le DTO et ETag
+GET {{baseUrl}}/api/v1/actions/{{actionId}}

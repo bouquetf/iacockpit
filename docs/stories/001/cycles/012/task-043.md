@@ -1,0 +1,3 @@
+# Tâche 043 — ouverte
+
+Sur a9341fc, t43 (fix_contrat), i43 (qa_increment) et v43 (qa_regression). Les 71 diagnostics initiaux ont disparu, mais 33 exports générés sont signalés inutilisés dans le projet par l’inspection globale. Préserver la surface publique, notamment ActionDTOToJSON. Aucun retrait ni suppression d’alerte. 29 alertes linguistiques distinctes. Les 34 fichiers générés de api010/finalA et finalB concordent avec le client. Sonde Node en mémoire code 0, quatre TS2741 sans ifMatch, zéro avec, créations possibles sans révision. Contrôles npm réussis, voir [suivi](suivi.md). Le passage UI est mutualisé en fin de cycle. Les sondes HTTP de 043 n’ont pas été rejouées sur une instance séparée. Relecture défavorable à la clôture.

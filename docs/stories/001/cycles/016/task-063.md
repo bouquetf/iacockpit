@@ -1,0 +1,3 @@
+# Tâche 063 — ouverte
+
+Sur a9341fc, mock16 (fix_interface) et rev63 (qa_navigation), 22 h 47–49. La preuve fonctionnelle [015](../015/task-063.md) est conservée. L’export 016 révèle un avertissement JSUnusedGlobalSymbols ligne 10. Le test web/tests/project-editor.test.tsx conserve le vrai générateur et vérifie le format UUID v4. `npm.cmd --prefix web test -- tests/project-editor.test.tsx` code 1 au démarrage (EPERM) puis 0, 3/3. Avec le même préfixe run check et run lint codes 0. Revue favorable, aucun écart de conception relevé. get_file_problems errorsOnly=false après modification sans diagnostic. Nouvel export complet requis après les tests de 064.

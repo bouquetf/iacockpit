@@ -1,0 +1,56 @@
+{
+  "attempt": 2,
+  "causes": [
+    "gateway.authorization.implicit-allow",
+    "ide.http.environment",
+    "ide.http.response-header-access",
+    "ide.persistence.resolution",
+    "ide.profile.coverage",
+    "quarkus.host.nonlocal-binding",
+    "workflow.python.inspections"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding"
+  ],
+  "audit": "20261221-161835-a9341fc",
+  "verdict": "NO GO",
+  "constats": [
+    "B09",
+    "B13",
+    "B18",
+    "B19",
+    "B20",
+    "M35",
+    "M36"
+  ],
+  "cloturees": [
+    "056"
+  ],
+  "nouvelles": [
+    "059",
+    "060"
+  ],
+  "restantes": [
+    "040",
+    "041",
+    "042",
+    "043",
+    "044",
+    "045",
+    "046",
+    "047",
+    "048",
+    "050",
+    "051",
+    "052",
+    "057",
+    "058",
+    "059",
+    "060",
+    "053",
+    "054",
+    "055"
+  ],
+  "decision": "PAUSE"
+}

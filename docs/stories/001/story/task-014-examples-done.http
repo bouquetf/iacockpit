@@ -1,0 +1,8 @@
+# Définir baseUrl (origine isolée sans barre finale), actionId, projectId selon le cas.
+# Utiliser des clés inédites par scénario et des ETag incluant leurs guillemets.
+
+### Comparer les lectures avec les liens exclus
+GET {{baseUrl}}/api/v1/projects/{{projectId}}/actions?includeLinked=false
+
+### Comparer les lectures avec les liens inclus
+GET {{baseUrl}}/api/v1/projects/{{projectId}}/actions?includeLinked=true

@@ -1,0 +1,11 @@
+# Tâche 056 — isolation des scénarios de reprise
+
+**Clôturée** après vérification de l’empreinte du plan et de la destination libre. [task-056-done.md](../../story/task-056-done.md) conserve le contenu initial. Aucun exemple HTTP associé.
+
+Avis favorable de quick (qa_increment), confirmé par review (qa_navigation) après passage unique de `powershell.exe -NoProfile -File web/scripts/validate-ui.ps1` par ui11 (qa_execution), code 0. Aucun écart de conception relevé. Dans build/validation/iac-ui-83d80c640a39, results.json, html/index.html et 30 traces. Les deux créations conservent la saisie après perte simulée du premier 201 réel. Même clé et même UUID au second 201, résultat unique après recharge et resélection explicite. Au clavier à 320 × 800, deux 204 identiques pour la liaison, focus rétabli, confirmation après réception et une seule progression de révision. build/validation/sql011.txt confirme une liaison et un audit LINK_ADDED pour l’action 5b7eb83b-0eba-4834-9b45-654b0385454e. Base jetable supprimée. La sonde négative sur copie DOM ne couvre pas toute la pile.
+
+Sur a9341fc avec modifications locales, mission isolate (fix_interface). Seul fichier modifié depuis le cycle 010 pour cette correction, `web/tests/e2e/ui.test.ts`, SHA-256 6C105BB4916FADB491C69CA550AF330CAB89F8F6CD465C178256B657DB90EFDC.
+
+Le rapport build/validation/iac-ui-282ca518eee5/results.json et la trace 6068f montrent deux boutons avant la soumission. Une sonde Playwright en mémoire via node -e (code 0 après relance autorisée, sans fichier conservé) reproduit l’échec strict sur deux noms identiques, puis le clic et le focus sur une cible unique. Noms distincts par scénario, correspondance exacte et dénombrement avant sélection. Identifiant au format UUID et égalité stricte des tentatives. Suppression du choix du premier résultat. Aucun changement de comportement produit.
+
+Depuis la racine, en série, codes 0 pour `npm.cmd --prefix web run check`, `npm.cmd --prefix web run lint` (zéro avertissement), `npm.cmd --prefix web test` (45 succès sur sept fichiers) et `npm.cmd --prefix web run build`. Journaux build/validation/web011-*.log. `git diff --check -- web/tests/e2e/ui.test.ts` réussi. Double relevé get_file_problems avec errorsOnly=false sans diagnostic sur ce fichier. Le profil complet reste à vérifier pour la story.

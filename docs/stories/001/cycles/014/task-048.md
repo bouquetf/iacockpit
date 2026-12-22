@@ -1,0 +1,3 @@
+# Tâche 048 — ouverte
+
+Sur a9341fc, verify48 (fix_backend) et rev48 (qa_statique). Les neuf alertes historiques ne sont plus présentes dans la copie SQL restaurée, mais l’export interactif conserve des diagnostics d’inutilisation, notamment sur les méthodes de UnauthorizedExceptionMapper. Les alertes du rapport global et de la copie ne sont pas interchangeables. Sur copie, neuf avertissements d’usage en Java applicatif dont trois accesseurs du mapper et six champs persistés. Ne pas retirer des membres requis par Jackson ou par la persistance. Le build Java 21 compte 98 tests réussis, avec transitions, refus 403, reprises invalides en 409 sans mutation, deux requêtes pour 1, 10 et 100 liens. Aucun changement de code. Les alertes brutes bloquent la clôture.

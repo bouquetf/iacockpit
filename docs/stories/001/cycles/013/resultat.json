@@ -1,0 +1,55 @@
+{
+  "attempt": 2,
+  "causes": [
+    "api.generated.inspections",
+    "governance.audit.repeated-checks",
+    "gradle.tasks.description",
+    "ide.http.environment",
+    "ide.http.response-header-access",
+    "ide.persistence.resolution",
+    "ide.profile.coverage",
+    "java.main.inspections",
+    "java.tests.inspections",
+    "web.typescript.inspections"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding",
+    "no-closure"
+  ],
+  "audit": "20261221-184124-a9341fc",
+  "verdict": "NO GO",
+  "constats": [
+    "B10",
+    "B11",
+    "B12",
+    "B13",
+    "B14",
+    "B15",
+    "B19",
+    "B20",
+    "M37",
+    "M38"
+  ],
+  "cloturees": [],
+  "nouvelles": [],
+  "restantes": [
+    "043",
+    "044",
+    "045",
+    "046",
+    "047",
+    "048",
+    "051",
+    "052",
+    "057",
+    "058",
+    "059",
+    "060",
+    "061",
+    "053",
+    "055",
+    "062"
+  ],
+  "decision": "PAUSE"
+}

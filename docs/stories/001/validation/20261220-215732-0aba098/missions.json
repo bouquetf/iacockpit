@@ -1,0 +1,41 @@
+[
+    {
+        "id":  "f1",
+        "role":  "fix_outillage",
+        "scope":  "B13 isolated Flyway IDE",
+        "paths":  [
+                      ".idea/sqldialects.xml",
+                      ".idea/sqlDataSources.xml"
+                  ],
+        "minutes":  10
+    },
+    {
+        "id":  "r1",
+        "role":  "qa_statique",
+        "scope":  "B13 isolated Flyway IDE",
+        "paths":  [
+
+                  ],
+        "minutes":  10,
+        "reviews":  "f1"
+    },
+    {
+        "scope":  "B13 Java scope",
+        "paths":  [
+                      ".idea/sqldialects.xml"
+                  ],
+        "minutes":  5,
+        "id":  "f2",
+        "role":  "fix_outillage"
+    },
+    {
+        "id":  "r2",
+        "scope":  "B13 Java scope",
+        "paths":  [
+
+                  ],
+        "reviews":  "f2",
+        "minutes":  5,
+        "role":  "qa_statique"
+    }
+]

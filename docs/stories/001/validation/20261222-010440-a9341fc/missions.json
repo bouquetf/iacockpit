@@ -1,0 +1,146 @@
+[
+    {
+        "id":  "v20perimetre",
+        "role":  "qa_perimetre",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20metier",
+        "role":  "qa_metier",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20navigation",
+        "role":  "qa_navigation",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20accessibilite",
+        "role":  "qa_accessibilite",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20regression",
+        "role":  "qa_regression",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20architecture",
+        "role":  "qa_architecture",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20robustesse",
+        "role":  "qa_robustesse",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20securite",
+        "role":  "qa_securite",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20performance",
+        "role":  "qa_performance",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20couverture",
+        "role":  "qa_couverture",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20statique",
+        "role":  "qa_statique",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20execution",
+        "role":  "qa_execution",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20nonfunctional",
+        "role":  "qa_nonfunctional",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20trace",
+        "role":  "qa_trace",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20governance",
+        "role":  "qa_governance",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "v20synthese",
+        "role":  "qa_synthese",
+        "scope":  "001 UI",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    }
+]

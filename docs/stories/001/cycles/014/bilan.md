@@ -1,0 +1,7 @@
+# Story 001 — Cycle 014 — NO GO, poursuite
+
+Première tentative sur deux, 57 minutes du [plan](plan.json) au [résultat](resultat.json). Reprise après [013](../013/bilan.md) sur nouvel export. L’[audit](../../validation/20261221-200215-a9341fc/index.md) confirme par revue un défaut supplémentaire sur C1. Un projet nommé avec 128 🚀 peut être créé mais sa description devient impossible à modifier. Reproduction Chromium attendue.
+
+Sur 16 tâches, 044, 045, 058 et 062 closes. Douze restent ouvertes, auxquelles s’ajoute 063, soit treize. L’exemple 002 conserve les ETag complets et les trois alertes faibles ont disparu sur contrôle ciblé. Contraste au survol de Edit Project porté à 4,58. Les [preuves](suivi.md) couvrent 98 tests Java, 58 Vitest, 31 Chromium et six analyses axe sans violation. Les 23 tests Python proviennent de 012. Aucun dépassement de mandat établi, durée individuelle des missions 046 et 058 non certifiée.
+
+Le seuil brut reste manqué. L’export avant les dernières corrections compte une erreur, 438 avertissements et trois faibles. L’association JPA, les environnements HTTP et l’inspection du client après indexation restent à confirmer. [043](../../story/task-043.md) est en tête du plan. [063](../../story/task-063.md), P1, est réalisable indépendamment par fix_interface avec revue qa_navigation. Poursuite sur story/001-projets-actions à a9341fc sans relance identique des sondes bloquées. Aucune publication.

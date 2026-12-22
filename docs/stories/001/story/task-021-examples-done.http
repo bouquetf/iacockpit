@@ -1,0 +1,23 @@
+# Définir baseUrl pour une pile locale isolée sans barre finale, les UUID de test,
+# les clés inédites et les ETag avec leurs guillemets selon les requêtes.
+# Définir key255 et key256 avec respectivement 255 et 256 caractères ASCII.
+### Création valide
+POST {{baseUrl}}/api/v1/actions
+Idempotency-Key: {{key255}}
+Content-Type: application/json
+
+{"title":"Borne valide"}
+
+### Clé trop longue, 4xx
+POST {{baseUrl}}/api/v1/actions
+Idempotency-Key: {{key256}}
+Content-Type: application/json
+
+{"title":"Clé invalide"}
+
+### Titre absent, 4xx
+POST {{baseUrl}}/api/v1/actions
+Idempotency-Key: {{freshKey}}
+Content-Type: application/json
+
+{}

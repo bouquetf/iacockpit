@@ -1,0 +1,37 @@
+{
+  "attempt": 1,
+  "causes": [
+    "api.client.generation-source",
+    "ide.profile.coverage",
+    "java.main.inspections",
+    "java.tests.inspections"
+  ],
+  "reasons": [],
+  "audit": "20261222-001025-a9341fc",
+  "verdict": "NO GO",
+  "constats": [
+    "B14",
+    "B15",
+    "M29",
+    "M30",
+    "M33",
+    "M35",
+    "M36",
+    "M37"
+  ],
+  "cloturees": [
+    "057"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "047",
+    "048",
+    "051",
+    "052",
+    "059",
+    "060",
+    "061",
+    "055"
+  ],
+  "decision": "CONTINUER"
+}
