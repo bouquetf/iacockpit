@@ -1,34 +1,37 @@
-# Story #007 : Préserver et restaurer les données locales
+# Story #007 : Parcourir et rechercher le wiki de connaissances
 
-**Lot :** 1 — MVP
+**Lot :** 4
 
 ## Description
 
-En tant qu’utilisateur, je veux que mes données et leur historique survivent aux redémarrages et qu’une sauvegarde puisse être restaurée afin de pouvoir utiliser le cockpit de façon durable.
+En tant qu’utilisateur, je veux parcourir et rechercher des fiches Markdown générées depuis les connaissances autorisées afin de naviguer d’un projet à une décision et à sa preuve.
 
 ## Critères d'acceptation
 
-- [ ] Les projets, actions, échéances, contextes et événements d’historique sont conservés sur un stockage persistant, indépendamment du cycle de vie des conteneurs.
-- [ ] Une sauvegarde de PostgreSQL et des fichiers/livrables persistants concernés peut être produite et identifiée par date et contenu couvert.
-- [ ] Un essai documenté restaure la sauvegarde dans un environnement de vérification et contrôle les identifiants, relations, versions et états métier.
-- [ ] Une interruption pendant une écriture ne produit pas de succès affiché sans confirmation ; après redémarrage, l’état est relu et toute issue indéterminée est signalée à vérifier.
-- [ ] Les garanties s’appliquent à l’instance locale mono-utilisateur ; aucun mécanisme de comptes ou de synchronisation multiutilisateur n’est requis.
+- [ ] Le wiki publie une arborescence lisible en UTF-8 avec pages d’accueil, projets et connaissances ; les pages indiquent un identifiant et une révision.
+- [ ] Les liens Markdown utilisent des identifiants stables et restent valides après renommage ; les liens entrants permettent de retrouver les pages qui citent une connaissance.
+- [ ] Je peux retrouver une page par titre et par contenu, filtrer selon les dimensions disponibles et ouvrir l’extrait correspondant.
+- [ ] Une correction métier validée déclenche une projection cohérente ; pages, index de recherche et liens affichés correspondent à une même génération identifiée.
+- [ ] Une révocation ou suppression de preuve invalide immédiatement titres, textes et liens dérivés pour le lecteur concerné, même si le générateur est arrêté.
+- [ ] Le wiki reste consultable sans inférence ; une panne du générateur laisse la fiche métier courante accessible et permet une reconstruction.
+- [ ] Publier ensemble fiches UTF-8, liens entrants, alias et index. Limiter les exports datés aux collections autorisées.
 
 ## Tests automatisés
 
-- Test unitaire : cohérence des références et détection de données restaurées incomplètes.
-- Test d’intégration : sauvegarde/restauration avec contrôle des actions, occurrences, historique et contexte.
-- Test E2E : redémarrer Compose au milieu d’un parcours confirmé et retrouver les données et le contexte.
+- Test unitaire : génération déterministe des pages et liens stables.
+- Test d’intégration : recherche dans la génération publiée et révocation avant régénération.
+- Test E2E : naviguer accueil → projet → décision, la retrouver par titre et contenu, la renommer et vérifier les liens.
+- Test de régression : renommer puis révoquer une preuve pendant l’arrêt du générateur et vérifier aussi les suggestions.
 
 ## Documentation
 
-- Ajouter une procédure opérateur de sauvegarde, restauration et vérification après incident.
-- Référence : [spécification du cockpit](../../specification/specification.md), « Contraintes » ; [architecture de référence](../../reference/specification-cockpit-local.md), décisions ouvertes des lots 1 et 2.
+- Documenter le format des pages, la génération, l’export autorisé et les règles de publication des droits.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), WIKI-01, WIKI-02 et architecture du wiki Markdown.
 
 ## Valeur utilisateur
 
-Les décisions et résultats déjà confirmés restent récupérables après panne ou mise à jour de l’application.
+Les connaissances validées deviennent une documentation navigable, cohérente et utilisable même lorsque le modèle est indisponible.
 
 ## Dépendances
 
-- Stories #001 à #006 — données et parcours à préserver.
+- [Story #006](../006/story.md) — Consigner des connaissances avec leur provenance.

@@ -1,35 +1,34 @@
-# Story #029 : Choisir une prochaine action pour reprendre un projet
+# Story #029 : Reprendre et nettoyer les essais de CI/CD locale
 
-**Lot :** Extension après les fondations du lot 2
+**Lot :** Infrastructure projet CI/CD locale
 
 ## Description
 
-En tant qu’utilisateur, je veux retrouver l’état, les blocages et le résultat attendu d’un projet puis choisir une prochaine action afin de reprendre son avancement sans exécution automatique.
+En tant que mainteneur, je veux maîtriser les ressources du service et retrouver les résultats après un incident.
 
 ## Critères d'acceptation
 
-- [ ] La reprise présente l’état courant, les blocages connus, les résultats attendus et les références autorisées du projet sélectionné.
-- [ ] Le cockpit propose au plus une prochaine action réalisable à la fois et indique les éléments qui motivent cette proposition ; l’utilisateur peut la refuser ou demander une autre proposition.
-- [ ] Une proposition ne crée ni tâche déléguée, ni écriture, ni envoi externe avant une confirmation distincte de l’utilisateur.
-- [ ] La confirmation est rattachée au projet et à sa révision ; si l’état a changé, le système présente à nouveau les informations pertinentes et demande une décision actualisée.
-- [ ] Les informations personnelles et professionnelles restent séparées ; la proposition et ses raisons respectent les mêmes droits que les sources utilisées.
-- [ ] La décision de l’utilisateur et son résultat confirmé sont journalisés et peuvent être retrouvés après changement de projet.
+- [ ] Le service reconstitue les états après interruption et signale les tentatives incomplètes sans les déclarer réussies.
+- [ ] Les plafonds de durée, de concurrence et de stockage sont vérifiés. Une tentative bloquée est arrêtée et sa cause est consultable.
+- [ ] L’expiration ou le nettoyage d’une branche ne touche ni les autres instances, ni les données utilisateur. Les synthèses restent disponibles pendant la période configurée.
+- [ ] Un essai complet depuis une copie propre documente le démarrage, la détection, la validation, le déploiement, la panne et la reprise.
+- [ ] Sur deux branches parallèles, restaurer la file après arrêt, distinguer tentatives anciennes et récentes et libérer uniquement les ports, volumes et bases du périmètre expiré.
 
 ## Tests automatisés
 
-- Test unitaire : sélection d’une action admissible, proposition unique et refus sans effet métier.
-- Test d’intégration : contrôle de révision et de droits avant confirmation.
-- Test E2E : reprendre un projet bloqué, examiner une seule proposition, la refuser puis en confirmer une autre sans lancement automatique.
+- Test unitaire pour tester les bornes d’expiration avec une horloge simulée.
+- Test d’intégration pour interrompre le service pendant un essai et vérifier la reprise.
+- Test E2E pour nettoyer une branche expirée pendant qu’une autre reste consultable.
+- Test de régression : simuler concurrence, quota dépassé, révision obsolète, test rouge et échec de santé en préservant les données du développeur.
 
 ## Documentation
 
-- Documenter les sources prises en compte, la présentation des blocages et la frontière entre proposition, confirmation et exécution.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), pilotage personnel, UC-11.
+Exploitation du seul service CI, quotas, purge, diagnostic et reprise. Voir la [spécification CI/CD](../../specification/ci-cd-locale.md).
 
 ## Valeur utilisateur
 
-L’utilisateur reprend un projet avec une décision concrète à prendre, tout en gardant la maîtrise de toute action qui modifie l’état.
+Je peux laisser fonctionner la CI locale sans accumuler de ressources orphelines.
 
 ## Dépendances
 
-- Stories #001, #006 et #008 — projets, reprise de contexte et orchestration/agent disponible.
+- [Story #028](../028/story.md) — Déployer automatiquement le livrable validé en test.

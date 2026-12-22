@@ -1,37 +1,39 @@
-# Story #017 : Intégrer et publier un binaire vérifié
+# Story #017 : Changer de harnais en conservant le dossier de transfert
 
-**Lot :** 7
+**Lot :** 8
 
 ## Description
 
-En tant qu’utilisateur, je veux intégrer les modifications, exécuter les vérifications sur la révision combinée et publier le binaire correspondant afin de savoir exactement ce que je peux exécuter.
+En tant qu’utilisateur, je veux remettre un dossier de transfert versionné à un second harnais afin de poursuivre une étape sans perdre les entrées, décisions et résultats déjà établis.
 
 ## Critères d'acceptation
 
-- [ ] L’intégration est réalisée sur un espace dédié et enregistre le commit combiné ; les tests et la compilation s’exécutent sur cette révision exacte.
-- [ ] Un conflit Git ou un échec de vérification suspend la publication, présente les éléments concernés et permet une correction puis une nouvelle vérification.
-- [ ] La commande, dépendances, chaîne d’outils, OS et architecture cibles proviennent d’un profil explicite ; une cible incompatible avec le worker est refusée ou transmise à un exécuteur autorisé.
-- [ ] Un binaire n’est publié qu’après réussite des vérifications requises ; il est accompagné de la cible, du commit, du rapport et d’une empreinte d’intégrité.
-- [ ] L’utilisateur peut télécharger le livrable et retrouver l’historique des versions ; la rétention ne supprime pas un livrable référencé par une étape active.
-- [ ] Le parcours ne dépend pas d’une sortie réseau implicite ; les dépendances hors ligne nécessaires sont préparées et leur indisponibilité est visible.
+- [ ] Le contrat de transfert référence objectif, identifiants d’étape et tentative, sources/révisions autorisées, livrables, décisions, questions ouvertes et vérifications accomplies.
+- [ ] Le dossier est matérialisé dans le même espace alloué et autorisé ; le second harnais ne reçoit ni secret non requis ni ressource d’un autre projet.
+- [ ] Le changement de harnais est enregistré avec son identité/version et ne change pas la révision de référence sans validation explicite.
+- [ ] Avant transfert du droit d’écriture, le premier harnais est arrêté ou suspendu et les changements utiles sont enregistrés dans un commit ou un point de reprise explicite.
+- [ ] Si l’état d’écriture est indéterminé, le cockpit conserve le dossier, bloque le relais concurrent et demande une vérification ; les autres ressources indépendantes restent utilisables.
+- [ ] Le second harnais peut reprendre et remettre un résultat qui conserve le lien aux entrées et à la version initiale.
+- [ ] Pour Codex, distinguer le client appelant un outil MCP local du pilotage CLI par un adaptateur isolé. Contrôler les chemins accessibles dans les deux sens.
 
 ## Tests automatisés
 
-- Test unitaire : décision d’éligibilité à la publication selon commit, cible et état des vérifications.
-- Test d’intégration : conflit, échec puis reprise sur commit intégré avec empreinte conservée.
-- Test E2E : provoquer un conflit, le résoudre, relancer les tests, télécharger le binaire et l’exécuter sur la cible annoncée.
+- Test unitaire : validation du manifeste de transfert et absence d’identifiants sensibles.
+- Test d’intégration : écrire avec un premier harnais, transférer puis reprendre avec un adaptateur différent dans le même dossier.
+- Test E2E : exécuter deux étapes successives avec deux harnais et vérifier les révisions et résultats dans le suivi.
+- Test de régression : interrompre le harnais et transférer les fichiers autorisés au second sans partager de secret.
 
 ## Documentation
 
-- Documenter la chaîne de build, les cibles prises en charge, les résultats vérifiés et l’historique des livrables.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), version 7 et DEV-02.
+- Documenter le format du dossier de transfert et les capacités déclarées par chaque adaptateur.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), AGT-01, DEV-01 et version 8.
 
 ## Valeur utilisateur
 
-Le livrable téléchargé est relié à une révision intégrée et à des tests observables, pas seulement à un état de branche supposé.
+Le remplacement d’un moteur ou d’un harnais ne fait pas perdre la continuité métier du travail.
 
 ## Dépendances
 
-- Story #015 — étapes et critères de passage.
-- Story #016 — worktree et adaptateur Git.
-- Story #007 — persistance des rapports et binaires.
+- [Story #010](../010/story.md) — Suivre un workflow logiciel versionné.
+- [Story #011](../011/story.md) — Isoler les tâches Git et ouvrir leur worktree.
+- [Story #021](../021/story.md) — Gérer les secrets d’intégration dans un portefeuille local.

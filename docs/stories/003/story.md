@@ -1,36 +1,37 @@
-# Story #003 : Suivre une attente et consigner un résultat
+# Story #003 : Préserver et restaurer les données locales
 
 **Lot :** 1 — MVP
 
 ## Description
 
-En tant qu’utilisateur, je veux consigner le résultat d’une action ou la placer en attente afin de garder une trace exacte de ce qui est fait et de ce qui reste à vérifier.
+En tant qu’utilisateur, je veux que mes données et leur historique survivent aux redémarrages et qu’une sauvegarde puisse être restaurée afin de pouvoir utiliser le cockpit de façon durable.
 
 ## Critères d'acceptation
 
-- [ ] Je peux consigner une action réalisée, annulée ou partiellement réalisée avec le résultat ou le motif communiqué ; le statut enregistré est distinct de celui de son échéance.
-- [ ] Une vérification restante peut devenir une action de suivi distincte, liée à l’action d’origine et laissée ouverte.
-- [ ] Une action en attente affiche sa dépendance ou le signal attendu et, si elle existe, une date de relance ; aucune écoute automatique n’est activée au lot 1.
-- [ ] La vue En attente permet d’ouvrir l’action et le projet associés et de retrouver la dernière décision confirmée.
-- [ ] Toute clôture ou mise à jour est journalisée ; le rejeu idempotent n’ajoute ni deuxième résultat ni action de suivi en double.
-- [ ] En cas d’échec ou de conflit, l’interface conserve l’état confirmé, indique ce qui reste à reprendre et n’affirme pas que l’action est enregistrée.
+- [ ] Les projets, actions, échéances, contextes et événements d’historique sont conservés sur un stockage persistant, indépendamment du cycle de vie des conteneurs.
+- [ ] Une sauvegarde de PostgreSQL et des fichiers/livrables persistants concernés peut être produite et identifiée par date et contenu couvert.
+- [ ] Un essai documenté restaure la sauvegarde dans un environnement de vérification et contrôle les identifiants, relations, versions et états métier.
+- [ ] Une interruption pendant une écriture ne produit pas de succès affiché sans confirmation ; après redémarrage, l’état est relu et toute issue indéterminée est signalée à vérifier.
+- [ ] Les garanties s’appliquent à l’instance locale mono-utilisateur ; aucun mécanisme de comptes ou de synchronisation multiutilisateur n’est requis.
+- [ ] La sauvegarde inclut les définitions publiées, instances, liens, décisions et dépôts de profils et skills. Restaurer sur une installation vierge sans changer la source.
 
 ## Tests automatisés
 
-- Test unitaire : transitions de résultat et création conditionnelle d’une action de suivi.
-- Test d’intégration : autorisation, historique et rejeu idempotent d’une clôture partielle.
-- Test E2E : placer une action en attente, la retrouver dans la vue, consigner un résultat partiel et vérifier la suite ouverte liée.
+- Test unitaire : cohérence des références et détection de données restaurées incomplètes.
+- Test d’intégration : sauvegarde/restauration avec contrôle des actions, occurrences, historique et contexte.
+- Test E2E : redémarrer Compose au milieu d’un parcours confirmé et retrouver les données et le contexte.
+- Test de régression : comparer une sauvegarde avant et après migration du modèle, puis vérifier les révisions Git restaurées.
 
 ## Documentation
 
-- Documenter les motifs de clôture, la vue En attente et le suivi manuel.
-- Référence : [spécification du cockpit](../../specification/specification.md), « Projets et actions » et « Revue écrite et vues » ; [architecture de référence](../../reference/specification-cockpit-local.md), UC-03 et UC-08.
+- Ajouter une procédure opérateur de sauvegarde, restauration et vérification après incident.
+- Référence : [spécification du cockpit](../../specification/specification.md), « Contraintes » ; [architecture de référence](../../reference/specification-cockpit-local.md), décisions ouvertes des lots 1 et 2.
 
 ## Valeur utilisateur
 
-Un résultat partiel ne fait pas disparaître le travail de suivi et l’utilisateur peut reprendre une attente sans automatisation prématurée.
+Les décisions et résultats déjà confirmés restent récupérables après panne ou mise à jour de l’application.
 
 ## Dépendances
 
-- Story #001 — objets projet et action.
-- Story #002 — accès aux vues et à la revue.
+- [Story #002](../002/story.md) — Changer de projet et reprendre son contexte.
+- [Story #049](../049/story.md) — Reprendre les actions existantes dans le modèle de pilotage.

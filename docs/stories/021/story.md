@@ -1,36 +1,38 @@
-# Story #021 : Découvrir un outil autorisé par son usage
+# Story #021 : Gérer les secrets d’intégration dans un portefeuille local
 
-**Lot :** 8
+**Lot :** Fondation transverse, à livrer avant les intégrations authentifiées
 
 ## Description
 
-En tant qu’agent autorisé, je veux rechercher un outil par intention et obtenir une fiche d’appel vérifiable afin de savoir comment répondre à un besoin sans exécuter l’outil par accident.
+En tant qu’utilisateur unique, je veux enregistrer et gérer les mots de passe, clés API et jetons nécessaires aux intégrations afin que les services autorisés puissent s’authentifier sans exposer ces secrets dans le cockpit ou les journaux.
 
 ## Critères d'acceptation
 
-- [ ] Une façade MCP retourne uniquement les outils disponibles dans le périmètre courant avec cible logique, nom exact, description, schéma d’entrée et exemple d’appel.
-- [ ] La recherche de découverte ne déclenche jamais l’outil ; une exécution exige une seconde commande via la passerelle.
-- [ ] Les paramètres manquants sont signalés ; plusieurs candidats autorisés sont présentés avec leur critère de choix ; aucune correspondance est explicitement indiquée.
-- [ ] Un accès révoqué retire le candidat et une ancienne fiche ne permet pas de contourner le contrôle lors de l’appel.
-- [ ] Avant exécution, la passerelle résout la cible, valide schéma, droits, révision et compatibilité d’accès ; le résultat est attaché à l’étape et journalisé.
-- [ ] Une indisponibilité de la façade ou de la passerelle ne crée pas de chemin d’accès direct de secours depuis le harnais.
+- [ ] Je peux ajouter, identifier, remplacer et révoquer un secret ; l’interface affiche son fournisseur, son usage et son état, mais ne révèle plus sa valeur après enregistrement.
+- [ ] Les secrets sont stockés sous une forme protégée au repos, séparément des réglages ordinaires ; la technologie et le mécanisme de déverrouillage sont choisis pour l’instance locale mono-utilisateur sans imposer de comptes multiutilisateurs.
+- [ ] Seul un adaptateur enregistré et autorisé peut utiliser un secret pour le fournisseur et le projet concernés ; la passerelle n’en remet pas la valeur à un agent ou au navigateur.
+- [ ] Les journaux, erreurs, événements, exports de configuration et réponses API ne contiennent ni valeur secrète ni fragment permettant de la reconstituer.
+- [ ] Après remplacement ou révocation, les nouvelles opérations utilisent la version autorisée ou échouent visiblement ; aucune réutilisation silencieuse de l’ancien secret n’est possible.
+- [ ] La sauvegarde et la restauration n’exposent pas les secrets : soit leur protection est préservée de bout en bout, soit ils doivent être réintroduits avant réactivation des connecteurs.
+- [ ] Les opérations d’ajout, de remplacement, d’usage et de révocation laissent une trace d’audit qui ne contient que les métadonnées nécessaires.
+- [ ] Limiter la remise au connecteur mandaté et garder le coffre indépendant du service CI et de ses environnements éphémères.
 
 ## Tests automatisés
 
-- Test unitaire : classement filtré, outil absent, schéma invalide et champ manquant.
-- Test d’intégration : découvrir sans exécuter, révoquer l’accès puis refuser l’appel d’une ancienne fiche.
-- Test E2E : découvrir un outil de comparaison, vérifier qu’aucune tâche ne démarre, puis l’appeler explicitement et retrouver son résultat.
+- Test unitaire : masquage, révocation, validation des associations fournisseur/projet et absence de valeur dans les représentations.
+- Test d’intégration : persistance protégée, accès réservé à l’adaptateur, rotation, révocation et restauration sûre.
+- Test E2E : ajouter une clé de test, l’utiliser par un connecteur simulé, inspecter les réponses/journaux expurgés puis la révoquer.
+- Test de régression : refuser une tentative d’accès depuis un exécuteur de test.
 
 ## Documentation
 
-- Documenter les façades activées, les noms et schémas applicatifs ainsi que le processus de révocation.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), MCP-01, MCP-02, GW-02.
+- Ajouter une procédure de saisie, rotation, révocation, sauvegarde et récupération des identifiants ; indiquer la technologie de protection retenue lors de la mise en œuvre.
+- Référence : [spécification du cockpit](../../specification/specification.md), « Contraintes » ; [architecture de référence](../../reference/specification-cockpit-local.md), contrôle des connecteurs et des identifiants.
 
 ## Valeur utilisateur
 
-Un agent peut sélectionner un outil sans charger tout le catalogue ni transformer une intention de recherche en action implicite.
+Les intégrations peuvent s’authentifier sans transformer les secrets en contenu métier, en contexte d’agent ou en données de journal.
 
 ## Dépendances
 
-- Story #015 — identité de l’étape et contexte du projet.
-- Story #026 — secrets des outils externes lorsque leur adaptateur en nécessite.
+- [Story #003](../003/story.md) — Préserver et restaurer les données locales.

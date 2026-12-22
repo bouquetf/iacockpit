@@ -1,38 +1,38 @@
-# Story #023 : Déléguer une revue d’architecture via A2A
+# Story #023 : Gérer calendrier, rappels et récurrences locaux
 
-**Lot :** 8
+**Lot :** 6 — socle local des événements
 
 ## Description
 
-En tant qu’utilisateur, je veux confier une révision donnée à un service de revue autonome autorisé afin de retrouver sa question et son rapport après changement de projet ou reconnexion.
+En tant qu’utilisateur, je veux gérer mes rendez-vous, indisponibilités, rappels et récurrences dans un calendrier local afin de retrouver les mêmes échéances dans l’agenda et les vues du cockpit.
 
 ## Critères d'acceptation
 
-- [ ] Le profil A2A désigne explicitement un service et une compétence autorisés ; la passerelle vérifie son Agent Card, protocole et authentification avant tout envoi.
-- [ ] Avant l’envoi, le cockpit persiste projet, étape, tentative et révision examinée ; seules les données explicitement permises sont transmises.
-- [ ] L’adaptateur A2A Java de la passerelle suit durablement l’identifiant de tâche dans PostgreSQL ; les lectures supplémentaires passent par les outils MCP autorisés.
-- [ ] Une demande de précision apparaît dans la boîte de réception du bon projet et la réponse depuis sa notification poursuit la même tâche.
-- [ ] Après fermeture du cockpit, une reconnexion retrouve l’état et le rapport rattachés au projet, à la tentative et à la révision ; une seule revue et une seule notification de fin sont enregistrées.
-- [ ] Si la réponse initiale est perdue, le système tente le rapprochement avec le service ; s’il est impossible, l’état devient « à vérifier » et toute nouvelle soumission automatique est suspendue.
-- [ ] Un rapport indique preuves, verdict et remarques ; l’orchestrateur applique les règles du profil sans assimiler le service autonome au worker local du lot 2 ni à ACP.
+- [ ] Je peux consulter, créer et modifier un rendez-vous ou une indisponibilité avec date, heure/plage, fuseau et durée lorsqu’ils sont connus ; un rendez-vous peut être lié à une action de préparation et à ses notes autorisées.
+- [ ] Les chevauchements sont détectés et présentés sans effacer ni fusionner automatiquement les événements ; les vues agenda et cockpit s’appuient sur les mêmes occurrences confirmées.
+- [ ] Une récurrence conserve une identité stable, sa règle, son fuseau et ses exceptions ; chaque occurrence peut être reportée ou clôturée sans modifier indûment les autres.
+- [ ] Un rappel est lié à une échéance ou un rendez-vous ; un report ou une clôture actualise les rappels concernés et ne crée pas une seconde occurrence lors d’un rejeu.
+- [ ] Les notifications du MVP de cette capacité sont consultables dans la boîte de réception locale, renvoient à l’objet source et indiquent leur état ; les préférences et canaux supplémentaires sont configurables ultérieurement.
+- [ ] Les écritures sont idempotentes, vérifient la révision attendue et passent par la passerelle ; les droits des notes professionnelles ne sont pas élargis par la vue agenda.
+- [ ] Utiliser les types et commandes configurés pour les occurrences. Les vues jour, semaine, mois et trimestre utilisent les mêmes liens et décisions.
 
 ## Tests automatisés
 
-- Test unitaire : transitions A2A, validation du rapport et déduplication par tentative.
-- Test d’intégration : service de revue conteneurisé, persistance de tâche, coupure avant accusé et rapprochement ou état « à vérifier ».
-- Test E2E : lancer la revue de X, passer à Carrière, fermer/réouvrir, répondre depuis la notification de X et retrouver un rapport unique.
+- Test unitaire : fuseaux, plages, récurrences, exceptions et ajustement des rappels lors d’un report.
+- Test d’intégration : cohérence des vues, rejeu idempotent et conflit de révision.
+- Test E2E : créer un rendez-vous avec indisponibilité englobante, ajouter un rappel, déplacer l’occurrence et vérifier l’agenda, l’échéance et la notification.
+- Test de régression : rejouer une séance quotidienne après une exception et vérifier le bilan, la prochaine occurrence et le rappel unique.
 
 ## Documentation
 
-- Documenter le contrat A2A, le service de pilote, les données transmissibles et la procédure de rapprochement.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), version 8, A2A-01 et sections « Délégation A2A ».
+- Documenter fuseaux et chevauchements, règles de récurrence, rappels, état des notifications et limites des canaux disponibles.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), modèle métier (rendez-vous, calendrier, rappel, récurrence) et UC-09, UC-10, UC-13.
 
 ## Valeur utilisateur
 
-Une revue externe reste rattachée à sa révision et peut attendre une précision sans être perdue ni exécutée en double.
+Les rendez-vous et les échéances partagent une planification cohérente, tandis que leurs occurrences et notifications restent traçables.
 
 ## Dépendances
 
-- Stories #015 et #007 — étapes suivies et stockage durable.
-- Story #021 — accès MCP médié si le relecteur consulte des connaissances.
-- Story #026 — authentification protégée du service si elle est requise.
+- [Story #049](../049/story.md) — Reprendre les actions existantes dans le modèle de pilotage.
+- [Story #003](../003/story.md) — Préserver et restaurer les données locales.

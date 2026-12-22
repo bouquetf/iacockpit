@@ -1,37 +1,41 @@
-# Story #020 : Rechercher des documents Google Drive autorisés
+# Story #020 : Importer un export Markdown du Space
 
-**Lot :** 8
+**Lot :** Extension ultérieure, après les fondations de connaissances du lot 4
 
 ## Description
 
-En tant qu’utilisateur, je veux connecter un périmètre Google Drive autorisé afin de rechercher les documents et ouvrir leurs originaux en respectant les droits de la source.
+En tant qu’utilisateur, je veux importer le Space existant à partir de son export ChatGPT en Markdown afin de retrouver localement ses contenus utiles sans les ressaisir un à un.
 
 ## Critères d'acceptation
 
-- [ ] La connexion utilise une autorisation explicite, un périmètre minimal et des jetons gérés par le portefeuille ; la révocation de la connexion est possible.
-- [ ] L’inventaire respecte pagination et Drives partagés autorisés, conserve identifiant Drive, compte/espace, lien d’ouverture, révision et droits, et exporte les formats Google pris en charge.
-- [ ] Le curseur de changements est enregistré après traitement durable des pages ; déplacements, suppressions et pertes d’accès sont réconciliés sans effacer l’historique local.
-- [ ] Une perte d’accès invalide les fichiers, extraits, titres, preuves et réponses MCP associés avant toute restitution à cet utilisateur.
-- [ ] Si la fraîcheur des droits n’est pas vérifiable, le cockpit signale l’incertitude et masque les contenus qui exigent cette vérification.
-- [ ] Le connecteur transmet au service externe uniquement les opérations permises par l’utilisateur ; les réponses sont auditées et leurs issues incertaines vérifiées avant reprise.
+- [ ] Je peux sélectionner un ou plusieurs fichiers `.md` provenant d’un export du Space ; l’import conserve les originaux et leurs noms, provenance et empreintes.
+- [ ] Avant écriture, le cockpit présente un aperçu des fichiers reconnus, éléments extraits ou proposés, liens et contenus non interprétés, ainsi que les conflits et doublons détectés.
+- [ ] L’import n’exige pas de connaître à l’avance une structure Markdown non documentée ; les éléments non reconnus restent consultables comme source et ne sont ni supprimés ni convertis silencieusement.
+- [ ] Les contenus importés deviennent des sources locales versionnées ; toute conversion en projets, actions, faits ou décisions est présentée comme proposition et nécessite confirmation explicite.
+- [ ] Une validation applique une seule fois les éléments choisis ; rejouer le même export ne crée pas de doublons et un export modifié est présenté comme une nouvelle révision à rapprocher.
+- [ ] Les conflits avec des données existantes sont affichés avant application ; aucune synchronisation continue ou écriture vers ChatGPT n’est impliquée.
+- [ ] Les droits locaux et les contextes personnel/professionnel s’appliquent aux sources, éléments dérivés, index et liens importés.
+- [ ] Proposer une correspondance avec les types publiés. Un champ inconnu reste en attente de décision sans modifier implicitement le modèle.
 
 ## Tests automatisés
 
-- Test unitaire : application des pages et curseurs de changement, et transitions d’accès.
-- Test d’intégration : modification, déplacement, suppression, révocation et reprise de curseur avec environnement Drive de test.
-- Test E2E : indexer un document, le révoquer dans Drive et vérifier sa disparition du parcours, de la recherche et de MCP.
+- Test unitaire : inventaire Markdown, empreintes, doublons et rapport d’éléments non reconnus.
+- Test d’intégration : prévisualisation, validation partielle, rejeu idempotent et rapprochement d’une nouvelle révision.
+- Test E2E : importer un export de test, conserver les sources inconnues, confirmer un élément proposé et vérifier qu’un deuxième import ne crée pas de doublon.
+- Test de régression : import répété sur un type personnalisé puis refus de la proposition de changement de schéma.
 
 ## Documentation
 
-- Décrire l’autorisation Drive, les périmètres, formats exportés, révocation et limites de fraîcheur.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), version 8, SRC-01 et SRC-02.
+- Documenter les sources d’export acceptées, le processus d’aperçu/validation, les limites d’interprétation et la procédure de reprise.
+- Référence : [spécification du cockpit](../../specification/specification.md), hypothèses résiduelles sur l’amorçage manuel et décisions ultérieures d’import ; [architecture de référence](../../reference/specification-cockpit-local.md), version 8 et décision ouverte sur la reprise du Space.
 
 ## Valeur utilisateur
 
-Les documents Drive peuvent être retrouvés avec leurs liens et leurs droits d’origine, sans faire d’une copie indexée une autorisation permanente.
+Les contenus existants du Space peuvent alimenter le cockpit local de manière réversible et vérifiable, sans présumer du schéma de l’export ni remplacer les décisions déjà confirmées.
 
 ## Dépendances
 
-- Story #010 — catalogue documentaire et recherche.
-- Story #019 — conventions de connecteur et révocation des sources.
-- Story #026 — stockage et révocation des jetons.
+- [Story #003](../003/story.md) — Préserver et restaurer les données locales.
+- [Story #006](../006/story.md) — Consigner des connaissances avec leur provenance.
+- [Story #044](../044/story.md) — Faire évoluer un modèle peuplé sans perte.
+- Disposer d’un échantillon réel et autorisé de l’export avant de définir les règles d’extraction.

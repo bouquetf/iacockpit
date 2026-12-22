@@ -1,35 +1,38 @@
-# Story #018 : Piloter une session de développement via ACP si compatible
+# Story #018 : Déléguer une revue d’architecture via A2A
 
-**Lot :** 7 — option à évaluer
+**Lot :** 8
 
 ## Description
 
-En tant qu’utilisateur, je veux observer et interrompre depuis le cockpit une session de développement compatible afin de garder le contrôle du worktree et de sa reprise.
+En tant qu’utilisateur, je veux confier une révision donnée à un service de revue autonome autorisé afin de retrouver sa question et son rapport après changement de projet ou reconnexion.
 
 ## Critères d'acceptation
 
-- [ ] L’intégration n’est activée que pour un couple client/agent identifié dont les rôles, capacités, version et conditions de lancement ont été vérifiés ; sinon le parcours Git et dossier de transfert reste utilisable sans ACP.
-- [ ] Le worker négocie le protocole et les capacités, crée la session dans le worktree alloué et associe l’identifiant de session à la tentative métier.
-- [ ] Progression, demandes de permission et résultats sont visibles ; les permissions sont arbitrées par la politique du projet et ne donnent pas accès à des fichiers ou outils hors capacités accordées.
-- [ ] Une annulation demandée, la fin effective du tour et la validation de l’étape restent des états distincts ; le transfert d’écriture attend l’arrêt des écritures.
-- [ ] À la perte de session, les fichiers et le dernier point de reprise restent présents ; la reprise utilise une capacité compatible ou le dossier de transfert, sans prétendre restaurer un dialogue non supporté.
-- [ ] Les événements du cockpit identifient le worktree, la tentative et le résultat confirmé.
+- [ ] Le profil A2A désigne explicitement un service et une compétence autorisés ; la passerelle vérifie son Agent Card, protocole et authentification avant tout envoi.
+- [ ] Avant l’envoi, le cockpit persiste projet, étape, tentative et révision examinée ; seules les données explicitement permises sont transmises.
+- [ ] L’adaptateur A2A Java de la passerelle suit durablement l’identifiant de tâche dans PostgreSQL ; les lectures supplémentaires passent par les outils MCP autorisés.
+- [ ] Une demande de précision apparaît dans la boîte de réception du bon projet et la réponse depuis sa notification poursuit la même tâche.
+- [ ] Après fermeture du cockpit, une reconnexion retrouve l’état et le rapport rattachés au projet, à la tentative et à la révision ; une seule revue et une seule notification de fin sont enregistrées.
+- [ ] Si la réponse initiale est perdue, le système tente le rapprochement avec le service ; s’il est impossible, l’état devient « à vérifier » et toute nouvelle soumission automatique est suspendue.
+- [ ] Un rapport indique preuves, verdict et remarques ; l’orchestrateur applique les règles du profil sans assimiler le service autonome au worker local du lot 2 ni à ACP.
 
 ## Tests automatisés
 
-- Test unitaire : traduction d’événements ACP et transitions annulation/fin/validation.
-- Test d’intégration : session compatible dans le worktree, permission refusée hors politique et perte de session.
-- Test E2E : observer une modification depuis l’IDE et le cockpit, demander l’annulation, attendre l’arrêt et vérifier la reprise des fichiers.
+- Test unitaire : transitions A2A, validation du rapport et déduplication par tentative.
+- Test d’intégration : service de revue conteneurisé, persistance de tâche, coupure avant accusé et rapprochement ou état « à vérifier ».
+- Test E2E : lancer la revue de X, passer à Carrière, fermer/réouvrir, répondre depuis la notification de X et retrouver un rapport unique.
 
 ## Documentation
 
-- Documenter le couple/version vérifiés, capacités non prises en charge et mode de reprise de repli.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), section « Option ACP » et ACP-01.
+- Documenter le contrat A2A, le service de pilote, les données transmissibles et la procédure de rapprochement.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), version 8, A2A-01 et sections « Délégation A2A ».
 
 ## Valeur utilisateur
 
-Le pilotage intégré est testé et contrôlable sans rendre ACP obligatoire ni confondre l’agent de code avec un worker applicatif ou un service A2A.
+Une revue externe reste rattachée à sa révision et peut attendre une précision sans être perdue ni exécutée en double.
 
 ## Dépendances
 
-- Stories #015 et #016 — tentative, worktree isolé et transfert explicite.
+- [Story #010](../010/story.md) — Suivre un workflow logiciel versionné.
+- [Story #016](../016/story.md) — Découvrir un outil autorisé par son usage.
+- [Story #021](../021/story.md) — Gérer les secrets d’intégration dans un portefeuille local.

@@ -1,36 +1,35 @@
-# Story #027 : Utiliser un modèle distant sur autorisation explicite
+# Story #027 : Décider sur des preuves complètes liées au candidat
 
-**Lot :** Extension ultérieure après le modèle local
+**Lot :** Infrastructure projet CI/CD locale
 
 ## Description
 
-En tant qu’utilisateur, je veux configurer un fournisseur de modèle distant avec une clé API protégée et choisir explicitement quand l’utiliser afin de bénéficier d’un modèle distant sans perdre le fonctionnement local.
+En tant que relecteur, je veux consulter les preuves de validation de la révision combinée pour identifier une incompatibilité avant intégration.
 
 ## Critères d'acceptation
 
-- [ ] Le modèle local reste disponible et aucun fournisseur distant n’est activé par défaut ; je peux configurer un fournisseur pris en charge avec une clé enregistrée dans le portefeuille.
-- [ ] Avant un appel distant, le cockpit indique le fournisseur et le périmètre de contenu qui lui sera transmis ; l’appel n’a lieu que si le projet et la tâche l’autorisent explicitement.
-- [ ] La clé est remise à l’adaptateur mandaté, jamais au navigateur ou à l’agent ; elle est absente des logs, erreurs et événements visibles.
-- [ ] Une panne, une clé invalide ou un refus du fournisseur est présenté comme tel ; aucune bascule automatique vers un autre fournisseur ou transmission non consentie n’a lieu.
-- [ ] Le choix de modèle et l’autorisation d’envoyer des données sont distincts ; retirer l’autorisation empêche les appels distants même si la clé est toujours enregistrée.
-- [ ] Les opérations sont rattachées au projet et à la tâche avec métadonnées non sensibles ; le fonctionnement local reste testable sans réseau.
+- [ ] Lorsque la cible est définie, tester le candidat combiné et indiquer les deux parents et le SHA réellement testé. Un conflit rend le candidat non déployable.
+- [ ] Playwright et axe vérifient les parcours sur le livrable isolé. Les seuils non fonctionnels et inspections applicables sont reliés au contenu testé.
+- [ ] Le manifeste local associe critère, commande, résultat, rapport, empreinte, versions et durée. Une preuve absente ou périmée interdit le statut déployable.
+- [ ] Les rapports sont consultables sans secret même après un échec. La synthèse distingue échec, blocage et non-applicabilité justifiée.
+- [ ] Vérifier automatiquement cycles et dépendances interdites entre modules, ainsi que l’absence de contournement de la passerelle. Exiger les inspections applicables ou une équivalence validée pour le même SHA.
 
 ## Tests automatisés
 
-- Test unitaire : sélection de fournisseur, règle d’autorisation de sortie et absence de bascule implicite.
-- Test d’intégration : clé de test utilisée uniquement par l’adaptateur autorisé, erreurs expurgées et retrait d’autorisation.
-- Test E2E : exécuter une tâche locale hors réseau, puis une tâche distante après consentement explicite et vérifier le fournisseur et le contenu transmis.
+- Test unitaire pour rejeter une preuve d’une autre révision.
+- Test d’intégration pour tester deux modifications compatibles séparément mais incompatibles ensemble.
+- Test E2E pour vérifier la consultation d’une trace d’échec et du rapport corrigé.
+- Test de régression : introduire une dépendance interdite puis une preuve obsolète et vérifier deux refus de promotion.
 
 ## Documentation
 
-- Documenter les fournisseurs pris en charge, les données transmises, les droits de sortie réseau, la rotation de clé et le comportement de panne.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), modèle distant listé parmi les connecteurs optionnels et principe d’absence de repli implicite.
+Lecture du manifeste et méthode de vérification des preuves IDE et UI. Voir la [spécification CI/CD](../../specification/ci-cd-locale.md).
 
 ## Valeur utilisateur
 
-L’utilisateur peut ajouter une capacité distante sans perdre la maîtrise du fournisseur, des données transmises ni de la continuité locale.
+Je peux examiner les risques réels du résultat à intégrer.
 
 ## Dépendances
 
-- Story #008 — modèle et adaptateur d’inférence locaux.
-- Story #026 — stockage protégé et révocable de la clé API.
+- [Story #026](../026/story.md) — Vérifier le code et les contrats sur une copie propre.
+- [Story #031](../031/story.md) — Partager les contrôles d’accès et de révision.

@@ -1,36 +1,40 @@
-# Story #011 : Consigner des connaissances avec leur provenance
+# Story #011 : Isoler les tâches Git et ouvrir leur worktree
 
-**Lot :** 4
+**Lot :** 7
 
 ## Description
 
-En tant qu’utilisateur, je veux transformer une discussion ou une source autorisée en connaissance traçable afin de réutiliser une décision sans confondre fait confirmé, hypothèse et proposition.
+En tant qu’utilisateur, je veux attribuer un espace de travail isolé à chaque tâche et l’ouvrir dans mon IDE afin d’examiner les modifications sans exposer les autres worktrees.
 
 ## Critères d'acceptation
 
-- [ ] À ma demande, le système peut présenter les faits, décisions, engagements, hypothèses et questions ouvertes extraits d’un contenu autorisé ; rien n’est validé automatiquement sans mon accord.
-- [ ] Une connaissance conserve un identifiant, un statut, une révision, une provenance (source et passage), une date, un périmètre d’accès et ses liens aux projets concernés.
-- [ ] Je peux proposer, confirmer, corriger ou retirer une connaissance ; une correction fondée sur une révision périmée signale le conflit et conserve la dernière version validée.
-- [ ] Les contradictions restent visibles avec leurs sources jusqu’à leur résolution ; une révocation ou la disparition d’une preuve n’est pas masquée par un résultat d’index ancien.
-- [ ] L’interface et les clients MCP autorisés consultent les mêmes objets et révisions via les opérations de la passerelle ; le chargement d’un skill ne confère pas de droits supplémentaires.
-- [ ] Une action demandée « à archiver avant clôture » ne peut être marquée achevée qu’après confirmation de l’enregistrement de la fiche.
+- [ ] L’adaptateur Git crée une branche et un worktree par tâche concurrente depuis un commit de référence identifié ; les métadonnées Git partagées sont manipulées uniquement par l’adaptateur mandaté.
+- [ ] Chaque exécuteur reçoit uniquement le dossier alloué ; les worktrees persistent après remplacement ou redémarrage du conteneur.
+- [ ] Le cockpit affiche l’identifiant du worktree, la branche, le commit de référence, l’agent, l’étape et les changements visibles.
+- [ ] L’ouverture dans l’IDE résout le chemin hôte à partir de l’identifiant logique ; le chemin hôte/conteneur et l’accès en écriture sont documentés.
+- [ ] L’observation peut se faire en lecture seule ou sur instantané ; le transfert du droit d’écriture attend l’arrêt effectif des écritures de l’agent.
+- [ ] Un conflit ou état Git indéterminé suspend le relais et conserve le dossier pour inspection ; aucun travail utile n’est supprimé lors d’une reprise.
+- [ ] Les opérations de lecture ou publication via une autre façade appliquent les mêmes droits et arbitrages de concurrence.
+- [ ] Lors du remplacement d’un exécuteur, préserver aussi les fichiers nouveaux non commités. Un espace voisin reste inaccessible.
+- [ ] Interrompre le worker après ouverture native et avant accusé de réception. Rapprocher l’effet avant toute relance (REC-01).
 
 ## Tests automatisés
 
-- Test unitaire : transitions de statut, validation des preuves et maintien des contradictions.
-- Test d’intégration : deux corrections concurrentes, idempotence des événements et lecture cohérente via API/MCP.
-- Test E2E : confirmer une décision, la retrouver par paraphrase depuis un agent autorisé et ouvrir son passage de preuve.
+- Test unitaire : résolution d’identifiant worktree et des chemins hôte/conteneur.
+- Test d’intégration : deux worktrees isolés, reprise d’un dossier après redémarrage et refus d’accès à un worktree voisin.
+- Test E2E : ouvrir la branche voulue dans l’IDE, écrire un fichier non commité, redémarrer l’exécuteur et retrouver le fichier.
+- Test de régression : ouvrir le même fichier depuis le poste après remplacement et tenter l’accès à l’autre branche.
 
 ## Documentation
 
-- Documenter les statuts des connaissances, les opérations de confirmation/correction et les schémas MCP exposés.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), UC-07, UC-08, UC-12, KB-01, KB-02, KB-03 et NAV-01.
+- Documenter l’allocation, l’ouverture native, le transfert du contrôle et les limites des montages en lecture seule.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), DEV-01 et DEV-03.
 
 ## Valeur utilisateur
 
-Une information issue d’une discussion devient une référence réutilisable, vérifiable et corrigible plutôt qu’une assertion opaque du modèle.
+Les tâches parallèles ne se mélangent pas et restent accessibles depuis le poste après une panne d’exécution.
 
 ## Dépendances
 
-- Story #001 — projets et identifiants stables.
-- Story #010 — sources, révisions et preuves documentaires.
+- [Story #010](../010/story.md) — Suivre un workflow logiciel versionné.
+- [Story #003](../003/story.md) — Préserver et restaurer les données locales.

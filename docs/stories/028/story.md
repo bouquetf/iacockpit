@@ -1,36 +1,34 @@
-# Story #028 : Gérer calendrier, rappels et récurrences locaux
+# Story #028 : Déployer automatiquement le livrable validé en test
 
-**Lot :** 6 — socle local des événements
+**Lot :** Infrastructure projet CI/CD locale
 
 ## Description
 
-En tant qu’utilisateur, je veux gérer mes rendez-vous, indisponibilités, rappels et récurrences dans un calendrier local afin de retrouver les mêmes échéances dans l’agenda et les vues du cockpit.
+En tant que développeur, je veux retrouver automatiquement une version consultable de ma branche après validation.
 
 ## Critères d'acceptation
 
-- [ ] Je peux consulter, créer et modifier un rendez-vous ou une indisponibilité avec date, heure/plage, fuseau et durée lorsqu’ils sont connus ; un rendez-vous peut être lié à une action de préparation et à ses notes autorisées.
-- [ ] Les chevauchements sont détectés et présentés sans effacer ni fusionner automatiquement les événements ; les vues agenda et cockpit s’appuient sur les mêmes occurrences confirmées.
-- [ ] Une récurrence conserve une identité stable, sa règle, son fuseau et ses exceptions ; chaque occurrence peut être reportée ou clôturée sans modifier indûment les autres.
-- [ ] Un rappel est lié à une échéance ou un rendez-vous ; un report ou une clôture actualise les rappels concernés et ne crée pas une seconde occurrence lors d’un rejeu.
-- [ ] Les notifications du MVP de cette capacité sont consultables dans la boîte de réception locale, renvoient à l’objet source et indiquent leur état ; les préférences et canaux supplémentaires sont configurables ultérieurement.
-- [ ] Les écritures sont idempotentes, vérifient la révision attendue et passent par la passerelle ; les droits des notes professionnelles ne sont pas élargis par la vue agenda.
+- [ ] Le succès complet déclenche sans action humaine le déploiement du paquet identifié par son empreinte, sans reconstruction. Un statut incomplet ne le déclenche jamais.
+- [ ] L’instance n’est exposée que localement avec données synthétiques, base et ports distincts. La page de suivi indique URL, tentative et SHA.
+- [ ] La bascule exige santé, version et parcours de fumée valides. Une tentative défaillante préserve la version saine et signale le défaut.
+- [ ] Un résultat ancien arrivé en retard ne remplace jamais la version récente. Deux branches simultanées ne partagent pas leurs données.
+- [ ] Le manifeste identifie chaque composant déployable et son empreinte. Déployer uniquement les composants présents au lot courant, sans reconstruction. Aucune fusion ni publication externe.
 
 ## Tests automatisés
 
-- Test unitaire : fuseaux, plages, récurrences, exceptions et ajustement des rappels lors d’un report.
-- Test d’intégration : cohérence des vues, rejeu idempotent et conflit de révision.
-- Test E2E : créer un rendez-vous avec indisponibilité englobante, ajouter un rappel, déplacer l’occurrence et vérifier l’agenda, l’échéance et la notification.
+- Test unitaire pour simuler des fins de jobs dans le désordre.
+- Test d’intégration pour vérifier la conservation de la version saine après échec de démarrage.
+- Test E2E pour déployer deux branches et retrouver leur SHA et leurs données distinctes.
+- Test de régression : rendre un composant indisponible et vérifier que toutes les empreintes de l’instance saine restent inchangées.
 
 ## Documentation
 
-- Documenter fuseaux et chevauchements, règles de récurrence, rappels, état des notifications et limites des canaux disponibles.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), modèle métier (rendez-vous, calendrier, rappel, récurrence) et UC-09, UC-10, UC-13.
+Accès aux instances de test, vérification de version et reprise sur incident. Voir la [spécification CI/CD](../../specification/ci-cd-locale.md).
 
 ## Valeur utilisateur
 
-Les rendez-vous et les échéances partagent une planification cohérente, tandis que leurs occurrences et notifications restent traçables.
+Je peux essayer le résultat sans perturber mon espace de travail.
 
 ## Dépendances
 
-- Stories #001, #002 et #004 — projets, vues et échéances/report.
-- Story #007 — persistance et reprise locales.
+- [Story #027](../027/story.md) — Décider sur des preuves complètes liées au candidat.

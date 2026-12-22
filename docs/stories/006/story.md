@@ -1,36 +1,40 @@
-# Story #006 : Changer de projet et reprendre son contexte
+# Story #006 : Consigner des connaissances avec leur provenance
 
-**Lot :** 1 — MVP
+**Lot :** 4
 
 ## Description
 
-En tant qu’utilisateur, je veux passer d’un projet à un autre puis retrouver ma place afin de reprendre mon travail sans perdre le brouillon ni modifier le projet quitté.
+En tant qu’utilisateur, je veux transformer une discussion ou une source autorisée en connaissance traçable afin de réutiliser une décision sans confondre fait confirmé, hypothèse et proposition.
 
 ## Critères d'acceptation
 
-- [ ] Le contexte mémorise par projet au minimum le brouillon, la position, la date de revue, le filtre, l’ordre et l’élément courant lorsqu’ils existent.
-- [ ] En quittant X pour Carrière puis en revenant à X, le cockpit restaure la position et le brouillon confirmés ; changer de contexte ne déplace pas le focus sans action explicite.
-- [ ] Après fermeture du client et redémarrage des services, le contexte restauré reste cohérent avec les dernières données sauvegardées.
-- [ ] Si le modèle ou Internet est indisponible, l’utilisateur peut consulter les données locales autorisées et restaurer le contexte.
-- [ ] L’état de reprise appartient au projet et ne révèle pas les informations d’un autre contexte ; une mise à jour concurrente signale le conflit plutôt que d’écraser la version confirmée.
-- [ ] La vue restaurée est présentée comme enregistrée uniquement après lecture de l’état persistant confirmé.
+- [ ] À ma demande, le système peut présenter les faits, décisions, engagements, hypothèses et questions ouvertes extraits d’un contenu autorisé ; rien n’est validé automatiquement sans mon accord.
+- [ ] Une connaissance conserve un identifiant, un statut, une révision, une provenance (source et passage), une date, un périmètre d’accès et ses liens aux projets concernés.
+- [ ] Je peux proposer, confirmer, corriger ou retirer une connaissance ; une correction fondée sur une révision périmée signale le conflit et conserve la dernière version validée.
+- [ ] Les contradictions restent visibles avec leurs sources jusqu’à leur résolution ; une révocation ou la disparition d’une preuve n’est pas masquée par un résultat d’index ancien.
+- [ ] L’interface et les clients MCP autorisés consultent les mêmes objets et révisions via les opérations de la passerelle ; le chargement d’un skill ne confère pas de droits supplémentaires.
+- [ ] Une action demandée « à archiver avant clôture » ne peut être marquée achevée qu’après confirmation de l’enregistrement de la fiche.
+- [ ] Relier les assertions aux types publiés et à plusieurs projets. Distinguer proposition, hypothèse, décision et fait. Consolider une discussion à la demande en conservant questions et contradictions.
+- [ ] Le bilan distingue intentions, résultats et hypothèses et prépare une prochaine action. L’archivage demandé doit réussir avant la clôture. Les opérations `browse_knowledge`, `search_knowledge`, `read_passage` et `propose_fact` respectent les mêmes droits que l’interface.
+- [ ] Avec la voix disponible, couper Internet après préchargement, retrouver une décision locale à la voix, ouvrir sa citation et lancer une tâche locale sans sortie réseau (LOCAL-01).
 
 ## Tests automatisés
 
-- Test unitaire : sérialisation et validation du contexte, y compris référence à un élément supprimé ou inaccessible.
-- Test d’intégration : sauvegarde/restauration après redémarrage et refus d’une révision périmée.
-- Test E2E : saisir un brouillon dans X, passer à Carrière, fermer et rouvrir l’UI, puis revenir à X.
+- Test unitaire : transitions de statut, validation des preuves et maintien des contradictions.
+- Test d’intégration : deux corrections concurrentes, idempotence des événements et lecture cohérente via API/MCP.
+- Test E2E : confirmer une décision, la retrouver par paraphrase depuis un agent autorisé et ouvrir son passage de preuve.
+- Test de régression : partager une fiche, la corriger depuis un agent, rejouer les événements en ordre inverse puis comparer passage et révision dans le cockpit et deux clients MCP.
 
 ## Documentation
 
-- Décrire le contenu restauré et le comportement de reprise hors ligne.
-- Référence : [spécification du cockpit](../../specification/specification.md), « Changement de contexte et reprise » ; [architecture de référence](../../reference/specification-cockpit-local.md), CTX-01 et UI-01.
+- Documenter les statuts des connaissances, les opérations de confirmation/correction et les schémas MCP exposés.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), UC-07, UC-08, UC-12, KB-01, KB-02, KB-03 et NAV-01.
 
 ## Valeur utilisateur
 
-Le changement de projet devient réversible et ne force pas l’utilisateur à terminer ou à mémoriser le travail en cours.
+Une information issue d’une discussion devient une référence réutilisable, vérifiable et corrigible plutôt qu’une assertion opaque du modèle.
 
 ## Dépendances
 
-- Story #001 — projets persistants.
-- Story #002 — état de revue restaurable.
+- [Story #005](../005/story.md) — Indexer des sources locales et retrouver leurs preuves.
+- [Story #042](../042/story.md) — Manipuler des objets selon le modèle publié.

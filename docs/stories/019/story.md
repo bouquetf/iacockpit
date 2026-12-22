@@ -1,36 +1,38 @@
-# Story #019 : Indexer un partage NAS autorisé
+# Story #019 : Effectuer une recherche Web explicitement autorisée
 
-**Lot :** 8
+**Lot :** 8 — extension activable par projet
 
 ## Description
 
-En tant qu’utilisateur, je veux rendre consultable un partage NAS autorisé afin de retrouver ses documents sans copier ni modifier les originaux.
+En tant qu’utilisateur, je veux demander explicitement une recherche Web via un connecteur autorisé afin de distinguer les informations externes des connaissances locales.
 
 ## Critères d'acceptation
 
-- [ ] Je sélectionne les racines NAS et le périmètre documentaire autorisé ; le connecteur n’accède qu’aux montages nécessaires et en lecture seule pour l’indexation.
-- [ ] Un inventaire initial puis des scans incrémentaux mettent à jour un catalogue versionné avec identité de source, révision, lien ouvrable et droits.
-- [ ] Une déconnexion conserve le dernier inventaire connu et indique que sa fraîcheur ou la permission courante n’est pas vérifiée ; une analyse incomplète ne provoque jamais une suppression massive.
-- [ ] Seul un parcours achevé ou un événement fiable établit une suppression ; les droits sont revalidés avant restitution des titres, extraits et citations.
-- [ ] Les recherches et lectures sont arbitrées par la passerelle ; l’indexeur ne peut pas accéder directement aux ressources métier ou contourner la passerelle en cas de panne.
-- [ ] Le parcours hors ligne peut utiliser les contenus NAS uniquement selon une politique de copie locale et de validité des droits explicitement activée.
+- [ ] La recherche Web n’est activée que pour un projet et une demande autorisés ; une recherche interne infructueuse ou un mode hors ligne ne déclenche aucune requête externe.
+- [ ] La passerelle transmet au connecteur uniquement les requêtes permises ; les sorties réseau sont limitées à l’adaptateur activé et aucun agent ne contourne cette frontière.
+- [ ] Chaque résultat présente clairement son origine Web, titre, URL, extrait et date de consultation ; l’ouverture conduit à l’URL citée.
+- [ ] Une preuve durable n’est conservée que selon les droits autorisés, avec référence, date et passage consulté ; une assertion tirée du Web reste proposée jusqu’à confirmation.
+- [ ] L’indisponibilité du fournisseur est visible et ne remplace pas silencieusement les résultats par des réponses non sourcées.
+- [ ] Les secrets du fournisseur proviennent du portefeuille et ne figurent ni dans les journaux ni dans les contenus affichés.
 
 ## Tests automatisés
 
-- Test unitaire : calcul de révision et distinction entre inventaire incomplet et suppression.
-- Test d’intégration : scan incrémental, indisponibilité réseau, droits et retrait d’une source.
-- Test E2E : indexer un document, couper le NAS pendant un inventaire et vérifier qu’aucune suppression générale ni restitution non autorisée n’a lieu.
+- Test unitaire : provenance, date et statut d’une assertion issue du Web.
+- Test d’intégration : aucune sortie réseau sans demande/projet autorisé, puis requête via connecteur et secret protégé.
+- Test E2E : rechercher hors ligne sans contacter le fournisseur, puis effectuer une recherche autorisée et ouvrir l’URL.
 
 ## Documentation
 
-- Documenter les racines et permissions autorisées, prérequis Docker Desktop et comportement hors ligne.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), version 8, SRC-01, SRC-02, LOCAL-01 et LOCAL-02.
+- Documenter les fournisseurs/configurations activés, les droits de sortie réseau et le traitement des preuves Web.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), WEB-01 et opérations de recherche Web.
 
 ## Valeur utilisateur
 
-Le contenu du NAS devient retrouvable sans exposer les originaux ni confondre indisponibilité temporaire et suppression.
+Les informations externes sont consultables à la demande avec leur provenance, sans confusion avec une connaissance locale ni fuite implicite.
 
 ## Dépendances
 
-- Story #010 — indexation, recherche et contrôle de droits communs.
-- Story #026 — stockage protégé des identifiants si le partage en requiert.
+- [Story #005](../005/story.md) — Indexer des sources locales et retrouver leurs preuves.
+- [Story #006](../006/story.md) — Consigner des connaissances avec leur provenance.
+- [Story #016](../016/story.md) — Découvrir un outil autorisé par son usage.
+- [Story #021](../021/story.md) — Gérer les secrets d’intégration dans un portefeuille local.
