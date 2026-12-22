@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="PersistenceUnitSettings">
+    <persistence-units>
+      <persistence-unit moduleName="iacockpit.main" name="iacockpit.main" framework="JPA" ormUnit="iacockpit.main:iacockpit.main" defaultDataSourceId="335ceacc-5d3a-4d71-b11b-25381d8de908" />
+    </persistence-units>
+  </component>
+</project>
