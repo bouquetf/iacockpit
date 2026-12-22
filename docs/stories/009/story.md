@@ -1,36 +1,40 @@
-# Story #009 : Continuer une revue entre la voix et l’écran
+# Story #009 : Déclencher une préparation à partir d’un événement
 
-**Lot :** 3
+**Lot :** 6
 
 ## Description
 
-En tant qu’utilisateur, je veux dicter une commande puis poursuivre ou corriger par écrit afin d’utiliser les mêmes actions et échéances sur les deux canaux.
+En tant qu’utilisateur, je veux qu’un événement identifié d’un connecteur autorisé réveille une attente et prépare un brouillon afin de reprendre le travail au bon moment sans doublon.
 
 ## Critères d'acceptation
 
-- [ ] Le navigateur peut capturer une demande vocale, la faire transcrire localement et restituer une réponse vocale locale ; les commandes portent les mêmes identifiants métier et contrôles que l’interface écrite.
-- [ ] Une demande de contexte, une interruption ou une demande de répétition conserve l’échéance courante et ne fait pas avancer le curseur.
-- [ ] Une correction écrite après la voix vise l’action et l’occurrence existantes, ne crée pas de doublon et affiche le résultat effectivement confirmé.
-- [ ] Après préchargement des modèles, le scénario défini fonctionne sans accès Internet et ne tente pas de repli vers un fournisseur distant.
-- [ ] Si la transcription, la synthèse ou le modèle local est indisponible, le cockpit l’indique et laisse possible la poursuite écrite ; l’action métier n’est pas déclarée exécutée.
-- [ ] Les réponses orales n’incluent que les informations permises par le contexte et les droits en vigueur.
+- [ ] Un premier connecteur calendrier ou messagerie, choisi avant son implémentation, expose une règle ciblée par projet, source, condition et profil ; ses identifiants sont fournis au moyen du portefeuille d’accès.
+- [ ] La règle vérifie identité durable de l’événement, attente encore ouverte, condition et autorisation avant de créer une exécution.
+- [ ] La création de l’exécution et la déduplication par source, événement et règle sont atomiques ; une notification produite par la règle ne relance pas la même chaîne.
+- [ ] Un signal ambigu ou partiel laisse l’attente ouverte et demande une clarification ; le résultat préparé est un brouillon, sauf permission explicite autorisant une mise à jour.
+- [ ] Après veille ou redémarrage, le connecteur reprend depuis son curseur, déduplique les événements déjà traités et indique une période non couverte si la source ne permet pas le rattrapage.
+- [ ] Une réponse distante perdue est vérifiée auprès de la source avant nouvelle tentative ; une issue incertaine suspend seulement les commandes dépendantes de la ressource concernée.
+- [ ] La notification ouvre le projet, le message ou rendez-vous source autorisé, la préparation et la décision attendue.
+- [ ] Une règle associe signal, conditions du modèle et préparation autorisée. Réutiliser la file et la boîte de réception communes.
 
 ## Tests automatisés
 
-- Test unitaire : conservation du curseur pendant interruption et liaison d’une correction au même identifiant.
-- Test d’intégration : traitement local d’une commande vocale par la passerelle et vérification de l’absence de sortie réseau non autorisée.
-- Test E2E : dicter un report, interrompre la revue puis corriger le même élément au clavier.
+- Test unitaire : correspondance de règle, événement ambigu et déduplication.
+- Test d’intégration : redémarrage depuis curseur, panne entre action et accusé de réception, absence de double exécution.
+- Test E2E : livrer deux fois la même confirmation après veille, ouvrir un seul brouillon puis vérifier qu’un message ambigu maintient l’attente.
+- Test de régression : livrer deux fois le même signal après veille puis un signal ambigu et vérifier une seule préparation.
 
 ## Documentation
 
-- Décrire préparation des modèles, permissions micro et comportements en cas d’interruption ou d’indisponibilité.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), version 3, VOX-01 et LOCAL-01.
+- Documenter le connecteur retenu, ses droits, le contenu des notifications, les limites de rattrapage et les préférences de rappel.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), versions 6, UC-09, UC-10, UC-13, VIE-02 et REC-01.
 
 ## Valeur utilisateur
 
-La revue peut se poursuivre naturellement lorsque l’utilisateur change de canal, sans divergence entre ce qu’il dit et ce qui est enregistré.
+Une attente manuelle peut déclencher une préparation utile sans transformer un signal incertain en décision ni exécuter deux fois le même travail.
 
 ## Dépendances
 
-- Stories #002, #003 et #004 — revue, résultats et commandes métier.
-- Story #008 — infrastructure d’inférence locale et suivi de tâche.
+- [Story #023](../023/story.md) — Gérer calendrier, rappels et récurrences locaux.
+- [Story #053](../053/story.md) — Revenir à une comparaison depuis sa notification.
+- [Story #021](../021/story.md) — Gérer les secrets d’intégration dans un portefeuille local.

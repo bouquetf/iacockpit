@@ -1,139 +1,272 @@
 # Plan d’implémentation des stories
 
-## Périmètre et décisions appliquées
-
-- Les 29 stories couvrent le lot 1 (MVP), tous les lots 2 à 8 et les extensions explicitement demandées : import de l’export Markdown du Space, portefeuille d’accès et modèles distants.
-- Le produit reste mono-utilisateur local. Les droits par projet, source, contexte et opération restent obligatoires pour les connecteurs et agents ; aucune conception multiutilisateur n’est demandée.
-- Les garanties de passerelle, audit, révision, idempotence, confirmation réelle, reprise des effets incertains et sauvegarde/restauration sont intégrées aux parcours concernés, pas reportées à une phase commune tardive.
-- L’import du Space est une extension après les fondations du lot 4 : import explicite de fichiers Markdown, aperçu et rapprochement, sans synchronisation continue ni format supposé.
-- Le portefeuille est un prérequis aux intégrations authentifiées. Les modèles distants viennent après l’inférence locale et nécessitent une autorisation explicite de sortie ; aucun repli réseau implicite.
+Le premier jalon est la clôture de [#001](001/story.md) sur son périmètre initial. Vérifier les blocages B18 et B13 et les preuves sur la révision candidate avant toute décision de fusion. Les rapports historiques restent attachés à leur révision. La [spécification produit](../specification/specification.md) révisée s’applique à la suite du backlog.
 
 ## Ordre d’implémentation recommandé
 
-1. **Story #001 — Projets et actions** (priorité haute, lot 1). Socle métier stable pour toutes les autres stories.
-2. **Story #002 — Revue du jour** (priorité haute, lot 1). Rend les projets et échéances immédiatement utilisables.
-3. **Stories #003, #004 et #006 — Résultats/attentes, reports et reprise de contexte** (lot 1, parallélisables après #001–#002). Elles couvrent les principaux gestes quotidiens et préservent les décisions confirmées.
-4. **Story #005 — Regroupement d’actions** (lot 1). S’appuie sur l’identité des actions et la sémantique de report.
-5. **Story #007 — Persistance, sauvegarde et restauration** (lot 1). Valider le redémarrage et la reprise avant d’accumuler les services durables des lots suivants.
-6. **Stories #008 et #026 — Délégation locale et portefeuille d’accès** (lot 2 et fondation transverse, parallélisables après #007). #008 établit file, worker et inférence locale ; #026 protège les identifiants avant les connecteurs authentifiés.
-7. **Stories #009, #010, #013 et #015 — Voix, sources locales, simulation et workflow logiciel** (lots 3, 4, 5 et 7 ; à lancer après le lot 2, en parallèle selon les capacités). Les lots 3, 5 et 7 peuvent avancer indépendamment après le lot 2 ; #010 réutilise le modèle local pour les embeddings.
-8. **Stories #011 puis #012 — Connaissances versionnées puis wiki** (lot 4). La provenance et les droits des sources précèdent les projections Markdown.
-9. **Stories #014 et #028 — Événements externes et calendrier local** (lot 6). Construire le calendrier/rappels partagés avant d’y rattacher un connecteur et ses règles de reprise ; #014 dépend aussi du portefeuille.
-10. **Story #016, puis #017 et #018 — Worktrees, livraison et option ACP** (lot 7). Les worktrees dépendent du suivi de workflow ; publication de binaire et ACP peuvent ensuite progresser en parallèle.
-11. **Stories #019, #021, #022 et #027 — NAS, façade MCP, second harnais et modèle distant** (lot 8 et extension distante, parallélisables après leurs fondations respectives). #020 suit l’intégration NAS ; #023 suit la façade pour la revue A2A.
-12. **Stories #020, #023 et #024 — Drive, revue A2A et recherche Web** (lot 8). Elles réutilisent le contrôle de sources et d’outils ; A2A reste distinct du worker local et d’ACP.
-13. **Story #029 — Reprise guidée d’un projet** (extension après le lot 2), puis **Story #025 — Import de l’export Markdown du Space** (extension après les lots 4). Pour #025, obtenir un échantillon réel avant de définir l’extraction.
+Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent dans les fiches et le graphe. Les 55 fiches sont numérotées en continu dans leur ordre d’origine. Un lot optionnel exige une décision d’activation.
+
+| Vague | Stories à engager | Résultat et justification |
+| --- | --- | --- |
+| 0 | #001 | Conserver le parcours projets et actions comme témoin de non-régression. Utiliser les contrôles locaux tant que le service CI est indisponible. |
+| 1 | #025 et #030 | Détecter un SHA et structurer le build indépendamment. Le coordinateur peut démarrer cockpit arrêté. |
+| 2 | #026 et #031 | Construire le SHA sur copie propre et fixer les contrats communs avant les extractions. |
+| 3 | #027, #032 et #033 | Prouver la conformité du candidat et supprimer les dépendances circulaires entre projets et actions. |
+| 4 | #028, #034 et #039 | Déployer le paquet validé en test. Démontrer séparément un dialogue local et la définition d’un type inédit. |
+| 5 | #029, #035 et #040 | Prouver la reprise sur deux branches. Choisir les profils et vérifier les relations d’un premier domaine. |
+| 6 | #036 → #037 → #038 en parallèle de #041 → #042 | Tester le passage de relais entre agents et la manipulation d’instances par API avant de les réunir. |
+| 7 | #043 → #044 et #045 puis #046 et #047 | Démontrer la proposition vérifiée sur un exemple réel puis sa migration. Après le formulaire, avancer sur listes et transitions en parallèle. |
+| 8 | #002 et #048, puis #049 | Restaurer le contexte, composer des décisions et reprendre les données historiques sur une copie peuplée. |
+| 9 | #003 → #050 | Restaurer les données avant la recette du MVP. Exiger un domaine inédit et une revue personnelle complète. |
+| 10 | #051 → #052 → #053, puis #054 et #024 | Lot 2. Déléguer, rouvrir le résultat et piloter le travail. La reprise guidée peut avancer avec le graphe. |
+| 11 | #004, #005 → #006 → #007, #008, #023, #021 et #010 → #011 | Lots 3 à 7. Après le socle de délégation, privilégier la voix, les preuves, la simulation ou le parcours logiciel selon l’usage. Préparer calendrier et portefeuille avant les événements externes. |
+| 12 | #009, #012, #013 si compatible, #016 et #017 | Les événements réutilisent le worker. Le build intégré et le pilote ACP partagent le contrat de worktree. Les façades MCP et le second harnais réutilisent les profils et le transfert. |
+| 13 | #014 → #015, #018, #019 si activée | Lot 8. Valider chaque connecteur séparément, vérifier la reprise A2A et contrôler les sorties Web. |
+| Extensions | #020 après les connaissances et un export réel, #022 après le dialogue local et le portefeuille, #055 après #015, #023 et #004 | L’import Markdown reste explicite. Autoriser séparément chaque modèle distant. Avant le second poste, éprouver partage sélectif et révocation. |
 
 ## Stories développables en parallèle
 
-- **Après #001–#002** : #003, #004 et #006 ; #005 rejoint le groupe lorsque #004 est livré.
-- **Après le lot 2 et #007** : #009, #010, #013, #015 et #026 peuvent avancer selon la capacité des équipes ; respecter les dépendances propres à #009 et #010.
-- **Lot 4** : #011 après #010, puis #012 après #011 ; leur génération ne bloque pas la simulation #013 ni les worktrees #016.
-- **Lot 7** : #016 après #015 ; #017 et #018 sont parallélisables après #016.
-- **Lot 8** : #019, #021 et #027 peuvent démarrer en parallèle lorsque leurs dépendances sont prêtes ; #022 suit #016. Ensuite #020 suit #019, #023 suit #021, et #024 suit #010/#011/#021.
-- **Extensions** : #029 peut suivre les fondations #001/#006/#008 ; #025 attend #007/#010/#011 et la fourniture d’un export Markdown d’essai.
+- **Construction et CI/CD**. #025 possède la coordination sous `ci/`, #030 le wrapper, les conventions Gradle et les chemins de packaging. #026 appelle la commande racine publiée par #030. #031 fournit les règles de dépendance que #027 contrôle. Coordonner les changements de Compose et du build racine.
+- **Modules**. #032 et #033 consomment le contrat projet arrêté dans #031. Réserver la composition des routes au serveur. Tester ensemble le projet vide et l’action partagée avant intégration.
+- **Produit**. #034 et #039 peuvent avancer indépendamment. #043 réunit #038 et #041. #045 peut utiliser des modèles de test publiés pendant la réalisation de #043. #046 et #047 partagent le contrat de formulaire sans dépendre l’une de l’autre.
+- **Après le MVP**. #004, #008 et #010 peuvent progresser indépendamment après leurs prérequis. Rejouer la recette vocale documentaire quand #004 et #006 sont disponibles. La planification peut anticiper un chantier indépendant sans supprimer un contrôle obligatoire.
 
-## Couverture des cas d’utilisation
+## Décisions communes
 
-| Cas | Stories principales |
+- Garder un monolithe modulaire Gradle au lot 1. Le serveur Quarkus assemble les modules et sert le client React construit par npm. Introduire les modules à leur premier usage. Le worker devient un exécutable distinct en #052. Les services Python gardent leurs dépendances propres.
+- Sur le poste mono-utilisateur, vérifier projet, acteur, droits et révision dans la passerelle. Les agents accèdent aux ressources autorisées via les adaptateurs. Auditer les opérations et tester concurrence, rejeu, refus et indisponibilité. Les modèles publiés restent utilisables sans inférence.
+- Pour chaque story, rattacher preuves et rapports au SHA testé. Utiliser JUnit et Quarkus Test, PostgreSQL isolé pour les migrations, Vitest pour le client et Playwright avec axe pour les parcours concernés. Documenter les usages et limites dans le guide de la story à sa livraison.
+- Le MVP de [CI/CD locale](../specification/ci-cd-locale.md) s’achève avec #029. #027 exige les contrôles applicables sur le candidat combiné, même si les tests ciblés passent. #028 installe exactement le paquet contrôlé dans une instance locale isolée par branche. Aucun accès aux données personnelles, aucune fusion, publication externe ou mise en production automatique. #010 à #012 peuvent réutiliser les preuves ultérieurement.
+- Les objets et règles du pilotage personnel sont des configurations de recette du moteur générique. Pour #050, choisir un domaine inconnu des développeurs lors de la recette et vérifier le parcours sans reconstruction. Les étapes de recette détaillées de la [référence](../reference/specification-cockpit-local.md#exigences-et-critères-de-recette) restent applicables.
+
+## Remplacement des fiches retirées
+
+| Ancien besoin | Reprise du besoin et de la recette |
 | --- | --- |
-| UC-01 Consulter les échéances ouvertes | #002 |
-| UC-02 Passer les échéances en revue | #002, #006 |
-| UC-03 Consigner un résultat | #003 |
-| UC-04 Reporter ou réordonner | #004, #013 |
-| UC-05 Regrouper des actions | #005 |
-| UC-06 Gérer un projet | #001 |
-| UC-07 Consigner ou retrouver une connaissance | #010, #011, #025 |
-| UC-08 Faire un bilan et préparer la suite | #003, #011 |
-| UC-09 Gérer le calendrier | #028 |
-| UC-10 Gérer les rappels et récurrences | #028, #014 |
-| UC-11 Reprendre un projet ou choisir une action | #006, #029 |
-| UC-12 Consolider une discussion à la demande | #011, #025 |
-| UC-13 Recevoir et retrouver une notification | #008, #014, #028 |
+| Revue du jour | #046 fournit les listes et la revue, #002 la position persistante et #049 le modèle personnel. |
+| Attentes et résultats | #047 couvre les états et les résultats, #049 la vue En attente et #009 le signal automatique ultérieur. |
+| Report et réordonnancement | #048 porte les règles temporelles et la correction groupée, #049 et #050 la recette du report et du rejeu. |
+| Regroupement d’actions | #048 traite la fusion sans duplication et la provenance, #049 vérifie le regroupement sur les données reprises. |
+| Comparaison déléguée | #034 à #038 apportent les profils et le dialogue. #051 à #053 livrent la file, le worker, la comparaison et sa notification. #054 couvre les branches parallèles. |
+
+## Catalogue et traçabilité
+
+Les références indiquent les contributions au scénario, y compris les contrôles partiels. Une couverture documentaire ne vaut pas preuve de validation.
+
+| Story | Objet | Prérequis directs | Références de recette |
+| --- | --- | --- | --- |
+| [#001](001/story.md) | Créer et retrouver projets et actions | Aucun | UC-06 |
+| [#002](002/story.md) | Changer de projet et reprendre son contexte | #046, #038 | CTX-01, UI-01 |
+| [#003](003/story.md) | Préserver et restaurer les données locales | #002, #049 | Critères de la fiche |
+| [#004](004/story.md) | Continuer une revue entre la voix et l’écran | #053, #049 | VOX-01, LOCAL-01 |
+| [#005](005/story.md) | Indexer des sources locales et retrouver leurs preuves | #003, #034 | GW-02, UI-01, SRC-01, KB-03, SRCH-01, GPU-01 |
+| [#006](006/story.md) | Consigner des connaissances avec leur provenance | #005, #042 | LOCAL-01, UC-07, UC-08, UC-12, KB-01, KB-02, KB-03, NAV-01 |
+| [#007](007/story.md) | Parcourir et rechercher le wiki de connaissances | #006 | WIKI-01, WIKI-02 |
+| [#008](008/story.md) | Simuler les impacts d’un changement de planning | #053, #049 | UC-04, VIE-01 |
+| [#009](009/story.md) | Déclencher une préparation à partir d’un événement | #023, #053, #021 | UC-09, UC-10, UC-13, VIE-02, REC-01 |
+| [#010](010/story.md) | Suivre un workflow logiciel versionné | #054 | AGT-02, PROF-01, PROF-02, AGT-01 |
+| [#011](011/story.md) | Isoler les tâches Git et ouvrir leur worktree | #010, #003 | REC-01, DEV-01, DEV-03 |
+| [#012](012/story.md) | Intégrer et publier un binaire vérifié | #011, #010, #003 | DEV-02 |
+| [#013](013/story.md) | Piloter une session de développement via ACP si compatible | #010, #011 | ACP-01 |
+| [#014](014/story.md) | Indexer un partage NAS autorisé | #005, #021, #016, #004 | GW-01, SRC-01, SRC-02, LOCAL-01, LOCAL-02 |
+| [#015](015/story.md) | Rechercher des documents Google Drive autorisés | #014, #021 | SRC-01, SRC-02 |
+| [#016](016/story.md) | Découvrir un outil autorisé par son usage | #010, #021 | MCP-01, MCP-02, GW-02 |
+| [#017](017/story.md) | Changer de harnais en conservant le dossier de transfert | #010, #011, #021 | AGT-01, DEV-01 |
+| [#018](018/story.md) | Déléguer une revue d’architecture via A2A | #010, #016, #021 | A2A-01 |
+| [#019](019/story.md) | Effectuer une recherche Web explicitement autorisée | #005, #006, #016, #021 | WEB-01 |
+| [#020](020/story.md) | Importer un export Markdown du Space | #003, #006, #044 | Critères de la fiche |
+| [#021](021/story.md) | Gérer les secrets d’intégration dans un portefeuille local | #003 | Critères de la fiche |
+| [#022](022/story.md) | Utiliser un modèle distant sur autorisation explicite | #034, #021 | Critères de la fiche |
+| [#023](023/story.md) | Gérer calendrier, rappels et récurrences locaux | #049, #003 | UC-09, UC-10, UC-13 |
+| [#024](024/story.md) | Choisir une prochaine action pour reprendre un projet | #053, #002 | UC-11 |
+| [#025](025/story.md) | Déclencher une vérification locale par révision | #001 | Critères de la fiche |
+| [#026](026/story.md) | Vérifier le code et les contrats sur une copie propre | #025, #030 | Critères de la fiche |
+| [#027](027/story.md) | Décider sur des preuves complètes liées au candidat | #026, #031 | Critères de la fiche |
+| [#028](028/story.md) | Déployer automatiquement le livrable validé en test | #027 | Critères de la fiche |
+| [#029](029/story.md) | Reprendre et nettoyer les essais de CI/CD locale | #028 | Critères de la fiche |
+| [#030](030/story.md) | Construire le serveur depuis un projet Gradle multi-modules | #001 | Critères de la fiche |
+| [#031](031/story.md) | Partager les contrôles d’accès et de révision | #030 | GW-01, GW-02, CONC-01 |
+| [#032](032/story.md) | Retrouver ses espaces de travail indépendamment des actions | #031 | UC-06 |
+| [#033](033/story.md) | Préserver les actions existantes pendant la transition | #031 | Critères de la fiche |
+| [#034](034/story.md) | Dialoguer avec un modèle local sans sortie implicite | #031 | GPU-01, LOCAL-02 |
+| [#035](035/story.md) | Choisir des profils de projet et d’agents versionnés | #032 | Critères de la fiche |
+| [#036](036/story.md) | Retrouver les consignes réellement utilisées | #035 | SKL-01 |
+| [#037](037/story.md) | Suivre une session interactive isolée | #034, #036 | Critères de la fiche |
+| [#038](038/story.md) | Faire coopérer deux agents avant ma décision | #037 | Critères de la fiche |
+| [#039](039/story.md) | Décrire les types de mon domaine | #031, #032 | MOD-01 |
+| [#040](040/story.md) | Définir les relations et leurs cardinalités | #039 | MOD-01 |
+| [#041](041/story.md) | Publier une définition approuvée | #040 | MOD-01, CONC-01 |
+| [#042](042/story.md) | Manipuler des objets selon le modèle publié | #041 | MOD-01 |
+| [#043](043/story.md) | Transformer une conversation en modèle vérifié | #038, #041 | MOD-01 |
+| [#044](044/story.md) | Faire évoluer un modèle peuplé sans perte | #042, #043 | MOD-02 |
+| [#045](045/story.md) | Saisir des données dans des formulaires générés | #027, #042 | MOD-01 |
+| [#046](046/story.md) | Explorer des listes et reprendre une revue | #045 | UC-01, UC-02 |
+| [#047](047/story.md) | Configurer les états et les suites d’une décision | #045 | UC-03 |
+| [#048](048/story.md) | Appliquer des commandes composées à des objets liés | #046, #047 | UC-04, UC-05 |
+| [#049](049/story.md) | Reprendre les actions existantes dans le modèle de pilotage | #033, #044, #048 | UC-02, UC-03, UC-04, UC-01, UC-05 |
+| [#050](050/story.md) | Valider la plateforme sur un domaine inédit et sur mes engagements | #002, #003, #049 | MOD-01, MOD-02 |
+| [#051](051/story.md) | Confier une tâche durable et retrouver son état | #003, #038 | CONC-02, REC-01 |
+| [#052](052/story.md) | Exécuter une comparaison dans un worker isolé | #051 | GW-02, SKL-01, GPU-01 |
+| [#053](053/story.md) | Revenir à une comparaison depuis sa notification | #052, #002 | CTX-01, EVT-01, UI-01, UI-02, UC-13 |
+| [#054](054/story.md) | Inspecter et reprendre un workflow à plusieurs branches | #053 | Critères de la fiche |
+| [#055](055/story.md) | Partager des données sélectionnées entre deux postes | #015, #023, #004 | ACL-01 |
 
 ## Diagramme de dépendances
 
 ```mermaid
-flowchart TD
-    S001["#001 Projets et actions"] --> S002["#002 Revue du jour"]
-    S001 --> S003["#003 Résultats et attentes"]
+flowchart LR
+    S001["001 · Créer et retrouver projets et actions"]
+    S002["002 · Changer de projet et reprendre son contexte"]
+    S003["003 · Préserver et restaurer les données locales"]
+    S004["004 · Continuer une revue entre la voix et l’écran"]
+    S005["005 · Indexer des sources locales et retrouver leurs preuves"]
+    S006["006 · Consigner des connaissances avec leur provenance"]
+    S007["007 · Parcourir et rechercher le wiki de connaissances"]
+    S008["008 · Simuler les impacts d’un changement de planning"]
+    S009["009 · Déclencher une préparation à partir d’un événement"]
+    S010["010 · Suivre un workflow logiciel versionné"]
+    S011["011 · Isoler les tâches Git et ouvrir leur worktree"]
+    S012["012 · Intégrer et publier un binaire vérifié"]
+    S013["013 · Piloter une session de développement via ACP si compatible"]
+    S014["014 · Indexer un partage NAS autorisé"]
+    S015["015 · Rechercher des documents Google Drive autorisés"]
+    S016["016 · Découvrir un outil autorisé par son usage"]
+    S017["017 · Changer de harnais en conservant le dossier de transfert"]
+    S018["018 · Déléguer une revue d’architecture via A2A"]
+    S019["019 · Effectuer une recherche Web explicitement autorisée"]
+    S020["020 · Importer un export Markdown du Space"]
+    S021["021 · Gérer les secrets d’intégration dans un portefeuille local"]
+    S022["022 · Utiliser un modèle distant sur autorisation explicite"]
+    S023["023 · Gérer calendrier, rappels et récurrences locaux"]
+    S024["024 · Choisir une prochaine action pour reprendre un projet"]
+    S025["025 · Déclencher une vérification locale par révision"]
+    S026["026 · Vérifier le code et les contrats sur une copie propre"]
+    S027["027 · Décider sur des preuves complètes liées au candidat"]
+    S028["028 · Déployer automatiquement le livrable validé en test"]
+    S029["029 · Reprendre et nettoyer les essais de CI/CD locale"]
+    S030["030 · Construire le serveur depuis un projet Gradle multi-modules"]
+    S031["031 · Partager les contrôles d’accès et de révision"]
+    S032["032 · Retrouver ses espaces de travail indépendamment des actions"]
+    S033["033 · Préserver les actions existantes pendant la transition"]
+    S034["034 · Dialoguer avec un modèle local sans sortie implicite"]
+    S035["035 · Choisir des profils de projet et d’agents versionnés"]
+    S036["036 · Retrouver les consignes réellement utilisées"]
+    S037["037 · Suivre une session interactive isolée"]
+    S038["038 · Faire coopérer deux agents avant ma décision"]
+    S039["039 · Décrire les types de mon domaine"]
+    S040["040 · Définir les relations et leurs cardinalités"]
+    S041["041 · Publier une définition approuvée"]
+    S042["042 · Manipuler des objets selon le modèle publié"]
+    S043["043 · Transformer une conversation en modèle vérifié"]
+    S044["044 · Faire évoluer un modèle peuplé sans perte"]
+    S045["045 · Saisir des données dans des formulaires générés"]
+    S046["046 · Explorer des listes et reprendre une revue"]
+    S047["047 · Configurer les états et les suites d’une décision"]
+    S048["048 · Appliquer des commandes composées à des objets liés"]
+    S049["049 · Reprendre les actions existantes dans le modèle de pilotage"]
+    S050["050 · Valider la plateforme sur un domaine inédit et sur mes engagements"]
+    S051["051 · Confier une tâche durable et retrouver son état"]
+    S052["052 · Exécuter une comparaison dans un worker isolé"]
+    S053["053 · Revenir à une comparaison depuis sa notification"]
+    S054["054 · Inspecter et reprendre un workflow à plusieurs branches"]
+    S055["055 · Partager des données sélectionnées entre deux postes"]
+    S046 --> S002
+    S038 --> S002
     S002 --> S003
-    S001 --> S004["#004 Reports et ordre"]
-    S002 --> S004
-    S001 --> S005["#005 Regroupements"]
-    S004 --> S005
-    S001 --> S006["#006 Contexte et reprise"]
-    S002 --> S006
-    S001 --> S007["#007 Persistance et restauration"]
-    S002 --> S007
-    S003 --> S007
-    S004 --> S007
-    S005 --> S007
+    S049 --> S003
+    S053 --> S004
+    S049 --> S004
+    S003 --> S005
+    S034 --> S005
+    S005 --> S006
+    S042 --> S006
     S006 --> S007
-    S006 --> S008["#008 Délégation locale"]
-    S007 --> S008
-    S007 --> S026["#026 Portefeuille de secrets"]
-    S002 --> S009["#009 Voix"]
-    S003 --> S009
-    S004 --> S009
-    S008 --> S009
-    S001 --> S010["#010 Sources locales"]
-    S007 --> S010
-    S008 --> S010
-    S001 --> S011["#011 Connaissances"]
+    S053 --> S008
+    S049 --> S008
+    S023 --> S009
+    S053 --> S009
+    S021 --> S009
+    S054 --> S010
     S010 --> S011
-    S010 --> S012["#012 Wiki"]
+    S003 --> S011
     S011 --> S012
-    S004 --> S013["#013 Simulation"]
-    S006 --> S013
-    S003 --> S014["#014 Connecteur événementiel"]
-    S006 --> S014
-    S008 --> S014
-    S026 --> S014
-    S028["#028 Calendrier et rappels"] --> S014
-    S007 --> S015["#015 Workflow logiciel"]
-    S008 --> S015
-    S015 --> S016["#016 Worktrees Git"]
-    S007 --> S016
-    S015 --> S017["#017 Build et binaire"]
-    S016 --> S017
-    S007 --> S017
-    S015 --> S018["#018 ACP optionnel"]
+    S010 --> S012
+    S003 --> S012
+    S010 --> S013
+    S011 --> S013
+    S005 --> S014
+    S021 --> S014
+    S016 --> S014
+    S004 --> S014
+    S014 --> S015
+    S021 --> S015
+    S010 --> S016
+    S021 --> S016
+    S010 --> S017
+    S011 --> S017
+    S021 --> S017
+    S010 --> S018
     S016 --> S018
-    S010 --> S019["#019 NAS"]
-    S026 --> S019
-    S010 --> S020["#020 Google Drive"]
-    S019 --> S020
-    S026 --> S020
-    S015 --> S021["#021 Façade MCP"]
-    S026 --> S021
-    S015 --> S022["#022 Second harnais"]
-    S016 --> S022
-    S026 --> S022
-    S015 --> S023["#023 Revue A2A"]
-    S007 --> S023
-    S021 --> S023
-    S026 --> S023
-    S010 --> S024["#024 Recherche Web"]
-    S011 --> S024
-    S021 --> S024
-    S026 --> S024
-    S007 --> S025["#025 Import Space Markdown"]
-    S010 --> S025
-    S011 --> S025
-    S008 --> S027["#027 Modèle distant"]
+    S021 --> S018
+    S005 --> S019
+    S006 --> S019
+    S016 --> S019
+    S021 --> S019
+    S003 --> S020
+    S006 --> S020
+    S044 --> S020
+    S003 --> S021
+    S034 --> S022
+    S021 --> S022
+    S049 --> S023
+    S003 --> S023
+    S053 --> S024
+    S002 --> S024
+    S001 --> S025
+    S025 --> S026
+    S030 --> S026
     S026 --> S027
-    S001 --> S028
-    S002 --> S028
-    S004 --> S028
-    S007 --> S028
-    S001 --> S029["#029 Reprise guidée"]
-    S006 --> S029
-    S008 --> S029
+    S031 --> S027
+    S027 --> S028
+    S028 --> S029
+    S001 --> S030
+    S030 --> S031
+    S031 --> S032
+    S031 --> S033
+    S031 --> S034
+    S032 --> S035
+    S035 --> S036
+    S034 --> S037
+    S036 --> S037
+    S037 --> S038
+    S031 --> S039
+    S032 --> S039
+    S039 --> S040
+    S040 --> S041
+    S041 --> S042
+    S038 --> S043
+    S041 --> S043
+    S042 --> S044
+    S043 --> S044
+    S027 --> S045
+    S042 --> S045
+    S045 --> S046
+    S045 --> S047
+    S046 --> S048
+    S047 --> S048
+    S033 --> S049
+    S044 --> S049
+    S048 --> S049
+    S002 --> S050
+    S003 --> S050
+    S049 --> S050
+    S003 --> S051
+    S038 --> S051
+    S051 --> S052
+    S052 --> S053
+    S002 --> S053
+    S053 --> S054
+    S015 --> S055
+    S023 --> S055
+    S004 --> S055
 ```
-
-## Notes
-
-- Les dépendances du diagramme indiquent des prérequis de valeur ou de sûreté, pas une obligation de livrer chaque capacité de lot 8 avant la suivante.
-- Les stories #018, #024, #025 et #027 restent respectivement une option à valider, une extension activable, un import ultérieur et une capacité distante future ; elles ne sont pas des prérequis du MVP.
-- Les stories de connecteur doivent chacune tester droits, révocation, échecs et reprise sur la source concernée avant activation.

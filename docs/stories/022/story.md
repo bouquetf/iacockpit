@@ -1,36 +1,38 @@
-# Story #022 : Changer de harnais en conservant le dossier de transfert
+# Story #022 : Utiliser un modèle distant sur autorisation explicite
 
-**Lot :** 8
+**Lot :** Extension ultérieure après le modèle local
 
 ## Description
 
-En tant qu’utilisateur, je veux remettre un dossier de transfert versionné à un second harnais afin de poursuivre une étape sans perdre les entrées, décisions et résultats déjà établis.
+En tant qu’utilisateur, je veux configurer un fournisseur de modèle distant avec une clé API protégée et choisir explicitement quand l’utiliser afin de bénéficier d’un modèle distant sans perdre le fonctionnement local.
 
 ## Critères d'acceptation
 
-- [ ] Le contrat de transfert référence objectif, identifiants d’étape et tentative, sources/révisions autorisées, livrables, décisions, questions ouvertes et vérifications accomplies.
-- [ ] Le dossier est matérialisé dans le même espace alloué et autorisé ; le second harnais ne reçoit ni secret non requis ni ressource d’un autre projet.
-- [ ] Le changement de harnais est enregistré avec son identité/version et ne change pas la révision de référence sans validation explicite.
-- [ ] Avant transfert du droit d’écriture, le premier harnais est arrêté ou suspendu et les changements utiles sont enregistrés dans un commit ou un point de reprise explicite.
-- [ ] Si l’état d’écriture est indéterminé, le cockpit conserve le dossier, bloque le relais concurrent et demande une vérification ; les autres ressources indépendantes restent utilisables.
-- [ ] Le second harnais peut reprendre et remettre un résultat qui conserve le lien aux entrées et à la version initiale.
+- [ ] Le modèle local reste disponible et aucun fournisseur distant n’est activé par défaut ; je peux configurer un fournisseur pris en charge avec une clé enregistrée dans le portefeuille.
+- [ ] Avant un appel distant, le cockpit indique le fournisseur et le périmètre de contenu qui lui sera transmis ; l’appel n’a lieu que si le projet et la tâche l’autorisent explicitement.
+- [ ] La clé est remise à l’adaptateur mandaté, jamais au navigateur ou à l’agent ; elle est absente des logs, erreurs et événements visibles.
+- [ ] Une panne, une clé invalide ou un refus du fournisseur est présenté comme tel ; aucune bascule automatique vers un autre fournisseur ou transmission non consentie n’a lieu.
+- [ ] Le choix de modèle et l’autorisation d’envoyer des données sont distincts ; retirer l’autorisation empêche les appels distants même si la clé est toujours enregistrée.
+- [ ] Les opérations sont rattachées au projet et à la tâche avec métadonnées non sensibles ; le fonctionnement local reste testable sans réseau.
+- [ ] Le choix du fournisseur distant ne modifie ni les droits de synchronisation ni la version des profils locaux.
 
 ## Tests automatisés
 
-- Test unitaire : validation du manifeste de transfert et absence d’identifiants sensibles.
-- Test d’intégration : écrire avec un premier harnais, transférer puis reprendre avec un adaptateur différent dans le même dossier.
-- Test E2E : exécuter deux étapes successives avec deux harnais et vérifier les révisions et résultats dans le suivi.
+- Test unitaire : sélection de fournisseur, règle d’autorisation de sortie et absence de bascule implicite.
+- Test d’intégration : clé de test utilisée uniquement par l’adaptateur autorisé, erreurs expurgées et retrait d’autorisation.
+- Test E2E : exécuter une tâche locale hors réseau, puis une tâche distante après consentement explicite et vérifier le fournisseur et le contenu transmis.
+- Test de régression : couper le fournisseur et vérifier que les données ne sont transmises à aucune autre destination.
 
 ## Documentation
 
-- Documenter le format du dossier de transfert et les capacités déclarées par chaque adaptateur.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), AGT-01, DEV-01 et version 8.
+- Documenter les fournisseurs pris en charge, les données transmises, les droits de sortie réseau, la rotation de clé et le comportement de panne.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), modèle distant listé parmi les connecteurs optionnels et principe d’absence de repli implicite.
 
 ## Valeur utilisateur
 
-Le remplacement d’un moteur ou d’un harnais ne fait pas perdre la continuité métier du travail.
+L’utilisateur peut ajouter une capacité distante sans perdre la maîtrise du fournisseur, des données transmises ni de la continuité locale.
 
 ## Dépendances
 
-- Stories #015 et #016 — suivi d’étape et espace de travail isolé.
-- Story #026 — fourniture de secrets strictement nécessaires au harnais.
+- [Story #034](../034/story.md) — Dialoguer avec un modèle local sans sortie implicite.
+- [Story #021](../021/story.md) — Gérer les secrets d’intégration dans un portefeuille local.

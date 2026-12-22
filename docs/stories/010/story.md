@@ -1,36 +1,37 @@
-# Story #010 : Indexer des sources locales et retrouver leurs preuves
+# Story #010 : Suivre un workflow logiciel versionné
 
-**Lot :** 4
+**Lot :** 7
 
 ## Description
 
-En tant qu’utilisateur, je veux indexer un dossier documentaire Markdown autorisé et rechercher ses passages afin de retrouver une décision avec sa preuve.
+En tant qu’utilisateur, je veux faire progresser un projet logiciel par étapes et profils d’agents identifiés afin de retrouver les décisions, questions et livrables qui conditionnent chaque relais.
 
 ## Critères d'acceptation
 
-- [ ] Je peux autoriser explicitement un dossier local ; l’adaptateur le lit en lecture seule et enregistre l’identité, la révision, l’emplacement ouvrable et les droits de chaque document.
-- [ ] L’extraction conserve un repère de passage et la version du document ; un fichier modifié produit une nouvelle révision et un échec d’extraction est signalé, pas interprété comme un document vide.
-- [ ] Une recherche plein texte puis sémantique retourne des passages citables avec leur source, révision et emplacement ; les droits sont vérifiés avant de restituer titres, extraits ou résultats.
-- [ ] Les embeddings sont calculés par le modèle local via la passerelle ; l’index vectoriel est dérivé et reconstructible depuis les sources autorisées.
-- [ ] La panne de l’indexeur ne rend pas les faits structurés inaccessibles ; un calcul tardif sur une ancienne révision ne remplace pas une projection plus récente.
-- [ ] Une révocation ou suppression enregistrée retire immédiatement le contenu des résultats servis, même si la reconstruction de l’index est en attente.
+- [ ] Un profil versionné définit les étapes, livrables, rôles, préconditions, règles de passage et outils autorisés ; son identifiant et sa révision sont conservés avec chaque exécution.
+- [ ] Le workflow peut représenter cadrage, spécification, réalisation, tests, revue et intégration, avec branches dépendantes et points de décision humains.
+- [ ] Le dossier de transfert d’une étape contient l’objectif, les entrées et leur révision, livrables, décisions, questions ouvertes et contrôles déjà effectués.
+- [ ] Le cockpit distingue une demande, une tentative, une annulation demandée, la fin effective d’un processus et la validation d’une étape.
+- [ ] Une revue obligatoire porte sur le commit/révision soumis ; un constat bloquant empêche le passage, tandis qu’une recommandation consultative est visible et ne bloque pas seule.
+- [ ] La découverte ou la proposition d’un profil n’exécute rien avant affectation explicite ; chaque agent reste limité aux données et opérations autorisées par le projet.
+- [ ] Réutiliser le graphe et le registre. chercher_agent filtre par politique, entrées et capacités avant classement. Respecter le profil imposé. Dédupliquer les revues par étape, règle et révision.
 
 ## Tests automatisés
 
-- Test unitaire : extraction Markdown, repères, révision et comportement sur fichier invalide.
-- Test d’intégration : indexation incrémentale, recherche autorisée, retrait immédiat et reconstruction des projections.
-- Test E2E : trouver une décision par paraphrase, ouvrir le passage cité puis vérifier son exclusion après révocation.
+- Test unitaire : validation des transitions et règles obligatoires/consultatives.
+- Test d’intégration : reprise d’une étape avec versions épinglées après mise à jour du registre.
+- Test E2E : conduire cadrage puis spécification, répondre à une question, soumettre une revue et vérifier le blocage avant correction.
+- Test de régression : AGT-02, PROF-01 et PROF-02 avec worker occupé, nouvelle révision Git, revue obligatoire rejouée et recommandation motivée.
 
 ## Documentation
 
-- Documenter les dossiers autorisés, les formats pris en charge, les états d’indexation et la reconstruction.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), versions 4, SRC-01, KB-03, SRCH-01 et GPU-01.
+- Décrire les profils, livrables, conditions de passage et contrat du dossier de transfert.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), sections « Projet technique » et « Profils de conduite », AGT-01, PROF-01 et PROF-02.
 
 ## Valeur utilisateur
 
-Les réponses documentaires deviennent vérifiables et restent limitées aux sources auxquelles l’utilisateur a accès.
+Le travail logiciel devient inspectable et reprenable sans perdre la révision exacte ni confondre suggestion et étape validée.
 
 ## Dépendances
 
-- Stories #001 et #007 — rattachement aux projets et persistance.
-- Story #008 — adaptateur d’inférence locale ; cette story ne requiert pas la présence d’un agent.
+- [Story #054](../054/story.md) — Inspecter et reprendre un workflow à plusieurs branches.

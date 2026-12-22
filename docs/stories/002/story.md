@@ -1,35 +1,38 @@
-# Story #002 : Consulter et poursuivre la revue du jour
+# Story #002 : Changer de projet et reprendre son contexte
 
 **Lot :** 1 — MVP
 
 ## Description
 
-En tant qu’utilisateur, je veux consulter mes échéances et avancer dans une revue écrite afin de savoir ce qui est prévu et de décider de la suite.
+En tant qu’utilisateur, je veux passer d’un projet à un autre puis retrouver ma place afin de reprendre mon travail sans perdre le brouillon ni modifier le projet quitté.
 
 ## Critères d'acceptation
 
-- [ ] La vue Aujourd’hui porte sur la date locale choisie et affiche une ligne par échéance avec lien stable, libellé d’état, créneau, ordre et contexte connu ; un contexte absent est indiqué par un tiret.
-- [ ] Les filtres peuvent inclure les éléments terminés selon le choix de l’utilisateur ; les lignes et statuts restent compréhensibles sans couleur.
-- [ ] La revue peut avancer à l’élément suivant sur demande ; une demande de contexte ne change pas l’élément courant.
-- [ ] Le filtre, la date, l’ordre et l’élément courant sont conservés dans le contexte de revue et peuvent être restaurés après rechargement.
-- [ ] Les décisions de revue identifient les échéances visées et montrent séparément les changements confirmés et ceux qui restent à reprendre après un échec.
-- [ ] La lecture respecte les droits du projet et passe par la passerelle ; aucune mise à jour non confirmée n’est annoncée.
+- [ ] Le contexte mémorise par projet au minimum le brouillon, la position, la date de revue, le filtre, l’ordre et l’élément courant lorsqu’ils existent.
+- [ ] En quittant X pour Carrière puis en revenant à X, le cockpit restaure la position et le brouillon confirmés ; changer de contexte ne déplace pas le focus sans action explicite.
+- [ ] Après fermeture du client et redémarrage des services, le contexte restauré reste cohérent avec les dernières données sauvegardées.
+- [ ] Si le modèle ou Internet est indisponible, l’utilisateur peut consulter les données locales autorisées et restaurer le contexte.
+- [ ] L’état de reprise appartient au projet et ne révèle pas les informations d’un autre contexte ; une mise à jour concurrente signale le conflit plutôt que d’écraser la version confirmée.
+- [ ] La vue restaurée est présentée comme enregistrée uniquement après lecture de l’état persistant confirmé.
+- [ ] Le contexte associe la vue générée, la version du modèle, la conversation et l’étape éventuelle. Si une référence devient inaccessible, restaurer uniquement les éléments encore autorisés.
 
 ## Tests automatisés
 
-- Test unitaire : projection d’échéances vers une vue datée, tri et filtres sans perte de précision de créneau.
-- Test d’intégration : lecture autorisée et sauvegarde/restauration de l’état de revue.
-- Test E2E : ouvrir la vue sur deux projets, avancer puis demander du contexte et vérifier que le curseur reste sur la même ligne.
+- Test unitaire : sérialisation et validation du contexte, y compris référence à un élément supprimé ou inaccessible.
+- Test d’intégration : sauvegarde/restauration après redémarrage et refus d’une révision périmée.
+- Test E2E : saisir un brouillon dans X, passer à Carrière, fermer et rouvrir l’UI, puis revenir à X.
+- Test de régression : changer de version et révoquer un lien avant la reprise sans exposer de valeur interdite.
 
 ## Documentation
 
-- Documenter les vues Aujourd’hui et les états de revue.
-- Référence : [spécification du cockpit](../../specification/specification.md), « Revue écrite et vues » ; [architecture de référence](../../reference/specification-cockpit-local.md), UC-01 et UC-02.
+- Décrire le contenu restauré et le comportement de reprise hors ligne.
+- Référence : [spécification du cockpit](../../specification/specification.md), « Retrouver sa place » ; [architecture de référence](../../reference/specification-cockpit-local.md), CTX-01 et UI-01.
 
 ## Valeur utilisateur
 
-La revue donne une représentation concrète, accessible et reprenable des engagements, au lieu de dépendre d’un échange conversationnel éphémère.
+Le changement de projet devient réversible et ne force pas l’utilisateur à terminer ou à mémoriser le travail en cours.
 
 ## Dépendances
 
-- Story #001 — projets, actions et échéances identifiables.
+- [Story #046](../046/story.md) — Explorer des listes et reprendre une revue.
+- [Story #038](../038/story.md) — Faire coopérer deux agents avant ma décision.

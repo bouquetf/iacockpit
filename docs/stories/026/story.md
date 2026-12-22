@@ -1,37 +1,35 @@
-# Story #026 : Gérer les secrets d’intégration dans un portefeuille local
+# Story #026 : Vérifier le code et les contrats sur une copie propre
 
-**Lot :** Fondation transverse, à livrer avant les intégrations authentifiées
+**Lot :** Infrastructure projet CI/CD locale
 
 ## Description
 
-En tant qu’utilisateur unique, je veux enregistrer et gérer les mots de passe, clés API et jetons nécessaires aux intégrations afin que les services autorisés puissent s’authentifier sans exposer ces secrets dans le cockpit ou les journaux.
+En tant que mainteneur, je veux isoler chaque build pour reproduire les résultats sans dépendre des fichiers locaux.
 
 ## Critères d'acceptation
 
-- [ ] Je peux ajouter, identifier, remplacer et révoquer un secret ; l’interface affiche son fournisseur, son usage et son état, mais ne révèle plus sa valeur après enregistrement.
-- [ ] Les secrets sont stockés sous une forme protégée au repos, séparément des réglages ordinaires ; la technologie et le mécanisme de déverrouillage sont choisis pour l’instance locale mono-utilisateur sans imposer de comptes multiutilisateurs.
-- [ ] Seul un adaptateur enregistré et autorisé peut utiliser un secret pour le fournisseur et le projet concernés ; la passerelle n’en remet pas la valeur à un agent ou au navigateur.
-- [ ] Les journaux, erreurs, événements, exports de configuration et réponses API ne contiennent ni valeur secrète ni fragment permettant de la reconstituer.
-- [ ] Après remplacement ou révocation, les nouvelles opérations utilisent la version autorisée ou échouent visiblement ; aucune réutilisation silencieuse de l’ancien secret n’est possible.
-- [ ] La sauvegarde et la restauration n’exposent pas les secrets : soit leur protection est préservée de bout en bout, soit ils doivent être réintroduits avant réactivation des connecteurs.
-- [ ] Les opérations d’ajout, de remplacement, d’usage et de révocation laissent une trace d’audit qui ne contient que les métadonnées nécessaires.
+- [ ] La copie reprend uniquement le SHA demandé, les outils verrouillés et la configuration autorisée. Un fichier témoin non suivi du poste reste absent.
+- [ ] Les contrôles rapides précèdent les tests Java et web, les migrations sur PostgreSQL jetable, la vérification OpenAPI et le packaging. Chaque étape expose résultat et durée.
+- [ ] Un test rouge, un warning obligatoire ou un contrôle indisponible bloque la suite dépendante. Les diagnostics sont consultables après nettoyage.
+- [ ] Le paquet testé porte une empreinte et le SHA. Les secrets, services personnels et données des autres essais sont inaccessibles.
+- [ ] Le wrapper racine vérifie tous les modules Gradle et le client npm. Le retour ciblé identifie le module fautif et ses consommateurs sans dispenser du build complet.
 
 ## Tests automatisés
 
-- Test unitaire : masquage, révocation, validation des associations fournisseur/projet et absence de valeur dans les représentations.
-- Test d’intégration : persistance protégée, accès réservé à l’adaptateur, rotation, révocation et restauration sûre.
-- Test E2E : ajouter une clé de test, l’utiliser par un connecteur simulé, inspecter les réponses/journaux expurgés puis la révoquer.
+- Test unitaire pour vérifier le calcul du statut et le traitement des étapes ignorées.
+- Test d’intégration pour injecter un défaut de compilation, puis une rupture du contrat client.
+- Test E2E pour relancer le même SHA depuis deux espaces propres et comparer les résultats.
+- Test de régression : casser le contrat d’une bibliothèque et constater l’échec du consommateur avant packaging sur copie propre.
 
 ## Documentation
 
-- Ajouter une procédure de saisie, rotation, révocation, sauvegarde et récupération des identifiants ; indiquer la technologie de protection retenue lors de la mise en œuvre.
-- Référence : [spécification du cockpit](../../specification/specification.md), « Contraintes » ; [architecture de référence](../../reference/specification-cockpit-local.md), contrôle des connecteurs et des identifiants.
+Prérequis, versions, commandes, diagnostics et reproduction locale. Voir la [spécification CI/CD](../../specification/ci-cd-locale.md).
 
 ## Valeur utilisateur
 
-Les intégrations peuvent s’authentifier sans transformer les secrets en contenu métier, en contexte d’agent ou en données de journal.
+Je peux distinguer un défaut du code d’un problème du poste.
 
 ## Dépendances
 
-- Story #007 — persistance et procédure de restauration locales.
-- Cette story ne nécessite pas d’intégration externe active ; elle constitue un prérequis aux stories qui référencent le portefeuille.
+- [Story #025](../025/story.md) — Déclencher une vérification locale par révision.
+- [Story #030](../030/story.md) — Construire le serveur depuis un projet Gradle multi-modules.

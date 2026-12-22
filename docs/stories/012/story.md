@@ -1,36 +1,39 @@
-# Story #012 : Parcourir et rechercher le wiki de connaissances
+# Story #012 : Intégrer et publier un binaire vérifié
 
-**Lot :** 4
+**Lot :** 7
 
 ## Description
 
-En tant qu’utilisateur, je veux parcourir et rechercher des fiches Markdown générées depuis les connaissances autorisées afin de naviguer d’un projet à une décision et à sa preuve.
+En tant qu’utilisateur, je veux intégrer les modifications, exécuter les vérifications sur la révision combinée et publier le binaire correspondant afin de savoir exactement ce que je peux exécuter.
 
 ## Critères d'acceptation
 
-- [ ] Le wiki publie une arborescence lisible en UTF-8 avec pages d’accueil, projets et connaissances ; les pages indiquent un identifiant et une révision.
-- [ ] Les liens Markdown utilisent des identifiants stables et restent valides après renommage ; les liens entrants permettent de retrouver les pages qui citent une connaissance.
-- [ ] Je peux retrouver une page par titre et par contenu, filtrer selon les dimensions disponibles et ouvrir l’extrait correspondant.
-- [ ] Une correction métier validée déclenche une projection cohérente ; pages, index de recherche et liens affichés correspondent à une même génération identifiée.
-- [ ] Une révocation ou suppression de preuve invalide immédiatement titres, textes et liens dérivés pour le lecteur concerné, même si le générateur est arrêté.
-- [ ] Le wiki reste consultable sans inférence ; une panne du générateur laisse la fiche métier courante accessible et permet une reconstruction.
+- [ ] L’intégration est réalisée sur un espace dédié et enregistre le commit combiné ; les tests et la compilation s’exécutent sur cette révision exacte.
+- [ ] Un conflit Git ou un échec de vérification suspend la publication, présente les éléments concernés et permet une correction puis une nouvelle vérification.
+- [ ] La commande, dépendances, chaîne d’outils, OS et architecture cibles proviennent d’un profil explicite ; une cible incompatible avec le worker est refusée ou transmise à un exécuteur autorisé.
+- [ ] Un binaire n’est publié qu’après réussite des vérifications requises ; il est accompagné de la cible, du commit, du rapport et d’une empreinte d’intégrité.
+- [ ] L’utilisateur peut télécharger le livrable et retrouver l’historique des versions ; la rétention ne supprime pas un livrable référencé par une étape active.
+- [ ] Le parcours ne dépend pas d’une sortie réseau implicite ; les dépendances hors ligne nécessaires sont préparées et leur indisponibilité est visible.
+- [ ] Une preuve de CI locale ne vaut que pour la révision intégrée et les règles correspondantes. Le déploiement de test ne publie aucun binaire utilisateur.
 
 ## Tests automatisés
 
-- Test unitaire : génération déterministe des pages et liens stables.
-- Test d’intégration : recherche dans la génération publiée et révocation avant régénération.
-- Test E2E : naviguer accueil → projet → décision, la retrouver par titre et contenu, la renommer et vérifier les liens.
+- Test unitaire : décision d’éligibilité à la publication selon commit, cible et état des vérifications.
+- Test d’intégration : conflit, échec puis reprise sur commit intégré avec empreinte conservée.
+- Test E2E : provoquer un conflit, le résoudre, relancer les tests, télécharger le binaire et l’exécuter sur la cible annoncée.
+- Test de régression : rejeter un rapport vert portant sur un seul parent et bloquer la publication après échec du candidat.
 
 ## Documentation
 
-- Documenter le format des pages, la génération, l’export autorisé et les règles de publication des droits.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), WIKI-01, WIKI-02 et architecture du wiki Markdown.
+- Documenter la chaîne de build, les cibles prises en charge, les résultats vérifiés et l’historique des livrables.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), version 7 et DEV-02.
 
 ## Valeur utilisateur
 
-Les connaissances validées deviennent une documentation navigable, cohérente et utilisable même lorsque le modèle est indisponible.
+Le livrable téléchargé est relié à une révision intégrée et à des tests observables, pas seulement à un état de branche supposé.
 
 ## Dépendances
 
-- Story #011 — connaissances, liens et droits.
-- Story #010 — sources et recherche plein texte.
+- [Story #011](../011/story.md) — Isoler les tâches Git et ouvrir leur worktree.
+- [Story #010](../010/story.md) — Suivre un workflow logiciel versionné.
+- [Story #003](../003/story.md) — Préserver et restaurer les données locales.

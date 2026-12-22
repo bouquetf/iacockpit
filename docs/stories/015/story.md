@@ -1,36 +1,36 @@
-# Story #015 : Suivre un workflow logiciel versionné
+# Story #015 : Rechercher des documents Google Drive autorisés
 
-**Lot :** 7
+**Lot :** 8
 
 ## Description
 
-En tant qu’utilisateur, je veux faire progresser un projet logiciel par étapes et profils d’agents identifiés afin de retrouver les décisions, questions et livrables qui conditionnent chaque relais.
+En tant qu’utilisateur, je veux connecter un périmètre Google Drive autorisé afin de rechercher les documents et ouvrir leurs originaux en respectant les droits de la source.
 
 ## Critères d'acceptation
 
-- [ ] Un profil versionné définit les étapes, livrables, rôles, préconditions, règles de passage et outils autorisés ; son identifiant et sa révision sont conservés avec chaque exécution.
-- [ ] Le workflow peut représenter cadrage, spécification, réalisation, tests, revue et intégration, avec branches dépendantes et points de décision humains.
-- [ ] Le dossier de transfert d’une étape contient l’objectif, les entrées et leur révision, livrables, décisions, questions ouvertes et contrôles déjà effectués.
-- [ ] Le cockpit distingue une demande, une tentative, une annulation demandée, la fin effective d’un processus et la validation d’une étape.
-- [ ] Une revue obligatoire porte sur le commit/révision soumis ; un constat bloquant empêche le passage, tandis qu’une recommandation consultative est visible et ne bloque pas seule.
-- [ ] La découverte ou la proposition d’un profil n’exécute rien avant affectation explicite ; chaque agent reste limité aux données et opérations autorisées par le projet.
+- [ ] La connexion utilise une autorisation explicite, un périmètre minimal et des jetons gérés par le portefeuille ; la révocation de la connexion est possible.
+- [ ] L’inventaire respecte pagination et Drives partagés autorisés, conserve identifiant Drive, compte/espace, lien d’ouverture, révision et droits, et exporte les formats Google pris en charge.
+- [ ] Le curseur de changements est enregistré après traitement durable des pages ; déplacements, suppressions et pertes d’accès sont réconciliés sans effacer l’historique local.
+- [ ] Une perte d’accès invalide les fichiers, extraits, titres, preuves et réponses MCP associés avant toute restitution à cet utilisateur.
+- [ ] Si la fraîcheur des droits n’est pas vérifiable, le cockpit signale l’incertitude et masque les contenus qui exigent cette vérification.
+- [ ] Le connecteur transmet au service externe uniquement les opérations permises par l’utilisateur ; les réponses sont auditées et leurs issues incertaines vérifiées avant reprise.
 
 ## Tests automatisés
 
-- Test unitaire : validation des transitions et règles obligatoires/consultatives.
-- Test d’intégration : reprise d’une étape avec versions épinglées après mise à jour du registre.
-- Test E2E : conduire cadrage puis spécification, répondre à une question, soumettre une revue et vérifier le blocage avant correction.
+- Test unitaire : application des pages et curseurs de changement, et transitions d’accès.
+- Test d’intégration : modification, déplacement, suppression, révocation et reprise de curseur avec environnement Drive de test.
+- Test E2E : indexer un document, le révoquer dans Drive et vérifier sa disparition du parcours, de la recherche et de MCP.
 
 ## Documentation
 
-- Décrire les profils, livrables, conditions de passage et contrat du dossier de transfert.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), sections « Projet technique » et « Profils de conduite », AGT-01, PROF-01 et PROF-02.
+- Décrire l’autorisation Drive, les périmètres, formats exportés, révocation et limites de fraîcheur.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), version 8, SRC-01 et SRC-02.
 
 ## Valeur utilisateur
 
-Le travail logiciel devient inspectable et reprenable sans perdre la révision exacte ni confondre suggestion et étape validée.
+Les documents Drive peuvent être retrouvés avec leurs liens et leurs droits d’origine, sans faire d’une copie indexée une autorisation permanente.
 
 ## Dépendances
 
-- Stories #008 et #007 — tâches durables, suivi et données persistantes.
-- Story #016 — les worktrees apportent ensuite l’isolation Git aux étapes qui modifient un dépôt.
+- [Story #014](../014/story.md) — Indexer un partage NAS autorisé.
+- [Story #021](../021/story.md) — Gérer les secrets d’intégration dans un portefeuille local.

@@ -1,6 +1,12 @@
 # Cockpit local et agent vocal — Spécification d’architecture
 
-**Statut : spécification de référence.** Ce document décrit l’architecture cible et les critères de recette à implémenter. Le lot 1 livre la revue écrite et la persistance du contexte, le lot 2 la délégation avec reprise, le lot 3 la continuité entre voix et écran. Java/Quarkus, Docker Compose, PostgreSQL/pgvector, Docker Model Runner, MCP, A2UI et AG-UI sont les choix retenus pour la cible. La feuille de route indique quand chaque capacité devient nécessaire.
+**Statut : spécification de référence.** Le cockpit est une plateforme locale de gestion et d’orchestration de plusieurs agents IA. Dès le lot 1 (MVP), ces agents aident l’utilisateur à définir et à faire évoluer ses données à partir de ses besoins. Le lot 2 ajoute la délégation en arrière-plan avec reprise et le lot 3 la continuité entre voix et écran. Java/Quarkus, Docker Compose, PostgreSQL/pgvector, Docker Model Runner, MCP, A2UI et AG-UI sont les choix retenus pour la cible. La feuille de route indique quand chaque capacité devient nécessaire.
+
+**Du besoin au modèle de données.** L’utilisateur décrit ce qu’il veut suivre. Un agent examine les types existants et propose de les réutiliser, de les compléter ou d’en créer. Un second agent vérifie la proposition sur des exemples fournis par l’utilisateur et signale les incohérences. L’utilisateur peut corriger la proposition avant de la valider. Le cockpit conserve la contribution de chaque agent et la décision prise.
+
+**Ce qui varie selon le besoin.** Le noyau gère les espaces de travail, les agents, leurs tâches d’exécution, les droits et les versions. Chaque modèle métier décrit ses propres types d’objets, propriétés typées, relations et contraintes. Les agents et l’interface utilisent la même version publiée pour consulter et modifier les données. Le cockpit en déduit les formulaires, les listes et les filtres. Un domaine exprimable avec ces capacités doit pouvoir être ajouté sans modifier le code applicatif ni redéployer le cockpit.
+
+**Rôle des exemples.** La revue du jour et les treize cas d’utilisation de l’annexe servent à éprouver ces capacités au fil des lots. Les stories doivent identifier la capacité réutilisable à livrer et le scénario qui la vérifie. Par exemple, « Action » et « Échéance » sont deux types liés du modèle de pilotage personnel. Un projet de recrutement peut définir « Candidature » et « Entretien » sans les transformer en actions.
 
 **Le cockpit doit permettre de quitter un projet pendant qu’un agent travaille, puis d’y revenir avec assez de contexte pour prendre la prochaine décision.** La voix, le texte et l’écran donnent accès aux mêmes projets, documents, actions et résultats. Le modèle adapte leur présentation. Le logiciel conserve leur identité, leur état et les droits associés.
 
@@ -91,10 +97,10 @@ flowchart TB
 | Cockpit web et état de reprise | React, TypeScript, Vite, TanStack Query | Lot 1. Vite compile le client. Les données métier et le dernier contexte confirmé sont persistés par l’API. |
 | API et passerelle | Quarkus REST, Bean Validation, SmallRye OpenAPI | Lot 1. Décrire et valider les entrées, contrôler identité, projet, droits et révision côté serveur. Les connecteurs détiennent leurs propres identifiants. |
 | Objets métier, faits et journal | PostgreSQL, JDBC, transactions Quarkus, migrations SQL Flyway | Lot 1. Tables relationnelles pour les objets stables et les liens, JSONB pour les attributs extensibles. Contraintes, transactions et outbox partagent la base. |
-| Orchestrateur, file et workers | Machine à états en Java, tables de commandes et d’événements PostgreSQL, worker Quarkus distinct partageant les modules métier de l’API | Lot 2. Réclamation transactionnelle du premier travail admissible par ressource, baux, clés d’idempotence et reprises. `SKIP LOCKED` répartit le travail disponible ; le rang et les préconditions métier imposent l’ordre. |
+| Orchestrateur, file et workers | Machine à états en Java, tables de commandes et d’événements PostgreSQL, worker Quarkus distinct partageant les modules métier de l’API | Lot 1. Orchestration interactive dans Quarkus. Lot 2. File durable et worker distinct avec réclamation transactionnelle du premier travail admissible par ressource, baux, clés d’idempotence et reprises. `SKIP LOCKED` répartit le travail disponible selon le rang et les préconditions métier. |
 | UI adaptative et workflow visible | Adaptateur AG-UI sur HTTP/SSE avec Quarkus REST, rendu A2UI dans un catalogue React, React Flow pour le graphe interactif | Carte de comparaison au lot 2, graphe quand plusieurs étapes sont actives. Épingler et tester ensemble les versions du SDK et du catalogue. |
-| Modèles de dialogue et d’embeddings | Docker Model Runner, adaptateur Java via Quarkus REST Client pour ses routes de chat et d’embeddings | Dialogue au lot 2, vecteurs au lot 4. Choisir les modèles après essais en français et mesure sur le GPU cible. |
-| Agents, skills, prompts, règles et découverte | Git, manifestes YAML validés par JSON Schema, Agent Skills en Markdown, SDK Java MCP pour les façades développées ici | Profil et skill épinglés au lot 2. Utiliser les mêmes modules de registre pour la découverte ultérieure. Exposer les serveurs et façades via Streamable HTTP ou stdio selon le déploiement. |
+| Modèles de dialogue et d’embeddings | Docker Model Runner, adaptateur Java via Quarkus REST Client pour ses routes de chat et d’embeddings | Dialogue et modélisation au lot 1, vecteurs au lot 4. Choisir les modèles après essais en français et mesure sur le GPU cible. |
+| Agents, skills, prompts, règles et découverte | Git, manifestes YAML validés par JSON Schema, Agent Skills en Markdown, SDK Java MCP pour les façades développées ici | Profils et skills de modélisation et de vérification épinglés au lot 1. Utiliser les mêmes modules de registre pour la découverte ultérieure. Exposer les serveurs et façades via Streamable HTTP ou stdio selon le déploiement. |
 | Voix | API média du navigateur, WebSocket pour l’audio, service Python FastAPI avec faster-whisper et Piper | Lot 3. Précharger les modèles français. Ajouter Pipecat si le dialogue continu, la gestion des tours et les interruptions le justifient. |
 | Sources et extraction | Adaptateur fichiers Java NIO, montages Docker en lecture seule, worker Python avec Docling pour PDF/DOCX et OCR si nécessaire, API Drive pour le cloud | Markdown local au lot 4. Étendre au NAS par SMB/NFS et à Drive avec OAuth et curseur de changements au lot 8. |
 | Recherche documentaire et Web | PostgreSQL FTS avec index GIN, pgvector et fusion des rangs en SQL ; SearXNG en option pour le Web | Recherche interne au lot 4. Revalider droits et révision avant restitution. Isoler la sortie Internet dans l’adaptateur Web du lot 8. |
@@ -253,7 +259,7 @@ En mode `a2a`, le profil du registre désigne un service joignable et la compét
 3. **Reprendre après coupure.** À la reconnexion, la passerelle consulte la tâche connue. Si la réponse au premier envoi a été perdue avant l’enregistrement de son identifiant, elle rapproche la tentative avec le service lorsque celui-ci le permet. Si le rapprochement est impossible, la tentative passe à « à vérifier » et toute nouvelle soumission automatique est suspendue.
 4. **Remettre le rapport.** Le service assure l’exécution de la revue. Le cockpit valide le livrable, le rattache à la révision examinée et déduplique la notification de fin par tentative. L’orchestrateur applique ensuite la règle du projet qui autorise la poursuite du workflow.
 
-**Progression.** Au lot 2, inscrire l’agent de comparaison dans le dépôt et le sélectionner par identifiant. Activer la découverte par capacité lorsque deux profils réels permettent de tester le choix, par exemple relecture de code et revue d’architecture au lot 7.
+**Progression.** Au lot 1, l’orchestrateur de l’application Quarkus enchaîne les deux profils de modélisation et de vérification par identifiant dans une session interactive, via la passerelle. Au lot 2, inscrire l’agent de comparaison dans le dépôt et le sélectionner par identifiant. Activer la découverte par capacité lorsque deux profils réels permettent de tester le choix, par exemple relecture de code et revue d’architecture au lot 7.
 
 ### Dépôt de skills, de prompts et de règles
 
@@ -266,7 +272,7 @@ Un dépôt Git local conserve des procédures portables au format ouvert **Agent
 
 Le format du paquet et les primitives MCP sont standardisés. Les noms des deux outils et la politique d’activation appartiennent au cockpit. Un client compatible peut aussi matérialiser le paquet sélectionné dans son espace privé et utiliser son chargeur natif. L’adaptateur déclare ses capacités. Le journal conserve l’identifiant du skill, le commit et les ressources lues pour reprendre une étape avec les mêmes instructions après une mise à jour du dépôt. [Primitives serveur MCP](https://modelcontextprotocol.io/specification/2025-11-25/server)
 
-**Premier lot.** Au lot 2, livrer un skill « comparer deux spécifications » et journaliser sa révision. Ajouter la recherche de skills dès qu’un second profil en a besoin. Une recherche par nom et description suffit pour le premier catalogue.
+**Comparaison.** Au lot 2, livrer un skill « comparer deux spécifications » et journaliser sa révision. Ajouter la recherche de skills dès qu’un second profil en a besoin. Une recherche par nom et description suffit pour le premier catalogue.
 
 ## Comment le cockpit retrouve sa place
 
@@ -439,7 +445,7 @@ Livrer chaque version sur un poste personnel avec deux projets réels, Carrière
 
 | Version | Usage livré et périmètre technique | Test de passage |
 | --- | --- | --- |
-| 1. Tenir sa journée et retrouver sa place | UI React servie par Quarkus, PostgreSQL sur volume, projets, tâches, échéances, brouillons, vues Aujourd’hui et En attente. Reprendre manuellement quelques engagements du Space. | Reporter une action, changer de projet, redémarrer Compose et retrouver le brouillon, une seule action et sa nouvelle occurrence. |
+| 1. Modéliser un besoin et retrouver sa place | Deux agents locaux proposent et vérifient un modèle versionné. React affiche les vues issues du modèle publié. Quarkus et PostgreSQL conservent modèles, données et brouillons. Appliquer ce parcours aux engagements saisis depuis le Space, avec les vues Aujourd’hui et En attente. | Réussir MOD-01 et MOD-02 sur un domaine inédit. Pour la revue écrite, reporter une action, changer de projet, redémarrer Compose et retrouver le brouillon, une seule action et sa nouvelle occurrence. |
 | 2. Déléguer puis revenir au résultat | Un profil de comparaison inscrit au registre et choisi par identifiant, Docker Model Runner, un skill épinglé, une file durable, un worker Quarkus, une boîte de réception. Introduire AG-UI pour la progression et A2UI pour une seule carte de résultat. | Comparer deux variantes sur X, passer à Carrière, fermer puis rouvrir l’UI et ouvrir la notification et décider depuis le comparatif de X. |
 | 3. Faire la revue à la voix | Micro du navigateur, transcription et synthèse locales. Réutiliser les commandes de la version 1. | Dicter un report, interrompre la revue puis corriger au clavier la même tâche. Après préchargement des modèles, rejouer hors Internet. |
 | 4. Retrouver la preuve d’une décision | Un dossier Markdown local, un connecteur en lecture seule, faits versionnés, recherche plein texte puis embeddings et pgvector. Exposer recherche et lecture par MCP et publier un premier wiki Markdown avec recherche par titre et contenu. | Retrouver une décision par paraphrase depuis le cockpit et un agent, ouvrir le passage cité, corriger la décision et vérifier la version restituée. |
@@ -453,7 +459,7 @@ Les lots 3, 5 et 7 peuvent avancer indépendamment après le lot 2 selon l’usa
 ### Décisions ouvertes et moment de les prendre
 
 - **Lots 1 et 2 — identité et reprise.** Fixer la représentation persistante du contexte, de la tâche, de l’exécution et de la révision du livrable. Définir comment le client recharge l’état confirmé et retrouve le dernier événement vu après une déconnexion. Prévoir une sauvegarde et un essai de restauration de PostgreSQL, des dépôts et des livrables persistants.
-- **Lots 2 à 4 — compatibilité et données.** Choisir et tester ensemble les versions du catalogue de composants, d’A2UI et d’AG-UI. Mesurer la mémoire et la latence du dialogue, de la transcription et des embeddings sur le poste cible. La configuration RTX 4090, i9 et 4 To est documentée pour le projet d’apprentissage connexe et reste à confirmer ici.
+- **Lots 1 à 4 — compatibilité et données.** Choisir et tester ensemble les versions du catalogue de composants, d’A2UI et d’AG-UI. Mesurer la mémoire et la latence du dialogue, de la transcription et des embeddings sur le poste cible. La configuration RTX 4090, i9 et 4 To est documentée pour le projet d’apprentissage connexe et reste à confirmer ici.
 - **Lots 6 et 7 — intégrations.** Choisir le premier calendrier ou service de messagerie, ses capacités de rattrapage et le contenu visible dans les notifications. Pour le parcours logiciel, choisir l’IDE et la plateforme du binaire. Vérifier les rôles ACP du client et du harnais, la traduction des chemins hôte/conteneur et la possibilité de reprendre une session avec le même agent.
 - **Lot 8 — frontières de réplication.** Distinguer la reprise du Space (import initial ou synchronisation continue), la recherche de documents externes et le partage sélectif entre postes. Définir les correspondances d’identifiants, les champs autorisés, la politique de cache hors ligne et le traitement des conflits ou retraits avant toute réplication réelle.
 
@@ -462,6 +468,8 @@ Les lots 3, 5 et 7 peuvent avancer indépendamment après le lot 2 selon l’usa
 
 | Réf. | Comportement attendu | Vérification |
 | --- | --- | --- |
+| MOD-01 | Deux agents coopèrent sur un besoin inédit dès le MVP. | Choisir à la recette un domaine absent des modèles livrés. Faire proposer deux types liés et une propriété obligatoire, puis faire vérifier la proposition par le second agent. Après validation utilisateur, saisir et filtrer des objets liés dans les vues générées. Vérifier le refus d’une saisie incomplète. Aucun changement de code ni redéploiement. |
+| MOD-02 | Le modèle évolue sans perte des données existantes. | Ajouter une propriété obligatoire aux objets de MOD-01. Vérifier qu’une migration incomplète laisse la version active intacte. Après correction et validation, retrouver les identifiants, les liens, les valeurs et le nouveau champ dans les vues. Couper l’inférence et vérifier que la consultation et la saisie restent possibles. |
 | GPU-01 | Le runtime délègue dialogue et embeddings à Docker Model Runner. | Internet coupé et modèles préchargés, appeler les deux routes depuis l’adaptateur, vérifier la dimension des vecteurs et identifier le backend CPU ou GPU réellement utilisé dans les diagnostics du runner. Vérifier le refus du même accès direct depuis un worker. |
 | LOCAL-01 | Le parcours vocal et documentaire fonctionne sans Internet après préparation. | Après les lots voix et connaissances, bloquer Internet et interroger à la voix une décision dans un dossier local. Au lot 8, répéter sur le NAS avec le LAN disponible. Dans les deux cas, ouvrir la citation puis lancer une tâche locale. Vérifier la révision, la réponse audio et l’absence de tentative vers un fournisseur externe. |
 | LOCAL-02 | Une perte de service local ou du LAN est visible. | Arrêter l’inférence, vérifier l’état de la tâche et l’absence de repli cloud. Dans un essai distinct, déconnecter le NAS et vérifier que le cockpit garde l’inventaire et respecte les droits de lecture hors ligne. |
@@ -503,7 +511,7 @@ Les lots 3, 5 et 7 peuvent avancer indépendamment après le lot 2 selon l’usa
 
 ## Annexe fonctionnelle — Pilotage personnel et stratégique
 
-Les observations datées décrivent le fonctionnement du Space existant. Les cas d’utilisation détaillent les besoins métier du cockpit cible. Le diagramme principal et la feuille de route fixent les choix techniques et l’ordre de livraison.
+Les observations datées décrivent le fonctionnement du Space existant. Les treize cas d’utilisation servent de scénarios de recette pour un exemple de modèle métier, celui du pilotage personnel. Les objets et règles de cette annexe s’appliquent à ce modèle uniquement. Le diagramme principal et la feuille de route fixent les choix techniques et l’ordre de livraison.
 
 Ce dossier rassemble la spécification de l’espace de travail personnel, son pilotage par la voix et par une interface agentique, la base de connaissances transversale et l’hébergement local des LLM et des services agentiques. Il couvre aussi la gestion du calendrier, les notifications et les futurs connecteurs externes. Il prolonge l’inventaire des 30 novembre, 1ᵉʳ et 2 décembre 2026 avec les usages relevés les 3 et 4 décembre. La revue quotidienne, les reports ordonnés et le passage d’une recherche à une action liée guident le premier scénario à détailler.
 
@@ -531,7 +539,7 @@ L’espace sert désormais à piloter la journée au fil d’une conversation, d
 
 ### Modèle métier proposé
 
-Le modèle distingue le travail à faire, sa planification et son résultat. Quand une action est reportée d’un jour à l’autre, la revue du jour d’origine peut être clôturée avec un motif de report. L’action reste ouverte au nouveau créneau. Ce principe permet de garder l’historique des décisions et des résultats partiels.
+Dans cet exemple, le modèle distingue le travail à faire, sa planification et son résultat. Quand une action est reportée d’un jour à l’autre, la revue du jour d’origine peut être clôturée avec un motif de report. L’action reste ouverte au nouveau créneau. Ce principe permet de garder l’historique des décisions et des résultats partiels.
 
 | Concept | Attributs et responsabilités proposés |
 | --- | --- |
@@ -615,7 +623,7 @@ Dans l’affichage et les échanges à la voix, restituer la précision donnée.
 
 #### Stockage local et rôle des modèles
 
-- Conserver les faits métier sélectionnés dans une base structurée locale. Le modèle de données est explicite et guidé par les besoins, avec des règles vérifiables. L’évolution du schéma par proposition d’un LLM reste une extension. Une nouvelle version exige des règles de validation et une migration des objets existants.
+- Dès le MVP, les agents proposent la création et l’évolution du modèle de données à partir des besoins exprimés. Avant publication, le cockpit présente les changements, les objets concernés et les règles de migration. L’utilisateur valide la proposition. La passerelle vérifie les droits et la version de départ. Le logiciel contrôle les contraintes et applique la migration aux données locales. La nouvelle version devient active uniquement si tous les contrôles et la migration réussissent. En cas d’échec, la version précédente et ses données restent disponibles. Le journal conserve la décision et le résultat.
 
 - Conserver les documents de référence dans une interface locale que l’assistant peut lire et manipuler. Un dossier ou disque partagé, ou un stockage compatible S3 hébergé localement, font partie des options à comparer. Les fichiers et les données structurées sont les sources de référence.
 

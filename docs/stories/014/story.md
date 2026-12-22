@@ -1,37 +1,40 @@
-# Story #014 : Déclencher une préparation à partir d’un événement
+# Story #014 : Indexer un partage NAS autorisé
 
-**Lot :** 6
+**Lot :** 8
 
 ## Description
 
-En tant qu’utilisateur, je veux qu’un événement identifié d’un connecteur autorisé réveille une attente et prépare un brouillon afin de reprendre le travail au bon moment sans doublon.
+En tant qu’utilisateur, je veux rendre consultable un partage NAS autorisé afin de retrouver ses documents sans copier ni modifier les originaux.
 
 ## Critères d'acceptation
 
-- [ ] Un premier connecteur calendrier ou messagerie, choisi avant son implémentation, expose une règle ciblée par projet, source, condition et profil ; ses identifiants sont fournis au moyen du portefeuille d’accès.
-- [ ] La règle vérifie identité durable de l’événement, attente encore ouverte, condition et autorisation avant de créer une exécution.
-- [ ] La création de l’exécution et la déduplication par source, événement et règle sont atomiques ; une notification produite par la règle ne relance pas la même chaîne.
-- [ ] Un signal ambigu ou partiel laisse l’attente ouverte et demande une clarification ; le résultat préparé est un brouillon, sauf permission explicite autorisant une mise à jour.
-- [ ] Après veille ou redémarrage, le connecteur reprend depuis son curseur, déduplique les événements déjà traités et indique une période non couverte si la source ne permet pas le rattrapage.
-- [ ] Une réponse distante perdue est vérifiée auprès de la source avant nouvelle tentative ; une issue incertaine suspend seulement les commandes dépendantes de la ressource concernée.
-- [ ] La notification ouvre le projet, le message ou rendez-vous source autorisé, la préparation et la décision attendue.
+- [ ] Je sélectionne les racines NAS et le périmètre documentaire autorisé ; le connecteur n’accède qu’aux montages nécessaires et en lecture seule pour l’indexation.
+- [ ] Un inventaire initial puis des scans incrémentaux mettent à jour un catalogue versionné avec identité de source, révision, lien ouvrable et droits.
+- [ ] Une déconnexion conserve le dernier inventaire connu et indique que sa fraîcheur ou la permission courante n’est pas vérifiée ; une analyse incomplète ne provoque jamais une suppression massive.
+- [ ] Seul un parcours achevé ou un événement fiable établit une suppression ; les droits sont revalidés avant restitution des titres, extraits et citations.
+- [ ] Les recherches et lectures sont arbitrées par la passerelle ; l’indexeur ne peut pas accéder directement aux ressources métier ou contourner la passerelle en cas de panne.
+- [ ] Le parcours hors ligne peut utiliser les contenus NAS uniquement selon une politique de copie locale et de validité des droits explicitement activée.
+- [ ] Arbitrer les lectures du même fichier via chemin monté et MCP avec une identité commune, y compris pendant une écriture autorisée.
 
 ## Tests automatisés
 
-- Test unitaire : correspondance de règle, événement ambigu et déduplication.
-- Test d’intégration : redémarrage depuis curseur, panne entre action et accusé de réception, absence de double exécution.
-- Test E2E : livrer deux fois la même confirmation après veille, ouvrir un seul brouillon puis vérifier qu’un message ambigu maintient l’attente.
+- Test unitaire : calcul de révision et distinction entre inventaire incomplet et suppression.
+- Test d’intégration : scan incrémental, indisponibilité réseau, droits et retrait d’une source.
+- Test E2E : indexer un document, couper le NAS pendant un inventaire et vérifier qu’aucune suppression générale ni restitution non autorisée n’a lieu.
+- Test de régression : GW-01, obtenir une version complète ou attendre lors de lectures concurrentes, puis rejouer la recherche vocale sur le LAN sans Internet.
 
 ## Documentation
 
-- Documenter le connecteur retenu, ses droits, le contenu des notifications, les limites de rattrapage et les préférences de rappel.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), versions 6, UC-09, UC-10, UC-13, VIE-02 et REC-01.
+- Documenter les racines et permissions autorisées, prérequis Docker Desktop et comportement hors ligne.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), version 8, SRC-01, SRC-02, LOCAL-01 et LOCAL-02.
 
 ## Valeur utilisateur
 
-Une attente manuelle peut déclencher une préparation utile sans transformer un signal incertain en décision ni exécuter deux fois le même travail.
+Le contenu du NAS devient retrouvable sans exposer les originaux ni confondre indisponibilité temporaire et suppression.
 
 ## Dépendances
 
-- Stories #003, #006, #008 et #028 — attentes, reprise, file/worker et calendrier local.
-- Story #026 — portefeuille de secrets pour les identifiants du connecteur.
+- [Story #005](../005/story.md) — Indexer des sources locales et retrouver leurs preuves.
+- [Story #021](../021/story.md) — Gérer les secrets d’intégration dans un portefeuille local.
+- [Story #016](../016/story.md) — Découvrir un outil autorisé par son usage.
+- [Story #004](../004/story.md) — Continuer une revue entre la voix et l’écran.

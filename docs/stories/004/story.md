@@ -1,37 +1,38 @@
-# Story #004 : Reporter et réordonner une échéance
+# Story #004 : Continuer une revue entre la voix et l’écran
 
-**Lot :** 1 — MVP
+**Lot :** 3
 
 ## Description
 
-En tant qu’utilisateur, je veux reporter ou réordonner une échéance identifiable afin d’actualiser mon planning sans perdre la précision du créneau ni son historique.
+En tant qu’utilisateur, je veux dicter une commande puis poursuivre ou corriger par écrit afin d’utiliser les mêmes actions et échéances sur les deux canaux.
 
 ## Critères d'acceptation
 
-- [ ] Un report clôt l’occurrence source avec le motif « reportée », crée ou retrouve une seule occurrence ouverte à la cible et relie les deux ; l’identité de l’action reste stable.
-- [ ] La date locale, le fuseau `Europe/Paris` et la précision d’origine sont conservés ; un créneau souple comme « soir » ne devient pas une heure inventée.
-- [ ] Les contraintes « après » et « en dernier » sont conservées séparément de l’heure ; l’attribution d’un nouveau dernier rang le libère pour l’élément précédent sans déplacer les autres créneaux.
-- [ ] « Aujourd’hui » et « demain » sont résolus au moment de la demande, pas à partir de la date de vue ; une contradiction entre date et jour provoque une demande de clarification avant écriture.
-- [ ] Une commande groupée permet de corriger un item identifié sans modifier les décisions déjà confirmées sur les autres items.
-- [ ] La passerelle vérifie les droits et la révision attendue ; le journal garde motif, valeurs avant/après et liens. Un rejeu identique retourne le résultat initial sans doublon.
-- [ ] Une issue externe ou locale incertaine est vérifiée avant nouvelle tentative ; le résultat reste « à vérifier » tant qu’il n’est pas confirmé.
+- [ ] Le navigateur peut capturer une demande vocale, la faire transcrire localement et restituer une réponse vocale locale ; les commandes portent les mêmes identifiants métier et contrôles que l’interface écrite.
+- [ ] Une demande de contexte, une interruption ou une demande de répétition conserve l’échéance courante et ne fait pas avancer le curseur.
+- [ ] Une correction écrite après la voix vise l’action et l’occurrence existantes, ne crée pas de doublon et affiche le résultat effectivement confirmé.
+- [ ] Après préchargement des modèles, le scénario défini fonctionne sans accès Internet et ne tente pas de repli vers un fournisseur distant.
+- [ ] Si la transcription, la synthèse ou le modèle local est indisponible, le cockpit l’indique et laisse possible la poursuite écrite ; l’action métier n’est pas déclarée exécutée.
+- [ ] Les réponses orales n’incluent que les informations permises par le contexte et les droits en vigueur.
+- [ ] Le service FastAPI reçoit le flux WebSocket et utilise faster-whisper et Piper locaux. Réutiliser les commandes du modèle publié et demander une précision si la cible est ambiguë.
 
 ## Tests automatisés
 
-- Test unitaire : résolution date/fuseau, précision souple, corrections successives et règles de rang.
-- Test d’intégration : report transactionnel, conflit de révision et déduplication d’une commande rejouée.
-- Test E2E : reporter deux échéances à demain soir, corriger la seconde et vérifier les deux vues et leurs historiques.
+- Test unitaire : conservation du curseur pendant interruption et liaison d’une correction au même identifiant.
+- Test d’intégration : traitement local d’une commande vocale par la passerelle et vérification de l’absence de sortie réseau non autorisée.
+- Test E2E : dicter un report, interrompre la revue puis corriger le même élément au clavier.
+- Test de régression : interrompre une dictée de deux reports, revenir à la même ligne et corriger une seule cible.
 
 ## Documentation
 
-- Décrire la sémantique des occurrences, les précisions temporelles et la clarification d’une date contradictoire.
-- Référence : [spécification du cockpit](../../specification/specification.md), « Report, ordre et temps » ; [architecture de référence](../../reference/specification-cockpit-local.md), UC-04 et scénario détaillé de report.
+- Décrire préparation des modèles, permissions micro et comportements en cas d’interruption ou d’indisponibilité.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), version 3, VOX-01 et LOCAL-01.
 
 ## Valeur utilisateur
 
-Les reports restent traçables et exacts, y compris lorsqu’ils sont groupés, corrigés ou rejoués après une interruption.
+La revue peut se poursuivre naturellement lorsque l’utilisateur change de canal, sans divergence entre ce qu’il dit et ce qui est enregistré.
 
 ## Dépendances
 
-- Story #001 — actions et identifiants stables.
-- Story #002 — vues à actualiser après report.
+- [Story #053](../053/story.md) — Revenir à une comparaison depuis sa notification.
+- [Story #049](../049/story.md) — Reprendre les actions existantes dans le modèle de pilotage.

@@ -1,37 +1,34 @@
-# Story #025 : Importer un export Markdown du Space
+# Story #025 : Déclencher une vérification locale par révision
 
-**Lot :** Extension ultérieure, après les fondations de connaissances du lot 4
+**Lot :** Infrastructure projet CI/CD locale
 
 ## Description
 
-En tant qu’utilisateur, je veux importer le Space existant à partir de son export ChatGPT en Markdown afin de retrouver localement ses contenus utiles sans les ressaisir un à un.
+En tant que développeur, je veux que le service local détecte mes révisions autorisées pour suivre leur prise en charge sans intervention manuelle.
 
 ## Critères d'acceptation
 
-- [ ] Je peux sélectionner un ou plusieurs fichiers `.md` provenant d’un export du Space ; l’import conserve les originaux et leurs noms, provenance et empreintes.
-- [ ] Avant écriture, le cockpit présente un aperçu des fichiers reconnus, éléments extraits ou proposés, liens et contenus non interprétés, ainsi que les conflits et doublons détectés.
-- [ ] L’import n’exige pas de connaître à l’avance une structure Markdown non documentée ; les éléments non reconnus restent consultables comme source et ne sont ni supprimés ni convertis silencieusement.
-- [ ] Les contenus importés deviennent des sources locales versionnées ; toute conversion en projets, actions, faits ou décisions est présentée comme proposition et nécessite confirmation explicite.
-- [ ] Une validation applique une seule fois les éléments choisis ; rejouer le même export ne crée pas de doublons et un export modifié est présenté comme une nouvelle révision à rapprocher.
-- [ ] Les conflits avec des données existantes sont affichés avant application ; aucune synchronisation continue ou écriture vers ChatGPT n’est impliquée.
-- [ ] Les droits locaux et les contextes personnel/professionnel s’appliquent aux sources, éléments dérivés, index et liens importés.
+- [ ] Le service peut être installé, démarré et arrêté depuis un clone avec une configuration d’exemple sans secret.
+- [ ] Une nouvelle référence autorisée crée une seule tentative visible, identifiée par dépôt, branche et SHA. Une référence non autorisée est rejetée avant exécution.
+- [ ] Le redémarrage conserve la file. Une relance manuelle crée une tentative liée, sans masquer la précédente.
+- [ ] Le moteur choisi et les limites de détection, durée et concurrence sont justifiés par une mesure reproductible.
+- [ ] Le coordinateur et son exécuteur isolé fonctionnent cockpit arrêté. Observer en lecture seule les références locales autorisées sans webhook public. Séparer configuration de confiance et code soumis.
 
 ## Tests automatisés
 
-- Test unitaire : inventaire Markdown, empreintes, doublons et rapport d’éléments non reconnus.
-- Test d’intégration : prévisualisation, validation partielle, rejeu idempotent et rapprochement d’une nouvelle révision.
-- Test E2E : importer un export de test, conserver les sources inconnues, confirmer un élément proposé et vérifier qu’un deuxième import ne crée pas de doublon.
+- Test unitaire pour dédupliquer deux événements et refuser une référence inconnue.
+- Test d’intégration pour redémarrer entre réception et traitement.
+- Test E2E pour créer deux révisions dans un dépôt jetable et suivre les tentatives.
+- Test de régression : démarrer sur clone sans cockpit et vérifier qu’une branche non autorisée ne lance aucun code.
 
 ## Documentation
 
-- Documenter les sources d’export acceptées, le processus d’aperçu/validation, les limites d’interprétation et la procédure de reprise.
-- Référence : [spécification du cockpit](../../specification/specification.md), hypothèses résiduelles sur l’amorçage manuel et décisions ultérieures d’import ; [architecture de référence](../../reference/specification-cockpit-local.md), version 8 et décision ouverte sur la reprise du Space.
+Installation, périmètre Git, ressources, choix du moteur et procédure de relance. Voir la [spécification CI/CD](../../specification/ci-cd-locale.md).
 
 ## Valeur utilisateur
 
-Les contenus existants du Space peuvent alimenter le cockpit local de manière réversible et vérifiable, sans présumer du schéma de l’export ni remplacer les décisions déjà confirmées.
+Je sais quelle version est en cours de vérification.
 
 ## Dépendances
 
-- Stories #007, #010 et #011 — persistance, sources documentaires et connaissances avec provenance.
-- Le format réel de l’export Markdown sera un échantillon de validation à fournir avant d’implémenter les règles d’extraction ; aucun format précis n’est présupposé ici.
+- [Story #001](../001/story.md) — Créer et retrouver projets et actions.

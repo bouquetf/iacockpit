@@ -1,37 +1,38 @@
-# Story #016 : Isoler les tâches Git et ouvrir leur worktree
+# Story #016 : Découvrir un outil autorisé par son usage
 
-**Lot :** 7
+**Lot :** 8
 
 ## Description
 
-En tant qu’utilisateur, je veux attribuer un espace de travail isolé à chaque tâche et l’ouvrir dans mon IDE afin d’examiner les modifications sans exposer les autres worktrees.
+En tant qu’agent autorisé, je veux rechercher un outil par intention et obtenir une fiche d’appel vérifiable afin de savoir comment répondre à un besoin sans exécuter l’outil par accident.
 
 ## Critères d'acceptation
 
-- [ ] L’adaptateur Git crée une branche et un worktree par tâche concurrente depuis un commit de référence identifié ; les métadonnées Git partagées sont manipulées uniquement par l’adaptateur mandaté.
-- [ ] Chaque exécuteur reçoit uniquement le dossier alloué ; les worktrees persistent après remplacement ou redémarrage du conteneur.
-- [ ] Le cockpit affiche l’identifiant du worktree, la branche, le commit de référence, l’agent, l’étape et les changements visibles.
-- [ ] L’ouverture dans l’IDE résout le chemin hôte à partir de l’identifiant logique ; le chemin hôte/conteneur et l’accès en écriture sont documentés.
-- [ ] L’observation peut se faire en lecture seule ou sur instantané ; le transfert du droit d’écriture attend l’arrêt effectif des écritures de l’agent.
-- [ ] Un conflit ou état Git indéterminé suspend le relais et conserve le dossier pour inspection ; aucun travail utile n’est supprimé lors d’une reprise.
-- [ ] Les opérations de lecture ou publication via une autre façade appliquent les mêmes droits et arbitrages de concurrence.
+- [ ] Une façade MCP retourne uniquement les outils disponibles dans le périmètre courant avec cible logique, nom exact, description, schéma d’entrée et exemple d’appel.
+- [ ] La recherche de découverte ne déclenche jamais l’outil ; une exécution exige une seconde commande via la passerelle.
+- [ ] Les paramètres manquants sont signalés ; plusieurs candidats autorisés sont présentés avec leur critère de choix ; aucune correspondance est explicitement indiquée.
+- [ ] Un accès révoqué retire le candidat et une ancienne fiche ne permet pas de contourner le contrôle lors de l’appel.
+- [ ] Avant exécution, la passerelle résout la cible, valide schéma, droits, révision et compatibilité d’accès ; le résultat est attaché à l’étape et journalisé.
+- [ ] Une indisponibilité de la façade ou de la passerelle ne crée pas de chemin d’accès direct de secours depuis le harnais.
+- [ ] La façade résout chercher_outil depuis tools/list et distingue absence, ambiguïté et argument manquant. Les ressources et les outils `chercher_skill` et `lire_skill` respectent les versions épinglées.
 
 ## Tests automatisés
 
-- Test unitaire : résolution d’identifiant worktree et des chemins hôte/conteneur.
-- Test d’intégration : deux worktrees isolés, reprise d’un dossier après redémarrage et refus d’accès à un worktree voisin.
-- Test E2E : ouvrir la branche voulue dans l’IDE, écrire un fichier non commité, redémarrer l’exécuteur et retrouver le fichier.
+- Test unitaire : classement filtré, outil absent, schéma invalide et champ manquant.
+- Test d’intégration : découvrir sans exécuter, révoquer l’accès puis refuser l’appel d’une ancienne fiche.
+- Test E2E : découvrir un outil de comparaison, vérifier qu’aucune tâche ne démarre, puis l’appeler explicitement et retrouver son résultat.
+- Test de régression : retirer un outil après sa découverte, contrôler le refus et demander une nouvelle résolution.
 
 ## Documentation
 
-- Documenter l’allocation, l’ouverture native, le transfert du contrôle et les limites des montages en lecture seule.
-- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), DEV-01 et DEV-03.
+- Documenter les façades activées, les noms et schémas applicatifs ainsi que le processus de révocation.
+- Référence : [architecture de référence](../../reference/specification-cockpit-local.md), MCP-01, MCP-02, GW-02.
 
 ## Valeur utilisateur
 
-Les tâches parallèles ne se mélangent pas et restent accessibles depuis le poste après une panne d’exécution.
+Un agent peut sélectionner un outil sans charger tout le catalogue ni transformer une intention de recherche en action implicite.
 
 ## Dépendances
 
-- Story #015 — étape et tentative auxquelles rattacher le worktree.
-- Story #007 — stockage durable des worktrees et livrables.
+- [Story #010](../010/story.md) — Suivre un workflow logiciel versionné.
+- [Story #021](../021/story.md) — Gérer les secrets d’intégration dans un portefeuille local.
