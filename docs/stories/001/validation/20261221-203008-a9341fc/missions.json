@@ -1,0 +1,290 @@
+[
+    {
+        "id":  "v15perimetre",
+        "role":  "qa_perimetre",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15metier",
+        "role":  "qa_metier",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15navigation",
+        "role":  "qa_navigation",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15accessibilite",
+        "role":  "qa_accessibilite",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15architecture",
+        "role":  "qa_architecture",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15regression",
+        "role":  "qa_regression",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15robustesse",
+        "role":  "qa_robustesse",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15securite",
+        "role":  "qa_securite",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15performance",
+        "role":  "qa_performance",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15couverture",
+        "role":  "qa_couverture",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15statique",
+        "role":  "qa_statique",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15nonfunctional",
+        "role":  "qa_nonfunctional",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15navigation4",
+        "role":  "qa_navigation",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v15accessibilite4",
+        "role":  "qa_accessibilite",
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15perimetre",
+        "role":  "qa_perimetre"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15metier",
+        "role":  "qa_metier"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15navigation",
+        "role":  "qa_navigation"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15accessibilite",
+        "role":  "qa_accessibilite"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15architecture",
+        "role":  "qa_architecture"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15regression",
+        "role":  "qa_regression"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15robustesse",
+        "role":  "qa_robustesse"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15securite",
+        "role":  "qa_securite"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15performance",
+        "role":  "qa_performance"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15couverture",
+        "role":  "qa_couverture"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15statique",
+        "role":  "qa_statique"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15nonfunctional",
+        "role":  "qa_nonfunctional"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15navigation4",
+        "role":  "qa_navigation"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15accessibilite4",
+        "role":  "qa_accessibilite"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15trace",
+        "role":  "qa_trace"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15governance",
+        "role":  "qa_governance"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15synthese",
+        "role":  "qa_synthese"
+    },
+    {
+        "scope":  "story-001",
+        "paths":  [
+
+                  ],
+        "minutes":  4,
+        "id":  "r15planification",
+        "role":  "qa_planification"
+    }
+]

@@ -1,0 +1,159 @@
+[
+  {
+    "id": "a20047",
+    "role": "fix_backend",
+    "scope": "task-047",
+    "paths": [
+      "build/validation/a20047"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r20047",
+    "role": "qa_statique",
+    "scope": "task-047",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a20047"
+  },
+  {
+    "id": "a20048",
+    "role": "fix_backend",
+    "scope": "task-048",
+    "paths": [
+      "build/validation/a20048"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r20048",
+    "role": "qa_statique",
+    "scope": "task-048",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a20048"
+  },
+  {
+    "id": "a20051",
+    "role": "fix_backend",
+    "scope": "task-051",
+    "paths": [
+      "build/validation/a20051"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r20051",
+    "role": "qa_robustesse",
+    "scope": "task-051",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a20051"
+  },
+  {
+    "id": "a20052",
+    "role": "fix_contrat",
+    "scope": "task-052",
+    "paths": [
+      "build/validation/a20052"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r20052",
+    "role": "qa_regression",
+    "scope": "task-052",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a20052"
+  },
+  {
+    "id": "a20059",
+    "role": "fix_droits",
+    "scope": "task-059",
+    "paths": [
+      "build/validation/a20059"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r20059",
+    "role": "qa_securite",
+    "scope": "task-059",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a20059"
+  },
+  {
+    "id": "a20060",
+    "role": "fix_backend",
+    "scope": "task-060",
+    "paths": [
+      "build/validation/a20060"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r20060",
+    "role": "qa_securite",
+    "scope": "task-060",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a20060"
+  },
+  {
+    "id": "a20061",
+    "role": "fix_backend",
+    "scope": "task-061",
+    "paths": [
+      "build/validation/a20061"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r20061",
+    "role": "qa_robustesse",
+    "scope": "task-061",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a20061"
+  },
+  {
+    "id": "a20055",
+    "role": "fix_backend",
+    "scope": "task-055",
+    "paths": [
+      "build/validation/a20055"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r20055",
+    "role": "qa_couverture",
+    "scope": "task-055",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a20055"
+  },
+  {
+    "id": "ui20",
+    "role": "qa_execution",
+    "scope": "cycle-020",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "summary20",
+    "role": "story_bilan",
+    "scope": "cycle-020",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "audit20",
+    "role": "story_validation",
+    "scope": "cycle-020",
+    "paths": [],
+    "minutes": 15
+  }
+]

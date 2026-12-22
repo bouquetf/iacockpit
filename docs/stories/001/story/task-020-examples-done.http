@@ -1,0 +1,35 @@
+# Définir baseUrl pour une pile locale isolée sans barre finale, les UUID de test,
+# les clés inédites et les ETag avec leurs guillemets selon les requêtes.
+# Deux clés distinctes par paire, valeurs différentes de la valeur initiale.
+# Envoyer chaque paire simultanément. Attendre 200 et 412. Le test automatisé impose la barrière.
+### action 1 — même ETag initial
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+Idempotency-Key: {{actionKey1}}
+If-Match: {{actionEtag}}
+Content-Type: application/json
+
+{"title":"Version 1"}
+
+### action 2 — même ETag initial
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+Idempotency-Key: {{actionKey2}}
+If-Match: {{actionEtag}}
+Content-Type: application/json
+
+{"title":"Version 2"}
+
+### project 1 — même ETag initial
+PATCH {{baseUrl}}/api/v1/projects/{{projectId}}
+Idempotency-Key: {{projectKey1}}
+If-Match: {{projectEtag}}
+Content-Type: application/json
+
+{"name":"Version 1"}
+
+### project 2 — même ETag initial
+PATCH {{baseUrl}}/api/v1/projects/{{projectId}}
+Idempotency-Key: {{projectKey2}}
+If-Match: {{projectEtag}}
+Content-Type: application/json
+
+{"name":"Version 2"}

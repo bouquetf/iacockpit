@@ -1,0 +1,48 @@
+[
+  {
+    "id": "isolate",
+    "role": "fix_interface",
+    "scope": "task-056",
+    "paths": [
+      "web/tests/e2e/ui.test.ts"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "quick",
+    "role": "qa_increment",
+    "scope": "task-056",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "isolate"
+  },
+  {
+    "id": "review",
+    "role": "qa_navigation",
+    "scope": "task-056",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "isolate"
+  },
+  {
+    "id": "ui11",
+    "role": "qa_execution",
+    "scope": "cycle-011",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "audit11",
+    "role": "story_validation",
+    "scope": "cycle-011",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "summary11",
+    "role": "story_bilan",
+    "scope": "cycle-011",
+    "paths": [],
+    "minutes": 15
+  }
+]

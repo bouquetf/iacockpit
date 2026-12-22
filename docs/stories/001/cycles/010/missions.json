@@ -1,0 +1,240 @@
+[
+  {
+    "id": "ready",
+    "role": "qa_readiness",
+    "scope": "cycle-010",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "strategy",
+    "role": "qa_strategy",
+    "scope": "cycle-010",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "inspect",
+    "role": "fix_outillage",
+    "scope": "task-040",
+    "paths": [
+      "build/validation/ide010"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "patch",
+    "role": "fix_backend",
+    "scope": "task-051",
+    "paths": [
+      "src/main/java/org/jaalon/iacockpit",
+      "src/test/java/org/jaalon/iacockpit"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "reviewide",
+    "role": "qa_statique",
+    "scope": "task-040",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "inspect"
+  },
+  {
+    "id": "schema",
+    "role": "fix_contrat",
+    "scope": "task-052",
+    "paths": [
+      "build/validation/api010",
+      "web/scripts/generate-api.mjs",
+      "web/scripts/normalize-client.mjs"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "inc51",
+    "role": "qa_increment",
+    "scope": "task-051",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "patch"
+  },
+  {
+    "id": "r51",
+    "role": "qa_robustesse",
+    "scope": "task-051",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "patch"
+  },
+  {
+    "id": "link",
+    "role": "fix_interface",
+    "scope": "task-053",
+    "paths": [
+      "web/src/components/ActionForm.tsx",
+      "web/tests/action-form.test.tsx",
+      "web/tests/e2e/ui.test.ts"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "inc53",
+    "role": "qa_increment",
+    "scope": "task-053",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "link"
+  },
+  {
+    "id": "r53",
+    "role": "qa_navigation",
+    "scope": "task-053",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "link"
+  },
+  {
+    "id": "unit",
+    "role": "fix_backend",
+    "scope": "task-055",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/action/ActionServiceTest.java"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "ident",
+    "role": "fix_interface",
+    "scope": "task-054",
+    "paths": [
+      "web/tests/e2e/workflow.test.ts"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "inc52",
+    "role": "qa_increment",
+    "scope": "task-052",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "schema"
+  },
+  {
+    "id": "r52",
+    "role": "qa_regression",
+    "scope": "task-052",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "schema"
+  },
+  {
+    "id": "inc54",
+    "role": "qa_increment",
+    "scope": "task-054",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "ident"
+  },
+  {
+    "id": "r54",
+    "role": "qa_couverture",
+    "scope": "task-054",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "ident"
+  },
+  {
+    "id": "inc55",
+    "role": "qa_increment",
+    "scope": "task-055",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "unit"
+  },
+  {
+    "id": "r55",
+    "role": "qa_couverture",
+    "scope": "task-055",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "unit"
+  },
+  {
+    "id": "ui",
+    "role": "qa_execution",
+    "scope": "cycle-010",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "schema2",
+    "role": "fix_contrat",
+    "scope": "task-052",
+    "paths": [
+      "web/scripts/generate-api.mjs",
+      "web/scripts/normalize-client.mjs",
+      "web/tests/generation.test.mjs",
+      "build/validation/api010"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "inc52b",
+    "role": "qa_increment",
+    "scope": "task-052",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "schema2"
+  },
+  {
+    "id": "r52b",
+    "role": "qa_regression",
+    "scope": "task-052",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "schema2"
+  },
+  {
+    "id": "audit",
+    "role": "story_validation",
+    "scope": "cycle-010",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "bilan",
+    "role": "story_bilan",
+    "scope": "cycle-010",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "link2",
+    "role": "fix_interface",
+    "scope": "task-053",
+    "paths": [
+      "web/src/components/ActionForm.tsx",
+      "web/src/components/ProjectDetail.tsx",
+      "web/tests/e2e/ui.test.ts",
+      "web/tests/action-form.test.tsx"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "inc53b",
+    "role": "qa_increment",
+    "scope": "task-053",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "link2"
+  },
+  {
+    "id": "r53b",
+    "role": "qa_navigation",
+    "scope": "task-053",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "link2"
+  }
+]

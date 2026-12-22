@@ -1,0 +1,3 @@
+# Tâche 042 — clôturée
+
+Sur a9341fc, avis favorables t42 (fix_outillage), i42 (qa_increment), v42 (qa_statique). Les 12 alertes faibles de cinq fichiers ne sont plus présentes dans les deux relevés, inspections Python actives. Quatre alertes setUp, sept attributs de fixtures et un masquage de paramètre désormais nommé git_args. Les 121 signalements orthographiques sont distincts. Aucune modification nécessaire. Les [quatre commandes](suivi.md) ont chacune renvoyé 0, contrôlé directement pendant l’exécution. 23 succès couvrant notamment l’attribution valide, le refus des doublons et l’isolation des fixtures. Empreinte vérifiée, task-042-done.md sans exemple associé.

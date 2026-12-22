@@ -1,0 +1,5 @@
+# 055 — Contrôles unitaires des actions
+
+Sur a9341fc avec travail local. Mission unit (fix_backend) limitée au nouveau ActionServiceTest.java. Les missions inc55 (qa_increment) et r55 (qa_couverture) confirment les assertions sur le vrai service avec collaborateurs simulés. Les contrôles existants au niveau REST restent nécessaires pour vérifier le flush et la révision persistée.
+
+Les trois tests couvrent le lien secondaire, le refus du projet principal sans écriture ni audit et les changements indépendants du planning et du statut. Sous Corretto 21.0.8, `gradlew.bat test --tests '*ActionServiceTest'` a échoué sur un verrou du cache puis réussi hors bac à sable (3/3). Le rapport XML signale l’attachement dynamique Mockito / Byte Buddy. Le build complet `gradlew.bat build --warning-mode all` a réussi (79 tests, aucune exclusion, Checkstyle principal et tests, 10 tâches exécutées et 8 à jour). Voir `build/validation/build010-final.log`. Vérifier les notifications JVM et le profil IDE avant clôture.

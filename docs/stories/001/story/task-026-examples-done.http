@@ -1,0 +1,48 @@
+# Pile locale isolée uniquement. Définir baseUrl sans barre finale et les UUID de test.
+# Fournir les ETag avec leurs guillemets. Choisir des clés inédites pour chaque série.
+# Renseigner projectA, puis actionId et actionEtag avec les données du POST réussi.
+# Refaire chaque série en déplaçant la chaîne limite sur precision puis state,
+# avec les autres champs courts et une nouvelle paire de clés.
+@limite = 12345678901234567890123456789012345678901234567890
+@exces = 123456789012345678901234567890123456789012345678901
+
+### POST à 51 caractères — refus 4xx attendu
+POST {{baseUrl}}/api/v1/actions
+Idempotency-Key: {{createKey}}
+Content-Type: application/json
+
+{"title":"Essai de bornes","primaryProjectId":"{{projectA}}","schedule":{"localDate":"2027-01-01","timeZone":"{{exces}}","precision":"DAY","state":"PLANNED"}}
+
+### POST à 50 caractères — 201 avec la même clé après refus
+POST {{baseUrl}}/api/v1/actions
+Idempotency-Key: {{createKey}}
+Content-Type: application/json
+
+{"title":"Essai de bornes","primaryProjectId":"{{projectA}}","schedule":{"localDate":"2027-01-01","timeZone":"{{limite}}","precision":"DAY","state":"PLANNED"}}
+
+### PATCH à 51 caractères — refus 4xx attendu
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+Idempotency-Key: {{patchKey}}
+If-Match: {{actionEtag}}
+Content-Type: application/json
+
+{"schedule":{"localDate":"2027-01-02","timeZone":"{{exces}}","precision":"DAY","state":"PLANNED"}}
+
+### PATCH à 50 caractères — 200 avec la même clé après refus
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+Idempotency-Key: {{patchKey}}
+If-Match: {{actionEtag}}
+Content-Type: application/json
+
+{"schedule":{"localDate":"2027-01-02","timeZone":"{{limite}}","precision":"DAY","state":"PLANNED"}}
+
+### Relire la planification et reporter le nouvel ETag dans updatedEtag
+GET {{baseUrl}}/api/v1/actions/{{actionId}}
+
+### Modifier uniquement le titre, attendre 200 et la même planification
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+Idempotency-Key: {{titleKey}}
+If-Match: {{updatedEtag}}
+Content-Type: application/json
+
+{"title":"Titre modifié"}

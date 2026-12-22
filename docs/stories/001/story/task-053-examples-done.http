@@ -1,0 +1,15 @@
+### Drop the first 204 after commit in the test harness
+POST {{testBaseUrl}}/api/v1/actions/{{actionId}}/project-links
+If-Match: {{actionETag}}
+Idempotency-Key: {{testRunId}}-053-link
+Content-Type: application/json
+
+{"projectId":"{{projectB}}"}
+
+### Replay the same command with the original ETag. Expect 204.
+POST {{testBaseUrl}}/api/v1/actions/{{actionId}}/project-links
+If-Match: {{actionETag}}
+Idempotency-Key: {{testRunId}}-053-link
+Content-Type: application/json
+
+{"projectId":"{{projectB}}"}

@@ -1,0 +1,88 @@
+# Fournir testBaseUrl sans slash final dans l’environnement HTTP.
+# Uniquement une instance Quarkus de test isolée avec PostgreSQL Dev Services.
+# Choisir un runId inédit par parcours. Conserver sa valeur jusqu’à la fin.
+@runId = {{testRunId}}
+
+### Contrat JSON du serveur de test, 200
+GET {{testBaseUrl}}/q/openapi?format=json
+
+### Nom blanc, 400 application/problem+json, clé encore libre
+POST {{testBaseUrl}}/api/v1/projects
+Content-Type: application/json
+Idempotency-Key: {{runId}}-create
+
+{"name":"   "}
+
+### Correction, 201 ProjectDTO avec Location et ETag
+POST {{testBaseUrl}}/api/v1/projects
+Content-Type: application/json
+Idempotency-Key: {{runId}}-create
+
+{"name":"Projet B07"}
+
+> {%
+  client.assert(response.status === 201, "Création attendue");
+  client.global.set("b07Id", response.body.id);
+  client.global.set("b07Initial", response.headers.valueOf("ETag"));
+%}
+
+### Même clé consommée, autre commande, 409
+POST {{testBaseUrl}}/api/v1/projects
+Content-Type: application/json
+Idempotency-Key: {{runId}}-create
+
+{"name":"Autre projet"}
+
+### Fermeture, 200 ProjectDTO avec nouvel ETag
+PATCH {{testBaseUrl}}/api/v1/projects/{{b07Id}}
+Content-Type: application/json
+Idempotency-Key: {{runId}}-close
+If-Match: {{b07Initial}}
+
+{"status":"CLOSED"}
+
+> {%
+  client.assert(response.status === 200, "Fermeture attendue");
+  client.global.set("b07Closed", response.headers.valueOf("ETag"));
+%}
+
+### Transition interdite, 400 application/problem+json sans la valeur privée
+PATCH {{testBaseUrl}}/api/v1/projects/{{b07Id}}
+Content-Type: application/json
+Idempotency-Key: {{runId}}-edit
+If-Match: {{b07Closed}}
+
+{"name":"Valeur privée B07","status":"ACTIVE"}
+
+### 200 ProjectDTO, Projet B07 toujours CLOSED et ETag b07Closed inchangé
+GET {{testBaseUrl}}/api/v1/projects/{{b07Id}}
+
+### Révision périmée, 412
+PATCH {{testBaseUrl}}/api/v1/projects/{{b07Id}}
+Content-Type: application/json
+Idempotency-Key: {{runId}}-stale
+If-Match: {{b07Initial}}
+
+{"name":"Refusé"}
+
+### Précondition absente, 428
+PATCH {{testBaseUrl}}/api/v1/projects/{{b07Id}}
+Content-Type: application/json
+Idempotency-Key: {{runId}}-missing
+
+{"name":"Refusé"}
+
+### Renommage seul avec la clé du 400, 200. Rejouer à l’identique, même ETag de réponse
+PATCH {{testBaseUrl}}/api/v1/projects/{{b07Id}}
+Content-Type: application/json
+Idempotency-Key: {{runId}}-edit
+If-Match: {{b07Closed}}
+
+{"name":"Projet B07 corrigé"}
+
+### Titre blanc, 400 application/problem+json
+POST {{testBaseUrl}}/api/v1/actions
+Content-Type: application/json
+Idempotency-Key: {{runId}}-action
+
+{"title":"   "}

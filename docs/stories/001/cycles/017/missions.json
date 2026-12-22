@@ -1,0 +1,190 @@
+[
+  {
+    "id": "docs17",
+    "role": "fix_contrat",
+    "scope": "task-043",
+    "paths": [
+      "web/scripts/normalize-client.mjs",
+      "web/scripts/generate-api.mjs",
+      "web/tests/generation.test.mjs",
+      "web/src/generated",
+      "build/validation/docs017"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "review17",
+    "role": "qa_regression",
+    "scope": "task-043",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "docs17"
+  },
+  {
+    "id": "increment17",
+    "role": "qa_increment",
+    "scope": "task-043",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "docs17"
+  },
+  {
+    "id": "ui17",
+    "role": "qa_execution",
+    "scope": "cycle-017",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "audit17",
+    "role": "story_validation",
+    "scope": "cycle-017",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "summary17",
+    "role": "story_bilan",
+    "scope": "cycle-017",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "test17",
+    "role": "fix_backend",
+    "scope": "task-047",
+    "paths": [
+      "build/validation/test017"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "main17",
+    "role": "fix_backend",
+    "scope": "task-048",
+    "paths": [
+      "build/validation/main017"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "testreview17",
+    "role": "qa_statique",
+    "scope": "task-047",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "test17"
+  },
+  {
+    "id": "mainreview17",
+    "role": "qa_statique",
+    "scope": "task-048",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "main17"
+  },
+  {
+    "id": "http17",
+    "role": "fix_outillage",
+    "scope": "task-057",
+    "paths": [
+      "docs/stories/001/story/http-client.env.json",
+      "build/validation/env017"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "httprev17",
+    "role": "qa_statique",
+    "scope": "task-057",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "http17"
+  },
+  {
+    "id": "retry17",
+    "role": "fix_contrat",
+    "scope": "task-043",
+    "paths": [
+      "web/tests/generation.test.mjs",
+      "build/validation/docs017retry"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "reviewretry17",
+    "role": "qa_regression",
+    "scope": "task-043",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "retry17"
+  },
+  {
+    "id": "verify052",
+    "role": "fix_contrat",
+    "scope": "task-052",
+    "paths": [
+      "build/validation/verify052"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "verifyrev052",
+    "role": "qa_regression",
+    "scope": "task-052",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "verify052"
+  },
+  {
+    "id": "verify053",
+    "role": "fix_interface",
+    "scope": "task-053",
+    "paths": [
+      "build/validation/verify053"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "verifyrev053",
+    "role": "qa_navigation",
+    "scope": "task-053",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "verify053"
+  },
+  {
+    "id": "verify063",
+    "role": "fix_interface",
+    "scope": "task-063",
+    "paths": [
+      "build/validation/verify063"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "verifyrev063",
+    "role": "qa_navigation",
+    "scope": "task-063",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "verify063"
+  },
+  {
+    "id": "verify064",
+    "role": "fix_interface",
+    "scope": "task-064",
+    "paths": [
+      "build/validation/verify064"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "verifyrev064",
+    "role": "qa_navigation",
+    "scope": "task-064",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "verify064"
+  }
+]

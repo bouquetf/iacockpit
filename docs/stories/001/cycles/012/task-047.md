@@ -1,0 +1,3 @@
+# Tâche 047 — ouverte
+
+Sur a9341fc, t47 (fix_backend), i47 (qa_increment), v47 (qa_statique). Les huit alertes initiales ne sont plus reproduites. Requêtes fixes, paramètres typés, SessionFactory partagée conservée. Les rapports des ressources attestent 64 succès sans exclusion, avec lecture, 403, 412, rollback, audit et rejeu. [Build](suivi.md) code 0, tests à jour. L’export du 21 décembre à 17 h 33 conserve 46 avertissements d’inutilisation dans les deux classes de tests, contre zéro à la volée. Aucun retrait des tests appelés par JUnit ni affaiblissement des règles. Avis de relecture réservé, contrôle à poursuivre sur les points d’entrée de tests.

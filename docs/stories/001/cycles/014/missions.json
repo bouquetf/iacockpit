@@ -1,0 +1,299 @@
+[
+  {
+    "id": "public43",
+    "role": "fix_contrat",
+    "scope": "task-043",
+    "paths": [
+      "build/validation/public014"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "review43",
+    "role": "qa_regression",
+    "scope": "task-043",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "public43"
+  },
+  {
+    "id": "web44",
+    "role": "fix_interface",
+    "scope": "task-044",
+    "paths": [
+      "build/validation/web014"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "quick44",
+    "role": "qa_increment",
+    "scope": "task-044",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "web44"
+  },
+  {
+    "id": "review44",
+    "role": "qa_statique",
+    "scope": "task-044",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "web44"
+  },
+  {
+    "id": "qualify",
+    "role": "qa_statique",
+    "scope": "cycle-014",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "contrast62",
+    "role": "fix_accessibilite",
+    "scope": "task-062",
+    "paths": [
+      "build/validation/contrast014"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "quick62",
+    "role": "qa_increment",
+    "scope": "task-062",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "contrast62"
+  },
+  {
+    "id": "review62",
+    "role": "qa_accessibilite",
+    "scope": "task-062",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "contrast62"
+  },
+  {
+    "id": "audit14",
+    "role": "story_validation",
+    "scope": "cycle-014",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "summary14",
+    "role": "story_bilan",
+    "scope": "cycle-014",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "http58",
+    "role": "fix_outillage",
+    "scope": "task-058",
+    "paths": [
+      "docs/stories/001/story/task-002-examples-done.http",
+      "build/validation/http014"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "quick58",
+    "role": "qa_increment",
+    "scope": "task-058",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "http58"
+  },
+  {
+    "id": "review58",
+    "role": "qa_statique",
+    "scope": "task-058",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "http58"
+  },
+  {
+    "id": "usage",
+    "role": "fix_backend",
+    "scope": "task-047",
+    "paths": [
+      "build/validation/usage014"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "proof43",
+    "role": "qa_execution",
+    "scope": "task-043",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "usagereview",
+    "role": "qa_statique",
+    "scope": "task-047",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "usage"
+  },
+  {
+    "id": "httpprobe",
+    "role": "fix_outillage",
+    "scope": "task-057",
+    "paths": [
+      "build/validation/env014"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "gradletest",
+    "role": "fix_outillage",
+    "scope": "task-045",
+    "paths": [
+      "build/validation/gradle014"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "q45",
+    "role": "qa_increment",
+    "scope": "task-045",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "gradletest"
+  },
+  {
+    "id": "v45final",
+    "role": "qa_statique",
+    "scope": "task-045",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "gradletest"
+  },
+  {
+    "id": "v57final",
+    "role": "qa_statique",
+    "scope": "task-057",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "httpprobe"
+  },
+  {
+    "id": "sql46",
+    "role": "fix_outillage",
+    "scope": "task-046",
+    "paths": [
+      "build/validation/sql014"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "v46final",
+    "role": "qa_statique",
+    "scope": "task-046",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "sql46"
+  },
+  {
+    "id": "q57",
+    "role": "qa_increment",
+    "scope": "task-057",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "httpprobe"
+  },
+  {
+    "id": "ic43",
+    "role": "qa_increment",
+    "scope": "task-043",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "public43"
+  },
+  {
+    "id": "sdk",
+    "role": "fix_contrat",
+    "scope": "task-043",
+    "paths": [
+      "web/tests/generated-client-contract.test.ts",
+      "build/validation/sdk014"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "sdkquick",
+    "role": "qa_increment",
+    "scope": "task-043",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "sdk"
+  },
+  {
+    "id": "sdkreview",
+    "role": "qa_regression",
+    "scope": "task-043",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "sdk"
+  },
+  {
+    "id": "ui14",
+    "role": "qa_execution",
+    "scope": "cycle-014",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "mapping",
+    "role": "fix_outillage",
+    "scope": "task-046",
+    "paths": [
+      ".idea/sqldialects.xml",
+      "build/validation/mapping014"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "imapping",
+    "role": "qa_increment",
+    "scope": "task-046",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "mapping"
+  },
+  {
+    "id": "vmapping",
+    "role": "qa_statique",
+    "scope": "task-046",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "mapping"
+  },
+  {
+    "id": "qjava",
+    "role": "qa_increment",
+    "scope": "task-047",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "usage"
+  },
+  {
+    "id": "verify48",
+    "role": "fix_backend",
+    "scope": "task-048",
+    "paths": [
+      "build/validation/usage48014"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "rev48",
+    "role": "qa_statique",
+    "scope": "task-048",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "verify48"
+  }
+]

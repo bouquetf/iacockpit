@@ -1,0 +1,1 @@
+Le NO GO et la pause ont été transmis avant le retour du 21 décembre à 19 h 16 avec les liens aux bilans et la demande de nouvel export. L’utilisateur confirme « Export terminé, continue ». Le profil Project Default couvre désormais les dix fichiers du dernier delta. Reprise avec comparaison nominative et relecture des preuves, sans répétition des contrôles par les relecteurs.

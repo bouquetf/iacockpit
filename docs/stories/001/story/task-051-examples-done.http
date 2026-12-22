@@ -1,0 +1,18 @@
+### Use an isolated test action at revision 12. Expect 400.
+PATCH {{testBaseUrl}}/api/v1/actions/{{actionId}}
+Idempotency-Key: {{testRunId}}-051-invalid
+If-Match: "1"2"
+Content-Type: application/json
+
+{"title":"Malformed"}
+
+### Expect unchanged title and revision 12
+GET {{testBaseUrl}}/api/v1/actions/{{actionId}}
+
+### Expect 200
+PATCH {{testBaseUrl}}/api/v1/actions/{{actionId}}
+Idempotency-Key: {{testRunId}}-051-valid
+If-Match: "12"
+Content-Type: application/json
+
+{"title":"Valid update"}

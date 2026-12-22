@@ -1,0 +1,78 @@
+[
+  {
+    "filePath": "src\\main\\java\\org\\jaalon\\iacockpit\\core\\idempotency\\IdempotencyKey.java",
+    "errors": [
+      {
+        "severity": "ERROR",
+        "description": "Cannot resolve column 'actor_id'",
+        "lineContent": "    @Column(name = \"actor_id\")",
+        "line": 16,
+        "column": 21
+      }
+    ]
+  },
+  {
+    "filePath": "src\\main\\resources\\db\\migration\\V1.1.0__projects.sql",
+    "errors": [
+      {
+        "severity": "WARNING",
+        "description": "SQL dialect is not configured.",
+        "lineContent": "CREATE TABLE projects (",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "filePath": "src\\main\\resources\\db\\migration\\V1.3.0__idempotency_actor.sql",
+    "errors": [
+      {
+        "severity": "WARNING",
+        "description": "SQL dialect is not configured.",
+        "lineContent": "-- Historical keys remain reserved. Their original actor cannot be verified.",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "filePath": "src\\main\\resources\\db\\migration\\V1.0.0__Initial_Setup.sql",
+    "errors": [
+      {
+        "severity": "WARNING",
+        "description": "SQL dialect is not configured.",
+        "lineContent": "CREATE TABLE audit_log (",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "filePath": "src\\main\\resources\\db\\migration\\V1.2.0__actions.sql",
+    "errors": [
+      {
+        "severity": "WARNING",
+        "description": "SQL dialect is not configured.",
+        "lineContent": "CREATE TABLE actions (",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "filePath": "src\\test\\resources\\db\\test-migration\\V9.9.9__fix_h2.sql",
+    "errors": [
+      {
+        "severity": "WARNING",
+        "description": "SQL dialect is not configured.",
+        "lineContent": "-- H2 TEXT mapping fix",
+        "line": 1,
+        "column": 1
+      }
+    ]
+  },
+  {
+    "filePath": ".idea/sqldialects.xml",
+    "errors": []
+  }
+]

@@ -1,0 +1,26 @@
+# Définir baseUrl (origine isolée sans barre finale), actionId, projectId selon le cas.
+# Utiliser des clés inédites par scénario et des ETag incluant leurs guillemets.
+
+### Lire et reporter la révision initiale dans actionEtag
+GET {{baseUrl}}/api/v1/actions/{{actionId}}
+
+### Première modification, attendre 200
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+If-Match: {{actionEtag}}
+Idempotency-Key: {{key1}}
+Content-Type: application/json
+
+{
+  "title": "Titre A"
+}
+### Garder la révision initiale, attendre 412
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+If-Match: {{actionEtag}}
+Idempotency-Key: {{key2}}
+Content-Type: application/json
+
+{
+  "title": "Brouillon"
+}
+### Vérifier que Titre A est conservé
+GET {{baseUrl}}/api/v1/actions/{{actionId}}

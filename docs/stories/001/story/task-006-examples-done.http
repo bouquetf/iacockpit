@@ -1,0 +1,24 @@
+# Définir baseUrl (origine isolée sans barre finale), actionId, projectId selon le cas.
+# Utiliser des clés inédites par scénario et des ETag incluant leurs guillemets.
+
+### Lire et reporter la révision initiale dans actionEtag
+GET {{baseUrl}}/api/v1/actions/{{actionId}}
+
+### Première modification, attendre 200
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+If-Match: {{actionEtag}}
+Idempotency-Key: {{key1}}
+Content-Type: application/json
+
+{
+  "title": "Titre A"
+}
+### Retirer les droits dans la fixture serveur avant ce rejeu. Attendre un refus sans données
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+If-Match: {{actionEtag}}
+Idempotency-Key: {{key1}}
+Content-Type: application/json
+
+{
+  "title": "Titre A"
+}

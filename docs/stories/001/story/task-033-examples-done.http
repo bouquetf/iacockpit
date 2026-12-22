@@ -1,0 +1,29 @@
+# Pile locale isolée. Renseigner actionId et etag (guillemets inclus).
+@baseUrl = http://127.0.0.1:8080
+# Fournir projectB, UUID secondaire accessible, et linkKey inédite.
+# Choisir un seul refus puis la requête valide. Refaire sur une autre action avec une autre clé.
+
+### Champ absent, attendre 400
+POST {{baseUrl}}/api/v1/actions/{{actionId}}/project-links
+If-Match: {{etag}}
+Idempotency-Key: {{linkKey}}
+Content-Type: application/json
+
+{}
+
+### Champ nul, attendre 400
+POST {{baseUrl}}/api/v1/actions/{{actionId}}/project-links
+If-Match: {{etag}}
+Idempotency-Key: {{linkKey}}
+Content-Type: application/json
+
+{"projectId":null}
+
+### Même clé et révision, attendre 204
+POST {{baseUrl}}/api/v1/actions/{{actionId}}/project-links
+If-Match: {{etag}}
+Idempotency-Key: {{linkKey}}
+Content-Type: application/json
+
+{"projectId":"{{projectB}}"}
+

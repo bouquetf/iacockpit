@@ -1,0 +1,15 @@
+# Définir baseUrl (origine isolée sans barre finale), actionId, projectId selon le cas.
+# Utiliser des clés inédites par scénario et des ETag incluant leurs guillemets.
+
+### Lire le projet et reporter son ETag dans projectEtag
+GET {{baseUrl}}/api/v1/projects/{{projectId}}
+
+### Renommer le projet, attendre 200 et le même UUID
+PATCH {{baseUrl}}/api/v1/projects/{{projectId}}
+If-Match: {{projectEtag}}
+Idempotency-Key: {{key1}}
+Content-Type: application/json
+
+{
+  "name": "Alpha renommé"
+}

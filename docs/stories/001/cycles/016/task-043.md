@@ -1,0 +1,3 @@
+# Tâche 043 — ouverte
+
+Sur a9341fc, sdk16 (fix_contrat) et rev43 (qa_regression), vers 22 h 45–47. Identité binaire des 34 fichiers générés avec finalA et finalB. L’export 016 confirme 33 alertes du SDK devenues zéro. Contre-test répété après revue dans build/validation/sdk016 sur copie vérifiée par égalité des octets. `node web/node_modules/typescript/bin/tsc -p build/validation/sdk016/regression` produit TS2724 code 2 après retrait de l’export ActionDTOToJSON, puis code 0 après restauration. Les contrôles HTTP de 014 et suites de 015 restent acquis sur ces sources. L’exemple 043 conserve 13 avertissements de variables dans le projet actif (057). Pas de clôture ni de changement du client.

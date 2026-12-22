@@ -1,0 +1,3 @@
+# Tâche 045 — ouverte
+
+Sur a9341fc, t45 (fix_outillage), i45 (qa_increment) et v45 (qa_statique). Les deux descriptions anglaises existent et les avertissements faibles ont disparu. Les [contrôles Gradle](suivi.md) confirment buildWeb, copyWeb puis processResources, codes 0. Le connecteur refuse la copie de build.gradle.kts sous docs, puis celle sous src/test/resources lors de l’unique reprise gradleproof (fix_outillage). Aucune preuve du retour du diagnostic sur copie. Voir build/validation/t45c012/probe.json et gradleproof012/result.txt. Copies retirées sans modifier le projet Gradle. Relecture défavorable à la clôture. Il faudra un projet Gradle jetable effectivement importé pour cette sonde.

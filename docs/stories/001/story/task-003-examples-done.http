@@ -1,0 +1,77 @@
+@baseUrl = http://localhost:8080
+@primaryProjectId = {{primaryProjectId}}
+@secondaryProjectId = {{secondaryProjectId}}
+@actionId = {{actionId}}
+@actionEtag = {{actionEtag}}
+
+### Créer le projet principal de démonstration
+POST {{baseUrl}}/api/v1/projects
+Content-Type: application/json
+Idempotency-Key: 00100000-0000-4000-8000-000000000101
+
+{
+  "name": "Projet principal",
+  "status": "ACTIVE"
+}
+> {% client.global.set("primaryProjectId", response.body.id); %}
+
+### Créer le contexte secondaire
+POST {{baseUrl}}/api/v1/projects
+Content-Type: application/json
+Idempotency-Key: 00100000-0000-4000-8000-000000000102
+
+{
+  "name": "Contexte secondaire",
+  "status": "ACTIVE"
+}
+> {% client.global.set("secondaryProjectId", response.body.id); %}
+
+### Créer une action unique rattachée au projet principal
+POST {{baseUrl}}/api/v1/actions
+Content-Type: application/json
+Idempotency-Key: 00100000-0000-4000-8000-000000000103
+
+{
+  "title": "Préparer les premiers engagements",
+  "state": "OPEN",
+  "primaryProjectId": "{{primaryProjectId}}",
+  "schedule": {
+    "localDate": "2027-01-15",
+    "timeZone": "Europe/Paris",
+    "precision": "DAY",
+    "state": "OPEN"
+  }
+}
+> {%
+  client.global.set("actionId", response.body.id);
+  client.global.set("actionEtag", response.headers.valueOf("ETag"));
+%}
+
+### Ajouter le contexte secondaire (l’action conserve son identifiant)
+POST {{baseUrl}}/api/v1/actions/{{actionId}}/project-links
+Content-Type: application/json
+If-Match: {{actionEtag}}
+Idempotency-Key: 00100000-0000-4000-8000-000000000104
+
+{
+  "projectId": "{{secondaryProjectId}}"
+}
+> {% client.global.set("actionEtag", response.headers.valueOf("ETag")); %}
+
+### Relire les actions des deux projets : la même action apparaît une fois dans chacun avec le même UUID
+GET {{baseUrl}}/api/v1/projects/{{primaryProjectId}}/actions?includeLinked=true
+Accept: application/json
+
+### Relire le contexte secondaire
+GET {{baseUrl}}/api/v1/projects/{{secondaryProjectId}}/actions?includeLinked=true
+Accept: application/json
+
+### Modifier l’état sans modifier l’identité ni la planification
+PATCH {{baseUrl}}/api/v1/actions/{{actionId}}
+Content-Type: application/json
+If-Match: {{actionEtag}}
+Idempotency-Key: 00100000-0000-4000-8000-000000000105
+
+{
+  "state": "IN_PROGRESS"
+}

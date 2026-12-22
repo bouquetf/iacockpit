@@ -1,0 +1,5 @@
+# Tâche 046 — clôturée
+
+Sur a9341fc, jpa16 (fix_outillage) puis rev46 (qa_statique), vers 22 h 45–48. Clôture de la résolution JPA et SQL sur le poste. Les 45 diagnostics ciblés ne figurent plus dans l’export complet Project Default, contrôles ciblés vierges sur les trois fichiers (voir [suivi](suivi.md)). Les inspections restent actives. Les deux symboles fictifs restent détectés sur les copies historiques et disparaissent après restauration, `python -B build/validation/sql014/assert_reports.py` code 0. La copie JPA ne reproduit pas l’association de l’IDE à une connexion locale. Aucune connexion par les relecteurs. Aucun changement de source ni de configuration. Les alertes Java d’usage restent suivies par 047 et 048.
+
+`.\gradlew.bat build --warning-mode all` sur Java 21 code 0, build/validation/build016.log, 1 min 52 s, 10 tâches exécutées, 8 à jour. 98 tests sur 13 suites sans échec, erreur ni omission, Checkstyle réussi. Avis JVM de partage de classes. Relecture favorable. Empreinte du prompt contrôlée avant renommage en task-046-done.md.

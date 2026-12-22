@@ -1,0 +1,1 @@
+Bilan 017 transmis en réponse finale avant la demande explicite « Continue » du 21 décembre à 23 h 56. NO GO, pause après deux tentatives. Quatre clôtures, neuf tâches ouvertes, écarts de source de génération et de diagnostics Java. Reprise avec M30 sur le guide technique et comparaison des entrées reconnues par IntelliJ.

@@ -1,0 +1,11 @@
+﻿# Cycle 004 — master 494158b, F:/work/Current/dev/iacockpit, sans base explicite. Travail local initial.txt préservé. Audit UI Docker après le lot. Aucun commit. Audit précédent 2026-12-20-1514-494158b.
+- 028 disponible. Réalisation, contrôles du prompt puis relecture.
+- 028 — tests et relecture validés, clôture locale. Voir task-028.md.
+- 029 disponible. Réalisation, contrôles du prompt puis relecture.
+- 029 — tests et relecture validés, clôture locale. Voir task-029.md.
+- 030 disponible. Réalisation, contrôles du prompt puis relecture.
+- 030 — tests et relecture validés, clôture locale. Voir task-030.md.
+- 031 disponible. Réalisation, contrôles du prompt puis relecture.
+- 031 — tests et relecture validés, clôture locale. Voir task-031.md.
+- Lot terminé. Audit complet indépendant UI sur Docker en cours.
+- Bilan communiqué. Voir transmis.md.

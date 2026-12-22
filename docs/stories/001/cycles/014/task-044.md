@@ -1,0 +1,3 @@
+# Tâche 044 — clôturée
+
+Sur a9341fc, avis favorables web44 (fix_interface), quick44 (qa_increment) et review44 (qa_statique). [Correction 012](../012/task-044.md) inchangée. Le nouvel export complet [contrôlé](suivi.md) confirme la disparition des diagnostics TypeScript sur web/tests/action-contract.test.ts et project-contract.test.ts. Les huit remarques orthographiques sur ETag ne sont pas des avertissements de code. Les quatre refus TS2345 sont conservés dans t44c012/negative.log. Les contrôles npm de 012 et 013, les 47 tests Vitest et les [31 parcours Chromium](../013/suivi.md) passent avec codes 0 sur ces sources. Aucun changement de fonctionnalité ni de référence. Empreinte vérifiée, task-044-done.md sans exemple associé.

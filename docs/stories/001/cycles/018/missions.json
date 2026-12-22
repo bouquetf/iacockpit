@@ -1,0 +1,100 @@
+[
+  {
+    "id": "junit18",
+    "role": "fix_backend",
+    "scope": "task-047",
+    "paths": [
+      "build/validation/junit018"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "framework18",
+    "role": "fix_backend",
+    "scope": "task-048",
+    "paths": [
+      "build/validation/framework018"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "guide18",
+    "role": "fix_contrat",
+    "scope": "task-052",
+    "paths": [
+      "docs/guides/gestion-projets-actions.md",
+      "build/validation/generation018"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r47",
+    "role": "qa_statique",
+    "scope": "task-047",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "junit18"
+  },
+  {
+    "id": "r48",
+    "role": "qa_statique",
+    "scope": "task-048",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "framework18"
+  },
+  {
+    "id": "cycle18r52",
+    "role": "qa_regression",
+    "scope": "task-052",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "guide18"
+  },
+  {
+    "id": "cycle18inc52",
+    "role": "qa_increment",
+    "scope": "task-052",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "guide18"
+  },
+  {
+    "id": "audit18",
+    "role": "story_validation",
+    "scope": "cycle-018",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "summary18",
+    "role": "story_bilan",
+    "scope": "cycle-018",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "ui18",
+    "role": "qa_execution",
+    "scope": "cycle-018",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "env18",
+    "role": "fix_outillage",
+    "scope": "task-057",
+    "paths": [
+      "build/validation/env018"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "cycle18r57",
+    "role": "qa_statique",
+    "scope": "task-057",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "env18"
+  }
+]

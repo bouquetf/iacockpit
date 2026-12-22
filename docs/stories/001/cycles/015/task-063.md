@@ -1,0 +1,7 @@
+# Tâche 063 — ouverte
+
+Sur a9341fc, mission editor (fix_interface), red et green (qa_execution), navigation (qa_navigation). [Avant correction](avant-063.md), trois échecs Vitest, Chromium 31/32, Save Project désactivé. ProjectEditor.tsx compte les points de code sans troncature HTML. Tests dans web/tests/project-editor.test.tsx et web/tests/e2e/workflow.test.ts. Aucun changement de serveur ou de contrat.
+
+Après correction, `npm.cmd --prefix web test -- tests/project-editor.test.tsx` code 0, 3/3, puis avec le même préfixe `run check`, `run lint`, `test` et `run build` codes 0, 61/61, build/validation/editor015-*.log. `powershell.exe -NoProfile -File web/scripts/validate-ui.ps1` avant puis après, codes 1 et 0, ui015red.log et ui015green.log. 32/32 sans omission ni instabilité, six contrôles axe sans violation ni résultat incomplet, nettoyage confirmé. Les 32 traces corrigées sont dans build/validation/iac-ui-c4fcfc2f06ab. La revue indépendante confirme deux PATCH 200 sur le même UUID, description seule à la révision 0, puis nom seul à 255 points de code à la révision 1, aucune mutation à 256. Relecture favorable, aucun écart de conception relevé. Cas Unicode vérifié à 1280 × 720, pas à 390 px.
+
+Les trois inspections ciblées sont vierges, voir [suivi](suivi.md). M39 fonctionnellement résolu. L’export complet Project Default après modification exigé par la tâche manque. Pas de renommage.

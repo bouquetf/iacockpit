@@ -1,0 +1,56 @@
+[
+  {
+    "id": "editor",
+    "role": "fix_interface",
+    "scope": "task-063",
+    "paths": [
+      "web/src/components/ProjectEditor.tsx",
+      "web/tests/project-editor.test.tsx",
+      "web/tests/e2e/workflow.test.ts"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "navigation",
+    "role": "qa_navigation",
+    "scope": "task-063",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "editor"
+  },
+  {
+    "id": "red",
+    "role": "qa_execution",
+    "scope": "task-063",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "green",
+    "role": "qa_execution",
+    "scope": "cycle-015",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "audit15",
+    "role": "story_validation",
+    "scope": "cycle-015",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "reprise15",
+    "role": "story_validation",
+    "scope": "cycle-015",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "summary15",
+    "role": "story_bilan",
+    "scope": "cycle-015",
+    "paths": [],
+    "minutes": 15
+  }
+]

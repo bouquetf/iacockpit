@@ -1,0 +1,7 @@
+# Tâche 060 — ouverte
+
+Sur a9341fc, host (fix_backend), iq60 (qa_increment) et r60 (qa_securite). src/main/resources/application.properties définit désormais 127.0.0.1. src/test/java/org/jaalon/iacockpit/LocalBindingTest.java charge la configuration principale du profil dev sans configuration de test. Test en échec avant (code 1, valeur 0.0.0.0), réussi après (0).
+
+Avant, lancement quarkusDev sur réseau Docker interne sans port publié, PID 330, inode 10710792, écoute générale sur 8080. Aucun lancement Windows toutes interfaces. Après, sur copie Windows avec PostgreSQL jetable, Get-NetTCPConnection relève uniquement 127.0.0.1:55501 pour le PID 84520. Le port du test était aléatoire car 8080 déjà occupé. Aucune surcharge host, les surcharges explicites restent possibles. Les processus et ressources de test sont arrêtés. Les deux lancements ont signalé l’écart Hibernate préexistant entre audit_log.id SERIAL et le type Java Long.
+
+Preuves build/validation/host012, before.xml et after.xml, dev-before.log et dev-after.log, socket-before.txt et socket-after.txt. `.\gradlew.bat build --warning-mode all` puis `docker compose config --quiet` depuis la racine, codes 0. 96 tests réussis, Checkstyle vert. Publication Compose limitée à 127.0.0.1:8080, aucune publication configurée en UI. Relecture favorable au correctif, réserves sur la comparaison entre systèmes, la preuve UI et l’inspection globale après correction. Aucun diagnostic à la volée sur les deux fichiers.

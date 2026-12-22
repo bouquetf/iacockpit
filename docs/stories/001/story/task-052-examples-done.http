@@ -1,0 +1,3 @@
+### Inspect the isolated application contract without test routes
+GET {{testBaseUrl}}/q/openapi?format=json
+Accept: application/json

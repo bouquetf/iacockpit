@@ -1,0 +1,20 @@
+{
+  "audit": "2026-12-20-1719-494158b",
+  "verdict": "GO avec réserves",
+  "constats": [
+    "M19",
+    "M28"
+  ],
+  "cloturees": [
+    "037"
+  ],
+  "nouvelles": [
+    "038",
+    "039"
+  ],
+  "restantes": [
+    "038",
+    "039"
+  ],
+  "decision": "RENDRE_AVEC_RESERVES"
+}

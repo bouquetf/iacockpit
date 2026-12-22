@@ -1,0 +1,3 @@
+# Tâche 044 — ouverte
+
+Sur a9341fc, t44 (fix_interface), i44 (qa_increment), v44 (qa_statique). Les fonctions inutilisées de web/tests/action-contract.test.ts et web/tests/project-contract.test.ts sont remplacées par deux tests de signature Vitest. Quatre refus TS2345 sans ifMatch vérifiés via node build/validation/t44c012/negative.cjs (0). Les commandes npm de typage et lint du [suivi](suivi.md) ont été rejouées avec succès. Test initial bloqué par EPERM, puis code 0 et 47 tests réussis hors bac à sable, journaux t44c012. Refus différé et actualisation unique couverts. Relecture favorable au changement. Aucun diagnostic à la volée sur les deux fichiers. Attendre le passage UI commun et la confirmation de l’inspection globale après modification.
