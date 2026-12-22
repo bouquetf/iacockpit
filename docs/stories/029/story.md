@@ -8,6 +8,7 @@ En tant que mainteneur, je veux maîtriser les ressources du service et retrouve
 
 ## Critères d'acceptation
 
+- [ ] Recréer le contrôleur Jenkins avec son volume puis remplacer un agent sans affecter l’application. Réconcilier file, builds, échéances et déploiements par tentative. Vérifier que les purges sont bornées au projet visé.
 - [ ] Le service reconstitue les états après interruption et signale les tentatives incomplètes sans les déclarer réussies.
 - [ ] Les plafonds de durée, de concurrence et de stockage sont vérifiés. Une tentative bloquée est arrêtée et sa cause est consultable.
 - [ ] L’expiration ou le nettoyage d’une branche ne touche ni les autres instances, ni les données utilisateur. Les synthèses restent disponibles pendant la période configurée.
@@ -16,6 +17,7 @@ En tant que mainteneur, je veux maîtriser les ressources du service et retrouve
 
 ## Tests automatisés
 
+- Simuler perte de réponse après admission, perte d’agent à échéance et arrêt concurrent au démarrage. Contrôler absence de doublon et de suppression croisée.
 - Test unitaire pour tester les bornes d’expiration avec une horloge simulée.
 - Test d’intégration pour interrompre le service pendant un essai et vérifier la reprise.
 - Test E2E pour nettoyer une branche expirée pendant qu’une autre reste consultable.
