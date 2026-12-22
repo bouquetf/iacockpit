@@ -1,9 +1,9 @@
 ---
 name: story-workflow-fr
-description: >-
-  Pilote une story de bout en bout dans un worktree dédié : découpage avec tasks-fr,
-  exécution séquentielle des tâches, validations utilisateur et préparation d'une pull request.
+description: Ancien workflow interactif obsolète. Utiliser story-loop-fr pour exécuter les tâches et valider une story. Consulter uniquement pour retrouver les anciennes étapes de préparation et de livraison.
 ---
+
+> Archive. Ne pas exécuter les étapes ci-dessous automatiquement. Préparer le worktree et le découpage séparément avant story-loop-fr. La livraison reste à la main de l’utilisateur.
 
 # Workflow de réalisation d'une story (Français)
 
@@ -20,6 +20,8 @@ Fournir un seul identifiant de story, par exemple `1`, `story-004` ou `004` :
 Normaliser l'identifiant sur trois chiffres (`1` → `001`). La story source est `docs/stories/<id>/story.md`.
 
 ## Règles impératives
+
+- Lire `AGENTS.md` et `CONTRIBUTING.md` à la racine. Transmettre à chaque agent et vérifier avant chaque commit la règle d’anglais pour le code, les commentaires, les tests et les messages de commit complets. Conserver les explications et la documentation fonctionnelle en français.
 
 - Lire et suivre `ia/skills/tasks-fr/SKILL.md` pour le découpage et `ia/skills/commit-message/SKILL.md` pour les messages de commit. `CONTRIBUTING.md` reste la source de vérité pour les commits.
 - Garder tous les changements de la story dans son worktree et sa branche. Ne pas conclure qu'une session liée à un autre projet est incapable d'y travailler avant d'avoir vérifié le ciblage MCP décrit ci-dessous.
@@ -71,7 +73,9 @@ Pour chaque tâche `task-YYY.md` encore sans suffixe `-done`, dans l'ordre défi
 5. Après réussite des tests, renommer la tâche et ses fichiers associés en `-done` conformément à `tasks-fr`. Présenter le résumé et les résultats des tests, puis inviter l'utilisateur à tester le résultat et attendre son retour avant de poursuivre.
 6. Si le retour utilisateur demande une correction, la traiter et refaire les validations avant de continuer. Si une nouvelle décision est requise, s'arrêter et la demander.
 
-## Étape 4 — Clôturer la story et préparer la livraison
+## Étape 4 — Documenter la story et préparer la livraison
+
+Après les tests et le retour utilisateur sur la dernière tâche, une fois toutes les tâches closes et les questions résolues, appliquer [story-docs](../story-docs/SKILL.md) avant le renommage. Générer ou actualiser `docs/functional/<id>.md` et `CHANGELOG.md` pour les changements visibles. Vérifier les deux liens après le renommage, inclure les documents dans la revue du diff final et les relier dans la PR. Après une correction, synchroniser ces documents avant la nouvelle présentation. En cas d’interruption, reprendre uniquement la documentation manquante si l’implémentation est validée.
 
 Quand toutes les tâches générées sont marquées `-done` et qu'aucune tâche non terminée ni question ouverte ne subsiste :
 

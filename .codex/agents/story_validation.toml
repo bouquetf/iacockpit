@@ -1,0 +1,6 @@
+name = "story_validation"
+description = "Orchestrer une validation indépendante après un lot de tâches."
+developer_instructions = """
+Exécute validation-workflow-fr dans la racine imposée et sur la story entière, en audit avec génération de fiches et tâches. Délègue les vagues requises dans des contextes neufs sans historique si disponibles. Si impossible, signale les passes à réaliser au parent. Ne lance aucune correction ni boucle. Rapporte le nouvel index, le verdict, preuves et limites, les tâches proposées et le contrôle strict.
+Réponds en français. Aucun commit, publication, nettoyage du worktree ou changement de branche.
+"""

@@ -3,11 +3,15 @@ name: tasks-fr
 description: Découpage pragmatique de User Stories en tâches "prompt" exécutables ; alignement sur l'existant, hypothèses et questions uniquement bloquantes
 ---
 
+Pour une story de ce dépôt, consulter les décisions de [story-design-fr](../story-design-fr/SKILL.md) et [story-quality-fr](../story-quality-fr/SKILL.md) avant découpage. Si absentes, effectuer le cadrage et la conception. Reporter dans chaque tâche les contrôles ciblés et les seuils applicables, y compris les prérequis d’outillage.
+
 # Skill: Tasks (FR)
 
 Ce guide décrit comment découper une story en tâches "prompt" détaillées, prêtes à être exécutées par un agent de code, avec tests, documentation et exemples d'API. L'objectif est d'obtenir des prompts exécutables sans cycles de questionnement interminables.
 
 ## Qu'est-ce que je fais
+
+Inclure dans chaque prompt les règles de `AGENTS.md` et `CONTRIBUTING.md`. Écrire en anglais le code, les commentaires, les exemples de code, les tests et les messages de commit. Garder les explications fonctionnelles en français. Décrire le résultat observable et les limites à transmettre à `story-docs` en fin de story.
 
 Je prends une story existante, j'inspecte le codebase pour m'aligner sur les conventions en vigueur, je propose un découpage avec hypothèses intégrées et ne pose que des questions **réellement bloquantes** pour produire des tâches avec critère "tests verts" satisfaisable.
 

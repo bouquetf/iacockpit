@@ -1,0 +1,10 @@
+# IA Cockpit project instructions
+
+Use [.agents/skills](.agents/skills) as the authoritative workflow and [.codex/agents](.codex/agents) for role definitions. Follow [agent governance](docs/architecture/gouvernance-agents.md) before assigning work. Start with [story-orchestrator-fr](.agents/skills/story-orchestrator-fr/SKILL.md) for a full development cycle. See the [portable setup](docs/guides/workflow.md).
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before writing code or preparing commits. Apply these rules in all workflows and pass them to delegated agents, including agents starting with an empty context.
+
+- Write new and modified code, comments, tests and commit messages in English, even when the conversation or skill is in French. Review changed lines and the final commit message for language consistency.
+- Keep user documentation in the language of the existing guide. Preserve actual interface labels when explaining a workflow.
+- On successful story delivery, run [story-docs](.agents/skills/story-docs/SKILL.md) before the final report or delivery commit. For a validation loop, do this only on a confirmed GO or GO with optional reservations. Include links to the functional guide and changelog in the handoff.
+- A read-only audit, planning run or failed cycle must not publish functional changes. Do not rewrite existing commits or release history to apply these rules.

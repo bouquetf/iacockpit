@@ -1,0 +1,13 @@
+---
+name: story-orchestrator-fr
+description: Piloter une ou plusieurs stories du plan à la restitution, dans des worktrees indépendants et avec contrôle des mandats.
+---
+
+# Orchestrer le développement
+
+Lire [la gouvernance](../../../docs/architecture/gouvernance-agents.md). Le parent garde le contrôle des opérations Git et des ressources. Charger les profils depuis .codex/agents. Sans sous-agents, séparer les passes, expliciter la limite et demander une revue humaine si une indépendance stricte est requise.
+
+1. En mode plan exécuter seulement [story-plan-fr](../story-plan-fr/SKILL.md) et restituer les dépendances, conflits et prérequis. En exécution fixer les stories demandées, la base et la capacité effective. Ne jamais traiter les dépendances non demandées automatiquement.
+2. Appliquer [story-prepare-fr](../story-prepare-fr/SKILL.md) dans chaque espace autorisé. La préparation couvre cadrage, conception, stratégie non fonctionnelle puis tâches. Utiliser des sessions sans historique commun et une seule écriture par worktree. Si l’isolation ou les moyens manquent, sérialiser.
+3. Appliquer [story-loop-fr](../story-loop-fr/SKILL.md) par story. Ne pas contourner ses arrêts. Transmettre chaque bilan séparément, puis synthétiser état, décisions, preuves et travaux restants. Sur GO rendre la main. Aucun push, fusion ou déploiement implicite. Ne pas démarrer une story dépendante sur un simple GO sans base intégrée.
+4. Sur demande ultérieure de préparation de PR, appeler [story-delivery-fr](../story-delivery-fr/SKILL.md). Après fusion confirmée, [story-cleanup-fr](../story-cleanup-fr/SKILL.md) seulement si demandé.

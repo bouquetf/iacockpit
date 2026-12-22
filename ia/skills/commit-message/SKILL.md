@@ -6,13 +6,15 @@ description: >-
   when asked for a commit message or to summarize staged or unstaged changes.
 ---
 
-# Commit message (Diapofap / CONTRIBUTING.md)
+# Commit message (IA Cockpit / CONTRIBUTING.md)
 
 ## When this applies
 
 Use this workflow when the user asks for a merge-ready commit message or a summary of staged or unstaged changes. Follow the repository-root `CONTRIBUTING.md`; do not invent project rules.
 
 ## Source of truth
+
+Write every proposed or authorized commit in English, including subject, body and footer text, even when the discussion is in French. Keep the rationale in the user's language. Follow the project rules in `AGENTS.md` and `CONTRIBUTING.md`.
 
 Read `CONTRIBUTING.md` when the full wording is needed. The required pattern for a commit intended for `main` or `master` is:
 
@@ -30,6 +32,8 @@ Refs: <three-digit story id>
 - Use a clear scope when applicable: `app`, `ui`, `domain`, `persistence`, `ml`, `gradle`, or `docs`; omit it when it would be vague or span unrelated areas.
 
 ## How to analyze changes
+
+Review new code, comments, test descriptions and diagnostics for English. Flag language issues separately from localized resources, fixtures and user documentation. For final delivery, check that the user guide and pending changelog entry from `story-docs` are in scope when applicable. Do not write files in message-only mode.
 
 1. From the repository root, inspect `git status` and the relevant diff (`git diff --cached` for staged work or `git diff` for unstaged work). Summarize the behavior, areas touched, and whether the change is code, documentation, configuration, or generated output.
 2. Infer the type and scope from the intent and affected project area.
@@ -52,7 +56,7 @@ Do not create a commit unless the user explicitly asks.
 ## Example
 
 ```
-feat(ui): add menu-less Diapofap window chrome
+feat(ui): preserve action drafts after a conflict
 
 Refs: 001
 ```

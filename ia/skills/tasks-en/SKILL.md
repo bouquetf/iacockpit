@@ -9,6 +9,8 @@ This guide describes how to break down a story into detailed, executable prompts
 
 ## What I Do
 
+Include the rules from `AGENTS.md` and `CONTRIBUTING.md` in each task. Require English code, comments, code samples, tests and commit messages. Record user-visible outcomes and limitations for `story-docs` at story completion.
+
 I take an existing story, inspect the codebase to match current conventions, propose a breakdown with assumptions baked in, and only ask **truly blocking** questions needed to produce tasks that can satisfy a "green tests" criterion.
 
 ## When to Use Me

@@ -1,3 +1,7 @@
+# Workflow IA Cockpit
+
+Cette arborescence est la source de référence du workflow. Voir [le guide de prise en main](../../docs/guides/workflow.md). Les répertoires ia/skills historiques ne sont pas utilisés par l’orchestrateur.
+
 # Agent Skills (Agnostiques)
 
 Ce répertoire contient des guides de workflow (skills) pour aider les agents de code (Claude Code, GitHub Copilot, Junie, etc.) à réaliser des tâches complexes de manière structurée et itérative.
