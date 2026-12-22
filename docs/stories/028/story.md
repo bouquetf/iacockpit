@@ -8,6 +8,7 @@ En tant que développeur, je veux retrouver automatiquement une version consulta
 
 ## Critères d'acceptation
 
+- [ ] Le pipeline Jenkins déclenche un déploiement de test hors du cluster CI, par un mécanisme dédié. Aucun volume ni réseau du contrôleur ou des agents ne sert à héberger l’application.
 - [ ] Le succès complet déclenche sans action humaine le déploiement du paquet identifié par son empreinte, sans reconstruction. Un statut incomplet ne le déclenche jamais.
 - [ ] L’instance n’est exposée que localement avec données synthétiques, base et ports distincts. La page de suivi indique URL, tentative et SHA.
 - [ ] La bascule exige santé, version et parcours de fumée valides. Une tentative défaillante préserve la version saine et signale le défaut.
@@ -16,6 +17,7 @@ En tant que développeur, je veux retrouver automatiquement une version consulta
 
 ## Tests automatisés
 
+- Arrêter Jenkins après bascule et vérifier que l’instance de recette demeure saine et que son empreinte correspond au paquet archivé.
 - Test unitaire pour simuler des fins de jobs dans le désordre.
 - Test d’intégration pour vérifier la conservation de la version saine après échec de démarrage.
 - Test E2E pour déployer deux branches et retrouver leur SHA et leurs données distinctes.
