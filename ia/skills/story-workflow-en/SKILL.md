@@ -21,6 +21,8 @@ Normalize the identifier to three digits (`1` → `001`). The source story is `d
 
 ## Mandatory rules
 
+- Read the root `AGENTS.md` and `CONTRIBUTING.md`. Pass the English code, comments, tests and full commit message requirements to each agent and verify them before each commit. Keep user documentation in its existing language.
+
 - Read and follow `ia/skills/tasks-en/SKILL.md` for decomposition and `ia/skills/commit-message/SKILL.md` for commit messages. `CONTRIBUTING.md` remains the source of truth for commits.
 - The paths in this workflow take precedence over the `tmp/` paths in `tasks-en`: read the story from `docs/stories/<id>/story.md` and create and maintain tasks, examples, and `questions.md` under `docs/stories/<id>/story/` in the dedicated worktree.
 - Keep all story changes in its worktree and branch. Do not conclude that a session associated with another project cannot work there before checking MCP targeting as described below.
@@ -72,7 +74,9 @@ For each `task-YYY.md` task that does not yet have the `-done` suffix, in depend
 5. Once tests pass, rename the task and its associated files with `-done` in accordance with `tasks-en`. Present the summary and test results, then invite the user to test the result and wait for their feedback before continuing.
 6. If the user requests a correction, address it and repeat the necessary validation before continuing. If another decision is required, stop and ask for it.
 
-## Step 4 — Close the story and prepare delivery
+## Step 4 - Document the story and prepare delivery
+
+After the final task passes tests and user review, with all tasks closed and questions resolved, run [story-docs](../story-docs/SKILL.md) before the rename. Generate or refresh `docs/functional/<id>.md` and `CHANGELOG.md` for user-visible changes. Verify both links after the rename, review both documents in the delivery diff and link them in the PR. Refresh them after corrections before presenting the new diff. If interrupted after validation, resume the missing documentation without repeating implementation.
 
 When all generated tasks are marked `-done` and no unfinished task or open question remains:
 

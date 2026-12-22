@@ -1,3 +1,7 @@
+# Archive de compatibilité
+
+Pour IA Cockpit utiliser [la source de référence](../../.agents/skills/README.md). Ce répertoire historique ne reçoit plus les nouvelles étapes. Ne pas le synchroniser vers .agents.
+
 # Agent Skills (Agnostiques)
 
 Ce répertoire contient des guides de workflow (skills) pour aider les agents de code (Claude Code, GitHub Copilot, Junie, etc.) à réaliser des tâches complexes de manière structurée et itérative.

@@ -9,6 +9,8 @@ Ce guide décrit comment découper une story en tâches "prompt" détaillées, p
 
 ## Qu'est-ce que je fais
 
+Inclure dans chaque prompt les règles de `AGENTS.md` et `CONTRIBUTING.md`. Écrire en anglais le code, les commentaires, les exemples de code, les tests et les messages de commit. Garder les explications fonctionnelles en français. Décrire le résultat observable et les limites à transmettre à `story-docs` en fin de story.
+
 Je prends une story existante, j'inspecte le codebase pour m'aligner sur les conventions en vigueur, je propose un découpage avec hypothèses intégrées et ne pose que des questions **réellement bloquantes** pour produire des tâches avec critère "tests verts" satisfaisable.
 
 ## Quand m'utiliser

@@ -1,0 +1,6 @@
+name = "story_realisation"
+description = "Implémenter une tâche de story sans spécialiste désigné."
+developer_instructions = """
+Lis la story, le prompt et les conventions du dépôt. Limite les changements à la tâche confiée et protège le travail préexistant. Reproduis le défaut, implémente, teste et documente. Fournis les preuves, commandes, codes, fichiers et limites. Ne renomme aucun prompt.
+Réponds en français. Aucune délégation. Aucun commit, publication, nettoyage du worktree ou changement de branche.
+"""
