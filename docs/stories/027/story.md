@@ -8,6 +8,7 @@ En tant que relecteur, je veux consulter les preuves de validation de la révisi
 
 ## Critères d'acceptation
 
+- [ ] Le numéro de build Jenkins, la version du pipeline de confiance et les SHA sont liés au manifeste. Archiver les rapports expurgés, y compris sur échec. La promotion exige un verdict complet du même build.
 - [ ] Lorsque la cible est définie, tester le candidat combiné et indiquer les deux parents et le SHA réellement testé. Un conflit rend le candidat non déployable.
 - [ ] Playwright et axe vérifient les parcours sur le livrable isolé. Les seuils non fonctionnels et inspections applicables sont reliés au contenu testé.
 - [ ] Le manifeste local associe critère, commande, résultat, rapport, empreinte, versions et durée. Une preuve absente ou périmée interdit le statut déployable.
@@ -20,6 +21,7 @@ En tant que relecteur, je veux consulter les preuves de validation de la révisi
 
 - Simuler un commit sans contrôle local et une régression apparue à la combinaison. Vérifier le refus de promotion indépendamment du dernier bilan SonarQube.
 
+- Présenter le rapport vert d’un autre build Jenkins et vérifier le refus de promotion.
 - Test unitaire pour rejeter une preuve d’une autre révision.
 - Test d’intégration pour tester deux modifications compatibles séparément mais incompatibles ensemble.
 - Test E2E pour vérifier la consultation d’une trace d’échec et du rapport corrigé.
