@@ -1,0 +1,24 @@
+# Use via web/scripts/validate-ui.ps1 with a unique Compose project.
+services:
+  db:
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/postgresql/data
+  app:
+    ports: !reset []
+  browser:
+    build:
+      context: .
+      dockerfile: web/Dockerfile.ui
+    # localhost is a secure context for crypto.randomUUID().
+    network_mode: service:app
+    depends_on:
+      app:
+        condition: service_healthy
+    shm_size: 1gb
+    environment:
+      UI_CONTAINER: "1"
+      PLAYWRIGHT_HTML_OPEN: never
+    volumes:
+      - ${UI_REPORT_DIR:?Missing report directory}:/reports
+    command: ["./node_modules/.bin/playwright", "test"]
