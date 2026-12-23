@@ -1,0 +1,25 @@
+{
+  "git": {
+    "racine": ".worktrees/056",
+    "branche": "story/056-regressions",
+    "head": "524a1db2bf39d850a0605adcd72f505a7ff08095"
+  },
+  "audits": [],
+  "attempt": 1,
+  "ordre": [
+    "001"
+  ],
+  "disponibles": [
+    "001"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 0,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "211a26bc8dd0de608301dae1647c4f2fdcf5b29871d20625343163e25e643e76"
+    }
+  }
+}

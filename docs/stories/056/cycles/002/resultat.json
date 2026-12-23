@@ -1,0 +1,27 @@
+{
+  "diagnosticsPolicy": "regressions-v1",
+  "attempt": 2,
+  "causes": [
+    "inspection.jetbrains.unverified-project"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding",
+    "external-blocker"
+  ],
+  "audit": "20261223-185243-524a1db",
+  "verdict": "NO GO",
+  "constats": [
+    "B03"
+  ],
+  "cloturees": [
+    "002",
+    "003"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "001",
+    "004"
+  ],
+  "decision": "PAUSE"
+}

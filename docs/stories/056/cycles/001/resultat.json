@@ -1,0 +1,30 @@
+{
+  "diagnosticsPolicy": "strict",
+  "attempt": 1,
+  "causes": [
+    "cycle.policy.duplicate-key",
+    "diagnostics.rename.ambiguous-source",
+    "inspection.jetbrains.unverified-project"
+  ],
+  "reasons": [],
+  "audit": "20261223-183414-524a1db",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B02",
+    "B03"
+  ],
+  "cloturees": [],
+  "nouvelles": [
+    "002",
+    "003",
+    "004"
+  ],
+  "restantes": [
+    "001",
+    "002",
+    "003",
+    "004"
+  ],
+  "decision": "CONTINUER"
+}

@@ -1,0 +1,3 @@
+# B01 corrigé
+
+Base 524a1db, c20, c21 et c22, 18 h 44 à 18 h 47, Python 3.13.7. Reproduction Git R096 et quatre échecs du test edited_guide. Dans tools/diagnostics.py et tools/test_diagnostics.py, suspendre toute origine identique ambiguë même à gravité identique. Après clarification, résultat 0 ou 1 selon aggravation. Les deux commandes workflow.py du prompt passent. Trois passages des commandes unittest du [prompt](../../story/task-002-done.md) réussis, 11 tests outils en 20,405 / 18,133 / 20,898 s et 15 tests cycle en 0,617 / 0,558 / 0,446 s. c21 confirme les quatre permutations, c22 la conception et la reprise. Clôture ciblée, inspection séparée en 004.

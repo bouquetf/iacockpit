@@ -1,0 +1,3 @@
+﻿Base ada2f08. Préparation ../../preparation/missions.json. Reprise sur exports Project Default, profil identique, correction 001 puis contrôle 004. Préserver les modifications .idea des deux worktrees. Sans UI ni service. Budgets selon missions.
+Après complément, d4 confirme la clôture B03 par recoupement des preuves. Les contrôles et la relecture permettent le renommage 004 et 001. Audit indépendant demandé. Durées actives hors attente utilisateur. Conserver les changements IDE locaux hors livraison.
+Décision RENDRE_AVEC_RESERVES. Guide docs/functional/056.md et CHANGELOG.md, contrôle du lien unique par changelog.py. Aucune entrée de publication de version.

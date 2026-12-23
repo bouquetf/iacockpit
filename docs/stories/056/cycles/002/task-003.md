@@ -1,0 +1,3 @@
+# B02 corrigé
+
+Base 524a1db, c30, c31 et c32 entre 18 h 47 et 18 h 51. Python 3.13.7. 18 cas en échec avant modification de cycle.py et test_cycle.py. Les neuf paires de valeurs sont désormais refusées sans écriture sur les deux actions. Les plans sans champ restent stricts. Les deux commandes workflow.py du prompt et git diff --check passent. Trois passages des commandes unittest du [prompt](../../story/task-003-done.md) réussis hors bac à sable après refus Windows. 11 tests outils en 17,307 / 16,488 / 15,916 s et 15 tests cycle en 0,659 / 0,755 / 0,673 s. c31 confirme les assertions et c32 valide la non-régression. Clôture ciblée, inspection séparée en 004.

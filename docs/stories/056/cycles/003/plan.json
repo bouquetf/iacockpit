@@ -1,0 +1,44 @@
+{
+  "git": {
+    "racine": ".worktrees/056",
+    "branche": "story/056-regressions",
+    "head": "ada2f08ee0eb2ccbddb6d8e786db7d240250019b"
+  },
+  "audits": [
+    "20261223-183414-524a1db",
+    "20261223-185243-524a1db"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "ordre": [
+    "001",
+    "004"
+  ],
+  "disponibles": [
+    "001",
+    "004"
+  ],
+  "terminees": [
+    "002",
+    "003"
+  ],
+  "taches": {
+    "001": {
+      "priorite": 0,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "211a26bc8dd0de608301dae1647c4f2fdcf5b29871d20625343163e25e643e76"
+    },
+    "004": {
+      "priorite": 0,
+      "dependances": [
+        "002",
+        "003"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "0e9070f02d8455599ea668dfbfd8b1c2e65fe98012158759202bacba2823f401"
+    }
+  }
+}

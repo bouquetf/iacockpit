@@ -1,0 +1,126 @@
+[
+  {
+    "id": "c20",
+    "role": "story_realisation",
+    "scope": "task-002",
+    "paths": [
+      "tools/diagnostics.py",
+      "tools/test_diagnostics.py"
+    ],
+    "minutes": 5
+  },
+  {
+    "id": "c21",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "c20"
+  },
+  {
+    "id": "c22",
+    "role": "qa_regression",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "c20"
+  },
+  {
+    "id": "c30",
+    "role": "story_realisation",
+    "scope": "task-003",
+    "paths": [
+      ".agents/skills/story-loop-fr/scripts/cycle.py",
+      ".agents/skills/story-loop-fr/scripts/test_cycle.py"
+    ],
+    "minutes": 5
+  },
+  {
+    "id": "c31",
+    "role": "qa_increment",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "c30"
+  },
+  {
+    "id": "c32",
+    "role": "qa_regression",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "c30"
+  },
+  {
+    "id": "c40",
+    "role": "fix_outillage",
+    "scope": "task-004",
+    "paths": [
+      "docs/stories/056/cycles/002/inspection"
+    ],
+    "minutes": 5
+  },
+  {
+    "id": "c41",
+    "role": "qa_increment",
+    "scope": "task-004",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "c40"
+  },
+  {
+    "id": "c42",
+    "role": "qa_statique",
+    "scope": "task-004",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "c40"
+  },
+  {
+    "id": "c10",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "paths": [
+      "tools/diagnostics.py",
+      "tools/test_diagnostics.py",
+      ".agents/skills/story-loop-fr/scripts/cycle.py",
+      ".agents/skills/story-loop-fr/scripts/test_cycle.py",
+      ".agents/skills/validation-workflow-fr",
+      ".agents/skills/validation-tasks-fr/SKILL.md",
+      ".agents/skills/story-delivery-fr/SKILL.md",
+      ".codex/agents/qa_statique.toml",
+      "docs/guides/workflow.md"
+    ],
+    "minutes": 5
+  },
+  {
+    "id": "c11",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "c10"
+  },
+  {
+    "id": "c12",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "c10"
+  },
+  {
+    "id": "audit2",
+    "role": "story_validation",
+    "scope": "056",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "bilan2",
+    "role": "story_bilan",
+    "scope": "056",
+    "paths": [],
+    "minutes": 5
+  }
+]

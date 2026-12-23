@@ -1,0 +1,90 @@
+[
+    {
+        "id":  "m0",
+        "role":  "story_realisation",
+        "scope":  "task-001",
+        "paths":  [
+                      "tools/diagnostics.py",
+                      "tools/test_diagnostics.py",
+                      ".agents/skills/story-loop-fr/scripts/cycle.py",
+                      ".agents/skills/story-loop-fr/scripts/test_cycle.py",
+                      ".agents/skills/validation-workflow-fr",
+                      ".agents/skills/validation-tasks-fr/SKILL.md",
+                      ".agents/skills/story-delivery-fr/SKILL.md",
+                      ".codex/agents/qa_statique.toml",
+                      "docs/guides/workflow.md"
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "m1",
+        "role":  "qa_increment",
+        "scope":  "task-001",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "reviews":  "m0"
+    },
+    {
+        "id":  "m2",
+        "role":  "story_relecture",
+        "scope":  "task-001",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "reviews":  "m0"
+    },
+    {
+        "id":  "r0",
+        "role":  "story_realisation",
+        "scope":  "task-001",
+        "paths":  [
+                      "tools/diagnostics.py",
+                      "tools/test_diagnostics.py",
+                      ".agents/skills/story-loop-fr/scripts/cycle.py",
+                      ".agents/skills/story-loop-fr/scripts/test_cycle.py",
+                      "docs/guides/workflow.md"
+                  ],
+        "minutes":  10
+    },
+    {
+        "id":  "r1",
+        "role":  "qa_increment",
+        "scope":  "task-001",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "reviews":  "r0"
+    },
+    {
+        "id":  "r2",
+        "role":  "story_relecture",
+        "scope":  "task-001",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "reviews":  "r0"
+    },
+    {
+        "id":  "r3",
+        "role":  "story_validation",
+        "scope":  "task-001",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "r4",
+        "role":  "story_bilan",
+        "scope":  "task-001",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    }
+]

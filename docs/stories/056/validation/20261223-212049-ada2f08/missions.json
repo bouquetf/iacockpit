@@ -1,0 +1,100 @@
+[
+  {
+    "id": "v0",
+    "role": "qa_perimetre",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v1",
+    "role": "qa_metier",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v2",
+    "role": "qa_regression",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v3",
+    "role": "qa_architecture",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v4",
+    "role": "qa_robustesse",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v5",
+    "role": "qa_securite",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v6",
+    "role": "qa_performance",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7",
+    "role": "qa_couverture",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v8",
+    "role": "qa_statique",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v9",
+    "role": "qa_execution",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v10",
+    "role": "qa_nonfunctional",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v11",
+    "role": "qa_trace",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v12",
+    "role": "qa_governance",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v13",
+    "role": "qa_synthese",
+    "scope": "056",
+    "paths": [],
+    "minutes": 4
+  }
+]
