@@ -1,0 +1,7 @@
+{
+  "repository": "./candidate",
+  "refs": ["refs/heads/main", "refs/heads/review"],
+  "poll_seconds": 2,
+  "alias": "iacockpit",
+  "port": 18080
+}

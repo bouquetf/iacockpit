@@ -1,0 +1,275 @@
+[
+    {
+        "id":  "aj8",
+        "role":  "story_realisation",
+        "scope":  "task-008",
+        "minutes":  34,
+        "paths":  [
+                      "ci/compose.yaml",
+                      "ci/jenkins",
+                      "ci/test_cluster.py",
+                      "ci/.gitignore",
+                      "ci/README.md"
+                  ]
+    },
+    {
+        "id":  "ij8",
+        "role":  "qa_increment",
+        "scope":  "task-008",
+        "minutes":  12,
+        "paths":  [
+
+                  ],
+        "reviews":  "aj8"
+    },
+    {
+        "id":  "rj8",
+        "role":  "qa_architecture",
+        "scope":  "task-008",
+        "minutes":  12,
+        "paths":  [
+
+                  ],
+        "reviews":  "aj8"
+    },
+    {
+        "id":  "aj6",
+        "role":  "story_realisation",
+        "scope":  "task-006",
+        "minutes":  34,
+        "paths":  [
+                      "ci"
+                  ]
+    },
+    {
+        "id":  "ij6",
+        "role":  "qa_increment",
+        "scope":  "task-006",
+        "minutes":  12,
+        "paths":  [
+
+                  ],
+        "reviews":  "aj6"
+    },
+    {
+        "id":  "rj6",
+        "role":  "qa_robustesse",
+        "scope":  "task-006",
+        "minutes":  12,
+        "paths":  [
+
+                  ],
+        "reviews":  "aj6"
+    },
+    {
+        "id":  "aj7",
+        "role":  "story_realisation",
+        "scope":  "task-007",
+        "minutes":  34,
+        "paths":  [
+                      "ci"
+                  ]
+    },
+    {
+        "id":  "ij7",
+        "role":  "qa_increment",
+        "scope":  "task-007",
+        "minutes":  12,
+        "paths":  [
+
+                  ],
+        "reviews":  "aj7"
+    },
+    {
+        "id":  "rj7",
+        "role":  "qa_robustesse",
+        "scope":  "task-007",
+        "minutes":  12,
+        "paths":  [
+
+                  ],
+        "reviews":  "aj7"
+    },
+    {
+        "id":  "aj5",
+        "role":  "fix_outillage",
+        "scope":  "task-005",
+        "minutes":  34,
+        "paths":  [
+                      "build/validation/ide025j"
+                  ]
+    },
+    {
+        "id":  "ij5",
+        "role":  "qa_increment",
+        "scope":  "task-005",
+        "minutes":  12,
+        "paths":  [
+
+                  ],
+        "reviews":  "aj5"
+    },
+    {
+        "id":  "rj5",
+        "role":  "qa_statique",
+        "scope":  "task-005",
+        "minutes":  12,
+        "paths":  [
+
+                  ],
+        "reviews":  "aj5"
+    },
+    {
+        "id":  "vj",
+        "role":  "story_validation",
+        "scope":  "025 cycle 3",
+        "minutes":  40,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjperimetre",
+        "role":  "qa_perimetre",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjmetier",
+        "role":  "qa_metier",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjarchitecture",
+        "role":  "qa_architecture",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjrobustesse",
+        "role":  "qa_robustesse",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjregression",
+        "role":  "qa_regression",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjsecurite",
+        "role":  "qa_securite",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjperformance",
+        "role":  "qa_performance",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjcouverture",
+        "role":  "qa_couverture",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjstatique",
+        "role":  "qa_statique",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjexecution",
+        "role":  "qa_execution",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjnonfunctional",
+        "role":  "qa_nonfunctional",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjtrace",
+        "role":  "qa_trace",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjgovernance",
+        "role":  "qa_governance",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjsynthese",
+        "role":  "qa_synthese",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "vjplanification",
+        "role":  "qa_planification",
+        "scope":  "025 Jenkins",
+        "minutes":  8,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "scope":  "cycle 003",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "bilan025003",
+        "role":  "story_bilan"
+    }
+]

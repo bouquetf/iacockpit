@@ -9,7 +9,7 @@ Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent d
 | Vague | Stories à engager | Résultat et justification |
 | --- | --- | --- |
 | 0 | #001 | Conserver le parcours projets et actions comme témoin de non-régression. Utiliser les contrôles locaux tant que le service CI est indisponible. |
-| 1 | #025 et #030 | Détecter un SHA et structurer le build indépendamment. Le coordinateur peut démarrer cockpit arrêté. |
+| 1 | #025 et #030 | Installer le cluster Jenkins indépendant et détecter un SHA pendant la structuration du build Gradle. |
 | 2 | #026 et #031 | Construire le SHA sur copie propre et fixer les contrats communs avant les extractions. |
 | 3 | #027, #032 et #033 | Prouver la conformité du candidat et supprimer les dépendances circulaires entre projets et actions. |
 | 4 | #028, #034 et #039 | Déployer le paquet validé en test. Démontrer séparément un dialogue local et la définition d’un type inédit. |
@@ -36,7 +36,7 @@ Ce chantier ne retarde pas le MVP CI/CD. Jusqu’à l’activation de chaque év
 
 ## Stories développables en parallèle
 
-- **Construction et CI/CD**. #025 possède la coordination sous `ci/`, #030 le wrapper, les conventions Gradle et les chemins de packaging. #026 appelle la commande racine publiée par #030. #031 fournit les règles de dépendance que #027 contrôle. Coordonner les changements de Compose et du build racine.
+- **Construction et CI/CD**. #025 possède le [cluster Jenkins](../architecture/adr-002-jenkins-local.md), son propre Compose, le pipeline de confiance et l’adaptateur Git sous `ci/`. #030 possède le wrapper, les conventions Gradle, le Compose applicatif et le packaging. #026 appelle la commande racine publiée par #030. #031 fournit les règles de dépendance que #027 contrôle. Les environnements de recette de #028 restent séparés de la CI.
 - **Modules**. #032 et #033 consomment le contrat projet arrêté dans #031. Réserver la composition des routes au serveur. Tester ensemble le projet vide et l’action partagée avant intégration.
 - **Produit**. #034 et #039 peuvent avancer indépendamment. #043 réunit #038 et #041. #045 peut utiliser des modèles de test publiés pendant la réalisation de #043. #046 et #047 partagent le contrat de formulaire sans dépendre l’une de l’autre.
 - **Après le MVP**. #004, #008 et #010 peuvent progresser indépendamment après leurs prérequis. Rejouer la recette vocale documentaire quand #004 et #006 sont disponibles. La planification peut anticiper un chantier indépendant sans supprimer un contrôle obligatoire.

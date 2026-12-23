@@ -1,0 +1,9 @@
+<hudson>
+  <numExecutors>0</numExecutors>
+  <useSecurity>true</useSecurity>
+  <authorizationStrategy class="hudson.security.GlobalMatrixAuthorizationStrategy"/>
+  <securityRealm class="hudson.security.HudsonPrivateSecurityRealm">
+    <disableSignup>true</disableSignup>
+  </securityRealm>
+  <slaveAgentPort>-1</slaveAgentPort>
+</hudson>

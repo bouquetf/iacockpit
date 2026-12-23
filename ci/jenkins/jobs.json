@@ -1,0 +1,7 @@
+{
+  "iacockpit": {
+    "refs/heads/master": "master",
+    "refs/heads/main": "main",
+    "refs/heads/review": "review"
+  }
+}

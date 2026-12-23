@@ -1,0 +1,21 @@
+[
+  {
+    "id": "jenkins25",
+    "role": "story_realisation",
+    "scope": "Java 25 migration",
+    "minutes": 30,
+    "paths": [
+      "ci/README.md",
+      "ci/compose.yaml",
+      "ci/jenkins/Dockerfile"
+    ]
+  },
+  {
+    "id": "reviewci25",
+    "role": "qa_statique",
+    "scope": "Java 25 migration",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "jenkins25"
+  }
+]

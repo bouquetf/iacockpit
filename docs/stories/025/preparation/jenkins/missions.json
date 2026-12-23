@@ -1,0 +1,74 @@
+[
+    {
+        "id":  "archJ",
+        "role":  "design_architecture",
+        "scope":  "025 Jenkins",
+        "paths":  [
+
+                  ],
+        "minutes":  6
+    },
+    {
+        "id":  "secJ",
+        "role":  "qa_securite",
+        "scope":  "025 Jenkins",
+        "paths":  [
+
+                  ],
+        "minutes":  6
+    },
+    {
+        "id":  "contractJ",
+        "role":  "design_contract",
+        "scope":  "025 Jenkins",
+        "paths":  [
+
+                  ],
+        "minutes":  6
+    },
+    {
+        "scope":  "025 Jenkins",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "qa_readinessJ",
+        "role":  "qa_readiness"
+    },
+    {
+        "scope":  "025 Jenkins",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "qa_strategyJ",
+        "role":  "qa_strategy"
+    },
+    {
+        "scope":  "025 Jenkins",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "qa_nonfunctionalJ",
+        "role":  "qa_nonfunctional"
+    },
+    {
+        "scope":  "025 Jenkins",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "qa_architectureJ",
+        "role":  "qa_architecture"
+    },
+    {
+        "scope":  "025 Jenkins",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "design_experienceJ",
+        "role":  "design_experience"
+    }
+]

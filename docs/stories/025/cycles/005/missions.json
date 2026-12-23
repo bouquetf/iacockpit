@@ -1,0 +1,175 @@
+[
+  {
+    "id": "ci010",
+    "role": "story_realisation",
+    "scope": "task-010",
+    "paths": [
+      "ci/test_ci.py",
+      "ci/client.py",
+      "ci/measure.py",
+      "ci/__main__.py",
+      "ci/jenkins/credentials.py"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "inc010",
+    "role": "qa_increment",
+    "scope": "task-010",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "ci010"
+  },
+  {
+    "id": "rev010",
+    "role": "qa_statique",
+    "scope": "task-010",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "ci010"
+  },
+  {
+    "id": "ide5",
+    "role": "fix_outillage",
+    "scope": "task-005",
+    "paths": [
+      "build/validation/ide5"
+    ],
+    "minutes": 10
+  },
+  {
+    "id": "inc5",
+    "role": "qa_increment",
+    "scope": "task-005",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "ide5"
+  },
+  {
+    "id": "rev5",
+    "role": "qa_statique",
+    "scope": "task-005",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "ide5"
+  },
+  {
+    "id": "audit5",
+    "role": "story_validation",
+    "scope": "025 cycle 005",
+    "paths": [],
+    "minutes": 35
+  },
+  {
+    "id": "v5perimetre",
+    "role": "qa_perimetre",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5metier",
+    "role": "qa_metier",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5architecture",
+    "role": "qa_architecture",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5robustesse",
+    "role": "qa_robustesse",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5regression",
+    "role": "qa_regression",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5securite",
+    "role": "qa_securite",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5performance",
+    "role": "qa_performance",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5couverture",
+    "role": "qa_couverture",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5statique",
+    "role": "qa_statique",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5execution",
+    "role": "qa_execution",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5trace",
+    "role": "qa_trace",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5governance",
+    "role": "qa_governance",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5synthese",
+    "role": "qa_synthese",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v5planification",
+    "role": "qa_planification",
+    "scope": "025 audit 005",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "bilan5",
+    "role": "story_bilan",
+    "scope": "025 cycle 005",
+    "paths": [],
+    "minutes": 10
+  }
+]
