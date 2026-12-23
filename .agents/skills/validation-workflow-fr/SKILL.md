@@ -70,7 +70,7 @@ Vérifier les scripts actuels et les prérequis. Java 21 et Node avec dépendanc
 
 Rendre en français le verdict en tête, le périmètre, une matrice des critères avec preuves, les anomalies par gravité, les commandes et résultats, les contrôles bloqués ou non applicables avec justification, les changements apportés, puis les actions de revue humaine et de supervision.
 
-- **NO GO** si avertissement ou erreur dans les contrôles qualité requis, revue obligatoire incomplète, défaut bloquant, critère obligatoire non satisfait, build ou test requis en échec, ou preuve indispensable indisponible.
+- **NO GO** si diagnostic bloquant selon la politique du plan définie dans la [grille](references/qualite.md), comparaison requise indisponible après collecte ou revue, revue obligatoire incomplète, défaut bloquant, critère obligatoire non satisfait, build ou test requis en échec, ou preuve indispensable indisponible.
 - **GO avec réserves** si toutes les exigences indispensables sont vérifiées mais qu’un risque secondaire ou une vérification facultative reste ouvert.
 - **GO** si les critères et contrôles applicables sont vérifiés sans réserve ouverte.
 

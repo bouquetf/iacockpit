@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 from functools import cached_property
+from itertools import product
 from pathlib import Path
 import tempfile
 import unittest
@@ -96,6 +97,65 @@ class LoopTest(unittest.TestCase):
         folder = sorted((self.root / "cycles").iterdir())[-1]
         (folder/"bilan.md").write_text("Summary")
         (folder/"transmis.md").write_text("Sent")
+
+    def test_external_blocker_pauses_with_open_tasks(self):
+        self.cmd("debut")
+        result = self.audit("first", "NO GO", "- Blocage externe : oui")
+        self.assertEqual(result["decision"], "PAUSE")
+        self.assertEqual(result["reasons"], ["external-blocker"])
+        self.delivered()
+        with self.assertRaises(ValueError):
+            self.cmd("debut")
+        self.cmd("debut", "--nouvelle")
+        self.close("001")
+        self.assertEqual(self.audit("second", "GO")["decision"], "RENDRE")
+
+    def test_policy_changes_only_when_opening_a_cycle(self):
+        self.cmd("debut")
+        plan = self.root / "cycles/001/plan.json"
+        data = json.loads(plan.read_bytes())
+        self.assertEqual(data.pop("diagnosticsPolicy"), "regressions-v1")
+        legacy = json.dumps(data).encode()
+        plan.write_bytes(legacy)
+        self.assertIn("REPRISE", self.cmd("debut"))
+        self.assertEqual(self.audit("old", "NO GO")["diagnosticsPolicy"], "strict")
+        self.delivered()
+        self.cmd("debut")
+        self.assertEqual(plan.read_bytes(), legacy)
+        self.assertEqual(self.audit("new", "NO GO")["diagnosticsPolicy"], "regressions-v1")
+
+    def test_unknown_policy_prevents_go_and_resume(self):
+        self.cmd("debut")
+        self.close("001")
+        plan = self.root / "cycles/001/plan.json"
+        data = json.loads(plan.read_bytes())
+        del data["diagnosticsPolicy"]
+        audit = self.root / "validation/new/index.md"
+        audit.parent.mkdir(parents=True)
+        audit.write_text("# Story 001 - GO", encoding="utf8")
+
+        def snapshot():
+            return {p: p.read_bytes() for p in self.workspace.rglob("*") if p.is_file()}
+
+        cases = [(value,) for value in ("future", "regressions-v2", None, [])]
+        cases.extend(product(("future", "strict", "regressions-v1"), repeat=2))
+        for values in cases:
+            fields = ", ".join(f'"diagnosticsPolicy": {json.dumps(value)}' for value in values)
+            plan.write_text("{" + fields + ", " + json.dumps(data)[1:], encoding="utf-8-sig")
+            error = "Duplicate diagnostics policy" if len(values) > 1 else "Unsupported diagnostics policy"
+            for args in (("debut",), ("bilan", "--audit", "new")):
+                with self.subTest(values=values, action=args[0]):
+                    before = snapshot()
+                    with patch("cycle.save") as save, patch("builtins.print") as output:
+                        with self.assertRaisesRegex(ValueError, error):
+                            self.cmd(*args)
+                        output.assert_not_called()
+                        save.assert_not_called()
+                    self.assertEqual(snapshot(), before)
+        data["diagnosticsPolicy"] = "strict"
+        plan.write_text(json.dumps(data), encoding="utf-8-sig")
+        self.assertIn("REPRISE", self.cmd("debut"))
+        self.assertEqual(self.audit("known", "GO")["decision"], "RENDRE")
 
     def test_next_cycle_then_go(self):
         self.cmd("debut")

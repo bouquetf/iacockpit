@@ -4,6 +4,8 @@ Produire de vrais fichiers Markdown en UTF-8 après la synthèse, y compris en a
 
 ## Index obligatoire
 
+Sous `regressions-v1`, indiquer dans l’index la politique, les références Git, empreintes, métadonnées et totaux de chaque classe par outil. Pour les diagnostics, créer des fiches de correction uniquement pour `new` et `worsened`, avec identifiant, occurrences et gravités. Conserver les autres classes hors tableau. Si la comparaison reste impossible après revue ou nouvelle collecte, créer une fiche de contrôle bloqué avec condition de reprise et inscrire `- Blocage externe : oui` même si d’autres tâches sont ouvertes.
+
 En cas de NO GO, écrire hors tableau une ligne exacte `- Cause stable : api.contract.missing-revision` par cause bloquante, en adaptant la clé ASCII au domaine, au contrat et au défaut. Réutiliser la clé malgré les renumérotations. Si la seule suite possible dépend d’une intervention externe écrire aussi `- Blocage externe : oui`. Séparer les améliorations hors périmètre des corrections requises. Ne pas élargir les critères après chaque cycle.
 
 Écrire `index.md` avec verdict, date, cible, base, révision, état local et limites. Inclure la matrice des critères, les résultats des commandes et les preuves UI prévus par la skill. Ajouter un tableau ordonné par dépendances puis priorité. Pour chaque anomalie indiquer identifiant stable, priorité, statut initial, agent, prérequis et lien relatif vers sa fiche. Conserver les références des anomalies regroupées. En cas de GO sans constat, écrire l’index seul.
