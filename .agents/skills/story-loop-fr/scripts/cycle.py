@@ -20,6 +20,7 @@ def save(path, data):
 
 AGENTS = Path(__file__).resolve().parents[4] / ".codex/agents"
 MAX_CYCLES = 2
+DIAGNOSTICS_POLICY = "regressions-v1"
 
 
 def assignment(body, number):
@@ -88,6 +89,22 @@ def decide(verdict, pending, repeated, optional=False):
     require(verdict == "NO GO", "Verdict inconnu")
     return "PAUSE" if not pending or repeated else "CONTINUER"
 
+def diagnostics_policy(plan):
+    policy = plan.get("diagnosticsPolicy", "strict")
+    require(policy in ("strict", "regressions-v1"), "Unsupported diagnostics policy")
+    return policy
+
+
+def read_plan(path):
+    def plan_object(pairs):
+        require(sum(key == "diagnosticsPolicy" for key, _ in pairs) <= 1,
+                "Duplicate diagnostics policy")
+        return dict(pairs)
+
+    plan = json.loads(read(path), object_pairs_hook=plan_object)
+    return plan, diagnostics_policy(plan)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["plan", "debut", "bilan"])
@@ -114,7 +131,7 @@ def main():
     opened = last and not (last / "resultat.json").exists()
     if args.action == "debut":
         if opened:
-            old = json.loads(read(last / "plan.json"))
+            old, _ = read_plan(last / "plan.json")
             require(old["git"] == identity, "Reprise impossible sans vérifier le changement de cible Git")
             print("REPRISE", last)
             return
@@ -135,11 +152,12 @@ def main():
         dest = cycles / f"{int(last.name)+1 if last else 1:03d}"
         audits = [p.name for p in (story/"validation").glob("*") if p.is_dir()]
         dest.mkdir(parents=True, exist_ok=False)
-        save(dest/"plan.json", dict(git=identity, audits=audits, attempt=attempt, **current))
+        save(dest/"plan.json", dict(git=identity, audits=audits, attempt=attempt,
+                                   diagnosticsPolicy=DIAGNOSTICS_POLICY, **current))
         print("DEBUT", dest)
         return
     require(opened, "Aucun cycle ouvert")
-    before = json.loads(read(last / "plan.json"))
+    before, policy = read_plan(last / "plan.json")
     require(before["git"] == identity, "La cible Git a changé")
     name = args.audit
     require(name and re.fullmatch(r"[\w-]+",name) and name not in before["audits"], "Audit neuf requis")
@@ -181,7 +199,8 @@ def main():
                 "Justifier les tâches facultatives dans reserves.md")
         require(all(t["priorite"] != 0 for t in current["taches"].values()), "Priorité P0 encore ouverte")
     decision = decide(verdict[1], current["ordre"], repeated, args.facultatives)
-    result = dict(attempt=attempt, causes=causes, reasons=reasons, audit=name, verdict=verdict[1], constats=issues, cloturees=closed,
+    result = dict(diagnosticsPolicy=policy,
+                  attempt=attempt, causes=causes, reasons=reasons, audit=name, verdict=verdict[1], constats=issues, cloturees=closed,
                   nouvelles=created, restantes=current["ordre"], decision=decision)
     save(last/"resultat.json", result)
     print(json.dumps(result, ensure_ascii=False, indent=2))

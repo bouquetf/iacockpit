@@ -57,6 +57,46 @@ Les tâches de correction et la validation finale utilisent le même niveau d’
 4. Si l’export manque, documenter le blocage de la validation. Lors de la planification, distinguer la collecte de preuves des défauts reproductibles indépendamment du profil, comme une promesse ignorée ou une dépendance obsolète. Confier ces corrections sur mandat explicite au spécialiste concerné. Garder les tâches dépendantes ouvertes jusqu’à la vérification de leurs prérequis. Une relecture indépendante par `qa_statique` et une nouvelle inspection sont nécessaires avant clôture.
 5. Pour les dépendances, comparer `npm.cmd --prefix web ci` sur deux copies jetables et vérifier le verrou, les dépréciations et les versions Node locales et Docker. Avec npm 11.19, `npm.cmd --prefix web install-scripts ls` liste les scripts sans décision. Examiner chaque script avant de l’autoriser. Le projet refuse le message de financement facultatif du générateur et autorise l’installation du binaire esbuild pour la seule version examinée. Réexaminer ce choix lors de chaque mise à jour. Conserver les résultats du typage, du lint, des tests, du build et de la suite Chromium isolée.
 
+## Comparer les diagnostics statiques
+
+Chaque nouveau `cycle.py debut` inscrit `diagnosticsPolicy` dans le plan. Le bilan reprend cette valeur. Le mode `regressions-v1` commence au prochain cycle ouvert après activation. Une reprise conserve le plan existant. Sans plan, sans champ ou en mode `strict`, toute erreur ou alerte reste bloquante. Une valeur inconnue ou mal formée bloque la reprise et le bilan, même avec un audit GO. Aucun résultat n’est écrit. Reprendre avec une version du script qui reconnaît la politique du plan. Pour revenir au mode strict sur les cycles futurs, fixer `DIAGNOSTICS_POLICY` à `"strict"` dans `cycle.py`. Ne modifier aucun ancien plan, index ou verdict.
+
+Depuis la racine, désigner la cible locale vérifiée et conserver les rapports hors du dépôt. Exemple pour une cible `master` locale actualisée et deux rapports dans le dossier parent.
+
+```sh
+python -B tools/diagnostics.py --target master --snapshot
+python -B tools/diagnostics.py --target master ../reference.json ../candidate.json
+```
+
+En local, vérifier que `reference.revision` est l’unique ancêtre commun de HEAD et de la cible. Pour une fusion, utiliser un candidat propre et ajouter `--combined` aux deux commandes avec le SHA cible au lieu de `master`. Le premier des deux parents doit être la cible. Les empreintes SHA-256 couvrent les chemins et identifiants de blobs de la référence et les octets locaux du candidat, fichiers non suivis non ignorés compris. Les conversions de fins de ligne peuvent donc changer l’empreinte. Les liens symboliques et sous-modules ne sont pas pris en charge.
+
+1. Relever le snapshot avant et après collecte. Analyser la référence dans une copie isolée fidèle au commit et le candidat sur disque. Recommencer si un contenu change. Vérifier séparément les dépendances, entrées ignorées, options et profils. Conserver les attestations de couverture et les rapports originaux en lieu sûr. La CLI vérifie les empreintes et les métadonnées déclarées, la revue atteste la fidélité des exports et de leur normalisation.
+2. Pour chaque outil, produire deux fichiers JSON UTF-8 comme ci-dessous. Reporter `revision` et `fingerprint` du côté correspondant. Utiliser des chaînes non vides et identiques pour l’outil, sa version, l’empreinte de sa configuration et la définition du périmètre. Attester `complete` uniquement après analyse complète du même périmètre logique, y compris les fichiers affectés indirectement. Un tableau vide exige la même preuve.
+3. Fournir une entrée par occurrence avec chemin Git relatif exact, règle, symbole qualifié, empreinte du contexte stable hors ligne et gravité `weak`, `warning` ou `error`. Ne pas exporter de message brut. Si une identité ou une gravité est incertaine, demander une revue.
+
+```json
+{
+  "revision": "<commit>",
+  "fingerprint": "<sha256>",
+  "tool": "lint",
+  "version": "1.0",
+  "profile": "<configuration-digest>",
+  "scope": "all-project-sources",
+  "complete": true,
+  "findings": [
+    {"path":"tools/workflow.py","rule":"unused","symbol":"main","context":"<context-digest>","severity":"weak"}
+  ]
+}
+```
+
+Le rapprochement suit les renommages Git puis les déplacements uniques à contenu identique, y compris les textes passés de LF à CRLF. Si une suppression et un ajout encore sans correspondance portent la même règle, le même symbole et le même contexte, la comparaison renvoie `pending` (code 2), même si la gravité change. Pour un fichier déplacé, modifié et encore non suivi, attendre son indexation dans le flux normal. Vérifier que `git diff -M --name-status <référence> --` indique un renommage (`R`), puis relancer la comparaison avec des empreintes à jour. Si le doute persiste, demander une revue ciblée. À identité égale, consommer les gravités identiques en premier puis les autres par gravité décroissante, une seule fois par occurrence. Conserver dans l’index la politique, les métadonnées vérifiées, les empreintes, les codes et les totaux par classe. La sortie donne le SHA-256 UTF-8 de chaque métadonnée et masque le contexte via un identifiant SHA-256 du tableau JSON Python par défaut `[chemin après renommage, règle, symbole, contexte]`.
+
+- Le code 0 (`pass`) permet de poursuivre. Consigner séparément les diagnostics inchangés (`unchanged`), améliorés (`improved`) et résolus (`resolved`).
+- Le code 1 (`regression`) impose **NO GO** et correction des diagnostics nouveaux (`new`) ou aggravés (`worsened`), même faibles.
+- Le code 2 (`pending`) ou une preuve ambiguë exige une collecte ou revue ciblée. Si la comparaison reste impossible, rendre **NO GO**, ouvrir une fiche de contrôle bloqué et inscrire hors tableau la ligne exacte `- Blocage externe : oui`. Le bilan produit `PAUSE` même avec tâches ouvertes. Après preuve valide, bilan transmis et reprise explicite, utiliser `cycle.py debut <id> --nouvelle` puis un nouvel audit.
+
+Poursuivre les contrôles indépendants et exiger compilation, tests, sécurité, architecture et couverture. Le code de comparaison seul ne vaut jamais décision de livraison.
+
 ## Piloter le workflow
 
 - Pour cadrer une évolution utiliser $specification-fr puis $story-fr. Le [plan](../stories/plan-implementation.md) tient compte des priorités fonctionnelles en plus du graphe.

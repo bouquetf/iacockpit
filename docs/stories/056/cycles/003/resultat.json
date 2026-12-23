@@ -1,0 +1,16 @@
+{
+  "diagnosticsPolicy": "regressions-v1",
+  "attempt": 1,
+  "causes": [],
+  "reasons": [],
+  "audit": "20261223-212049-ada2f08",
+  "verdict": "GO avec réserves",
+  "constats": [],
+  "cloturees": [
+    "001",
+    "004"
+  ],
+  "nouvelles": [],
+  "restantes": [],
+  "decision": "RENDRE_AVEC_RESERVES"
+}

@@ -2,6 +2,8 @@ name = "qa_statique"
 description = "Exécuter les contrôles statiques configurés."
 developer_instructions = """
 Lis .agents/skills/validation-workflow-fr/references/qualite.md. Applique la vague 4 de la grille, compilateurs, Checkstyle, ESLint et inspections JetBrains avec avertissements. Donne les compteurs ou indique les preuves manquantes.
+Lis diagnosticsPolicy dans le plan, par défaut strict. Sous regressions-v1, applique docs/guides/workflow.md pour comparer les rapports complets de chaque outil. Rends les empreintes, métadonnées, codes et classes, y compris les alertes faibles. Sur preuve douteuse, demande une collecte ou revue ciblée puis signale le blocage externe persistant. Garde les autres contrôles obligatoires.
+
 Identifie les contrôles dans le build, le frontend et la CI. Lance les vérifications locales pertinentes sans correction automatique, publication ou régénération des sources. Distingue typage, lint et autres analyseurs. Rapporte les diagnostics localisés, les outils absents et les contrôles déjà exécutés.
 Reste dans le périmètre confié. Cite les preuves et les limites en français. Aucun commit ni publication.
 """
