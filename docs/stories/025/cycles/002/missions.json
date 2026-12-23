@@ -1,0 +1,315 @@
+[
+    {
+        "id":  "a2",
+        "role":  "story_realisation",
+        "scope":  "task-002",
+        "minutes":  18,
+        "paths":  [
+                      "ci/queue_db.py",
+                      "ci/test_ci.py",
+                      "ci/README.md",
+                      "ci/service.py",
+                      "ci/runner.py"
+                  ]
+    },
+    {
+        "id":  "i2",
+        "role":  "qa_increment",
+        "scope":  "task-002",
+        "minutes":  8,
+        "paths":  [
+
+                  ],
+        "reviews":  "a2"
+    },
+    {
+        "id":  "r2",
+        "role":  "qa_robustesse",
+        "scope":  "task-002",
+        "minutes":  8,
+        "paths":  [
+
+                  ],
+        "reviews":  "a2"
+    },
+    {
+        "id":  "a2b",
+        "role":  "story_realisation",
+        "scope":  "task-002",
+        "minutes":  18,
+        "paths":  [
+                      "ci/queue_db.py",
+                      "ci/test_ci.py",
+                      "ci/README.md",
+                      "ci/service.py",
+                      "ci/runner.py"
+                  ]
+    },
+    {
+        "id":  "i2b",
+        "role":  "qa_increment",
+        "scope":  "task-002",
+        "minutes":  8,
+        "paths":  [
+
+                  ],
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "r2b",
+        "role":  "qa_robustesse",
+        "scope":  "task-002",
+        "minutes":  8,
+        "paths":  [
+
+                  ],
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "a3",
+        "role":  "story_realisation",
+        "scope":  "task-003",
+        "minutes":  18,
+        "paths":  [
+                      "ci/queue_db.py",
+                      "ci/test_ci.py",
+                      "ci/README.md",
+                      "ci/runner.py"
+                  ]
+    },
+    {
+        "id":  "i3",
+        "role":  "qa_increment",
+        "scope":  "task-003",
+        "minutes":  8,
+        "paths":  [
+
+                  ],
+        "reviews":  "a3"
+    },
+    {
+        "id":  "r3",
+        "role":  "qa_performance",
+        "scope":  "task-003",
+        "minutes":  8,
+        "paths":  [
+
+                  ],
+        "reviews":  "a3"
+    },
+    {
+        "id":  "a4",
+        "role":  "story_realisation",
+        "scope":  "task-004",
+        "minutes":  18,
+        "paths":  [
+                      "ci/queue_db.py",
+                      "ci/test_ci.py",
+                      "ci/README.md",
+                      "ci/service.py",
+                      "ci/measure.py"
+                  ]
+    },
+    {
+        "id":  "i4",
+        "role":  "qa_increment",
+        "scope":  "task-004",
+        "minutes":  8,
+        "paths":  [
+
+                  ],
+        "reviews":  "a4"
+    },
+    {
+        "id":  "r4",
+        "role":  "qa_robustesse",
+        "scope":  "task-004",
+        "minutes":  8,
+        "paths":  [
+
+                  ],
+        "reviews":  "a4"
+    },
+    {
+        "id":  "a5",
+        "role":  "fix_outillage",
+        "scope":  "task-005",
+        "minutes":  18,
+        "paths":  [
+                      "build/validation/ide025"
+                  ]
+    },
+    {
+        "id":  "i5",
+        "role":  "qa_increment",
+        "scope":  "task-005",
+        "minutes":  8,
+        "paths":  [
+
+                  ],
+        "reviews":  "a5"
+    },
+    {
+        "id":  "r5",
+        "role":  "qa_statique",
+        "scope":  "task-005",
+        "minutes":  8,
+        "paths":  [
+
+                  ],
+        "reviews":  "a5"
+    },
+    {
+        "id":  "v2",
+        "role":  "story_validation",
+        "scope":  "025 cycle 2",
+        "minutes":  35,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "v2perimetre",
+        "role":  "qa_perimetre",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2metier",
+        "role":  "qa_metier",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2regression",
+        "role":  "qa_regression",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2architecture",
+        "role":  "qa_architecture",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2robustesse",
+        "role":  "qa_robustesse",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2securite",
+        "role":  "qa_securite",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2performance",
+        "role":  "qa_performance",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2couverture",
+        "role":  "qa_couverture",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2statique",
+        "role":  "qa_statique",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2execution",
+        "role":  "qa_execution",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2nonfunctional",
+        "role":  "qa_nonfunctional",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2trace",
+        "role":  "qa_trace",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2governance",
+        "role":  "qa_governance",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2synthese",
+        "role":  "qa_synthese",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v2planification",
+        "role":  "qa_planification",
+        "scope":  "025 audit",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "scope":  "cycle 002",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "bilan025002",
+        "role":  "story_bilan"
+    }
+]

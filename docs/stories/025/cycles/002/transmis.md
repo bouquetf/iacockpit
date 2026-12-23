@@ -1,0 +1,1 @@
+Bilan transmis dans la réponse de clôture avant la demande de migration Jenkins du 22 décembre 2026. Heure exacte non disponible. NO GO et pause après deux cycles, 25 tests et huit sondes réussis. Restent B03, M02 et Q01.

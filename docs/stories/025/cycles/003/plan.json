@@ -1,0 +1,67 @@
+{
+  "git": {
+    "racine": ".worktrees/025",
+    "branche": "story/025-ci",
+    "head": "8661456772fb0cf324223c83443c0154e36165ee"
+  },
+  "audits": [
+    "20261222-1618-8661456",
+    "20261222-1701-8661456"
+  ],
+  "attempt": 1,
+  "ordre": [
+    "008",
+    "006",
+    "007",
+    "005"
+  ],
+  "disponibles": [
+    "008"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "003",
+    "004"
+  ],
+  "taches": {
+    "005": {
+      "priorite": 1,
+      "dependances": [
+        "003",
+        "004",
+        "006",
+        "007"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "2e8d5af92347a89f1c7c49004be34f2d92b029531eaa68c1f73266aeb057cea3"
+    },
+    "006": {
+      "priorite": 1,
+      "dependances": [
+        "003",
+        "008"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_robustesse",
+      "empreinte": "de3f8e033826f9cc0be221176f89c9e921fb3703fe87060a2b4feab000737f42"
+    },
+    "007": {
+      "priorite": 2,
+      "dependances": [
+        "006"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_robustesse",
+      "empreinte": "590eeb453248e00bfe091b547be47eeb75881909c35170582a83c9941c2e94bf"
+    },
+    "008": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_architecture",
+      "empreinte": "51d344c327888cc1ffd916b7f9bbed7d3750d8f9a0da0f06519d9c83276f03f2"
+    }
+  }
+}

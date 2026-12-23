@@ -1,0 +1,27 @@
+{
+  "attempt": 1,
+  "causes": [
+    "ci.cli.retry-cancelled-success",
+    "ci.quality.inspection-unavailable"
+  ],
+  "reasons": [],
+  "audit": "20261222-2107-8661456",
+  "verdict": "NO GO",
+  "constats": [
+    "B04",
+    "Q01"
+  ],
+  "cloturees": [
+    "006",
+    "007",
+    "008"
+  ],
+  "nouvelles": [
+    "009"
+  ],
+  "restantes": [
+    "009",
+    "005"
+  ],
+  "decision": "CONTINUER"
+}

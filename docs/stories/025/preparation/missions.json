@@ -1,0 +1,92 @@
+[
+    {
+        "id":  "p",
+        "role":  "story_planning",
+        "scope":  "025 030",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "w",
+        "role":  "story_workspace",
+        "scope":  "025 030",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "scope":  "025 030",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "qa_readiness",
+        "role":  "qa_readiness"
+    },
+    {
+        "scope":  "025 030",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "qa_strategy",
+        "role":  "qa_strategy"
+    },
+    {
+        "scope":  "025 030",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "design_architecture",
+        "role":  "design_architecture"
+    },
+    {
+        "scope":  "025 030",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "design_contract",
+        "role":  "design_contract"
+    },
+    {
+        "scope":  "025 030",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "qa_securite",
+        "role":  "qa_securite"
+    },
+    {
+        "scope":  "025 030",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "qa_nonfunctional",
+        "role":  "qa_nonfunctional"
+    },
+    {
+        "scope":  "025 030",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "qa_architecture",
+        "role":  "qa_architecture"
+    },
+    {
+        "scope":  "025 030",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "experience",
+        "role":  "design_experience"
+    }
+]

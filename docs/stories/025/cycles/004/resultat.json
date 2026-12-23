@@ -1,0 +1,24 @@
+{
+  "attempt": 2,
+  "causes": [
+    "ci.quality.inspection-unavailable"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding",
+    "external-blocker"
+  ],
+  "audit": "20261222-2133-8661456",
+  "verdict": "NO GO",
+  "constats": [
+    "Q01"
+  ],
+  "cloturees": [
+    "009"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "005"
+  ],
+  "decision": "PAUSE"
+}

@@ -1,0 +1,5 @@
+# Décision locale du 22 décembre 2026
+
+Pour les critères 1 à 5, utiliser un processus Python 3.13 de confiance et SQLite local (bibliothèque standard, licence PSF et SQLite dans le domaine public). Windows et Linux peuvent observer Git sans serveur permanent supplémentaire. Une CI hébergée impose une sortie réseau. Une pile Compose complète ajoute des volumes et la gestion du chemin Git de l’hôte. Le compromis retenu impose de maintenir la reprise et de disposer de Docker pour isoler l’exécuteur.
+
+Configuration externe de confiance → lecture Git locale des branches exactes → file versionnée avec unicité automatique par dépôt canonique, ref et SHA → exécuteur éphémère sans réseau, montage ni secret, entrée limitée aux métadonnées. Aucun checkout avant #026. Historique CLI avec état et parent de relance. Refus avant traitement, reprise des interruptions, erreurs expurgées. Arrêter le processus et conserver la base pour revenir à la version compatible. Voir la [spécification](../../specification/ci-cd-locale.md).

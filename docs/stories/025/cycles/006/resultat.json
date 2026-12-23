@@ -1,0 +1,23 @@
+{
+  "attempt": 2,
+  "causes": [],
+  "reasons": [],
+  "audit": "20261223-0008-8661456",
+  "verdict": "GO avec réserves",
+  "constats": [
+    "M03"
+  ],
+  "cloturees": [
+    "005",
+    "011",
+    "012",
+    "013"
+  ],
+  "nouvelles": [
+    "014"
+  ],
+  "restantes": [
+    "014"
+  ],
+  "decision": "RENDRE_AVEC_RESERVES"
+}

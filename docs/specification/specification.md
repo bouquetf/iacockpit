@@ -34,7 +34,7 @@ Ces capacités restent dans la cible et ne sont pas supprimées du projet :
 - Connecteurs NAS et Drive, recherche Web, synchronisation entre postes et autres extensions : lot 8 ou décision ultérieure.
 - Import complet ou synchronisation continue du Space, client Tauri et restauration des fenêtres natives : décisions ultérieures.
 
-L’[infrastructure CI/CD locale](ci-cd-locale.md) vérifie le projet et déploie automatiquement les révisions admissibles en test. Sa réalisation est indépendante des fonctionnalités de pilotage logiciel du lot 7.
+L’[infrastructure CI/CD locale](ci-cd-locale.md) vérifie le projet et déploie automatiquement les révisions admissibles en test. Sa réalisation est indépendante des fonctionnalités de pilotage logiciel du lot 7. Elle repose sur un [cluster Jenkins LTS dédié sous Docker Compose](../architecture/adr-002-jenkins-local.md) avec un contrôleur sans exécuteur et deux agents, réseaux et volumes propres.
 
 ## Acteurs / Utilisateurs
 

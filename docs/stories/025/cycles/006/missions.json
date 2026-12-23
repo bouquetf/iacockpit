@@ -1,0 +1,265 @@
+[
+  {
+    "id": "a611",
+    "role": "story_realisation",
+    "scope": "task-011",
+    "paths": [
+      "ci/source.py",
+      "ci/test_ci.py"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i611",
+    "role": "qa_increment",
+    "scope": "task-011",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "a611"
+  },
+  {
+    "id": "s611",
+    "role": "qa_statique",
+    "scope": "task-011",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "a611"
+  },
+  {
+    "id": "r611",
+    "role": "qa_robustesse",
+    "scope": "task-011",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "a611"
+  },
+  {
+    "id": "b611",
+    "role": "story_realisation",
+    "scope": "task-011",
+    "paths": [
+      "ci/source.py",
+      "ci/test_ci.py"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i611b",
+    "role": "qa_increment",
+    "scope": "task-011",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "b611"
+  },
+  {
+    "id": "s611b",
+    "role": "qa_statique",
+    "scope": "task-011",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "b611"
+  },
+  {
+    "id": "r611b",
+    "role": "qa_robustesse",
+    "scope": "task-011",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "b611"
+  },
+  {
+    "id": "a612",
+    "role": "story_realisation",
+    "scope": "task-012",
+    "paths": [
+      "ci/client.py",
+      "ci/test_ci.py"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i612",
+    "role": "qa_increment",
+    "scope": "task-012",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "a612"
+  },
+  {
+    "id": "r612",
+    "role": "qa_robustesse",
+    "scope": "task-012",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "a612"
+  },
+  {
+    "id": "a613",
+    "role": "story_realisation",
+    "scope": "task-013",
+    "paths": [
+      "ci/test_ci.py"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "i613",
+    "role": "qa_increment",
+    "scope": "task-013",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "a613"
+  },
+  {
+    "id": "r613",
+    "role": "qa_robustesse",
+    "scope": "task-013",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "a613"
+  },
+  {
+    "id": "a605",
+    "role": "fix_outillage",
+    "scope": "task-005",
+    "paths": [
+      "build/validation/ide6"
+    ],
+    "minutes": 10
+  },
+  {
+    "id": "i605",
+    "role": "qa_increment",
+    "scope": "task-005",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "a605"
+  },
+  {
+    "id": "r605",
+    "role": "qa_statique",
+    "scope": "task-005",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "a605"
+  },
+  {
+    "id": "audit6",
+    "role": "story_validation",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 35
+  },
+  {
+    "id": "v6perimetre",
+    "role": "qa_perimetre",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6metier",
+    "role": "qa_metier",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6architecture",
+    "role": "qa_architecture",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6robustesse",
+    "role": "qa_robustesse",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6regression",
+    "role": "qa_regression",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6securite",
+    "role": "qa_securite",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6performance",
+    "role": "qa_performance",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6couverture",
+    "role": "qa_couverture",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6statique",
+    "role": "qa_statique",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6execution",
+    "role": "qa_execution",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6trace",
+    "role": "qa_trace",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6governance",
+    "role": "qa_governance",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6synthese",
+    "role": "qa_synthese",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v6planification",
+    "role": "qa_planification",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "bilan6",
+    "role": "story_bilan",
+    "scope": "025 cycle 006",
+    "paths": [],
+    "minutes": 10
+  }
+]

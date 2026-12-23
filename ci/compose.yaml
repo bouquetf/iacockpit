@@ -1,0 +1,59 @@
+name: iacockpit-ci
+
+x-agent: &agent
+  image: jenkins/inbound-agent@sha256:347facce94e4964de97e31a73bdeb70357c9360ff535a21d93d1e206c8210fff
+  depends_on: [controller]
+  init: true
+  entrypoint: ["/bin/sh", "-ec"]
+  command:
+    - |
+      until test -s /run/connection/key; do sleep 1; done
+      exec /usr/local/bin/jenkins-agent -url http://controller:8080/ -webSocket -name "$$HOSTNAME" -secret @/run/connection/key -workDir /home/jenkins/agent
+
+services:
+  controller:
+    build: ./jenkins
+    environment:
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=false
+      CI_TIMEOUT: "${CI_TIMEOUT:-1800}"
+      CI_HOLD: "${CI_HOLD:-0}"
+    ports:
+      - "127.0.0.1:${CI_PORT:-18080}:8080"
+    stop_grace_period: 60s
+    networks: [lane1, lane2, ui]
+    volumes:
+      - state:/var/jenkins_home
+      - key1:/opt/key1
+      - key2:/opt/key2
+  agent1:
+    <<: *agent
+    hostname: agent1
+    networks: [lane1]
+    volumes:
+      - cache1:/home/jenkins/.jenkins
+      - work1:/home/jenkins/agent
+      - key1:/run/connection:ro
+  agent2:
+    <<: *agent
+    hostname: agent2
+    networks: [lane2]
+    volumes:
+      - cache2:/home/jenkins/.jenkins
+      - work2:/home/jenkins/agent
+      - key2:/run/connection:ro
+
+networks:
+  ui: {}
+  lane1:
+    internal: true
+  lane2:
+    internal: true
+
+volumes:
+  state:
+  cache1:
+  cache2:
+  work1:
+  work2:
+  key1:
+  key2:

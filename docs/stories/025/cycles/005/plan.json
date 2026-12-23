@@ -1,0 +1,54 @@
+{
+  "git": {
+    "racine": ".worktrees/025",
+    "branche": "story/025-ci",
+    "head": "8661456772fb0cf324223c83443c0154e36165ee"
+  },
+  "audits": [
+    "20261222-1618-8661456",
+    "20261222-1701-8661456",
+    "20261222-2107-8661456",
+    "20261222-2133-8661456"
+  ],
+  "attempt": 1,
+  "ordre": [
+    "010",
+    "005"
+  ],
+  "disponibles": [
+    "010",
+    "005"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "006",
+    "007",
+    "008",
+    "009"
+  ],
+  "taches": {
+    "005": {
+      "priorite": 1,
+      "dependances": [
+        "003",
+        "004",
+        "006",
+        "007",
+        "009"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "e1f099b7d37dc567c781a757b484e251af02ad266cbb544beba8663f4965bd07"
+    },
+    "010": {
+      "priorite": 0,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_statique",
+      "empreinte": "4108f1386b01597be29d7f74d779b74f43aa2080ca4623bdca9b60328b07b3d0"
+    }
+  }
+}

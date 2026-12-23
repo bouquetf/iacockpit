@@ -1,0 +1,142 @@
+[
+  {
+    "series": 0,
+    "detection_s": [
+      1.9410021305084229,
+      1.8245165348052979
+    ],
+    "maximum_s": 1.9410021305084229,
+    "peak": 2,
+    "attempts": [
+      {
+        "id": 1,
+        "repo": "candidate",
+        "ref": "refs/heads/main",
+        "sha": "33f5e038ddb5dc64cc31a708a0b3b463e0e339e4",
+        "parent": null,
+        "status": "passed",
+        "detected": 1797952599.557494,
+        "started": 1797952599.5732312,
+        "finished": 1797952600.1124134,
+        "recoveries": 0
+      },
+      {
+        "id": 2,
+        "repo": "candidate",
+        "ref": "refs/heads/review",
+        "sha": "6f0aae45424165286e3831ddbf174c9c28447244",
+        "parent": null,
+        "status": "passed",
+        "detected": 1797952599.5680819,
+        "started": 1797952599.5780435,
+        "finished": 1797952600.096829,
+        "recoveries": 0
+      }
+    ]
+  },
+  {
+    "series": 1,
+    "detection_s": [
+      1.5221128463745117,
+      1.4096205234527588
+    ],
+    "maximum_s": 1.5221128463745117,
+    "peak": 2,
+    "attempts": [
+      {
+        "id": 3,
+        "repo": "candidate",
+        "ref": "refs/heads/main",
+        "sha": "512b32314475c1a09ebec3f2e705af7dcd5c5d60",
+        "parent": null,
+        "status": "passed",
+        "detected": 1797952601.7438529,
+        "started": 1797952601.7605846,
+        "finished": 1797952602.074982,
+        "recoveries": 0
+      },
+      {
+        "id": 4,
+        "repo": "candidate",
+        "ref": "refs/heads/review",
+        "sha": "5093a03e57f41be32f8f3e8fe3838b5b279c60ae",
+        "parent": null,
+        "status": "passed",
+        "detected": 1797952601.7547956,
+        "started": 1797952601.7652206,
+        "finished": 1797952602.0861099,
+        "recoveries": 0
+      }
+    ]
+  },
+  {
+    "series": 2,
+    "detection_s": [
+      1.7242040634155273,
+      1.6123676300048828
+    ],
+    "maximum_s": 1.7242040634155273,
+    "peak": 2,
+    "attempts": [
+      {
+        "id": 5,
+        "repo": "candidate",
+        "ref": "refs/heads/main",
+        "sha": "0341f1b1dd6edd9bbe8c11f3cda6eb73a177a7c5",
+        "parent": null,
+        "status": "passed",
+        "detected": 1797952603.9267976,
+        "started": 1797952603.9417608,
+        "finished": 1797952604.2704353,
+        "recoveries": 0
+      },
+      {
+        "id": 6,
+        "repo": "candidate",
+        "ref": "refs/heads/review",
+        "sha": "2cf35a8b60f6ea178da7b5525c19ca7731d55ded",
+        "parent": null,
+        "status": "passed",
+        "detected": 1797952603.9377398,
+        "started": 1797952603.9457874,
+        "finished": 1797952604.2562215,
+        "recoveries": 0
+      }
+    ]
+  },
+  {
+    "series": 3,
+    "detection_s": [
+      1.7207591533660889,
+      1.609821081161499
+    ],
+    "maximum_s": 1.7207591533660889,
+    "peak": 2,
+    "attempts": [
+      {
+        "id": 7,
+        "repo": "candidate",
+        "ref": "refs/heads/main",
+        "sha": "172b8b21d20a1d9b4fa46d5d45be6f433f409b30",
+        "parent": null,
+        "status": "passed",
+        "detected": 1797952606.1050231,
+        "started": 1797952606.1226857,
+        "finished": 1797952606.528661,
+        "recoveries": 0
+      },
+      {
+        "id": 8,
+        "repo": "candidate",
+        "ref": "refs/heads/review",
+        "sha": "3b3caac8483221b72ee5d60d14c8d801e9df91d5",
+        "parent": null,
+        "status": "passed",
+        "detected": 1797952606.1155305,
+        "started": 1797952606.131506,
+        "finished": 1797952606.518148,
+        "recoveries": 0
+      }
+    ]
+  }
+]

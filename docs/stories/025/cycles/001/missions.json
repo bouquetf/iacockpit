@@ -1,0 +1,213 @@
+[
+    {
+        "id":  "a025001",
+        "role":  "story_realisation",
+        "paths":  [
+                      "ci"
+                  ],
+        "scope":  "task-001 story 025",
+        "minutes":  25
+    },
+    {
+        "id":  "i025001",
+        "role":  "qa_increment",
+        "paths":  [
+
+                  ],
+        "scope":  "task-001 story 025",
+        "minutes":  12,
+        "reviews":  "a025001"
+    },
+    {
+        "id":  "r025001",
+        "role":  "story_relecture",
+        "paths":  [
+
+                  ],
+        "scope":  "task-001 story 025",
+        "minutes":  12,
+        "reviews":  "a025001"
+    },
+    {
+        "id":  "story_realisation2",
+        "role":  "story_realisation",
+        "scope":  "task-001 story 025",
+        "minutes":  10,
+        "paths":  [
+                      "ci"
+                  ]
+    },
+    {
+        "id":  "qa_increment2",
+        "reviews":  "story_realisation2",
+        "role":  "qa_increment",
+        "scope":  "task-001 story 025",
+        "minutes":  10,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "story_relecture2",
+        "reviews":  "story_realisation2",
+        "role":  "story_relecture",
+        "scope":  "task-001 story 025",
+        "minutes":  10,
+        "paths":  [
+
+                  ]
+    },
+    {
+        "id":  "v025001",
+        "role":  "story_validation",
+        "paths":  [
+
+                  ],
+        "scope":  "task-001 story 025",
+        "minutes":  45
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25metier",
+        "role":  "qa_metier"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25perimetre",
+        "role":  "qa_perimetre"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25robustesse",
+        "role":  "qa_robustesse"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25architecture",
+        "role":  "qa_architecture"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25regression",
+        "role":  "qa_regression"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25securite",
+        "role":  "qa_securite"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25performance",
+        "role":  "qa_performance"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25couverture",
+        "role":  "qa_couverture"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25statique",
+        "role":  "qa_statique"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25execution",
+        "role":  "qa_execution"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25nonfunctional",
+        "role":  "qa_nonfunctional"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25trace",
+        "role":  "qa_trace"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25governance",
+        "role":  "qa_governance"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25synthese",
+        "role":  "qa_synthese"
+    },
+    {
+        "paths":  [
+
+                  ],
+        "scope":  "025 validation CI",
+        "minutes":  5,
+        "id":  "v25planification",
+        "role":  "qa_planification"
+    },
+    {
+        "scope":  "cycle 001",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "bilan025001",
+        "role":  "story_bilan"
+    }
+]

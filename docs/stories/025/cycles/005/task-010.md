@@ -1,0 +1,9 @@
+﻿# Tâche 010 à correction des diagnostics Python
+
+Sur story/025-ci 8661456 et incrément local, 22 décembre 2026 à partir de 22 h 59. Mandats ci010 (environ 4 min), inc010 (1 min) et rev010, sessions distinctes, modèles non relevés. Reproduction par empreintes et lecture des XML initiaux sous build/validation/jenkins-live-inspect. Seuls les cinq fichiers du prompt ont changé, code et tests en anglais. Aucun changement de profil. Les doublures visent les objets typés, les réponses de file mal formées et les SID absents sont refusés explicitement. Les délais sont typés et le retour CLI explicite.
+
+Python 3.13.7, python -m compileall -q ci et python -m unittest discover -s ci -v, codes 0, 23 tests réussis sans saut en 109,779 s sur piles jetables. Tests MonitorTest 19/19 par l’auteur puis par inc010 (3,853 s) après élévation pour TEMP. PyCharm 2026.3.2, profil Project Default de HEAD, SDK Python 3.13. Les 21 SHA-256 de cycle5b.json et la couverture concordent. Premier export cycle5a terminé mais code processus non recueilli. Seconde exécution inspect sur copie cycle5b-project, profil versionné, sortie cycle5b -v2, code 0. Plus aucun des 24 diagnostics sur les cinq fichiers. Avertissement faible hors périmètre sur source.py ligne 103 transmis à 005.
+
+Coordinateur, docker compose -f ci/compose.yaml config -q et python -B -m ci measure, codes 0. Docker 29.9.2, Compose v5.6.1. Voir measure5.log sous le même répertoire. Démarrage 9,136 s, échauffement puis trois paires, maxima 1,416 / 1,746 / 1,878 s sous 60 s. Huit succès, pic 2, nettoyage 2,400 s. Aucune modification du cluster installé.
+
+rev010 vers 23 h 04, 1 min. Relecture favorable sur le périmètre, SOLID DRY KISS YAGNI et compilation des 11 fichiers satisfaisants. Liens Markdown du document hors ci/ à réinspecter avec les cibles. Clôture task-010-done.md.

@@ -1,0 +1,34 @@
+{
+  "attempt": 2,
+  "causes": [
+    "ci.cli.stop-reset-race",
+    "ci.quality.inspection-unavailable",
+    "ci.recovery.orphan-expiry"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding"
+  ],
+  "audit": "20261222-1701-8661456",
+  "verdict": "NO GO",
+  "constats": [
+    "B03",
+    "M02",
+    "Q01"
+  ],
+  "cloturees": [
+    "002",
+    "003",
+    "004"
+  ],
+  "nouvelles": [
+    "006",
+    "007"
+  ],
+  "restantes": [
+    "006",
+    "007",
+    "005"
+  ],
+  "decision": "PAUSE"
+}
