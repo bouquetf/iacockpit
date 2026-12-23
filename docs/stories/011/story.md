@@ -18,7 +18,11 @@ En tant qu’utilisateur, je veux attribuer un espace de travail isolé à chaqu
 - [ ] Lors du remplacement d’un exécuteur, préserver aussi les fichiers nouveaux non commités. Un espace voisin reste inaccessible.
 - [ ] Interrompre le worker après ouverture native et avant accusé de réception. Rapprocher l’effet avant toute relance (REC-01).
 
+- [ ] Pour IA Cockpit, réutiliser la préparation de [#058](../058/story.md) lorsqu’elle est disponible. Respecter les réglages versionnés propres à chaque dépôt et signaler les prérequis IDE manquants sans copier le profil personnel.
+
 ## Tests automatisés
+
+- Ouvrir deux worktrees de profils distincts et vérifier le SDK, le profil actif et l’absence de transfert de réglages privés.
 
 - Test unitaire : résolution d’identifiant worktree et des chemins hôte/conteneur.
 - Test d’intégration : deux worktrees isolés, reprise d’un dossier après redémarrage et refus d’accès à un worktree voisin.
