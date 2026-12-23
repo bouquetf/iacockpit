@@ -8,9 +8,9 @@ En tant que mainteneur, je veux produire le cockpit avec une commande racine afi
 
 ## Critères d'acceptation
 
-- [ ] Le wrapper découvre l’application Quarkus et ses bibliothèques. Les conventions Java communes sont partagées et les dépendances restent acycliques.
-- [ ] Le build racine compile le client npm, assemble le serveur avec ses ressources et produit le contrat OpenAPI sans changement fonctionnel.
-- [ ] Depuis un clone propre, Docker Compose démarre le paquet et PostgreSQL. Aucun module métier supplémentaire ne demande un conteneur.
+- [x] Le wrapper découvre l’application Quarkus et ses bibliothèques. Les conventions Java 25 communes sont partagées et les dépendances restent acycliques.
+- [x] Le build racine compile le client npm, assemble le serveur avec ses ressources et produit le contrat OpenAPI sans changement fonctionnel.
+- [x] Depuis un clone propre, Docker Compose démarre le paquet et PostgreSQL. Aucun module métier supplémentaire ne demande un conteneur.
 
 ## Tests automatisés
 
@@ -30,3 +30,7 @@ Le même cockpit reste installable après réorganisation.
 ## Dépendances
 
 - [Story #001](../001/story.md) — Créer et retrouver projets et actions.
+
+## Validation
+
+[GO du cycle 002](validation/2026-12-23-0127-bd9d74e/index.md) et [guide de construction](../../functional/030.md).

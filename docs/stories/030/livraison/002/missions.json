@@ -1,0 +1,16 @@
+[
+  {
+    "id": "release030",
+    "role": "story_release",
+    "scope": "030 delivery",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "trace030",
+    "role": "qa_trace",
+    "scope": "030 delivery",
+    "paths": [],
+    "minutes": 10
+  }
+]

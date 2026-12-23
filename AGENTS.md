@@ -4,6 +4,7 @@ Use [.agents/skills](.agents/skills) as the authoritative workflow and [.codex/a
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before writing code or preparing commits. Apply these rules in all workflows and pass them to delegated agents, including agents starting with an empty context.
 
+- Use JDK 25 for Gradle, compilation, tests and IDE inspections. Keep the application build and runtime images on Java 25.
 - Write new and modified code, comments, tests and commit messages in English, even when the conversation or skill is in French. Review changed lines and the final commit message for language consistency.
 - Keep user documentation in the language of the existing guide. Preserve actual interface labels when explaining a workflow.
 - On successful story delivery, run [story-docs](.agents/skills/story-docs/SKILL.md) before the final report or delivery commit. For a validation loop, do this only on a confirmed GO or GO with optional reservations. Include links to the functional guide and changelog in the handoff.

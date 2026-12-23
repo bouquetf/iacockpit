@@ -1,0 +1,24 @@
+[
+  {
+    "id": "gradle25",
+    "role": "story_realisation",
+    "scope": "Java 25 migration",
+    "minutes": 30,
+    "paths": [
+      "build.gradle.kts",
+      "foundation/build.gradle.kts",
+      "Dockerfile",
+      "gradle/verify-modules.gradle.kts",
+      "tools/verify_modules.py",
+      "gradle/invalid-conventions.init.gradle.kts"
+    ]
+  },
+  {
+    "id": "review25",
+    "role": "qa_statique",
+    "scope": "Java 25 migration",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "gradle25"
+  }
+]

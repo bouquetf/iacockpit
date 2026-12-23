@@ -6,11 +6,11 @@
 # so Testcontainers / Quarkus Dev Services can spin up sibling services.
 #
 # Aligned with `AGENTS.md`:
-#   - Java 21 toolchain (Temurin) matching `gradle/libs.versions.toml`.
+#   - Java 25 toolchain (Temurin) matching the Gradle build.
 #   - Node 20 + npm for the `ui` module (Vitest).
 #   - Docker CLI (no daemon) for DooD via mounted socket.
 
-FROM eclipse-temurin:21-jdk-jammy
+FROM eclipse-temurin:25-jdk-jammy
 
 ARG NODE_MAJOR=20
 ARG DEBIAN_FRONTEND=noninteractive

@@ -303,7 +303,7 @@ it), the script:
 ### Host prerequisites for `camunda-live`
 
 - Docker Desktop (or Linux daemon) running — same as DooD / e2e.
-- **Java 21** on `PATH` for Gradle on the host.
+- **Java 25** on `PATH` for Gradle on the host.
 - **~8 GB RAM** free for the Camunda 8 stack (Zeebe, Operate, Connectors, …).
 - Host ports **26500** (gRPC), **28080** / **28081** (Operate / Tasklist),
   **18082** (camunda-adapter), and **18083** (connectors standalone for live
@@ -364,7 +364,7 @@ backend,api,ui,e2e`, or `-Targets e2e` to run it alone), the script:
 ### Host prerequisites for `e2e`
 
 - Docker Desktop (or a Linux daemon) running — same as the DooD path.
-- **Java 21** on `PATH` (the Gradle wrapper invokes `quarkusBuild` /
+- **Java 25** on `PATH` (the Gradle wrapper invokes `quarkusBuild` /
   `dockerBuild` on api/backend/connectors before `e2eUp`). Note: the JDK
   shipped inside the DooD image is not reachable for this target — it runs on
   the host.
@@ -624,8 +624,7 @@ as available.
 The temporary image is built from `scripts/Dockerfile.dood-tests`, which
 provides:
 
-- `eclipse-temurin:21-jdk` (matches the Java 21 toolchain pinned in
-  `gradle/libs.versions.toml`).
+- `eclipse-temurin:25-jdk-jammy` (matches the Java 25 toolchain in the Gradle build).
 - Node.js 20 + npm for the `ui` module's Vitest run.
 - Docker CLI for DooD.
 - `tini` as PID 1 so `Ctrl+C` cleans up the Gradle / npm processes.

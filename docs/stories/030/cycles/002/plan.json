@@ -1,0 +1,29 @@
+{
+  "git": {
+    "racine": ".worktrees/030",
+    "branche": "story/030-gradle",
+    "head": "bd9d74e4843a5365c98c94d8c71466f73cd39546"
+  },
+  "audits": [
+    "2026-12-22-1622-8661456"
+  ],
+  "attempt": 1,
+  "ordre": [
+    "002"
+  ],
+  "disponibles": [
+    "002"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 0,
+      "dependances": [],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "6b72972b5b3c127b44437bbb820e643e1b86373b26652f299aa3fb1f333cd32d"
+    }
+  }
+}

@@ -1,0 +1,139 @@
+[
+  {
+    "id": "probe302",
+    "role": "fix_outillage",
+    "scope": "task-002",
+    "paths": [
+      "build/validation/inspection2"
+    ],
+    "minutes": 12
+  },
+  {
+    "id": "inc302",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "probe302"
+  },
+  {
+    "id": "rev302",
+    "role": "qa_statique",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "probe302"
+  },
+  {
+    "id": "audit302",
+    "role": "story_validation",
+    "scope": "030 cycle 002",
+    "paths": [],
+    "minutes": 35
+  },
+  {
+    "id": "perimetre302",
+    "role": "qa_perimetre",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "metier302",
+    "role": "qa_metier",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "architecture302",
+    "role": "qa_architecture",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "regression302",
+    "role": "qa_regression",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "robustesse302",
+    "role": "qa_robustesse",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "securite302",
+    "role": "qa_securite",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "performance302",
+    "role": "qa_performance",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "couverture302",
+    "role": "qa_couverture",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "statique302",
+    "role": "qa_statique",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "execution302",
+    "role": "qa_execution",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "nonfunctional302",
+    "role": "qa_nonfunctional",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "trace302",
+    "role": "qa_trace",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "governance302",
+    "role": "qa_governance",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "synthese302",
+    "role": "qa_synthese",
+    "scope": "030 audit",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "bilan302",
+    "role": "story_bilan",
+    "scope": "030 cycle 002",
+    "paths": [],
+    "minutes": 10
+  }
+]

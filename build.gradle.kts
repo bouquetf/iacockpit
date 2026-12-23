@@ -1,28 +1,47 @@
+import org.gradle.api.artifacts.ProjectDependency
+
 plugins {
     java
     checkstyle
     id("io.quarkus") version "3.40.2"
 }
 
-group = "org.jaalon"
-version = "1.0-SNAPSHOT"
+allprojects {
+    group = "org.jaalon"
+    version = "1.0-SNAPSHOT"
 
-repositories {
-    mavenCentral()
+    repositories {
+        mavenCentral()
+    }
+
+    pluginManager.withPlugin("java") {
+        java {
+            toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+        }
+    }
+
+    tasks.withType<JavaCompile>().configureEach {
+        options.release.set(25)
+        options.encoding = "UTF-8"
+        options.compilerArgs.addAll(listOf("-parameters", "-Xlint:all", "-Werror"))
+    }
+
+    pluginManager.withPlugin("checkstyle") {
+        checkstyle {
+            toolVersion = "10.26.1"
+            isIgnoreFailures = false
+            maxErrors = 0
+            maxWarnings = 0
+        }
+    }
 }
 
 val quarkusPlatformGroupId = providers.gradleProperty("quarkusPlatformGroupId").get()
 val quarkusPlatformArtifactId = providers.gradleProperty("quarkusPlatformArtifactId").get()
 val quarkusPlatformVersion = providers.gradleProperty("quarkusPlatformVersion").get()
 
-checkstyle {
-    toolVersion = "10.26.1"
-    isIgnoreFailures = false
-    maxErrors = 0
-    maxWarnings = 0
-}
-
 dependencies {
+    implementation(project(":foundation"))
     implementation(enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}"))
     implementation("io.quarkus:quarkus-rest")
     implementation("io.quarkus:quarkus-hibernate-orm-panache")
@@ -38,22 +57,29 @@ dependencies {
     testImplementation("io.rest-assured:rest-assured")
 }
 
-tasks.withType<JavaCompile> {
-    options.encoding = "UTF-8"
-    options.compilerArgs.addAll(listOf("-parameters", "-Xlint:all", "-Werror"))
+fun Exec.npm(vararg arguments: String) {
+    workingDir = file("web")
+    if (org.apache.tools.ant.taskdefs.condition.Os.isFamily(org.apache.tools.ant.taskdefs.condition.Os.FAMILY_WINDOWS)) {
+        commandLine("cmd", "/c", "npm", *arguments)
+    } else {
+        commandLine("npm", *arguments)
+    }
+}
+
+val installWeb = tasks.register<Exec>("installWeb") {
+    description = "Install locked web dependencies."
+    inputs.files("web/package.json", "web/package-lock.json")
+    outputs.dir("web/node_modules")
+    npm("ci", "--no-audit", "--no-fund", "--prefer-offline")
 }
 
 val buildWeb = tasks.register<Exec>("buildWeb") {
     description = "Compile TypeScript and bundle the cockpit web application."
-    workingDir = file("web")
-    if (org.apache.tools.ant.taskdefs.condition.Os.isFamily(org.apache.tools.ant.taskdefs.condition.Os.FAMILY_WINDOWS)) {
-        commandLine("cmd", "/c", "npm run build")
-    } else {
-        commandLine("npm", "run", "build")
-    }
+    dependsOn(installWeb)
+    npm("run", "build")
 }
 
-val copyWeb = tasks.register<Copy>("copyWeb") {
+val copyWeb = tasks.register<Sync>("copyWeb") {
     description = "Copy the web bundle into Quarkus static resources."
     dependsOn(buildWeb)
     from("web/dist")
@@ -68,7 +94,60 @@ tasks.withType<Test> {
     systemProperty("java.util.logging.manager", "org.jboss.logmanager.LogManager")
 }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+val styleRules = rootProject.file("config/checkstyle/checkstyle.xml")
+val modules = rootProject.allprojects
+val verifyModules = tasks.register("verifyModules") {
+    group = "verification"
+    description = "Check Java conventions and project dependency boundaries."
+    doLast {
+        val graph = modules.associate { module ->
+            val java = module.extensions.getByType<JavaPluginExtension>()
+            val style = module.extensions.getByType<CheckstyleExtension>()
+            check(java.toolchain.languageVersion.get().asInt() == 25 &&
+                java.sourceCompatibility == JavaVersion.VERSION_25 &&
+                java.targetCompatibility == JavaVersion.VERSION_25) {
+                "Expected Java 25 in ${module.path}"
+            }
+            for (name in listOf("compileJava", "compileTestJava")) {
+                val options = module.tasks.named<JavaCompile>(name).get().options
+                check(options.release.orNull == 25 && options.encoding == "UTF-8" &&
+                    options.compilerArgs.containsAll(listOf("-parameters", "-Xlint:all", "-Werror"))) {
+                    "Invalid compiler settings for ${module.path} $name"
+                }
+            }
+            check(style.toolVersion == "10.26.1" && !style.isIgnoreFailures &&
+                style.maxErrors == 0 && style.maxWarnings == 0) {
+                "Invalid Checkstyle settings in ${module.path}"
+            }
+            for (name in listOf("checkstyleMain", "checkstyleTest")) {
+                val task = module.tasks.named<Checkstyle>(name).get()
+                check(task.enabled && !task.isIgnoreFailures && task.maxErrors == 0 &&
+                    task.maxWarnings == 0 && task.configFile == styleRules) {
+                    "Invalid Checkstyle task for ${module.path} $name"
+                }
+            }
+            module.path to module.configurations.flatMap {
+                it.dependencies.withType<ProjectDependency>().map { dependency -> dependency.path }
+            }.toSet()
+        }
+
+        val visited = mutableSetOf<String>()
+        val visiting = linkedSetOf<String>()
+        fun visit(path: String) {
+            if (path in visited) return
+            check(visiting.add(path)) {
+                "Project dependency cycle: ${visiting.joinToString(" -> ")} -> $path"
+            }
+            graph.getValue(path).forEach(::visit)
+            visiting.remove(path)
+            visited.add(path)
+        }
+        graph.keys.forEach(::visit)
+        check(graph.getValue(":foundation").isEmpty()) {
+            "Foundation must not depend on other projects"
+        }
+    }
 }
+
+tasks.named("check") { dependsOn(verifyModules) }
+tasks.named("quarkusBuild") { dependsOn(verifyModules) }

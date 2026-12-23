@@ -1,0 +1,3 @@
+# Préparation commune 025 et 030
+
+Base master 8661456, 22 décembre dès 15 h 54. Registre commun recopié depuis out/wave1. Contextes vierges en lecture seule, profils du registre, modèle non relevé. Git, lecture des fichiers, workflow.py, plan.py et inventaire local. Aucun fichier produit touché. p et w confirment vague 1, Git, Python, Docker et sélection nécessaire de Java 21 et Node 22. qa_readiness et qa_strategy fournissent les critères et commandes de qualite.md. Les avis architecture, contrat, sécurité et expérience alimentent conception.md. Protocole issu de qa_nonfunctional. Aucun résultat de recette déduit du cadrage.

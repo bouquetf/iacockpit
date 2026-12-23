@@ -16,7 +16,7 @@ Appliquer les instructions des profils dans .codex/agents. Sur un client sans d�
 
 ## Incrément avant clôture
 
-Faire intervenir qa_increment après l’auteur, avant la relecture. Exécuter tests ciblés, compilation et lint du composant. Java avec le wrapper Gradle et JDK 21, utiliser compileJava et checkstyleMain, ajouter compileTestJava et checkstyleTest si tests touchés. Web avec npm run check et npm run lint depuis web puis tests ciblés. Pour une évolution de workflow exécuter ses tests Python. Vérifier le contrat dès une modification API et les migrations sur une base jetable. Tester le clavier dès un changement de navigation. Un échec requis empêche la clôture. Consigner dans le reçu la commande, le résultat et les limites.
+Faire intervenir qa_increment après l’auteur, avant la relecture. Exécuter tests ciblés, compilation et lint du composant. Java avec le wrapper Gradle et JDK 25, utiliser compileJava et checkstyleMain, ajouter compileTestJava et checkstyleTest si tests touchés. Web avec npm run check et npm run lint depuis web puis tests ciblés. Pour une évolution de workflow exécuter ses tests Python. Vérifier le contrat dès une modification API et les migrations sur une base jetable. Tester le clavier dès un changement de navigation. Un échec requis empêche la clôture. Consigner dans le reçu la commande, le résultat et les limites.
 
 ## Story et livraison
 

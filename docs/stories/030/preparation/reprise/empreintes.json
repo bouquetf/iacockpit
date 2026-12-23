@@ -1,0 +1,15 @@
+{
+  ".dockerignore": "6c0d10025952f7348a404da52526ca45b014b4417e3f3e5d99eb12c770af07da",
+  "Dockerfile": "0a5f28a8078f302a53241a1119f9916e4c773b6c97288ebc22df2a80cf5d793d",
+  "build.gradle.kts": "4a2adb57740fc778ecf850359c3147f54ffd337c0f3a5e7f508456914c756163",
+  "compose.yaml": "f0d6ef438c94b123423e9e5684d166912bc1f35c60df4e2c9e96dcddad6c2b25",
+  "settings.gradle.kts": "cb63819906b822e9dd57e8402746d24c9b39b790142d7f5b62d71e16e954383d",
+  "foundation/build.gradle.kts": "366ee620089ad03bb85cb0331dc8608cdc8d96c3783f1830d120912d8f48bbb9",
+  "foundation/src/main/java/org/jaalon/iacockpit/core/identity/Actor.java": "91f9886defb1171da5f2248c611d76c8c6a1df448d0241abc6a9e9511432b227",
+  "foundation/src/main/java/org/jaalon/iacockpit/core/identity/ActorProvider.java": "f8a9374d33b7c730f5d75004e6374e2a3b892d1dbef5593405944940ff7452ed",
+  "gradle/cycle.init.gradle.kts": "b189439f69e341f76b3d0dc01d877ac5bdbcedebc80f22b2e6d9ac0d5416ac2d",
+  "gradle/invalid-conventions.init.gradle.kts": "888f39575dd4b755a2f0a6da68a8cedb7b29a3f78f3720c20d539d2a9a970057",
+  "gradle/verify-modules.gradle.kts": "7ce4b83b8e3a39051a3a9e6cce9cf2000e248c3c6744ea6333d14a91f5a162e9",
+  "tools/verify_modules.py": "c767905435d434ccc2933fb8fbb0660c9e554f53360d60a58b55c1c098ec6eb1",
+  ".idea/inspectionProfiles/Project_Default.xml": "592fa944950d89bf356ce9df767ff8f9904f1e8289ef9fc641016ccfb9efc931"
+}

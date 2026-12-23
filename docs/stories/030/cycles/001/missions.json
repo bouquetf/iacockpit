@@ -1,0 +1,193 @@
+[
+    {
+        "id":  "a030001",
+        "role":  "story_realisation",
+        "paths":  [
+                      "build.gradle.kts",
+                      "settings.gradle.kts",
+                      "foundation",
+                      "src/main/java/org/jaalon/iacockpit/core/identity/Actor.java",
+                      "src/main/java/org/jaalon/iacockpit/core/identity/ActorProvider.java",
+                      "gradle",
+                      "tools/verify_modules.py",
+                      ".dockerignore",
+                      "compose.yaml",
+                      "Dockerfile"
+                  ],
+        "scope":  "task-001 story 030",
+        "minutes":  25
+    },
+    {
+        "id":  "i030001",
+        "role":  "qa_increment",
+        "paths":  [
+
+                  ],
+        "scope":  "task-001 story 030",
+        "minutes":  12,
+        "reviews":  "a030001"
+    },
+    {
+        "id":  "r030001",
+        "role":  "story_relecture",
+        "paths":  [
+
+                  ],
+        "scope":  "task-001 story 030",
+        "minutes":  12,
+        "reviews":  "a030001"
+    },
+    {
+        "id":  "v030001",
+        "role":  "story_validation",
+        "paths":  [
+
+                  ],
+        "scope":  "task-001 story 030",
+        "minutes":  45
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030perimetre",
+        "role":  "qa_perimetre"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030metier",
+        "role":  "qa_metier"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030architecture",
+        "role":  "qa_architecture"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030regression",
+        "role":  "qa_regression"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030robustesse",
+        "role":  "qa_robustesse"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030securite",
+        "role":  "qa_securite"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030performance",
+        "role":  "qa_performance"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030couverture",
+        "role":  "qa_couverture"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030statique",
+        "role":  "qa_statique"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030execution",
+        "role":  "qa_execution"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030nonfunctional",
+        "role":  "qa_nonfunctional"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030trace",
+        "role":  "qa_trace"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030governance",
+        "role":  "qa_governance"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030synthese",
+        "role":  "qa_synthese"
+    },
+    {
+        "scope":  "validation story 030",
+        "paths":  [
+
+                  ],
+        "minutes":  12,
+        "id":  "v030planification",
+        "role":  "qa_planification"
+    },
+    {
+        "scope":  "cycle 001",
+        "paths":  [
+
+                  ],
+        "minutes":  5,
+        "id":  "bilan030001",
+        "role":  "story_bilan"
+    }
+]

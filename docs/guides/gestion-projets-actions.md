@@ -257,7 +257,7 @@ Pour migrer un appel TypeScript, ajoutez `ifMatch: string` à la commande. Lisez
 
 Utilisez le JAR applicatif produit par `quarkusBuild` pour la révision et les changements locaux à vérifier. La régénération ne nécessite ni serveur ni base de données. Le JSON embarqué contient actuellement sept chemins `/api/v1/`, sans les routes `/test/`. Conservez ses octets et l’ordre des réponses JSON. Le générateur ajoute `http://localhost:8080` en l’absence de `servers` et respecte tout serveur explicite. Ainsi, `build/openapi/openapi.json` peut imposer `127.0.0.1` dans `runtime.ts` et les deux guides API. Le navigateur conserve l’origine courante grâce à `basePath: ''`.
 
-Avec JDK 21 et Node, ouvrez PowerShell à la racine de la livraison contenant le JAR et le client à vérifier. Lisez le contrat en mémoire.
+Avec JDK 25 et Node, ouvrez PowerShell à la racine de la livraison contenant le JAR et le client à vérifier. Lisez le contrat en mémoire.
 
 ```powershell
 $schemaUrl = $null

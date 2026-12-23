@@ -1,0 +1,103 @@
+{
+  "counts": {
+    "ERROR": 2,
+    "GRAMMAR_ERROR": 68,
+    "STYLE_SUGGESTION": 55,
+    "TYPO": 70211,
+    "WARNING": 739,
+    "WEAK WARNING": 75
+  },
+  "files": {
+    ".descriptions.xml": "10ab854f73885e8c6b8064d35c4c0201682fdbe0a70251dbbef84d2f0fedd45c",
+    ".xml": "258d2f10d621011f92102a4d7eb72b5a785a27a6a458d88cdfca9c7564554142",
+    "CssNoGenericFontName.xml": "ffb9734b529990d83b51a91b5d4fe9299246e677e29cd4ee9a1c3dbc19c61106",
+    "CssNonIntegerLengthInPixels.xml": "1f7e5e7d52df46a52700b8b27276579c38b87f862fd998fbdd59f9623f0c9ff1",
+    "CssUnknownTarget.xml": "5ac62c071ceaef107d4ea2898e8512145737e9811d4f133e5a5c77da10732502",
+    "CssUnusedSymbol.xml": "ec7e188cdb15fd50c42c7badf7d58f0f2fee23139829f2071158d8f4bb9b71b8",
+    "DuplicatedCode.xml": "77a83b3248407e27ef25ef5a87def68ce645412e06507dd2c59d057b9cb134c5",
+    "DuplicatedCode_aggregate.xml": "9f6960968ddf7e00e1a8b3099f5091a57d2dfe21b2767d62f74776fe1898e61e",
+    "GrUnresolvedAccess.xml": "2857600f89cddb2a7a7bf9073a34f4b0d915b0b5d86fd20e3826b7d606abd189",
+    "GrazieInspection.xml": "b2877869df306e6c70cb9c10c29e2b18c09752751c4cfe5e62f52428f6c24ec5",
+    "GrazieStyle.xml": "7374bb4b6f8bd2a50151e878313a35616041c978ecd7b3f48bee6d56fe91ce17",
+    "GroovyAssignabilityCheck.xml": "6323d2def880ce3a0b7c9280e1a965bfa5ee88ddf28b54f2a37fc267a356976a",
+    "HttpClientUnresolvedVariable.xml": "3f3f09748974664a57e4601628bd4d412e1730caa18509a54a69f2d3f4447754",
+    "JSUnresolvedReference.xml": "4f3629608fb40c3dac89b1148a5f74a5274aed840777cffe36f5177b0359ccef",
+    "JSUnusedGlobalSymbols.xml": "d784443c0a0bbf38fbafbd59dc664fd745d6ea80dfc335c3e0bd250e9bce6f2b",
+    "JpaDataSourceORMInspection.xml": "0fda16b236495861a9629a086d38b97d7e486df26a0343d07dfa783e7ffe1410",
+    "JsonSchemaRefReference.xml": "c6ff2492415b7d7f56e7a45d489bc6a0365aa33956f9d488e979e1d292acbdcd",
+    "MarkdownUnresolvedFileReference.xml": "0443d54dd9c225fcee6742db9c58ec2fdbcee63dec6001da6b69b8f1fc0f63da",
+    "PyClassHasNoInitInspection.xml": "a87c64add381d9a2919fea7cf9e34ac73c895db337eb48bcb04894032addcf79",
+    "PyInconsistentReturnsInspection.xml": "14cd2473c0f31f52da313d770f42c7d3be41d99bc957129a51b1fa81520ca1ad",
+    "PyPep8NamingInspection.xml": "c157a806e2683482049f30cbae519a5f6b2ed319b340a80f907e42cce0ad3344",
+    "PyTypeCheckerInspection.xml": "e57befb21513458db43ae2b7ff7e6b2299f40b3ee9a8831a3b894715af6506ee",
+    "SameReturnValue.xml": "75acf0fce49b381f66c984aab469ef8cd3da73513f232d2cf910f27d0b32b24a",
+    "SpellCheckingInspection.xml": "bab51a2a6c1cdba405c2f12f03ba64d0ca67466de5b33158321cb07a99acfc4b",
+    "unused.xml": "5f153003893a21feff5123fb5cdb702f428f605db1c11b8227d799789514879b"
+  },
+  "profile": "Project Default",
+  "scope": [
+    [
+      "compose.yaml",
+      "5",
+      "SpellCheckingInspection",
+      "TYPO",
+      "Typo: In word 'iacockpit'"
+    ],
+    [
+      "compose.yaml",
+      "6",
+      "SpellCheckingInspection",
+      "TYPO",
+      "Typo: In word 'iacockpit'"
+    ],
+    [
+      "compose.yaml",
+      "7",
+      "SpellCheckingInspection",
+      "TYPO",
+      "Typo: In word 'iacockpit'"
+    ],
+    [
+      "compose.yaml",
+      "11",
+      "SpellCheckingInspection",
+      "TYPO",
+      "Typo: In word 'isready'"
+    ],
+    [
+      "compose.yaml",
+      "11",
+      "SpellCheckingInspection",
+      "TYPO",
+      "Typo: In word 'iacockpit'"
+    ],
+    [
+      "compose.yaml",
+      "19",
+      "SpellCheckingInspection",
+      "TYPO",
+      "Typo: In word 'IACOCKPIT'"
+    ],
+    [
+      "compose.yaml",
+      "22",
+      "SpellCheckingInspection",
+      "TYPO",
+      "Typo: In word 'iacockpit'"
+    ],
+    [
+      "compose.yaml",
+      "23",
+      "SpellCheckingInspection",
+      "TYPO",
+      "Typo: In word 'iacockpit'"
+    ],
+    [
+      "settings.gradle.kts",
+      "1",
+      "SpellCheckingInspection",
+      "TYPO",
+      "Typo: In word 'iacockpit'"
+    ]
+  ]
+}
