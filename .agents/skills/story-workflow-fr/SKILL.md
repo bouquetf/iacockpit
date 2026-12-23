@@ -23,7 +23,7 @@ Normaliser l'identifiant sur trois chiffres (`1` → `001`). La story source est
 
 - Lire `AGENTS.md` et `CONTRIBUTING.md` à la racine. Transmettre à chaque agent et vérifier avant chaque commit la règle d’anglais pour le code, les commentaires, les tests et les messages de commit complets. Conserver les explications et la documentation fonctionnelle en français.
 
-- Lire et suivre `ia/skills/tasks-fr/SKILL.md` pour le découpage et `ia/skills/commit-message/SKILL.md` pour les messages de commit. `CONTRIBUTING.md` reste la source de vérité pour les commits.
+- Lire et suivre `ia/skills/tasks-fr/SKILL.md` pour le découpage et `../commit-message/SKILL.md` pour les messages de commit. `CONTRIBUTING.md` reste la source de vérité pour les commits.
 - Garder tous les changements de la story dans son worktree et sa branche. Ne pas conclure qu'une session liée à un autre projet est incapable d'y travailler avant d'avoir vérifié le ciblage MCP décrit ci-dessous.
 - Ne jamais incorporer, écraser, committer ou supprimer des changements préexistants de l'utilisateur. Ne jamais utiliser `git add -A`, `git add .`, de commande Git destructive ou une suppression forcée du worktree.
 - Traiter chaque tâche dans l'ordre. Ne renommer `task-YYY.md` en `task-YYY-done.md` (et ses fichiers associés) qu'après réussite de ses critères de tests.
@@ -79,16 +79,19 @@ Après les tests et le retour utilisateur sur la dernière tâche, une fois tout
 
 Quand toutes les tâches générées sont marquées `-done` et qu'aucune tâche non terminée ni question ouverte ne subsiste :
 
-1. Renommer le dossier `docs/stories/<id>/` en `docs/stories/<id>-done/`. Garder l'identifiant numérique inchangé dans le nom de branche et dans le pied de commit `Refs: <id>`.
-2. Rechercher les références explicites à l'ancien chemin de cette story, mettre à jour uniquement les références rendues obsolètes par ce renommage et vérifier les liens résultants. Ne pas modifier les modèles génériques ni d'autres stories sans nécessité.
-3. Exécuter `ia/skills/commit-message/SKILL.md` sur les changements finaux de la story et présenter le message recommandé ainsi qu'un résumé des changements et tests. Ne pas créer le commit final à la place de l'utilisateur.
-4. Inviter l'utilisateur à examiner la solution et à demander les ajustements souhaités. Attendre son accord avant de passer à la publication. Si des ajustements sont demandés, les effectuer, exécuter les validations nécessaires et présenter de nouveau le diff et le message.
-5. Si l'utilisateur approuve, lui demander de committer les changements finaux et de pousser la branche. Ne jamais pousser sans demande explicite. Attendre la confirmation et vérifier que la branche poussée contient le commit attendu.
-6. Créer la pull request vers la branche principale si l'outil d'hébergement et l'authentification nécessaires sont disponibles et que l'utilisateur a approuvé la publication. Sinon, fournir le titre, la description et les étapes nécessaires pour que l'utilisateur la crée. Ne pas supprimer le worktree à cette étape.
+Conserver `docs/stories/<id>/` jusqu’à la fusion dans `master`.
+
+1. Exécuter `../commit-message/SKILL.md` sur les changements finaux de la story et présenter le message recommandé ainsi qu'un résumé des changements et tests. Ne pas créer le commit final à la place de l'utilisateur.
+2. Inviter l'utilisateur à examiner la solution et à demander les ajustements souhaités. Attendre son accord avant de passer à la publication. Si des ajustements sont demandés, les effectuer, exécuter les validations nécessaires et présenter de nouveau le diff et le message.
+3. Si l'utilisateur approuve, lui demander de committer les changements finaux et de pousser la branche. Ne jamais pousser sans demande explicite. Attendre la confirmation et vérifier que la branche poussée contient le commit attendu.
+4. Créer la pull request vers la branche principale si l'outil d'hébergement et l'authentification nécessaires sont disponibles et que l'utilisateur a approuvé la publication. Sinon, fournir le titre, la description et les étapes nécessaires pour que l'utilisateur la crée. Ne pas supprimer le worktree à cette étape.
 
 ## Étape 5 — Après intégration de la pull request
 
 1. Attendre que l'utilisateur confirme l'intégration, ou vérifier l'état de la pull request avec l'outil disponible. Ne pas déduire qu'elle est intégrée depuis un simple push ou une approbation.
+
+Suivre la clôture de [story-delivery-fr](../story-delivery-fr/SKILL.md) avant le nettoyage.
+
 2. Avant tout nettoyage, vérifier que le worktree dédié est propre et que le chemin correspond exactement au worktree créé pour cette story. S'il contient des changements, les conserver et demander à l'utilisateur comment les traiter.
 3. Supprimer uniquement le worktree dédié, sans option forcée. Ne pas supprimer la branche locale ou distante sauf demande explicite.
 4. Confirmer la fusion et le nettoyage effectué. Si la PR n'est pas fusionnée ou son état ne peut pas être vérifié, garder le worktree et inviter l'utilisateur à le supprimer après fusion.

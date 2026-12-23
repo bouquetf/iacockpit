@@ -33,5 +33,5 @@ Je peux distinguer un défaut du code d’un problème du poste.
 
 ## Dépendances
 
-- [Story #025](../025/story.md) — Déclencher une vérification locale par révision.
-- [Story #030](../030/story.md) — Construire le serveur depuis un projet Gradle multi-modules.
+- [Story #025](../025-done/story.md) — Déclencher une vérification locale par révision.
+- [Story #030](../030-done/story.md) — Construire le serveur depuis un projet Gradle multi-modules.

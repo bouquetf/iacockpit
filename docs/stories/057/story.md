@@ -28,4 +28,4 @@ Je peux vérifier le gain de temps et retrouver le rapport complet en cas de dou
 
 ## Dépendances
 
-- [Story #056](../056/story.md)
+- [Story #056](../056-done/story.md)

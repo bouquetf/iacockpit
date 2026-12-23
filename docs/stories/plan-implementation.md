@@ -1,6 +1,6 @@
 # Plan d’implémentation des stories
 
-Le premier jalon est la clôture de [#001](001/story.md) sur son périmètre initial. Vérifier les blocages B18 et B13 et les preuves sur la révision candidate avant toute décision de fusion. Les rapports historiques restent attachés à leur révision. La [spécification produit](../specification/specification.md) révisée s’applique à la suite du backlog.
+Les stories #001, #025, #030 et #056 sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
 ## Ordre d’implémentation recommandé
 
@@ -8,8 +8,6 @@ Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent d
 
 | Vague | Stories à engager | Résultat et justification |
 | --- | --- | --- |
-| 0 | #001 | Conserver le parcours projets et actions comme témoin de non-régression. Utiliser les contrôles locaux tant que le service CI est indisponible. |
-| 1 | #025 et #030 | Installer le cluster Jenkins indépendant et détecter un SHA pendant la structuration du build Gradle. |
 | 2 | #026 et #031 | Construire le SHA sur copie propre et fixer les contrats communs avant les extractions. |
 | 3 | #027, #032 et #033 | Prouver la conformité du candidat et supprimer les dépendances circulaires entre projets et actions. |
 | 4 | #028, #034 et #039 | Déployer le paquet validé en test. Démontrer séparément un dialogue local et la définition d’un type inédit. |
@@ -28,15 +26,14 @@ Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent d
 
 | Quand | Stories | Résultat attendu |
 | --- | --- | --- |
-| Dès la clôture de #001 | [#056](056/story.md) | Fixer les règles de comparaison avant d’automatiser le tri. Préserver les cycles en cours et les périmètres de #025, #026, #030 et #031. |
-| Après #056 | [#057](057/story.md) et [#058](058/story.md) | Mesurer puis réduire le coût des validations en parallèle de la préparation des worktrees et du contrôle Qodana avant commit. #057 possède la réutilisation des preuves et #058 le producteur de rapports. Mesurer séparément le délai ajouté au commit. |
+| Dès maintenant | [#057](057/story.md) et [#058](058/story.md) | Mesurer puis réduire le coût des validations en parallèle de la préparation des worktrees et du contrôle Qodana avant commit. #057 possède la réutilisation des preuves et #058 le producteur de rapports. Mesurer séparément le délai ajouté au commit. |
 | Après #027, en parallèle de #028 | [#059](059/story.md) | Suivre dans SonarQube les révisions intégrées. Isoler cette étape du déploiement de test et coordonner les modifications du pipeline Jenkins avec #028. |
 
 Ce chantier ne retarde pas le MVP CI/CD. Jusqu’à l’activation de chaque évolution, conserver les contrôles en vigueur. Jenkins vérifie le candidat combiné même si le contrôle local est vert. Le suivi historique reste hors du chemin de promotion.
 
 ## Stories développables en parallèle
 
-- **Construction et CI/CD**. #025 possède le [cluster Jenkins](../architecture/adr-002-jenkins-local.md), son propre Compose, le pipeline de confiance et l’adaptateur Git sous `ci/`. #030 possède le wrapper, les conventions Gradle, le Compose applicatif et le packaging. #026 appelle la commande racine publiée par #030. #031 fournit les règles de dépendance que #027 contrôle. Les environnements de recette de #028 restent séparés de la CI.
+- **Construction et CI/CD**. Le [cluster Jenkins](../architecture/adr-002-jenkins-local.md), son propre Compose, le pipeline de confiance et l’adaptateur Git sous `ci/` sont en place. #026 utilise la commande Gradle racine. #031 fournit les règles de dépendance que #027 contrôle. Les environnements de recette de #028 restent séparés de la CI.
 - **Modules**. #032 et #033 consomment le contrat projet arrêté dans #031. Réserver la composition des routes au serveur. Tester ensemble le projet vide et l’action partagée avant intégration.
 - **Produit**. #034 et #039 peuvent avancer indépendamment. #043 réunit #038 et #041. #045 peut utiliser des modèles de test publiés pendant la réalisation de #043. #046 et #047 partagent le contrat de formulaire sans dépendre l’une de l’autre.
 - **Après le MVP**. #004, #008 et #010 peuvent progresser indépendamment après leurs prérequis. Rejouer la recette vocale documentaire quand #004 et #006 sont disponibles. La planification peut anticiper un chantier indépendant sans supprimer un contrôle obligatoire.
@@ -65,7 +62,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 
 | Story | Objet | Prérequis directs | Références de recette |
 | --- | --- | --- | --- |
-| [#001](001/story.md) | Créer et retrouver projets et actions | Aucun | UC-06 |
+| [#001](001-done/story.md) | Créer et retrouver projets et actions | Aucun | UC-06 |
 | [#002](002/story.md) | Changer de projet et reprendre son contexte | #046, #038 | CTX-01, UI-01 |
 | [#003](003/story.md) | Préserver et restaurer les données locales | #002, #049 | Critères de la fiche |
 | [#004](004/story.md) | Continuer une revue entre la voix et l’écran | #053, #049 | VOX-01, LOCAL-01 |
@@ -89,12 +86,12 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#022](022/story.md) | Utiliser un modèle distant sur autorisation explicite | #034, #021 | Critères de la fiche |
 | [#023](023/story.md) | Gérer calendrier, rappels et récurrences locaux | #049, #003 | UC-09, UC-10, UC-13 |
 | [#024](024/story.md) | Choisir une prochaine action pour reprendre un projet | #053, #002 | UC-11 |
-| [#025](025/story.md) | Déclencher une vérification locale par révision | #001 | Critères de la fiche |
+| [#025](025-done/story.md) | Déclencher une vérification locale par révision | #001 | Critères de la fiche |
 | [#026](026/story.md) | Vérifier le code et les contrats sur une copie propre | #025, #030 | Critères de la fiche |
 | [#027](027/story.md) | Décider sur des preuves complètes liées au candidat | #026, #031 | Critères de la fiche |
 | [#028](028/story.md) | Déployer automatiquement le livrable validé en test | #027 | Critères de la fiche |
 | [#029](029/story.md) | Reprendre et nettoyer les essais de CI/CD locale | #028 | Critères de la fiche |
-| [#030](030/story.md) | Construire le serveur depuis un projet Gradle multi-modules | #001 | Critères de la fiche |
+| [#030](030-done/story.md) | Construire le serveur depuis un projet Gradle multi-modules | #001 | Critères de la fiche |
 | [#031](031/story.md) | Partager les contrôles d’accès et de révision | #030 | GW-01, GW-02, CONC-01 |
 | [#032](032/story.md) | Retrouver ses espaces de travail indépendamment des actions | #031 | UC-06 |
 | [#033](033/story.md) | Préserver les actions existantes pendant la transition | #031 | Critères de la fiche |
@@ -120,7 +117,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#053](053/story.md) | Revenir à une comparaison depuis sa notification | #052, #002 | CTX-01, EVT-01, UI-01, UI-02, UC-13 |
 | [#054](054/story.md) | Inspecter et reprendre un workflow à plusieurs branches | #053 | Critères de la fiche |
 | [#055](055/story.md) | Partager des données sélectionnées entre deux postes | #015, #023, #004 | ACL-01 |
-| [#056](056/story.md) | Distinguer les régressions de la dette existante | #001 | Critères de la fiche |
+| [#056](056-done/story.md) | Distinguer les régressions de la dette existante | #001 | Critères de la fiche |
 | [#057](057/story.md) | Réutiliser les contrôles et mesurer le coût de validation | #056 | Critères de la fiche |
 | [#058](058/story.md) | Préparer les worktrees et inspecter avec Qodana avant commit | #056 | Critères de la fiche |
 | [#059](059/story.md) | Suivre la qualité de la branche principale avec SonarQube | #027 | Critères de la fiche |
@@ -129,7 +126,6 @@ Les références indiquent les contributions au scénario, y compris les contrô
 
 ```mermaid
 flowchart LR
-    S001["001 · Créer et retrouver projets et actions"]
     S002["002 · Changer de projet et reprendre son contexte"]
     S003["003 · Préserver et restaurer les données locales"]
     S004["004 · Continuer une revue entre la voix et l’écran"]
@@ -153,12 +149,10 @@ flowchart LR
     S022["022 · Utiliser un modèle distant sur autorisation explicite"]
     S023["023 · Gérer calendrier, rappels et récurrences locaux"]
     S024["024 · Choisir une prochaine action pour reprendre un projet"]
-    S025["025 · Déclencher une vérification locale par révision"]
     S026["026 · Vérifier le code et les contrats sur une copie propre"]
     S027["027 · Décider sur des preuves complètes liées au candidat"]
     S028["028 · Déployer automatiquement le livrable validé en test"]
     S029["029 · Reprendre et nettoyer les essais de CI/CD locale"]
-    S030["030 · Construire le serveur depuis un projet Gradle multi-modules"]
     S031["031 · Partager les contrôles d’accès et de révision"]
     S032["032 · Retrouver ses espaces de travail indépendamment des actions"]
     S033["033 · Préserver les actions existantes pendant la transition"]
@@ -184,13 +178,9 @@ flowchart LR
     S053["053 · Revenir à une comparaison depuis sa notification"]
     S054["054 · Inspecter et reprendre un workflow à plusieurs branches"]
     S055["055 · Partager des données sélectionnées entre deux postes"]
-    S056["056 · Distinguer les régressions de la dette existante"]
     S057["057 · Réutiliser les contrôles et mesurer le coût de validation"]
     S058["058 · Préparer les worktrees et inspecter avec Qodana avant commit"]
     S059["059 · Suivre la qualité de la branche principale avec SonarQube"]
-    S001 --> S056
-    S056 --> S057
-    S056 --> S058
     S027 --> S059
     S046 --> S002
     S038 --> S002
@@ -244,15 +234,10 @@ flowchart LR
     S003 --> S023
     S053 --> S024
     S002 --> S024
-    S001 --> S025
-    S025 --> S026
-    S030 --> S026
     S026 --> S027
     S031 --> S027
     S027 --> S028
     S028 --> S029
-    S001 --> S030
-    S030 --> S031
     S031 --> S032
     S031 --> S033
     S031 --> S034

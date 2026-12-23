@@ -32,4 +32,4 @@ Je sais quelle version est en cours de vérification.
 
 ## Dépendances
 
-- [Story #001](../001/story.md) — Créer et retrouver projets et actions.
+- [Story #001](../001-done/story.md) — Créer et retrouver projets et actions.

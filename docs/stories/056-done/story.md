@@ -28,4 +28,4 @@ Je peux livrer une correction sans reprendre les défauts historiques du fichier
 
 ## Dépendances
 
-- [Story #001](../001/story.md)
+- [Story #001](../001-done/story.md)

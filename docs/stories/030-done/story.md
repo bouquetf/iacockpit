@@ -29,7 +29,7 @@ Le même cockpit reste installable après réorganisation.
 
 ## Dépendances
 
-- [Story #001](../001/story.md) — Créer et retrouver projets et actions.
+- [Story #001](../001-done/story.md) — Créer et retrouver projets et actions.
 
 ## Validation
 

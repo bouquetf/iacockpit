@@ -29,4 +29,4 @@ Les futures routes ne contournent pas les protections de mes projets.
 
 ## Dépendances
 
-- [Story #030](../030/story.md) — Construire le serveur depuis un projet Gradle multi-modules.
+- [Story #030](../030-done/story.md) — Construire le serveur depuis un projet Gradle multi-modules.

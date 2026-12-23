@@ -26,7 +26,7 @@ Read `CONTRIBUTING.md` when the full wording is needed. The required pattern for
 Refs: <three-digit story id>
 ```
 
-- The footer references exactly one story in `docs/stories/<id>/`, for example `Refs: 001`; do not use Jira IDs or add multiple stories.
+- The footer references exactly one story in `docs/stories/<id>/` or `docs/stories/<id>-done/`, for example `Refs: 001`; do not use Jira IDs or add multiple stories.
 - Use an imperative, concise subject without a final period or noise such as “WIP”, “temp”, or “try again”.
 - Choose the type by intent: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `build`, `ci`, or `perf`.
 - Use a clear scope when applicable: `app`, `ui`, `domain`, `persistence`, `ml`, `gradle`, or `docs`; omit it when it would be vague or span unrelated areas.
@@ -39,7 +39,7 @@ Review new code, comments, test descriptions and diagnostics for English. Flag l
 2. Infer the type and scope from the intent and affected project area.
 3. Resolve the story ID without guessing:
    - Prefer a branch name matching `*/001-*` or `story/001-*`.
-   - Otherwise use the story that clearly owns the work in `docs/stories/<id>/`.
+   - Otherwise use the story that clearly owns the work in `docs/stories/<id>/` or `docs/stories/<id>-done/`.
    - If no single story can be identified, ask the user once for the ID. If the work has no story, ask the user to create or identify one before proposing the mandatory footer.
 4. Add a body of one to three concise lines when the subject alone does not explain the rationale, migration, or generated-file update.
 

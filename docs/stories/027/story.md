@@ -15,7 +15,7 @@ En tant que relecteur, je veux consulter les preuves de validation de la révisi
 - [ ] Les rapports sont consultables sans secret même après un échec. La synthèse distingue échec, blocage et non-applicabilité justifiée.
 - [ ] Vérifier automatiquement cycles et dépendances interdites entre modules, ainsi que l’absence de contournement de la passerelle. Exiger les inspections applicables ou une équivalence validée pour le même SHA.
 
-- [ ] Appliquer la politique de validation active au candidat combiné. Après activation de [#056](../056/story.md), tracer la référence et les régressions. Vérifier la couverture même sans hook local. Le suivi [#059](../059/story.md) intervient après intégration.
+- [ ] Appliquer la politique de validation active au candidat combiné. Après activation de [#056](../056-done/story.md), tracer la référence et les régressions. Vérifier la couverture même sans hook local. Le suivi [#059](../059/story.md) intervient après intégration.
 
 ## Tests automatisés
 

@@ -116,6 +116,7 @@ def main():
     m = re.fullmatch(r"(?:story-)?(\d{1,3})", args.story)
     require(m, "Identifiant de story invalide")
     story = Path("docs/stories") / m[1].zfill(3)
+    require(not story.with_name(story.name + "-done").exists(), "Story already integrated")
     current = inventory(story)
     if args.action == "plan":
         print(json.dumps(current, ensure_ascii=False, indent=2))

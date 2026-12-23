@@ -5,6 +5,6 @@ description: Planifier un lot de stories, vérifier les dépendances et organise
 
 # Planifier les stories
 
-1. Lire docs/stories/plan-implementation.md, les stories demandées et leurs prérequis. Exécuter `python .agents/skills/story-plan-fr/scripts/plan.py` depuis la racine pour calculer les niveaux structurels. Chaque niveau suppose les précédents terminés. Le graphe seul ne prouve aucune fusion.
+1. Lire docs/stories/plan-implementation.md, les stories demandées et leurs prérequis. Exécuter `python .agents/skills/story-plan-fr/scripts/plan.py` depuis la racine pour calculer les niveaux structurels. Les dossiers `NNN-done` restent consultables et satisfont les dépendances sans être programmés. Chaque niveau suppose les précédents terminés. Le graphe seul ne prouve aucune fusion.
 2. Confier à story_planning le contrôle des dépendances implicites, des branches intégrées, du contrat API, de la numérotation des migrations et des ressources partagées. Consulter [l’isolation](../story-loop-fr/references/parallelisme.md). Sérialiser les modifications incompatibles. Partager un SHA de base vérifié pour les stories indépendantes.
 3. Rendre une table story, prérequis réellement intégrés, niveau, risques, responsable, racine, état disponible ou bloqué. Ne pas écrire de branche en mode plan. En cas de cycle ou d’ambiguïté bloquer les stories concernées et signaler les corrections à apporter au plan.

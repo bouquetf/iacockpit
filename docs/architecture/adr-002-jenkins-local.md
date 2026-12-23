@@ -1,6 +1,6 @@
 # ADR 002 — Cluster Jenkins indépendant pour la CI locale
 
-Décision du 22 décembre 2026 pour les stories [025](../stories/025/story.md) à [029](../stories/029/story.md). Mise en œuvre en cours. Les preuves du moteur Python restent historiques.
+Décision du 22 décembre 2026 pour les stories [025](../stories/025-done/story.md) à [029](../stories/029/story.md). Mise en œuvre en cours. Les preuves du moteur Python restent historiques.
 
 ## Décision
 
