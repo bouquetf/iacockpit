@@ -59,7 +59,7 @@ Transmettre à chacun racine, base, cible, mode, consignes applicables et preuve
 
 ## Commandes à adapter au dépôt
 
-Vérifier les scripts actuels et les prérequis. Java 21 et Node avec dépendances web sont nécessaires au build complet. Sous Windows, utiliser `gradlew.bat` depuis la racine avec le préfixe `.\` et `npm.cmd` depuis `web/`.
+Vérifier les scripts actuels et les prérequis. Java 25 et Node avec dépendances web sont nécessaires au build complet. Sous Windows, utiliser `gradlew.bat` depuis la racine avec le préfixe `.\` et `npm.cmd` depuis `web/`.
 
 - Backend et intégration Quarkus — lancer les tests ciblés via `./gradlew test --tests '<classe>'`, puis `./gradlew build` pour la non-régression et le packaging. Vérifier les suites réellement incluses dans les rapports Gradle. Examiner les tâches d’intégration supplémentaires si configurées.
 - Web — selon impact, `npm test`, `npm run check`, `npm run lint` et `npm run build`. Gradle appelle déjà buildWeb via processResources. Éviter les doublons et les écritures concurrentes dans dist et les ressources copiées.

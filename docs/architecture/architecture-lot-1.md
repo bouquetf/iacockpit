@@ -2,7 +2,7 @@
 
 ## Pile Technologique
 - **Framework** : Quarkus 3.40.2 (LTS)
-- **Langage** : Java 21
+- **Langage** : Java 25
 - **Base de données** : PostgreSQL 17
 - **Migrations** : Flyway
 - **Gestionnaire de build** : Gradle 9.9.4

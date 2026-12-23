@@ -1,0 +1,9 @@
+[
+  {
+    "id": "gradleprobe",
+    "role": "fix_outillage",
+    "scope": "030 inspection prerequisite B01",
+    "paths": ["build/validation/gradleprobe"],
+    "minutes": 20
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "attempt": 1,
+  "causes": [
+    "quality.jetbrains.worktree-outside-content-roots"
+  ],
+  "reasons": [
+    "external-blocker"
+  ],
+  "audit": "2026-12-22-1622-8661456",
+  "verdict": "NO GO",
+  "constats": [
+    "B01"
+  ],
+  "cloturees": [
+    "001"
+  ],
+  "nouvelles": [
+    "002"
+  ],
+  "restantes": [
+    "002"
+  ],
+  "decision": "PAUSE"
+}

@@ -1,0 +1,115 @@
+{
+  "counts": {
+    "ERROR": 2,
+    "GRAMMAR_ERROR": 65,
+    "STYLE_SUGGESTION": 53,
+    "TYPO": 61863,
+    "WARNING": 705,
+    "WEAK WARNING": 55
+  },
+  "files": {
+    ".descriptions.xml": "10ab854f73885e8c6b8064d35c4c0201682fdbe0a70251dbbef84d2f0fedd45c",
+    ".xml": "258d2f10d621011f92102a4d7eb72b5a785a27a6a458d88cdfca9c7564554142",
+    "AvoidApplyPluginMethod.xml": "5f79088e7a6514e591b375636954e08a1c337e03ea32f1914666e2086047e82b",
+    "CssNoGenericFontName.xml": "ffb9734b529990d83b51a91b5d4fe9299246e677e29cd4ee9a1c3dbc19c61106",
+    "CssNonIntegerLengthInPixels.xml": "1f7e5e7d52df46a52700b8b27276579c38b87f862fd998fbdd59f9623f0c9ff1",
+    "CssUnknownTarget.xml": "5ac62c071ceaef107d4ea2898e8512145737e9811d4f133e5a5c77da10732502",
+    "CssUnusedSymbol.xml": "1ed9f85f8d4cb1f2cc9a47c1b2152c489f76238ba9659c1ea3368a6b1fc79a2c",
+    "DuplicatedCode.xml": "b5c84ba6ead73eaf93f706de81b79a8d9786ccd13f2f0d1bbebbb273043a7512",
+    "DuplicatedCode_aggregate.xml": "9f6960968ddf7e00e1a8b3099f5091a57d2dfe21b2767d62f74776fe1898e61e",
+    "GrazieInspection.xml": "6634a2748ddd07209d5870896580abec42983dea2d51741a161340086617ce0f",
+    "GrazieStyle.xml": "f3e59267defa479e12964f09c8565874ed97fcafd23531d2149e08d07cea2fe8",
+    "HttpClientUnresolvedVariable.xml": "3f3f09748974664a57e4601628bd4d412e1730caa18509a54a69f2d3f4447754",
+    "JSUnresolvedReference.xml": "d188c8786760dfdf62c4f308072ee8fb425f1e837a9270a2a3fd918d5d5c1aab",
+    "JSUnusedGlobalSymbols.xml": "d784443c0a0bbf38fbafbd59dc664fd745d6ea80dfc335c3e0bd250e9bce6f2b",
+    "JpaDataSourceORMInspection.xml": "0fda16b236495861a9629a086d38b97d7e486df26a0343d07dfa783e7ffe1410",
+    "JsonSchemaRefReference.xml": "c6ff2492415b7d7f56e7a45d489bc6a0365aa33956f9d488e979e1d292acbdcd",
+    "MarkdownUnresolvedFileReference.xml": "7fd89283e440006cdd821f575cc923a31f71e5d2474bf0bdd41e02204256c39e",
+    "PyPep8NamingInspection.xml": "4d93b99014ae6a427d841bf893e0210a2dbea52f1520dd24e8ed88985d533d04",
+    "PyShadowingNamesInspection.xml": "4d4dd6a710761c58040e265df23e2c5912bf2eadedd7ab8b1a485335c217b833",
+    "SameReturnValue.xml": "75acf0fce49b381f66c984aab469ef8cd3da73513f232d2cf910f27d0b32b24a",
+    "SpellCheckingInspection.xml": "3e92474ce67f6fea55fce1be260fb1d9542ecc494ffba5479cc98e910244041b",
+    "unused.xml": "5f153003893a21feff5123fb5cdb702f428f605db1c11b8227d799789514879b"
+  },
+  "profile": "Project Default",
+  "scope": [
+    [
+      "build.gradle.kts",
+      "8",
+      "AvoidApplyPluginMethod",
+      "WEAK WARNING"
+    ],
+    [
+      "build.gradle.kts",
+      "9",
+      "AvoidApplyPluginMethod",
+      "WEAK WARNING"
+    ],
+    [
+      "build.gradle.kts",
+      "36",
+      "AvoidApplyPluginMethod",
+      "WEAK WARNING"
+    ],
+    [
+      "tools/verify_modules.py",
+      "69",
+      "PyShadowingNamesInspection",
+      "WEAK WARNING"
+    ],
+    [
+      "compose.yaml",
+      "5",
+      "SpellCheckingInspection",
+      "TYPO"
+    ],
+    [
+      "compose.yaml",
+      "6",
+      "SpellCheckingInspection",
+      "TYPO"
+    ],
+    [
+      "compose.yaml",
+      "7",
+      "SpellCheckingInspection",
+      "TYPO"
+    ],
+    [
+      "compose.yaml",
+      "11",
+      "SpellCheckingInspection",
+      "TYPO"
+    ],
+    [
+      "compose.yaml",
+      "11",
+      "SpellCheckingInspection",
+      "TYPO"
+    ],
+    [
+      "compose.yaml",
+      "19",
+      "SpellCheckingInspection",
+      "TYPO"
+    ],
+    [
+      "compose.yaml",
+      "22",
+      "SpellCheckingInspection",
+      "TYPO"
+    ],
+    [
+      "compose.yaml",
+      "23",
+      "SpellCheckingInspection",
+      "TYPO"
+    ],
+    [
+      "settings.gradle.kts",
+      "1",
+      "SpellCheckingInspection",
+      "TYPO"
+    ]
+  ]
+}

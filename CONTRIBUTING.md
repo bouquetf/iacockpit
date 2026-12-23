@@ -1,5 +1,9 @@
 # Contributing to IA Cockpit
 
+## Java environment
+
+Use JDK 25 for the Gradle wrapper, compilation, tests and inspections. Set both the project SDK and Gradle JVM to JDK 25. Check the launcher and daemon with `./gradlew --version` or `.\gradlew.bat --version` on Windows.
+
 ## Code and commits
 
 Use English for identifiers, comments, docstrings, test names and descriptions, diagnostics, log messages, scripts, migrations and code examples. Preserve existing wire values, user data and localized resources. Regenerate generated sources from their inputs. Keep translations and user documentation in their intended language.

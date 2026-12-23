@@ -459,7 +459,7 @@ run_camunda_live_on_host() {
     echo "Note: camunda-live runs OUTSIDE the DooD container. It starts the"
     echo "      local Camunda 8 stack + camunda-adapter on the host Docker"
     echo "      daemon, then runs gated backend live ITs (deploy/start/sync/"
-    echo "      CEL routing + connector execution). Requires ~8 GB RAM and Java 21 on the host."
+    echo "      CEL routing + connector execution). Requires ~8 GB RAM and Java 25 on the host."
     local crbpm_dir="$repo_root/crbpm"
     local gradlew="$crbpm_dir/gradlew"
     if [[ ! -x "$gradlew" ]]; then
@@ -517,7 +517,7 @@ run_e2e_on_host() {
     echo "      docker-compose stack (crbpm-e2e: api, backend, ui,"
     echo "      connectors, camunda-adapter, postgres-e2e) and drives"
     echo "      Chromium via Playwright in crbpm/ui/. Host ports:"
-    echo "      15173 / 18080 / 18081 / 18083 / 15432. Java 21 and"
+    echo "      15173 / 18080 / 18081 / 18083 / 15432. Java 25 and"
     echo "      Node.js must be available on the host."
     local crbpm_dir="$repo_root/crbpm"
     local gradlew="$crbpm_dir/gradlew"

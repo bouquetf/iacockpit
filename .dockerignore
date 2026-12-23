@@ -1,7 +1,10 @@
 .git/
+.worktrees/
+tmp/
 .idea/
 .gradle/
-build/
+**/build/
+out/
 **/node_modules/
 **/dist/
 **/playwright-report/

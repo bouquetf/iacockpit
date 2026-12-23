@@ -701,7 +701,7 @@ function Invoke-CamundaLiveOnHost(
     Write-Host "Note: camunda-live runs OUTSIDE the DooD container. It starts the"
     Write-Host "      local Camunda 8 stack + camunda-adapter on the host Docker"
     Write-Host "      daemon, then runs gated backend live ITs (deploy/start/sync/"
-    Write-Host "      CEL routing + connector execution). Requires ~8 GB RAM and Java 21 on the host."
+    Write-Host "      CEL routing + connector execution). Requires ~8 GB RAM and Java 25 on the host."
     $liveExit = 0
     try {
         $smokeArgs = @(
@@ -756,7 +756,7 @@ function Invoke-E2EOnHost([string]$repoRoot, [string]$gradleArgs) {
     Write-Host "      docker-compose stack (crbpm-e2e: api, backend, ui,"
     Write-Host "      connectors, camunda-adapter, postgres-e2e) and drives"
     Write-Host "      Chromium via Playwright in crbpm/ui/. Host ports:"
-    Write-Host "      15173 / 18080 / 18081 / 18083 / 15432. Java 21 and"
+    Write-Host "      15173 / 18080 / 18081 / 18083 / 15432. Java 25 and"
     Write-Host "      Node.js must be available on the host."
     $argList = @(':ui:e2e', '--no-daemon', '--console=plain', '--stacktrace')
     if (-not [string]::IsNullOrWhiteSpace($gradleArgs)) {
