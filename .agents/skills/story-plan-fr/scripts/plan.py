@@ -6,20 +6,26 @@ from pathlib import Path
 
 def layers(root):
     graph = {}
+    completed = set()
     for path in sorted(root.glob("*/story.md")):
         match = re.fullmatch(r"(\d{3})(?:-done)?", path.parent.name)
         if not match:
             continue
         key = match[1]
-        if key in graph:
+        if key in graph or key in completed:
             raise ValueError(f"Duplicate story {key}")
+        if path.parent.name.endswith("-done"):
+            completed.add(key)
+            continue
         body = path.read_text(encoding="utf-8-sig")
         section = re.search(r"(?ms)^## Dépendances[^\n]*\n(.*?)(?=^## |\Z)", body)
         if not section:
             raise ValueError(f"Missing dependency section in {path}")
         graph[key] = set(re.findall(r"#(\d{3})\b", section[1]))
-    if not graph:
+    if not graph and not completed:
         raise ValueError("No story found")
+    for deps in graph.values():
+        deps.difference_update(completed)
     result = []
     while graph:
         ready = sorted(k for k, deps in graph.items() if not deps)

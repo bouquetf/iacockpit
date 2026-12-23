@@ -10,3 +10,9 @@ Vérifier le dernier résultat et le bilan de la story. Exiger un GO compatible 
 Vérifier la politique du plan et les preuves par outil selon la [grille](../validation-workflow-fr/references/qualite.md). Sans version, maintenir la règle stricte. Avec `regressions-v1`, rejouer la comparaison pour le candidat combiné propre avec `--combined --target <SHA-parent-cible>`. Exiger le code 0 et les autres contrôles obligatoires. Suspendre toute livraison sur preuve manquante ou régression.
 
 Appliquer [commit-message](../commit-message/SKILL.md). Proposer des lots ciblés. Ne faire de commit, push ou ouverture de PR que sur demande correspondante, puis contrôler le SHA réellement publié. Revalider le résultat combiné avant fusion. L’approbation humaine, l’exploitation et la production restent hors du workflow automatique.
+
+## Après intégration dans master
+
+Pour chaque story livrée, confirmer la PR fusionnée vers `master`, son contenu et le dernier verdict. Un GO seul, une PR de préparation ou une fusion vers une branche intermédiaire ne clôturent rien. Après `git fetch origin master`, utiliser un worktree propre sur `origin/master` pour la clôture. Lancer `python -B tools/complete_stories.py NNN` avant tout nettoyage, même si les worktrees sont conservés. Le script contrôle le dernier cycle et les tâches, renomme le dossier et corrige les liens Markdown relatifs. Si des réserves subsistent, confirmer qu’elles sont toutes facultatives et les conserver dans le bilan.
+
+Actualiser les vagues et le graphe du [plan](../../../docs/stories/plan-implementation.md), garder la fiche dans le catalogue et vérifier les liens. Exécuter `python -B tools/workflow.py`. Préserver les preuves historiques et les identifiants numériques. Soumettre le changement de clôture via une PR distincte selon le mandat de publication, en privilégiant Rebase and merge. Vérifier le chemin sur master. Une PR de clôture ne déclenche pas une autre clôture.

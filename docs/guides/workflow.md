@@ -108,3 +108,7 @@ Poursuivre les contrôles indépendants et exiger compilation, tests, sécurité
 - La proposition de PR et le nettoyage sont des opérations distinctes sur demande. Aucun déploiement produit automatique. La [CI/CD locale](../specification/ci-cd-locale.md) suit un cycle distinct. Le [cluster Jenkins](../architecture/adr-002-jenkins-local.md) possède son propre Compose. Les commandes du cockpit ne doivent jamais gérer cette pile.
 
 Sans intégration native, ouvrir le SKILL.md de chaque étape et transmettre au client le contenu du profil correspondant dans .codex/agents. Déclarer les limitations de contexte. Respecter la [gouvernance](../architecture/gouvernance-agents.md). Les contrôles Python vérifient les déclarations, sans exécuter les modèles ni créer les permissions système.
+
+## Clôture après fusion
+
+Une story conserve son numéro pendant la validation et la revue. Après confirmation de sa livraison dans `master`, suivre [la clôture](../../.agents/skills/story-delivery-fr/SKILL.md) dans un worktree propre sur la dernière révision intégrée. Par exemple, `python -B tools/complete_stories.py 001` déplace `docs/stories/001/` vers [001-done](../stories/001-done/story.md). Les tâches facultatives restent visibles. Le planificateur considère les prérequis livrés comme satisfaits. Ce changement est indépendant de la suppression du worktree.

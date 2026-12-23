@@ -28,4 +28,4 @@ Je détecte le défaut du contenu que je vais réellement enregistrer.
 
 ## Dépendances
 
-- [Story #056](../056/story.md)
+- [Story #056](../056-done/story.md)

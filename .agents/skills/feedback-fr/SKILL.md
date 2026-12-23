@@ -55,7 +55,7 @@ Chaque feedback traité reçoit un marqueur `[PROCESSED: story-XXX]` :
 
 ### Étape 2 - Analyse des stories existantes
 
-- Lire les stories dans `docs/stories/done/` ou `docs/stories/`
+- Lire les stories dans `docs/stories/<id>-done/` ou `docs/stories/<id>/`
 - Vérifier si certains feedbacks non marqués sont déjà couverts par des stories existantes
   - Exemple : "Avoir un écran avec la liste des zones" peut déjà exister dans Story #009
   - Si c'est le cas, ajouter le marqueur `[PROCESSED: story-XXX]` (donc déjà couvert) et ne pas recréer de story
@@ -82,7 +82,7 @@ Chaque feedback traité reçoit un marqueur `[PROCESSED: story-XXX]` :
 
 #### Étape 4a - Génération des stories
 
-- Lire les stories dans `docs/stories/done/` pour déterminer le prochain numéro de story
+- Déterminer le prochain numéro à partir des dossiers actifs et terminés dans `docs/stories/`.
 - Créer les nouvelles stories dans `docs/stories/` en suivant le format story-fr :
 
 ```markdown
@@ -128,7 +128,7 @@ Feedback du [DATE] : "[texte du feedback]"
 
 - Analyser les nouvelles stories
 - Vérifier la cohérence avec la spécification `docs/specification/specification.md`
-- Vérifier la cohérence avec les stories existantes dans `docs/stories/done/`
+- Vérifier la cohérence avec les stories existantes dans `docs/stories/<id>-done/`
 - Ajouter des questions dans `docs/stories/questions.md` uniquement si une décision bloquante reste nécessaire (format « qualité des questions » obligatoire)
 
 #### Étape 7a - Mise à jour
@@ -188,7 +188,7 @@ Feedback du [DATE] : "[texte du feedback]"
 - Quand, pour tous les chemins, il ne reste aucun point bloquant après la vague initiale et, si nécessaire, l'unique vague de suivi
 - Supprimer le fichier `questions.md` s'il existe
 - Marquer les feedbacks nouvellement traités dans `docs/specification/feedbacks.md` avec `[PROCESSED: …]` après résolution des points bloquants
-- Déplacer les nouvelles stories dans `docs/stories/done/` (ou les laisser dans `docs/stories/` selon la convention)
+- Créer les nouvelles stories dans `docs/stories/<id>/`.
 - **Mettre à jour le plan d'implémentation** `docs/stories/plan-implementation.md` (voir règle ci-dessous)
 - Mettre à jour `AGENTS.md` et `workflow.md` si nécessaire
 - Annoncer la fin du workflow

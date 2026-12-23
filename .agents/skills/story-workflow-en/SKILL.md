@@ -23,7 +23,7 @@ Normalize the identifier to three digits (`1` → `001`). The source story is `d
 
 - Read the root `AGENTS.md` and `CONTRIBUTING.md`. Pass the English code, comments, tests and full commit message requirements to each agent and verify them before each commit. Keep user documentation in its existing language.
 
-- Read and follow `ia/skills/tasks-en/SKILL.md` for decomposition and `ia/skills/commit-message/SKILL.md` for commit messages. `CONTRIBUTING.md` remains the source of truth for commits.
+- Read and follow `ia/skills/tasks-en/SKILL.md` for decomposition and `../commit-message/SKILL.md` for commit messages. `CONTRIBUTING.md` remains the source of truth for commits.
 - The paths in this workflow take precedence over the `tmp/` paths in `tasks-en`: read the story from `docs/stories/<id>/story.md` and create and maintain tasks, examples, and `questions.md` under `docs/stories/<id>/story/` in the dedicated worktree.
 - Keep all story changes in its worktree and branch. Do not conclude that a session associated with another project cannot work there before checking MCP targeting as described below.
 - Never incorporate, overwrite, commit, or delete pre-existing user changes. Never use `git add -A`, `git add .`, a destructive Git command, or forced worktree removal.
@@ -80,16 +80,19 @@ After the final task passes tests and user review, with all tasks closed and que
 
 When all generated tasks are marked `-done` and no unfinished task or open question remains:
 
-1. Rename the `docs/stories/<id>/` directory to `docs/stories/<id>-done/`. Keep the numeric identifier unchanged in the branch name and the `Refs: <id>` commit footer.
-2. Search for explicit references to the story's old path, update only references made obsolete by the rename, and verify the resulting links. Do not modify generic templates or other stories unnecessarily.
-3. Run `ia/skills/commit-message/SKILL.md` on the final story changes and present the recommended message along with a summary of changes and tests. Do not create the final commit on the user's behalf.
-4. Invite the user to review the solution and request any desired adjustments. Wait for their approval before publication. If adjustments are requested, make them, run the necessary validations, and present the diff and message again.
-5. If the user approves, ask them to commit the final changes and push the branch. Never push without an explicit request. Wait for confirmation and verify that the pushed branch contains the expected commit.
-6. Create the pull request to the main branch if the hosting tool and required authentication are available and the user has approved publication. Otherwise, provide the title, description, and steps needed for the user to create it. Do not remove the worktree at this stage.
+Keep `docs/stories/<id>/` until the merge into `master`.
+
+1. Run `../commit-message/SKILL.md` on the final story changes and present the recommended message along with a summary of changes and tests. Do not create the final commit on the user's behalf.
+2. Invite the user to review the solution and request any desired adjustments. Wait for their approval before publication. If adjustments are requested, make them, run the necessary validations, and present the diff and message again.
+3. If the user approves, ask them to commit the final changes and push the branch. Never push without an explicit request. Wait for confirmation and verify that the pushed branch contains the expected commit.
+4. Create the pull request to the main branch if the hosting tool and required authentication are available and the user has approved publication. Otherwise, provide the title, description, and steps needed for the user to create it. Do not remove the worktree at this stage.
 
 ## Step 5 — After pull request integration
 
 1. Wait for the user to confirm integration, or check the pull request state with an available tool. Do not infer that it is merged from a push or approval alone.
+
+After the delivery PR merges into `master`, follow [story-delivery-fr](../story-delivery-fr/SKILL.md) and run `python -B tools/complete_stories.py NNN` before cleanup.
+
 2. Before cleanup, verify that the dedicated worktree is clean and that the path exactly matches the worktree created for this story. If it contains changes, preserve them and ask the user how to handle them.
 3. Remove only the dedicated worktree, without a force option. Do not delete the local or remote branch unless explicitly requested.
 4. Confirm the merge and cleanup. If the PR is not merged or its state cannot be verified, keep the worktree and invite the user to remove it after the merge.

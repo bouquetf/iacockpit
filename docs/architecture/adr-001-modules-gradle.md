@@ -29,9 +29,9 @@ Un module unique avec des règles de packages réduit le coût initial mais lais
 
 ## Mise en œuvre et retour arrière
 
-1. Après validation de #001, mener [la coordination locale](../stories/025/story.md) et [le build multi-modules](../stories/030/story.md) en parallèle. Préserver la commande racine, le contrat OpenAPI, les migrations et le démarrage Compose.
+1. Après validation de #001, mener [la coordination locale](../stories/025-done/story.md) et [le build multi-modules](../stories/030-done/story.md) en parallèle. Préserver la commande racine, le contrat OpenAPI, les migrations et le démarrage Compose.
 2. Introduire [les contrats communs](../stories/031/story.md), puis extraire [les projets](../stories/032/story.md) et [les actions](../stories/033/story.md). Vérifier sur copie peuplée les identifiants, les états, les liens et le rejeu.
 3. Vérifier les modules et leurs consommateurs dans [le build isolé](../stories/026/story.md). Faire échouer [le contrôle du candidat](../stories/027/story.md) en présence d’un cycle ou d’une dépendance interdite. Déployer en test le paquet vérifié par empreinte.
 4. Tant que les schémas sont inchangés, revenir au dernier paquet compatible en cas de régression. Pour [la migration des actions](../stories/049/story.md), contrôler la sauvegarde, les liens et les volumes avant bascule. En cas d’échec conserver la version active. Vérifier [la restauration](../stories/003/story.md) puis [la recette sur un domaine inédit](../stories/050/story.md).
 
-La [PR de la story initiale](../stories/001/story.md) conserve son périmètre actuel. Cette décision relève du cadrage suivant.
+La [PR de la story initiale](../stories/001-done/story.md) conserve son périmètre actuel. Cette décision relève du cadrage suivant.
