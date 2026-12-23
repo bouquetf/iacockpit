@@ -4,7 +4,7 @@ Le premier jalon est la clôture de [#001](001/story.md) sur son périmètre ini
 
 ## Ordre d’implémentation recommandé
 
-Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent dans les fiches et le graphe. Les 55 fiches sont numérotées en continu dans leur ordre d’origine. Un lot optionnel exige une décision d’activation.
+Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent dans les fiches et le graphe. Les 59 fiches sont numérotées en continu dans leur ordre d’origine. Un lot optionnel exige une décision d’activation.
 
 | Vague | Stories à engager | Résultat et justification |
 | --- | --- | --- |
@@ -23,6 +23,16 @@ Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent d
 | 12 | #009, #012, #013 si compatible, #016 et #017 | Les événements réutilisent le worker. Le build intégré et le pilote ACP partagent le contrat de worktree. Les façades MCP et le second harnais réutilisent les profils et le transfert. |
 | 13 | #014 → #015, #018, #019 si activée | Lot 8. Valider chaque connecteur séparément, vérifier la reprise A2A et contrôler les sorties Web. |
 | Extensions | #020 après les connaissances et un export réel, #022 après le dialogue local et le portefeuille, #055 après #015, #023 et #004 | L’import Markdown reste explicite. Autoriser séparément chaque modèle distant. Avant le second poste, éprouver partage sélectif et révocation. |
+
+### Chantier qualité en parallèle des premières vagues
+
+| Quand | Stories | Résultat attendu |
+| --- | --- | --- |
+| Dès la clôture de #001 | [#056](056/story.md) | Fixer les règles de comparaison avant d’automatiser le tri. Préserver les cycles en cours et les périmètres de #025, #026, #030 et #031. |
+| Après #056 | [#057](057/story.md) et [#058](058/story.md) | Mesurer puis réduire le coût des validations en parallèle de la préparation des worktrees et du contrôle Qodana avant commit. #057 possède la réutilisation des preuves et #058 le producteur de rapports. Mesurer séparément le délai ajouté au commit. |
+| Après #027, en parallèle de #028 | [#059](059/story.md) | Suivre dans SonarQube les révisions intégrées. Isoler cette étape du déploiement de test et coordonner les modifications du pipeline Jenkins avec #028. |
+
+Ce chantier ne retarde pas le MVP CI/CD. Jusqu’à l’activation de chaque évolution, conserver les contrôles en vigueur. Jenkins vérifie le candidat combiné même si le contrôle local est vert. Le suivi historique reste hors du chemin de promotion.
 
 ## Stories développables en parallèle
 
@@ -110,6 +120,10 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#053](053/story.md) | Revenir à une comparaison depuis sa notification | #052, #002 | CTX-01, EVT-01, UI-01, UI-02, UC-13 |
 | [#054](054/story.md) | Inspecter et reprendre un workflow à plusieurs branches | #053 | Critères de la fiche |
 | [#055](055/story.md) | Partager des données sélectionnées entre deux postes | #015, #023, #004 | ACL-01 |
+| [#056](056/story.md) | Distinguer les régressions de la dette existante | #001 | Critères de la fiche |
+| [#057](057/story.md) | Réutiliser les contrôles et mesurer le coût de validation | #056 | Critères de la fiche |
+| [#058](058/story.md) | Préparer les worktrees et inspecter avec Qodana avant commit | #056 | Critères de la fiche |
+| [#059](059/story.md) | Suivre la qualité de la branche principale avec SonarQube | #027 | Critères de la fiche |
 
 ## Diagramme de dépendances
 
@@ -170,6 +184,14 @@ flowchart LR
     S053["053 · Revenir à une comparaison depuis sa notification"]
     S054["054 · Inspecter et reprendre un workflow à plusieurs branches"]
     S055["055 · Partager des données sélectionnées entre deux postes"]
+    S056["056 · Distinguer les régressions de la dette existante"]
+    S057["057 · Réutiliser les contrôles et mesurer le coût de validation"]
+    S058["058 · Préparer les worktrees et inspecter avec Qodana avant commit"]
+    S059["059 · Suivre la qualité de la branche principale avec SonarQube"]
+    S001 --> S056
+    S056 --> S057
+    S056 --> S058
+    S027 --> S059
     S046 --> S002
     S038 --> S002
     S002 --> S003
