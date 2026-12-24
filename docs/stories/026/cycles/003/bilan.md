@@ -18,7 +18,7 @@ Quatre tâches du [plan](plan.json) sur cinq clôturées. Les rapports respecten
 
 Poursuivre après transmission de ce bilan et accord du parent. Aucune dépendance externe. Sérialiser les modifications communes.
 
-- [013](../../story/task-013.md), P0, story_realisation. B10 nouveau, vérifier la relecture avant publication.
+- [013](../../story/task-013-done.md), P0, story_realisation. B10 nouveau, vérifier la relecture avant publication.
 - 012 réutilisée, P1, fix_outillage. Joindre le [nouveau témoin B09](../../validation/20261223-2019-bf0c614/B09.md).
 - 014 nouvelle, P1, story_realisation. B11, contrôler les noms de jobs dépassant 64 caractères.
 - 015 nouvelle, P2, story_realisation. B12, réserve secondaire sur le motif après expiration.

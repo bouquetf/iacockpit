@@ -24,8 +24,8 @@ Budget épuisé et récurrence B01. Pas de dépendance externe technique pour 02
 
 | Priorité | Tâche | Responsable | Action |
 |---|---|---|---|
-| P0 | [008](../../story/task-008.md) B06 | story_realisation | Limiter les rapports avant publication et garantir leur relecture. |
-| P1 | [009](../../story/task-009.md) B07 | story_realisation | Préserver le diagnostic si le nettoyage échoue. |
-| P1 | [010](../../story/task-010.md) B08 | story_realisation | Libérer la tentative suivante après annulation. |
-| P1 | [011](../../story/task-011.md) B01 récurrent | fix_outillage | Exploiter le graphe réel des projets pour identifier tout module défaillant. |
-| P1 | [012](../../story/task-012.md) B09 | fix_outillage | Distinguer avertissement et chemin de fichier Vitest. |
+| P0 | [008](../../story/task-008-done.md) B06 | story_realisation | Limiter les rapports avant publication et garantir leur relecture. |
+| P1 | [009](../../story/task-009-done.md) B07 | story_realisation | Préserver le diagnostic si le nettoyage échoue. |
+| P1 | [010](../../story/task-010-done.md) B08 | story_realisation | Libérer la tentative suivante après annulation. |
+| P1 | [011](../../story/task-011-done.md) B01 récurrent | fix_outillage | Exploiter le graphe réel des projets pour identifier tout module défaillant. |
+| P1 | [012](../../story/task-012-done.md) B09 | fix_outillage | Distinguer avertissement et chemin de fichier Vitest. |
