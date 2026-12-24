@@ -1,0 +1,34 @@
+{
+  "attempt": 1,
+  "causes": [
+    "gateway.linkrace.implicit-enum",
+    "gateway.tests.constant-results",
+    "gateway.upgrade.schema-flow",
+    "quality.jetbrains.missing-inspection",
+    "web.project-list.react-act"
+  ],
+  "reasons": [],
+  "audit": "2026-12-23-1454-bf0c614",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05"
+  ],
+  "cloturees": [],
+  "nouvelles": [
+    "005",
+    "006",
+    "007"
+  ],
+  "restantes": [
+    "003",
+    "004",
+    "005",
+    "006",
+    "007"
+  ],
+  "decision": "CONTINUER"
+}

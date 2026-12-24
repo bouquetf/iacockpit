@@ -1,0 +1,70 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/031-gateway",
+    "head": "e1d4fa6e09d31f6cd4582bfe653602234fef72be"
+  },
+  "audits": [
+    "2026-12-23-0255-bf0c614",
+    "2026-12-23-1454-bf0c614",
+    "2026-12-23-1658-bf0c614",
+    "2026-12-24-1431-ea3d284"
+  ],
+  "attempt": 2,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "004",
+  "objective": "Corriger B06 B07 B08 puis revalider 031 avec le workflow linéaire",
+  "ordre": [
+    "008",
+    "009",
+    "010",
+    "004"
+  ],
+  "disponibles": [
+    "008",
+    "009",
+    "010"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "003",
+    "005",
+    "006",
+    "007"
+  ],
+  "taches": {
+    "004": {
+      "priorite": 1,
+      "dependances": [
+        "008",
+        "009",
+        "010"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "3d88bf59f2a45afc3cc8e88b6189b87953e803378ea3ce648a5bdf1f08f1eedd"
+    },
+    "008": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_statique",
+      "empreinte": "49791d2c44f7e8fa36388f92cb118cd7f832175009dee194849a286ee7e7e15f"
+    },
+    "009": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_statique",
+      "empreinte": "82f1fd60563e4c70ab764c4151020becef2953ff48a917079fbd4359c2f00485"
+    },
+    "010": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_statique",
+      "empreinte": "4b0cbef323d2f55be9dc6ae3dd52e655f49fb67f74a041c77288cd78feb5cd03"
+    }
+  }
+}

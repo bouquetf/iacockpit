@@ -1,0 +1,9 @@
+﻿# 007 · B05 résolu sur le schéma jetable
+
+23 décembre 2026, story/031-gateway bf0c614 avec incréments 005 et 006. a031c7 (fix_backend) de 15 h 34 à 15 h 43 CET, i031c7 (qa_increment) puis r031c7 (qa_statique) de 15 h 43 à 15 h 46 environ. Deux avis indépendants favorables sur les empreintes, XML et conception. Modèles non relevés.
+
+Seul src/test/java/org/jaalon/iacockpit/gateway/UpgradedMutationTest.java change. Il délimite le nom validé avec JDBC et conserve cet identifiant seulement après création réussie pour le nettoyage. SHA-256 du fichier et de la copie testée revérifié par le coordinateur, a4107fada61e0b976087e15dfb2e682a9dd10d0a218d9585b1e94b94d4be05a9. Pas de changement de production.
+
+Pièces locales build/validation/031-003-7. Voir evidence.md, delta.diff, idea-commands.txt et */commands.txt pour commandes, durées et codes. Le premier essai auxiliaire before-pg a échoué avant Docker faute d’annotations API Guardian sur le classpath. Sonde corrigée hors produit sur test.compileClasspath, before-pg2 et after-pg code 0. Quatre refus sans connexion, une création en échec sans DROP. Sur PostgreSQL 17 jetable le même identifiant délimité est créé puis supprimé, aucun résidu et marqueur 31 intact. Voir after-pg/probe.log, ddl.txt et after.txt.
+
+Gradle 9.9.4, Temurin 25.0.5.1. Avant et après, compilation, verifyModules, Checkstyle, typage, ESLint, tests ciblés et build code 0. 12 succès ciblés inclus dans 140 au build, sans échec, erreur ni omission. Avertissements JVM et instrumentation externes. IDEA 2026.3.2, import natif et profil HEAD. Deux SqlSourceToSinkFlow aux lignes 58 et 49 avant, zéro après. Le seul avertissement de final concerne CDI ligne 37, à reprendre dans 004. Contrôle global distinct. Prompt conforme au plan, sans exemple HTTP. Clôture sous task-007-done.md.

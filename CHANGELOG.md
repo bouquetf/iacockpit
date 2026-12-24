@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- [Story 031](docs/functional/031.md) — Si le contrôle d’accès est indisponible pendant la modification d’un projet, votre brouillon reste dans le formulaire. Vous pouvez réessayer après le rétablissement du service.
 - [Story 026](docs/functional/026.md) — Vous pouvez vérifier un commit local dans Jenkins, retrouver le motif d’un blocage après nettoyage et identifier le paquet effectivement testé.
 - [Story 056](docs/functional/056.md) — Vous pouvez distinguer les alertes introduites par une modification des alertes existantes. Les cycles déjà ouverts conservent leurs règles.
 - [Story 030](docs/functional/030.md) — Vous pouvez construire le serveur et le client web en une commande avec Java 25 et choisir le port local du cockpit dans Docker Compose.

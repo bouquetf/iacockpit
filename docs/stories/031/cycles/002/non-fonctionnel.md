@@ -1,0 +1,7 @@
+# Protocole avant extraction
+
+Sonde ciblée par tâche puis vague 4 en série sur données synthétiques, JDK 25, Gradle 9.9.4. Archiver versions, durées brutes, compteurs, écarts, nettoyage et traces expurgées. Arrêter en cas de saturation. En vague 6, tout seuil obligatoire manquant ou dépassé impose NO GO. Vérifier la lisibilité clavier des parcours affectés et axe si interface web modifiée. Les changements de présentation hors périmètre ne sont pas requis.
+
+- GW-01 et GW-02, C1 et C2. qa_architecture contrôle graphe Gradle sans dépendance inverse et compatibilité DTO et client. qa_securite vérifie lectures complètes pendant écriture, refus du rejeu après retrait de droits et coupure de la passerelle depuis le client. Zéro divulgation, succès indu ou appel direct. Navigation clavier, brouillon et retour de focus dans les deux tailles prévues.
+- CONC-01, C3. qa_robustesse exerce PostgreSQL 17 vide puis migré depuis V1.3.0. Dix répétitions de deux commandes synchronisées sur révision 7 pour chaque état initial. Un 200, un 412 avec version courante, une révision 8, un résultat réussi, un audit de mutation et un événement. Rejeu autorisé identique sans doublon. Panne avant validation, zéro écriture partielle. Voir les [critères de recette](../../reference/specification-cockpit-local.md).
+- Mesure exploratoire de latence par qa_performance sans seuil métier. Sur la base et la version candidate, même charge locale, dix lectures de préchauffage puis trois séries de cent lectures, comparer p50 et p95 en millisecondes.

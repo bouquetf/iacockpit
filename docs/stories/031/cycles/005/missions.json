@@ -1,0 +1,262 @@
+[
+  {
+    "id": "a031e8",
+    "role": "fix_backend",
+    "scope": "task-008",
+    "paths": [
+      "src/main/java/org/jaalon/iacockpit/action/Action.java",
+      "src/main/java/org/jaalon/iacockpit/action/ActionService.java"
+    ],
+    "minutes": 8
+  },
+  {
+    "id": "a031e9",
+    "role": "fix_backend",
+    "scope": "task-009",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/gateway/GatewayTest.java",
+      "src/test/java/org/jaalon/iacockpit/gateway/MutationAssertions.java"
+    ],
+    "minutes": 8
+  },
+  {
+    "id": "a031e10",
+    "role": "fix_backend",
+    "scope": "task-010",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/gateway/UpgradedMutationTest.java"
+    ],
+    "minutes": 8
+  },
+  {
+    "id": "i031e8",
+    "role": "qa_increment",
+    "scope": "task-008",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "a031e8"
+  },
+  {
+    "id": "i031e9",
+    "role": "qa_increment",
+    "scope": "task-009",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "a031e9"
+  },
+  {
+    "id": "i031e10",
+    "role": "qa_increment",
+    "scope": "task-010",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "a031e10"
+  },
+  {
+    "id": "a031e10b",
+    "role": "fix_backend",
+    "scope": "task-010",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/gateway/UpgradedMutationTest.java",
+      "build/validation/031-005b/SchemaProbe.java"
+    ],
+    "minutes": 6
+  },
+  {
+    "id": "r031e8",
+    "role": "qa_statique",
+    "scope": "task-008",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "a031e8"
+  },
+  {
+    "id": "r031e9",
+    "role": "qa_statique",
+    "scope": "task-009",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "a031e9"
+  },
+  {
+    "id": "i031e10b",
+    "role": "qa_increment",
+    "scope": "task-010",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "a031e10b"
+  },
+  {
+    "id": "r031e10",
+    "role": "qa_statique",
+    "scope": "task-010",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "a031e10b"
+  },
+  {
+    "id": "a031e4",
+    "role": "fix_outillage",
+    "scope": "task-004",
+    "paths": [
+      "build/validation/031-005-4"
+    ],
+    "minutes": 7
+  },
+  {
+    "id": "i031e4",
+    "role": "qa_increment",
+    "scope": "task-004",
+    "paths": [],
+    "minutes": 4,
+    "reviews": "a031e4"
+  },
+  {
+    "id": "r031e4",
+    "role": "qa_statique",
+    "scope": "task-004",
+    "paths": [],
+    "minutes": 4,
+    "reviews": "a031e4"
+  },
+  {
+    "id": "v031e",
+    "role": "story_validation",
+    "scope": "031 cycle 005 audit",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "v05eperimetre",
+    "role": "qa_perimetre",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05emetier",
+    "role": "qa_metier",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05enavigation",
+    "role": "qa_navigation",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05eaccessibilite",
+    "role": "qa_accessibilite",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05eregression",
+    "role": "qa_regression",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05earchitecture",
+    "role": "qa_architecture",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05erobustesse",
+    "role": "qa_robustesse",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05esecurite",
+    "role": "qa_securite",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05eperformance",
+    "role": "qa_performance",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05ecouverture",
+    "role": "qa_couverture",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05estatique",
+    "role": "qa_statique",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05eexecution",
+    "role": "qa_execution",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05enonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05etrace",
+    "role": "qa_trace",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05egovernance",
+    "role": "qa_governance",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v05esynthese",
+    "role": "qa_synthese",
+    "scope": "031 audit final",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "b031e",
+    "role": "story_bilan",
+    "scope": "031 cycle 005 bilan",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "release031",
+    "role": "story_release",
+    "scope": "031 PR",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "trace031",
+    "role": "qa_trace",
+    "scope": "031 PR",
+    "paths": [],
+    "minutes": 5
+  }
+]

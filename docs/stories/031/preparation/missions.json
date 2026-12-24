@@ -1,0 +1,72 @@
+[
+  {
+    "id": "w2story_workspace",
+    "role": "story_workspace",
+    "scope": "026 031 preparation",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "w2qa_readiness",
+    "role": "qa_readiness",
+    "scope": "026 031 preparation",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "w2qa_strategy",
+    "role": "qa_strategy",
+    "scope": "026 031 preparation",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "w2design_architecture",
+    "role": "design_architecture",
+    "scope": "026 031 preparation",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "w2design_contract",
+    "role": "design_contract",
+    "scope": "026 031 preparation",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "w2design_experience",
+    "role": "design_experience",
+    "scope": "026 031 preparation",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "w2qa_securite",
+    "role": "qa_securite",
+    "scope": "026 031 preparation",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "w2qa_nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "026 031 preparation",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "w2qa_architecture",
+    "role": "qa_architecture",
+    "scope": "026 031 preparation",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "probe031",
+    "role": "qa_execution",
+    "scope": "031 B02 isolated CLI startup probe only",
+    "paths": [],
+    "minutes": 12
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "attempt": 2,
+  "causes": [
+    "quality.jetbrains.missing-inspection",
+    "web.project-list.react-act"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding"
+  ],
+  "audit": "2026-12-23-1658-bf0c614",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B02"
+  ],
+  "cloturees": [
+    "005",
+    "006",
+    "007"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "003",
+    "004"
+  ],
+  "decision": "PAUSE"
+}

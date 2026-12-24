@@ -1,0 +1,11 @@
+# Contrats et accès — tâche 001
+
+Sur story/031-gateway, bf0c614 avec incrément local, le 23 décembre de 01 h 45 à 02 h 05. Missions en contextes distincts, modèles non relevés. author03101 a extrait ResourceId, Revision, ProjectRef, ProjectReferences, Access, AuthorizationService et GatewayPolicy. Scripts Gradle racine et gateway, services et ressources action et projet, adaptateurs de droits et tests de frontière, autorisation, rejeu, révision et panne. Liste et empreintes des 29 chemins dans build/validation/031-001-fix.json.
+
+Avant correction, 4 échecs sur 63 tests (500 au lieu de 503 et trois conflits sans ETag). Après correction, 90 tests ciblés puis 108 tests verts. installWeb, build --console plain, npm.cmd --prefix web run check, lint et test, codes 0. À 01 h 56, inc03101 et rev03101 refusent la clôture pour C2, propriétaire de la référence principale non vérifié.
+
+Reprise ciblée par fix03101 vers 01 h 58–02 h 04. Deux échecs sur .\gradlew.bat :test --tests "*ActionResourceTest.actionReadsHideTransferredPrimaryProject*" --console plain (30 s, code 1 selon l’auteur, rapport rouge remplacé). Après transfert, les deux GET passent de 200 à 404 sans corps ni ETag. Action.java projette le propriétaire dans la même requête, ActionService.java applique requireOwner et ActionResourceTest.java protège les deux lectures. Deux requêtes SQL pour 1, 10 et 100 liens. La formule SQL dépend de projects.owner_id.
+
+JDK 25.0.5.1, Gradle 9.9.4, QUARKUS_HTTP_TEST_PORT=0. .\gradlew.bat build --console plain en 94 s sur PostgreSQL 18.7 par défaut puis .\gradlew.bat build :test --rerun --console plain en 70 s avec QUARKUS_DATASOURCE_DEVSERVICES_IMAGE_NAME=postgres:17. Codes 0, 110 tests, aucun ignoré, PostgreSQL 17.12 confirmé dans les rapports. npm.cmd --prefix web run test 76 succès en 7,24 s et git diff --check code 0. Quatre rapports Checkstyle sans erreur. Empreinte du fichier OpenAPI de production identique au clone bf0c614, 58d21206bab348a998c9fa2b5d8bd6941f58a78d2dafe15e1e9bc8ffa3a9571a. Les réponses 412 portent l’ETag courant sans évolution du schéma publié.
+
+Vers 02 h 03–05, ifix03101 et rfix03101 favorables sur rapports et code. Panne ciblée sur la seule référence et confidentialité des journaux à approfondir. Recette E2E, inspection et comparaison du client à réaliser sur la story entière.

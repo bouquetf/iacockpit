@@ -1,0 +1,7 @@
+# 010 · Source de données du test de migration
+
+Le 24 décembre sur e1d4fa6, a031e10 (fix_backend) vers 14 h 49 et i031e10 (qa_increment) ont vérifié une première solution par injection de méthode. La comparaison indexed de 031-005 a détecté un nouveau diagnostic unused sur cette méthode, code 1. Une reprise a031e10b vers 14 h 54 puis i031e10b et r031e10 (qa_statique) confirment la correction. Modèles non attestés.
+
+UpgradedMutationTest.java résout une seule fois Instance<DataSource> après validation du nom. Flyway, JDBC et le nettoyage utilisent la même source. DDL et assertions conservés. La sonde de test locale SchemaProbe.java vérifie aussi l’absence de résolution pour les noms invalides. Rien de modifié dans le contrat HTTP.
+
+Dans build/validation/031-005b, tests/commands.txt et probe/commands.txt détaillent les commandes et durées. Gradle 9.9.4, JDK 25, compilation, Checkstyle, modules, TypeScript, ESLint, 93 tests ciblés et 140 au build, codes 0. Douze cas de migration dont dix courses, migration depuis 1.3.0 et données historiques intactes. Quatre refus sans connexion et CREATE refusé sans DROP sur doubles. PostgreSQL 17.12 jetable, une création et une suppression du même schéma, aucun résidu et témoin 31 préservé. idea/java-result.txt et style-result.json passent. Aucun diagnostic nouveau ou aggravé, alertes CDI et unused disparues. [Tâche terminée](../../story/task-010-done.md).

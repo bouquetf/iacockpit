@@ -1,0 +1,34 @@
+{
+  "diagnosticsPolicy": "regressions-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "quality.jetbrains.cdi-datasource",
+    "quality.jetbrains.formula-owner",
+    "quality.jetbrains.inject-spy"
+  ],
+  "reasons": [],
+  "audit": "2026-12-24-1431-ea3d284",
+  "verdict": "NO GO",
+  "constats": [
+    "B02",
+    "B06",
+    "B07",
+    "B08"
+  ],
+  "cloturees": [
+    "003"
+  ],
+  "nouvelles": [
+    "008",
+    "009",
+    "010"
+  ],
+  "restantes": [
+    "008",
+    "009",
+    "010",
+    "004"
+  ],
+  "decision": "CONTINUER"
+}
