@@ -4,6 +4,7 @@ import org.jaalon.iacockpit.core.exception.InputProblem;
 import org.jaalon.iacockpit.core.exception.ReportInputProblems;
 import org.eclipse.microprofile.openapi.annotations.headers.Header;
 import jakarta.inject.Inject;
+import org.jaalon.iacockpit.gateway.SecurityGateway;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -112,7 +113,7 @@ public class ProjectResource {
         try {
             return projectService.patchProject(id, request, revision, idempotencyKey, uriInfo.getPath()).toResponse();
         } catch (OptimisticLockException conflict) {
-            return Response.status(Response.Status.PRECONDITION_FAILED).build();
+            return SecurityGateway.conflict(projectService.getProject(id).revision);
         }
     }
 

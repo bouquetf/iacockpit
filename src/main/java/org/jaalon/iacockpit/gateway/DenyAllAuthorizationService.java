@@ -1,5 +1,8 @@
 package org.jaalon.iacockpit.gateway;
 
+import org.jaalon.iacockpit.gateway.policy.Access;
+import org.jaalon.iacockpit.gateway.policy.AuthorizationService;
+import org.jaalon.iacockpit.gateway.policy.GatewayPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Default;
 import org.jaalon.iacockpit.core.identity.Actor;
@@ -12,14 +15,7 @@ public class DenyAllAuthorizationService implements AuthorizationService {
     String localActorId;
 
     @Override
-    public boolean isAuthorized(Actor actor, String resource, String operation) {
-        if (actor == null || !localActorId.equals(actor.id())) {
-            return false;
-        }
-        return switch (operation) {
-            case "read", "create", "update" -> "project".equals(resource) || "action".equals(resource);
-            case "link", "unlink" -> "action".equals(resource);
-            case null, default -> false;
-        };
+    public boolean isAuthorized(Actor actor, Access target, String operation) {
+        return GatewayPolicy.permits(actor, localActorId, target, operation);
     }
 }

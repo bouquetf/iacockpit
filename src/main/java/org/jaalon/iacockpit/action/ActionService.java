@@ -2,15 +2,15 @@ package org.jaalon.iacockpit.action;
 
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.jaalon.iacockpit.core.contract.ResourceId;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import org.jaalon.iacockpit.audit.AuditService;
-import org.jaalon.iacockpit.core.identity.ActorProvider;
+import org.jaalon.iacockpit.core.contract.ProjectReferences;
 import org.jaalon.iacockpit.gateway.SecurityGateway;
-import org.jaalon.iacockpit.project.ProjectService;
 
 import org.jaalon.iacockpit.core.idempotency.IdempotencyService;
 import org.jaalon.iacockpit.core.idempotency.IdempotencyService.Command;
@@ -32,13 +32,10 @@ public class ActionService {
     ActionProjectLinkRepository actionProjectLinkRepository;
 
     @Inject
-    ProjectService projectService;
+    ProjectReferences projectReferences;
 
     @Inject
     AuditService auditService;
-
-    @Inject
-    ActorProvider actorProvider;
 
     @Inject
     SecurityGateway securityGateway;
@@ -47,16 +44,20 @@ public class ActionService {
     IdempotencyService idempotencyService;
 
     public Action getAction(UUID id) {
-        securityGateway.enforce("action", "read");
-        Action action = actionRepository.findByIdOptional(id)
+        var actor = securityGateway.item("action", id, "read");
+        Action action = actionRepository.findWithPlanning(id)
             .orElseThrow(() -> new WebApplicationException("Action not found", Response.Status.NOT_FOUND));
 
-        var actor = actorProvider.getCurrentActor();
-        if (!action.ownerId.equals(actor.id())) {
-            throw new WebApplicationException("Action not found", Response.Status.NOT_FOUND);
-        }
-
+        securityGateway.requireOwner(actor, action.ownerId);
+        checkVisibleReference(action);
         return action;
+    }
+
+    private void checkVisibleReference(Action action) {
+        if (action.primaryProjectId != null) {
+            var actor = securityGateway.item("project-reference", action.primaryProjectId, "read");
+            securityGateway.requireOwner(actor, action.getPrimaryProjectOwnerId());
+        }
     }
 
     private void checkProjects(Action action, UUID requestedProject) {
@@ -66,20 +67,19 @@ public class ActionService {
             if (action.primaryProjectId != null) projects.add(action.primaryProjectId);
             actionProjectLinkRepository.findByActionId(action.id).forEach(link -> projects.add(link.id.projectId));
         }
-        projects.forEach(projectService::getProject);
+        projects.forEach(projectReferences::requireAccessible);
     }
 
 
     @Transactional
     public IdempotentResult createAction(ActionCreateRequest request, String idempotencyKey, String path, URI collection) {
-        securityGateway.enforce("action", "create");
+        var actor = securityGateway.collection("actions", "create");
         checkProjects(null, request.primaryProjectId());
         var command = new Command(idempotencyKey, "POST", path, request);
         var replay = idempotencyService.replay(command, collection, body ->
             checkProjects(getAction(UUID.fromString(body.get("id").asText())), null));
         if (replay.isPresent()) return replay.get();
 
-        var actor = actorProvider.getCurrentActor();
         UUID id = UUID.randomUUID();
         Action action = new Action(id, request.title(), request.description(), actor.id(), request.primaryProjectId());
 
@@ -94,16 +94,17 @@ public class ActionService {
         }
 
         actionRepository.persist(action);
-        auditService.log("CREATE", "action/" + id, "Created action: " + request.title());
+        auditService.log("CREATE", "action/" + id, "Created action");
 
         actionRepository.flush();
+        auditService.recordEvent(new ResourceId(ResourceId.Kind.ACTION, id), action.revision, "CREATE");
         return idempotencyService.save(command, 201, ActionDTO.from(action), action.revision,
             UriBuilder.fromUri(collection).path(id.toString()).build());
     }
 
     @Transactional
     public IdempotentResult patchAction(UUID id, ActionPatchRequest request, Long ifMatch, String idempotencyKey, String path) {
-        securityGateway.enforce("action", "update");
+        securityGateway.item("action", id, "update");
         Action action = getAction(id);
         checkProjects(action, request.primaryProjectId());
         var command = new Command(idempotencyKey, "PATCH", path, request);
@@ -114,9 +115,7 @@ public class ActionService {
         });
         if (replay.isPresent()) return replay.get();
 
-        if (ifMatch != null && !ifMatch.equals(action.revision)) {
-            throw new WebApplicationException("Revision mismatch", Response.Status.PRECONDITION_FAILED);
-        }
+        securityGateway.requireCurrent(ifMatch, action.revision);
 
         boolean changePrimary = request.primaryProjectId() != null && !request.primaryProjectId().equals(action.primaryProjectId);
         if (changePrimary) {
@@ -130,7 +129,7 @@ public class ActionService {
             action.title = request.title();
         }
         if (request.description() != null && !request.description().equals(action.description)) {
-            changes.putObject("description").put("changed", true);
+            recordChange(changes, "description", action.description, request.description());
             action.description = request.description();
         }
         if (request.state() != null && request.state() != action.state) {
@@ -175,11 +174,19 @@ public class ActionService {
         if (firstPlanning != null) {
             action.planning = firstPlanning;
         }
+        if (!changes.isEmpty()) {
+            auditService.recordEvent(new ResourceId(ResourceId.Kind.ACTION, id), action.revision, "UPDATE");
+        }
         return idempotencyService.save(command, 200, ActionDTO.from(action), action.revision, null);
     }
 
     private static void recordChange(ObjectNode changes, String field, Object before, Object after) {
         if (!Objects.equals(before, after)) {
+            // Free-form values can contain private text, including schedule metadata.
+            if (before instanceof String || after instanceof String) {
+                changes.putObject(field).put("changed", true);
+                return;
+            }
             changes.putObject(field)
                 .put("before", Objects.toString(before, null))
                 .put("after", Objects.toString(after, null));
@@ -188,9 +195,7 @@ public class ActionService {
 
     private void recheckLinkRevision(UUID actionId, Long ifMatch) {
         // The link query may see a later commit than the managed action. Read past the first-level cache.
-        if (ifMatch != null && actionRepository.count("id = ?1 and revision = ?2", actionId, ifMatch) == 0) {
-            throw new WebApplicationException("Revision mismatch", Response.Status.PRECONDITION_FAILED);
-        }
+        securityGateway.requireCurrent(ifMatch, actionRepository.currentRevision(actionId));
     }
 
     private void rejectExistingLink(UUID actionId, UUID projectId, Long ifMatch) {
@@ -202,16 +207,14 @@ public class ActionService {
 
     @Transactional
     public IdempotentResult addProjectLink(UUID actionId, UUID projectId, Long ifMatch, String idempotencyKey, String path) {
-        securityGateway.enforce("action", "link");
+        securityGateway.item("project-links", actionId, "link");
         Action action = getAction(actionId);
         checkProjects(action, projectId);
         var command = new Command(idempotencyKey, "POST", path, projectId);
         var replay = idempotencyService.replay(command);
         if (replay.isPresent()) return replay.get();
 
-        if (ifMatch != null && !ifMatch.equals(action.revision)) {
-            throw new WebApplicationException("Revision mismatch", Response.Status.PRECONDITION_FAILED);
-        }
+        securityGateway.requireCurrent(ifMatch, action.revision);
 
         if (projectId.equals(action.primaryProjectId)) {
             throw new WebApplicationException("Project is already primary", Response.Status.CONFLICT);
@@ -222,22 +225,21 @@ public class ActionService {
         auditService.log("LINK_ADDED", "action/" + actionId, "Added link to project " + projectId);
         advanceLinkRevision(action);
         actionProjectLinkRepository.persist(new ActionProjectLink(actionId, projectId));
+        auditService.recordEvent(new ResourceId(ResourceId.Kind.ACTION, actionId), action.revision, "LINK_ADDED");
         return idempotencyService.save(command, 204, null, action.revision,
             null);
     }
 
     @Transactional
     public IdempotentResult removeProjectLink(UUID actionId, UUID projectId, Long ifMatch, String idempotencyKey, String path) {
-        securityGateway.enforce("action", "unlink");
+        securityGateway.item("project-links", actionId, "unlink");
         Action action = getAction(actionId);
         checkProjects(action, projectId);
         var command = new Command(idempotencyKey, "DELETE", path, null);
         var replay = idempotencyService.replay(command);
         if (replay.isPresent()) return replay.get();
 
-        if (ifMatch != null && !ifMatch.equals(action.revision)) {
-            throw new WebApplicationException("Revision mismatch", Response.Status.PRECONDITION_FAILED);
-        }
+        securityGateway.requireCurrent(ifMatch, action.revision);
 
         var existingLink = actionProjectLinkRepository.findByIdOptional(new ActionProjectLink.Id(actionId, projectId));
         if (existingLink.isEmpty()) {
@@ -248,6 +250,7 @@ public class ActionService {
         auditService.log("LINK_REMOVED", "action/" + actionId, "Removed link to project " + projectId);
         advanceLinkRevision(action);
         actionProjectLinkRepository.deleteByActionIdAndProjectId(actionId, projectId);
+        auditService.recordEvent(new ResourceId(ResourceId.Kind.ACTION, actionId), action.revision, "LINK_REMOVED");
         return idempotencyService.save(command, 204, null, action.revision,
             null);
     }
@@ -259,10 +262,14 @@ public class ActionService {
     }
 
     public List<Action> listActionsForProject(UUID projectId, boolean includeLinked) {
-        securityGateway.enforce("action", "read");
-        projectService.getProject(projectId);
-
-        return actionRepository.findForProject(projectId, actorProvider.getCurrentActor().id(), includeLinked);
+        var actor = securityGateway.collection("project-actions", "read");
+        var project = projectReferences.requireAccessible(projectId);
+        var actions = actionRepository.findForProject(project.id(), actor.id(), includeLinked);
+        for (Action action : actions) {
+            securityGateway.requireOwner(securityGateway.item("project-action", action.id, "read"), action.ownerId);
+            checkVisibleReference(action);
+        }
+        return actions;
     }
 
 }

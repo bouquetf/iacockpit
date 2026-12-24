@@ -1,12 +1,15 @@
 package org.jaalon.iacockpit.project;
 
+import org.jaalon.iacockpit.core.contract.ResourceId;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import org.jaalon.iacockpit.audit.AuditService;
-import org.jaalon.iacockpit.core.identity.ActorProvider;
+import org.jaalon.iacockpit.core.contract.ProjectReferences;
+import org.jaalon.iacockpit.core.contract.ProjectRef;
+import org.jaalon.iacockpit.core.contract.Revision;
 import org.jaalon.iacockpit.gateway.SecurityGateway;
 
 import org.jaalon.iacockpit.core.idempotency.IdempotencyService;
@@ -18,7 +21,7 @@ import java.util.List;
 import java.util.UUID;
 
 @ApplicationScoped
-public class ProjectService {
+public class ProjectService implements ProjectReferences {
 
     @Inject
     ProjectRepository projectRepository;
@@ -27,52 +30,54 @@ public class ProjectService {
     AuditService auditService;
 
     @Inject
-    ActorProvider actorProvider;
-
-    @Inject
     SecurityGateway securityGateway;
 
     @Inject
     IdempotencyService idempotencyService;
 
     public List<Project> listProjects() {
-        securityGateway.enforce("project", "read");
-        var actor = actorProvider.getCurrentActor();
-        // UC-06: Visibility filter
-        return projectRepository.findByOwnerId(actor.id());
+        var actor = securityGateway.collection("projects", "read");
+        var projects = projectRepository.findByOwnerId(actor.id());
+        projects.forEach(project -> securityGateway.requireOwner(
+            securityGateway.item("project", project.id, "read"), project.ownerId));
+        return projects;
     }
 
     public Project getProject(UUID id) {
-        securityGateway.enforce("project", "read");
+        return visibleProject("project", id);
+    }
+
+    @Override
+    public ProjectRef requireAccessible(UUID id) {
+        var project = visibleProject("project-reference", id);
+        return new ProjectRef(project.id, new Revision(project.revision));
+    }
+
+    private Project visibleProject(String alias, UUID id) {
+        var actor = securityGateway.item(alias, id, "read");
         Project project = projectRepository.findByIdOptional(id)
             .orElseThrow(() -> new WebApplicationException("Project not found", Response.Status.NOT_FOUND));
-
-        var actor = actorProvider.getCurrentActor();
-        if (!project.ownerId.equals(actor.id())) {
-            // Do not disclose project existence/content
-            throw new WebApplicationException("Project not found", Response.Status.NOT_FOUND);
-        }
-
+        securityGateway.requireOwner(actor, project.ownerId);
         return project;
     }
 
     @Transactional
     public IdempotentResult createProject(ProjectCreateRequest request, String idempotencyKey, String path, URI collection) {
-        securityGateway.enforce("project", "create");
+        var actor = securityGateway.collection("projects", "create");
         var command = new Command(idempotencyKey, "POST", path, request);
         var replay = idempotencyService.replay(command, collection, body ->
             getProject(UUID.fromString(body.get("id").asText())));
         if (replay.isPresent()) return replay.get();
 
-        var actor = actorProvider.getCurrentActor();
         UUID id = UUID.randomUUID();
         Project project = new Project(id, request.name(), request.description(), actor.id());
 
         projectRepository.persist(project);
 
-        auditService.log("CREATE", "project/" + id, "Created project: " + request.name());
+        auditService.log("CREATE", "project/" + id, "Created project");
 
         projectRepository.flush();
+        auditService.recordEvent(new ResourceId(ResourceId.Kind.PROJECT, id), project.revision, "CREATE");
         return idempotencyService.save(command, 201, ProjectDTO.from(project), project.revision,
             UriBuilder.fromUri(collection).path(id.toString()).build());
     }
@@ -80,21 +85,19 @@ public class ProjectService {
 
     @Transactional
     public IdempotentResult patchProject(UUID id, ProjectPatchRequest request, Long ifMatch, String idempotencyKey, String path) {
-        securityGateway.enforce("project", "update");
+        securityGateway.item("project", id, "update");
         Project project = getProject(id);
         var command = new Command(idempotencyKey, "PATCH", path, request);
         var replay = idempotencyService.replay(command);
         if (replay.isPresent()) return replay.get();
 
-        if (ifMatch != null && !ifMatch.equals(project.revision)) {
-            throw new WebApplicationException("Revision mismatch", Response.Status.PRECONDITION_FAILED);
-        }
+        securityGateway.requireCurrent(ifMatch, project.revision);
 
         StringBuilder auditDetails = new StringBuilder("Updated project " + id + ":");
         boolean changed = false;
 
         if (request.name() != null && !request.name().equals(project.name)) {
-            auditDetails.append(" name: ").append(project.name).append(" -> ").append(request.name());
+            auditDetails.append(" name updated");
             project.name = request.name();
             changed = true;
         }
@@ -120,6 +123,9 @@ public class ProjectService {
         }
 
         projectRepository.flush();
+        if (changed) {
+            auditService.recordEvent(new ResourceId(ResourceId.Kind.PROJECT, id), project.revision, "UPDATE");
+        }
         return idempotencyService.save(command, 200, ProjectDTO.from(project), project.revision,
             null);
     }

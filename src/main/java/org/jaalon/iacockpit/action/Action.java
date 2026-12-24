@@ -23,6 +23,9 @@ public class Action {
     @Column(name = "primary_project_id")
     public UUID primaryProjectId;
 
+    @Transient
+    private String primaryProjectOwnerId;
+
     @Version
     @Column(nullable = false)
     public Long revision;
@@ -51,6 +54,17 @@ public class Action {
         this.state = ActionState.OPEN;
         this.createdAt = OffsetDateTime.now();
         this.updatedAt = OffsetDateTime.now();
+    }
+
+    // Keep ownership and the visible reference in the same statement snapshot, including linked lists.
+    @Access(AccessType.PROPERTY)
+    @org.hibernate.annotations.Formula("(select p.owner_id from projects p where p.id = primary_project_id)")
+    protected String getPrimaryProjectOwnerId() {
+        return primaryProjectOwnerId;
+    }
+
+    protected void setPrimaryProjectOwnerId(String primaryProjectOwnerId) {
+        this.primaryProjectOwnerId = primaryProjectOwnerId;
     }
 
     @PreUpdate

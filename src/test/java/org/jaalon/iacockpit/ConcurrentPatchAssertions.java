@@ -5,7 +5,10 @@ import io.restassured.response.Response;
 import jakarta.persistence.EntityManager;
 import org.jaalon.iacockpit.audit.AuditService;
 
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -28,6 +31,9 @@ public final class ConcurrentPatchAssertions {
         String path = collection + "/" + created.path("id");
         String initial = created.header("ETag");
 
+        assertEquals(0L, em.createQuery("""
+            select count(a) from AuditLog a where a.resource = :resource and a.details like '%Initial%'
+            """, Long.class).setParameter("resource", resource).getSingleResult());
         var result = race(audit, resource, () -> patch(path, initial, field, "Alpha"),
             () -> patch(path, initial, field, "Beta"));
         String winner = result.firstWon() ? "Alpha" : "Beta";
@@ -37,6 +43,20 @@ public final class ConcurrentPatchAssertions {
         patch(path, initial, field, winner).then().statusCode(200)
             .header("ETag", current).body(is(updated.asString()));
         given().get(path).then().statusCode(200).header("ETag", current).body(field, is(winner));
+        assertEquals(1L, em.createQuery("""
+            select count(a) from AuditLog a where a.action = 'UPDATE' and a.resource = :resource
+            """, Long.class).setParameter("resource", resource).getSingleResult());
+        assertEquals(0L, em.createQuery("""
+            select count(a) from AuditLog a where a.resource = :resource
+            and (a.details like '%Initial%' or a.details like '%Alpha%' or a.details like '%Beta%')
+            """, Long.class).setParameter("resource", resource).getSingleResult());
+        var unchanged = given().header("Idempotency-Key", "same").header("If-Match", current)
+            .contentType(ContentType.JSON).body(Map.of(field, winner)).patch(path);
+        unchanged.then().statusCode(200).header("ETag", current);
+        assertEquals(List.of("CREATE", "UPDATE"), em.createNativeQuery("""
+            select operation from mutation_events where resource_kind = ?1 and resource_id = ?2 order by revision
+            """).setParameter(1, type.toUpperCase(Locale.ROOT))
+            .setParameter(2, UUID.fromString(created.path("id"))).getResultList());
         assertEquals(1L, em.createQuery("""
             select count(a) from AuditLog a where a.action = 'UPDATE' and a.resource = :resource
             """, Long.class).setParameter("resource", resource).getSingleResult());
@@ -68,7 +88,7 @@ public final class ConcurrentPatchAssertions {
         boolean firstWon = first.statusCode() == 200;
         var winner = firstWon ? first : second;
         winner.then().statusCode(200);
-        (firstWon ? second : first).then().statusCode(412);
+        (firstWon ? second : first).then().statusCode(412).header("ETag", winner.header("ETag"));
         return new Winner(firstWon, winner);
     }
 

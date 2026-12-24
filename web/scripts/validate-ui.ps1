@@ -8,6 +8,12 @@ try {
     $env:UI_REPORT_DIR = "./build/validation/$project"
     New-Item -ItemType Directory -Path $env:UI_REPORT_DIR | Out-Null
     Write-Host "Reports: $env:UI_REPORT_DIR/html/index.html"
+    # Inject a CDI alternative only into this disposable test image.
+    $source = Get-Content -Raw -LiteralPath Dockerfile
+    $copy = 'COPY web/tests/OutageAuthorizationService.java /app/src/main/java/org/jaalon/iacockpit/gateway/'
+    if (-not $source.Contains('COPY . .')) { throw 'Application build context has changed' }
+    $source.Replace('COPY . .', "COPY . .`n$copy") |
+        Set-Content -Encoding Ascii -LiteralPath "$env:UI_REPORT_DIR/Dockerfile"
     docker @compose build app browser
     if ($LASTEXITCODE) { throw 'UI build failed' }
     docker @compose up -d --wait --wait-timeout 120 db app

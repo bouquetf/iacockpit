@@ -3,10 +3,8 @@ package org.jaalon.iacockpit.action;
 import jakarta.ws.rs.WebApplicationException;
 import org.jaalon.iacockpit.audit.AuditService;
 import org.jaalon.iacockpit.core.idempotency.IdempotencyService;
-import org.jaalon.iacockpit.core.identity.Actor;
-import org.jaalon.iacockpit.core.identity.ActorProvider;
+import org.jaalon.iacockpit.core.contract.ProjectReferences;
 import org.jaalon.iacockpit.gateway.SecurityGateway;
-import org.jaalon.iacockpit.project.ProjectService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -30,13 +28,11 @@ class ActionServiceTest {
         action.revision = 7L;
         service.actionRepository = mock(ActionRepository.class);
         service.actionProjectLinkRepository = mock(ActionProjectLinkRepository.class);
-        service.projectService = mock(ProjectService.class);
+        service.projectReferences = mock(ProjectReferences.class);
         service.auditService = mock(AuditService.class);
-        service.actorProvider = mock(ActorProvider.class);
         service.securityGateway = mock(SecurityGateway.class);
         service.idempotencyService = mock(IdempotencyService.class);
-        when(service.actorProvider.getCurrentActor()).thenReturn(new Actor(action.ownerId, "Owner"));
-        when(service.actionRepository.findByIdOptional(action.id)).thenReturn(Optional.of(action));
+        when(service.actionRepository.findWithPlanning(action.id)).thenReturn(Optional.of(action));
     }
 
     @Test
@@ -45,6 +41,8 @@ class ActionServiceTest {
         var expected = new ActionProjectLink.Id(action.id, secondary);
         service.addProjectLink(action.id, secondary, 7L, "link", path + "/project-links");
 
+        verify(service.projectReferences).requireAccessible(primary);
+        verify(service.projectReferences).requireAccessible(secondary);
         var link = ArgumentCaptor.forClass(ActionProjectLink.class);
         verify(service.actionProjectLinkRepository).persist(link.capture());
         assertEquals(expected, link.getValue().id);
@@ -60,7 +58,7 @@ class ActionServiceTest {
 
         assertEquals(409, error.getResponse().getStatus());
         assertEquals(before, ActionDTO.from(action));
-        verify(service.actionRepository).findByIdOptional(action.id);
+        verify(service.actionRepository).findWithPlanning(action.id);
         verify(service.actionProjectLinkRepository).findByActionId(action.id);
         verifyNoMoreInteractions(service.actionRepository, service.actionProjectLinkRepository);
         verifyNoInteractions(service.auditService);

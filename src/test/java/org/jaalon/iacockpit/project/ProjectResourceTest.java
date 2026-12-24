@@ -8,7 +8,8 @@ import org.jaalon.iacockpit.audit.AuditService;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.mockito.InjectSpy;
 import io.restassured.response.Response;
-import org.jaalon.iacockpit.gateway.AuthorizationService;
+import org.jaalon.iacockpit.core.contract.ResourceId.Kind;
+import org.jaalon.iacockpit.gateway.policy.AuthorizationService;
 import org.jaalon.iacockpit.gateway.ReplayAssertions;
 import java.util.function.Supplier;
 import io.quarkus.test.junit.QuarkusTest;
@@ -289,7 +290,8 @@ public class ProjectResourceTest {
 
         // 7. Visibility (Other user)
         Mockito.when(actorProvider.getCurrentActor()).thenReturn(USER_ACTOR);
-        Mockito.doReturn(true).when(authorization).isAuthorized(USER_ACTOR, "project", "read");
+        Mockito.doReturn(true).when(authorization).isAuthorized(Mockito.eq(USER_ACTOR),
+                Mockito.argThat(target -> target != null && target.kind() == Kind.PROJECT), Mockito.eq("read"));
 
         given()
             .when().get("/api/v1/projects")

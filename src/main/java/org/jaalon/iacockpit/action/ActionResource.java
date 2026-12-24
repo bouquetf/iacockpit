@@ -3,6 +3,7 @@ package org.jaalon.iacockpit.action;
 import org.jaalon.iacockpit.core.exception.InputProblem;
 import org.jaalon.iacockpit.core.exception.ReportInputProblems;
 import jakarta.inject.Inject;
+import org.jaalon.iacockpit.gateway.SecurityGateway;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -90,7 +91,7 @@ public class ActionResource {
         try {
             return actionService.patchAction(id, request, revision, idempotencyKey, uriInfo.getPath()).toResponse();
         } catch (OptimisticLockException conflict) {
-            return Response.status(Response.Status.PRECONDITION_FAILED).build();
+            return SecurityGateway.conflict(actionService.getAction(id).revision);
         }
     }
 
@@ -155,8 +156,9 @@ public class ActionResource {
 
     private Response linkConflict(UUID id, Long revision, OptimisticLockException conflict) {
         // The transactional service has rolled back, so this read sees the committed version.
-        if (revision.equals(actionService.getAction(id).revision)) throw conflict;
-        return Response.status(Response.Status.PRECONDITION_FAILED).build();
+        long current = actionService.getAction(id).revision;
+        if (revision == current) throw conflict;
+        return SecurityGateway.conflict(current);
     }
 
 }
