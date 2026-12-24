@@ -1,0 +1,33 @@
+{
+  "diagnosticsPolicy": "regressions-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "validation.governance.jenkins-out-of-scope",
+    "validation.python.inspection-regressions",
+    "validation.trusted-build.missing"
+  ],
+  "reasons": [
+    "external-blocker"
+  ],
+  "audit": "20261224-163141-b059660",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B08",
+    "B09"
+  ],
+  "cloturees": [
+    "010"
+  ],
+  "nouvelles": [
+    "011",
+    "012"
+  ],
+  "restantes": [
+    "011",
+    "012",
+    "003"
+  ],
+  "decision": "PAUSE"
+}

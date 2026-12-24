@@ -20,4 +20,6 @@ Faire intervenir qa_increment après l’auteur, avant la relecture. Exécuter t
 
 ## Story et livraison
 
+Pour `regressions-v1`, avant de relancer une comparaison locale, exécuter `python -B tools/validation_summary.py --target <base> --reports <référence> <candidat>` selon le [guide](../../../docs/guides/workflow.md#synthèse-locale-des-comparaisons). Répéter `--reports` pour chaque outil requis dans l’ordre du plan. Après correction renouveler les rapports affectés et toute preuve incertaine, puis transmettre uniquement le JSON expurgé aux agents. Conserver les mesures par phase et justifier chaque contrôle non applicable. En attente inchangée, suspendre toute nouvelle mission et tout cycle. Le build de confiance vérifie une fois l’ensemble des contrôles du candidat final sans cache local. Un échec ou une preuve incomplète bloque la livraison malgré tout succès antérieur.
+
 En validation complète, commencer par les diagnostics rapides, puis les suites complètes et le packaging, et enfin les parcours isolés et inspections. Ne pas répéter des contrôles déjà prouvés pour le même contenu et le même environnement. Conserver les preuves indépendantes après un échec. Avant verdict confier à qa_trace la matrice finale. Avant PR, appliquer [story-delivery-fr](../story-delivery-fr/SKILL.md) pour rattacher les preuves au commit réel.

@@ -7,9 +7,10 @@ import subprocess
 import time
 import uuid
 
+from . import python_checks
 from .evidence import inspect_log, verify_package
 from .runner.prepare import DATABASE
-from .runner.probe import NETWORK, RUNNER, POSTGRES, command, docker
+from .runner.probe import LIMITS, NETWORK, RUNNER, POSTGRES, command, docker
 from .snapshot import MIB, snapshot
 
 
@@ -130,6 +131,20 @@ def java_reports(runner, guard, output, previous):
     return dict(**totals, flyway=True, modules=modules)
 
 
+def run_python(name, labels, archive, guard):
+    container = docker("create", "--pull=never", "--network", "none", *labels, "--name", name + "-python",
+                       *LIMITS, "--user=1000:1000", "--cpus=2", "--memory=1g", "--memory-swap=1g",
+                       "--pids-limit=128", "--tmpfs=/tmp:rw,exec,nosuid,nodev,size=512m,mode=1777",
+                       "-e", "HOME=/tmp", python_checks.IMAGE, "sleep", "1800")
+    try:
+        docker("start", container)
+        docker("exec", container, "mkdir", "/tmp/src")
+        docker("exec", "-i", container, "tar", "-xf", "-", "-C", "/tmp/src", data=archive)
+        return python_checks.collect(container, guard, bounded)
+    finally:
+        docker("rm", "-fv", container)
+
+
 class Sandbox:
     def __init__(self, owner, evidence):
         self.owner = owner
@@ -137,6 +152,7 @@ class Sandbox:
         self.data = evidence.data
         self.runner = None
         self.client = None
+        self.python = None
         self.java_modules = {}
 
     def close(self):
@@ -149,6 +165,12 @@ class Sandbox:
         name = "iacockpit026-" + uuid.uuid4().hex
         check_collision(name)
         labels = ["--label", owned(self.owner), "--label", "iacockpit.ci.attempt=" + self.data["attempt"]]
+        self.python = run_python(name, labels, archive, guard)
+        guard()
+        self.data.update(testedSha=sha, sourceSha256=hashlib.sha256(archive).hexdigest())
+        if not python_checks.complete(self.python):
+            self.evidence.save()
+            return
         network = docker("network", "create", *NETWORK, *labels, name)
         for suffix, options, image in (("-db", POSTGRES, DATABASE), ("-runner", RUNNER, self.data["tools"]["image"])):
             container = docker("create", "--pull=never", "--network", network, *labels,
@@ -158,18 +180,21 @@ class Sandbox:
         docker("exec", self.runner, "mkdir", "/tmp/src")
         docker("exec", "-i", self.runner, "tar", "-xf", "-", "-C", "/tmp/src", data=archive)
         self.client = docker("exec", self.runner, "node", "/opt/contract.mjs", "snapshot")
-        self.data.update(testedSha=sha, sourceSha256=hashlib.sha256(archive).hexdigest(),
-                         clientSha256=self.client)
+        self.data["clientSha256"] = self.client
         self.evidence.save()
 
     def run(self, stage: str, guard):
         guard()
+        if stage == "quick" and not python_checks.complete(self.python):
+            return "incomplete Python suite", dict(python=self.python), None
         started = time.monotonic()
         code, output = bounded(self.runner, command(stage, self.client), 4 * MIB, guard)
         guard()
         reason, details = inspect_log(stage, code, output)
         package = None
         details["commandMs"] = int(1000 * (time.monotonic() - started))
+        if stage == "quick":
+            details["python"] = self.python
         if stage in ("java", "build") and reason == "verified":
             details["junit"] = java_reports(self.runner, guard, output, self.java_modules)
             if not details["junit"]:

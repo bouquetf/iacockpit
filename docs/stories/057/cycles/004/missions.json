@@ -1,0 +1,42 @@
+[
+  {
+    "id": "a9",
+    "role": "fix_outillage",
+    "scope": "task-009",
+    "paths": [
+      "tools/validation_summary.py",
+      "tools/test_validation_summary.py",
+      "docs/guides/workflow.md"
+    ],
+    "minutes": 12
+  },
+  {
+    "id": "r9",
+    "role": "qa_robustesse",
+    "scope": "task-009",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a9"
+  },
+  {
+    "id": "r3",
+    "role": "qa_trace",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v4",
+    "role": "story_validation",
+    "scope": "audit-004",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "b4",
+    "role": "story_bilan",
+    "scope": "bilan-004",
+    "paths": [],
+    "minutes": 5
+  }
+]

@@ -11,6 +11,7 @@ import tarfile
 import textwrap
 import time
 
+from . import python_checks
 from .runner.prepare import DATABASE
 from .runner.probe import STAGES
 from .snapshot import validate_path
@@ -223,7 +224,7 @@ class Evidence:
         self.path.mkdir()
         self.stages = [dict(id=name, status="BLOCKED", durationMs=0, reason="waiting for prerequisite",
                             report=None, sha256=None) for name in STAGES]
-        self.data = dict(version=1, pipeline="026", job=row["job"], build=number, agent=agent,
+        self.data = dict(version=2, pipeline="026", job=row["job"], build=number, agent=agent,
                          attempt=row["id"], parent=row["parent"], ref=row["ref"], requestedSha=row["sha"],
                          testedSha=None, stages=self.stages, tools=dict(TOOLS, image=image), components=[])
         self.save()
@@ -270,10 +271,12 @@ def read_json(path, expected=None):
     return json.loads(data)
 
 
-def success_issue(name: str, report):
+def success_issue(name: str, report, version=2):
     issue = diagnostic_issue(report)
     if issue:
         return issue
+    if name == "quick" and version == 2 and not python_checks.complete(report.get("python"), report.get("durationMs")):
+        return "incomplete Python suite"
     if name == "java":
         suite = report["junit"]
         if (not suite["flyway"] or suite["tests"] < 1 or suite["suites"] < 1
@@ -284,7 +287,7 @@ def success_issue(name: str, report):
     return None
 
 
-def check_report(folder, stage):
+def check_report(folder, stage, version):
     name = stage["id"]
     status = stage["status"]
     if stage["report"] is None:
@@ -299,7 +302,7 @@ def check_report(folder, stage):
             or status not in ("PASS", "FAIL", "BLOCKED")
             or (status == "PASS") != (stage["reason"] == "verified")):
         raise ValueError("Inconsistent report")
-    if status == "PASS" and success_issue(name, report):
+    if status == "PASS" and success_issue(name, report, version):
         raise ValueError("Unexpected diagnostic")
 
 
@@ -313,7 +316,7 @@ def verify_manifest(folder, row):
             or manifest["testedSha"] not in (None, row["sha"])
             or manifest["ref"] != row["ref"] or manifest["parent"] != row["parent"]
             or manifest["job"] != row["job"] or manifest["status"] != status
-            or manifest["version"] != 1 or manifest["pipeline"] != "026"
+            or type(manifest["version"]) is not int or manifest["version"] not in (1, 2) or manifest["pipeline"] != "026"
             or manifest["agent"] not in ("agent1", "agent2")
             or type(manifest["build"]) is not int or manifest["build"] < 1
             or not row["url"] or not row["url"].endswith(f"/job/{row['job']}/{manifest['build']}/")
@@ -323,7 +326,7 @@ def verify_manifest(folder, row):
     for stage in stages:
         if blocked and stage["report"] is not None:
             raise ValueError("Stage ran after failure")
-        check_report(folder, stage)
+        check_report(folder, stage, manifest["version"])
         blocked = stage["status"] != "PASS"
     if status == "PASS":
         component, = manifest["components"]

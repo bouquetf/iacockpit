@@ -4,7 +4,11 @@
 Livrer C1 à C4 de la [story](../story.md) avec preuve reproductible.
 
 ## Contexte
-- Dépend de : Tâche #002
+- Dépend de : Tâche #002, Tâche #006, Tâche #012
+- Constats : B01
+- [Revue B01 du cycle 005](../validation/20261224-163141-b059660/B01.md) après 012.
+- [Fiche B01](../validation/20261224-021250-b10e1de/B01.md) — C3, contrôle bloqué. Reprise limitée à la revue sur attestation autorisée, sans modification ni sollicitation de Jenkins partagé.
+- Prérequis de clôture : attester une unique exécution complète de confiance sans cache local sur le même candidat isolé. Rapprocher révision, empreintes, versions, contrôles et verdicts dans le reçu expurgé. Un échec de confiance prime. Refuser la promotion locale et les preuves incomplètes ou périmées. Garder 003 ouverte en absence de preuve valide, même si les suites et le mode --full réussissent.
 - Priorité : P1
 - Responsable : story_realisation
 - Relecteur : qa_trace
@@ -22,7 +26,7 @@ Synthèse JSON v1 selon la conception. État de reprise persistant borné par la
 ### Tests à implémenter
 Deux attentes puis arrivée de preuve, interruption et rejeu. Exiger une reprise, au moins un appel économisé sur rejeu identique, zéro divergence par rapport au contrôle complet et zéro secret. Tester le refus de livraison incomplète.
 
-### Critère de fin — tests verts
+### Critère de fin - tests verts
 Depuis la racine, exiger un code 0 pour chaque commande et produire les preuves précises des scénarios ci-dessus. Ne supprimer ou désactiver aucun test. Préserver les historiques.
 
 - `python -B tools/workflow.py --story 057`

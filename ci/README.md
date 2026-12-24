@@ -1,4 +1,4 @@
-﻿# Suivi local de révisions (#025)
+# Suivi local de révisions (#025)
 
 ## Cluster Jenkins de confiance
 
@@ -104,10 +104,15 @@ Le banc affiche le démarrage (construction incluse), les images, un échantillo
 Depuis une installation de confiance du dépôt, avec Git, Python 3.13, Node pour les tests locaux et Docker Linux amd64 avec BuildKit et pont isolé. Ne jamais lancer ces commandes depuis le dépôt candidat. La suite Python crée des piles Jenkins de test sur des ports locaux dynamiques.
 
 ```powershell
-python -B -m unittest ci.test_runner ci.test_ci
+python -B -m unittest ci.test_runner ci.test_ci ci.test_python_checks ci.test_broker
+docker pull python:3.13.7-trixie@sha256:a7f3b1fe09b0845ef2e7b675ea3539062dc286bdc82d17da0caae58b03b67543
 python -B -m ci.runner.prepare
 python -B -m ci.runner.probe
 ```
+
+Le courtier commence `quick` par les suites unittest de `tools` et `.agents/skills/story-loop-fr/scripts`. Précharger l’image Python 3.13.7 ci-dessus, avec Git compatible avec `--no-lazy-fetch`. Aucun paquet pip à installer. Le conteneur temporaire reçoit la même archive Git que le runner, sans réseau, sans cache partagé, avec 2 CPU, 1 Gio de RAM, 128 processus et 512 Mio de tmpfs. Le courtier le supprime avant de créer le réseau de construction. La sonde du runner seul ne couvre pas ce contrôle.
+
+Dans les manifestes de version 2, un succès exige dans `quick.json` une preuve `python` avec image, versions Python et Git, codes de sortie, durées mesurées par le courtier et compteurs par suite. Chaque suite doit exécuter tous les tests découverts, au moins un, sans erreur, échec, omission ou résultat inattendu. Les sorties brutes restent exclues. Ces compteurs dépendent des tests soumis et ne prouvent pas à eux seuls leur exhaustivité fonctionnelle. Les archives de version 1 restent lisibles sans attester cette étape Python.
 
 La révision approuvée est conservée par le tag `ci/026-runner-source` en dehors de la chaîne linéaire de master. Inclure ce tag lors du transfert et vérifier son SHA avant la préparation. La préparation seule exige Internet. Le contexte contient une liste fermée de fichiers du runner et l'archive Git de `bf0c614a43cf9d8b1c3c0b2c534544659f72f712`, explicitement approuvée. Aucun fichier non suivi de l'application, cache du poste ou identifiant n'est envoyé. Le Dockerfile fixe les images par digest et vérifie le script racine, le JAR du wrapper (empreinte publiée pour 7.5.1), ses propriétés et la distribution Gradle 9.9.4. Le test unitaire ActionStateTest amorce les dépendances de test. L'empreinte agrégée vérifie noms et contenus de tous les artefacts Gradle acquis. npm utilise les intégrités du package-lock. Le JAR OpenAPI Generator 7.28.0 vient de Maven Central avec SHA-256 imposé. L'image finale contient les outils et caches, sans le projet de préparation.
 
@@ -123,7 +128,7 @@ Installer les scripts et l'image depuis la version approuvée. Conserver hors ca
 
 | Étape | Preuve |
 |---|---|
-| quick | Wrapper, intégrité des règles, installWeb, compilation principale et tests, Checkstyle, verifyModules, TypeScript et ESLint |
+| quick | Suites Python, wrapper, intégrité des règles, installWeb, compilation principale et tests, Checkstyle, verifyModules, TypeScript et ESLint |
 | java | Suite racine, rapports XML sous `/tmp/src/build/test-results/test`, dont FlywayMigrationTest réussi |
 | web | Vitest en mode non interactif |
 | contract | Serveur intermédiaire sur loopback, schéma réel, génération dans un dossier vide, normalisation de confiance et comparaison exhaustive du client avec empreinte initiale |

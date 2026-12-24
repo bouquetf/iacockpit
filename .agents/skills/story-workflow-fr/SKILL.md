@@ -92,9 +92,7 @@ Conserver `docs/stories/<id>/` jusqu’à la fusion dans `master`.
 
 Suivre la clôture de [story-delivery-fr](../story-delivery-fr/SKILL.md) avant le nettoyage.
 
-2. Avant tout nettoyage, vérifier que le worktree dédié est propre et que le chemin correspond exactement au worktree créé pour cette story. S'il contient des changements, les conserver et demander à l'utilisateur comment les traiter.
-3. Supprimer uniquement le worktree dédié, sans option forcée. Ne pas supprimer la branche locale ou distante sauf demande explicite.
-4. Confirmer la fusion et le nettoyage effectué. Si la PR n'est pas fusionnée ou son état ne peut pas être vérifié, garder le worktree et inviter l'utilisateur à le supprimer après fusion.
+2. Après intégration de la clôture, appliquer systématiquement [story-cleanup-fr](../story-cleanup-fr/SKILL.md) et rendre compte du contrôle GitHub, des branches et des worktrees.
 
 ## Reprise après une pause
 

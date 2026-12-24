@@ -1,0 +1,171 @@
+[
+  {
+    "id": "a1",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "paths": [
+      "tools/validation_metrics.py",
+      "tools/test_validation_metrics.py"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "i1",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 20,
+    "reviews": "a1"
+  },
+  {
+    "id": "r1",
+    "role": "qa_regression",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 20,
+    "reviews": "a1"
+  },
+  {
+    "id": "a1b",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "paths": [
+      "tools/validation_metrics.py",
+      "tools/test_validation_metrics.py"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "i1b",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 20,
+    "reviews": "a1b"
+  },
+  {
+    "id": "r1b",
+    "role": "qa_regression",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 20,
+    "reviews": "a1b"
+  },
+  {
+    "id": "a2",
+    "role": "story_realisation",
+    "scope": "task-002",
+    "paths": [
+      "tools/validation_evidence.py",
+      "tools/test_validation_evidence.py"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "i2",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 20,
+    "reviews": "a2"
+  },
+  {
+    "id": "r2",
+    "role": "qa_robustesse",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 20,
+    "reviews": "a2"
+  },
+  {
+    "id": "a3",
+    "role": "story_realisation",
+    "scope": "task-003",
+    "paths": [
+      "tools/validation_summary.py",
+      "tools/test_validation_summary.py",
+      ".agents/skills/story-quality-fr/SKILL.md",
+      ".agents/skills/validation-workflow-fr/SKILL.md",
+      "docs/guides/workflow.md"
+    ],
+    "minutes": 30
+  },
+  {
+    "id": "i3",
+    "role": "qa_increment",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 20,
+    "reviews": "a3"
+  },
+  {
+    "id": "r3",
+    "role": "qa_trace",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 20,
+    "reviews": "a3"
+  },
+  {
+    "id": "a3b",
+    "role": "story_realisation",
+    "scope": "task-003",
+    "paths": [
+      "tools/validation_summary.py",
+      "tools/test_validation_summary.py",
+      "docs/guides/workflow.md"
+    ],
+    "minutes": 65
+  },
+  {
+    "id": "i3b",
+    "role": "qa_increment",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 20,
+    "reviews": "a3b"
+  },
+  {
+    "id": "r3b",
+    "role": "qa_trace",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 20,
+    "reviews": "a3b"
+  },
+  {
+    "id": "v1",
+    "role": "story_validation",
+    "scope": "task-audit",
+    "paths": [],
+    "minutes": 35
+  },
+  {
+    "id": "v1r",
+    "role": "qa_robustesse",
+    "scope": "audit-057-v2",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v1s",
+    "role": "qa_synthese",
+    "scope": "audit-057-v6",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v1p",
+    "role": "qa_planification",
+    "scope": "audit-057-prompts",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "b1",
+    "role": "story_bilan",
+    "scope": "task-bilan",
+    "paths": [],
+    "minutes": 20
+  }
+]

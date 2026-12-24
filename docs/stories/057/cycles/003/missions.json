@@ -1,0 +1,175 @@
+[
+  {
+    "id": "a307",
+    "role": "fix_outillage",
+    "scope": "task-007",
+    "minutes": 10,
+    "paths": [
+      "tools/validation_summary.py",
+      "tools/test_validation_summary.py",
+      "docs/guides/workflow.md"
+    ]
+  },
+  {
+    "id": "i307",
+    "role": "qa_increment",
+    "scope": "task-007",
+    "minutes": 4,
+    "paths": []
+  },
+  {
+    "id": "r307",
+    "role": "qa_robustesse",
+    "scope": "task-007",
+    "minutes": 5,
+    "paths": [],
+    "reviews": "a307"
+  },
+  {
+    "id": "a308",
+    "role": "fix_outillage",
+    "scope": "task-008",
+    "minutes": 18,
+    "paths": [
+      "tools/test_validation_summary.py",
+      "tools/validation_metrics.py",
+      "tools/test_validation_metrics.py",
+      "tools/validation_summary.py",
+      "tools/validation_evidence.py"
+    ]
+  },
+  {
+    "id": "i308",
+    "role": "qa_increment",
+    "scope": "task-008",
+    "minutes": 4,
+    "paths": []
+  },
+  {
+    "id": "r308",
+    "role": "qa_statique",
+    "scope": "task-008",
+    "minutes": 6,
+    "paths": [],
+    "reviews": "a308"
+  },
+  {
+    "id": "v303",
+    "role": "story_validation",
+    "scope": "audit-003",
+    "minutes": 17,
+    "paths": []
+  },
+  {
+    "id": "v303-perimetre",
+    "role": "qa_perimetre",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-metier",
+    "role": "qa_metier",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-regression",
+    "role": "qa_regression",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-architecture",
+    "role": "qa_architecture",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-robustesse",
+    "role": "qa_robustesse",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-securite",
+    "role": "qa_securite",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-performance",
+    "role": "qa_performance",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-couverture",
+    "role": "qa_couverture",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-statique",
+    "role": "qa_statique",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-execution",
+    "role": "qa_execution",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-trace",
+    "role": "qa_trace",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-governance",
+    "role": "qa_governance",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-synthese",
+    "role": "qa_synthese",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v303-planification",
+    "role": "qa_planification",
+    "scope": "audit-003",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "b303",
+    "role": "story_bilan",
+    "scope": "bilan-003",
+    "minutes": 4,
+    "paths": []
+  }
+]

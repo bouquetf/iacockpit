@@ -1,0 +1,5 @@
+# 012 — B08 résolu
+
+Cycle 006 du 24 décembre, a12 fix_outillage et r12 qa_statique en contextes indépendants. Base b059660. Seules corrections dans ci/isolation.py et ci/test_python_checks.py. Initialisation de python dans Sandbox et type du dictionnaire loop vérifié avant mutation. Après revue, cas négatif intact, empreinte et sauvegarde exigées sans réseau. Amélioration facultative pour détecter une mutation en place du compteur attendu.
+
+Le parent a exécuté python -B -m unittest ci.test_python_checks ci.test_broker, code 0, 42 tests en 6,527 s. PyCharm 2026.3.2, JDK 25.0.5.1, profil Git a8c3a0f7054049e799af13d895c5bce8be7562489f4be00a258a91726a2b81bd, systèmes séparés. Référence 22 fichiers, candidat 30 fichiers, empreintes vérifiées. Sur 16 diagnostics inchangés, deux avertissements et quatorze faibles. Aucun nouveau ni aggravé. Les deux identifiants B08 ont disparu. Comparaison et synthèses normale et complète code 0. Preuves privées build/057/c6, empreinte locale stable 4f31fa278317ce4c17fcf77f30becb2df4f31e62c8ba680b29bd320debf6dee2 avant rédaction des reçus et renommages. Avis r12 favorable. Aucun service lancé par les agents.

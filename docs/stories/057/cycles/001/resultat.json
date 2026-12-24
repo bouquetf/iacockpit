@@ -1,0 +1,37 @@
+{
+  "diagnosticsPolicy": "regressions-v1",
+  "attempt": 1,
+  "causes": [
+    "validation.jetbrains.comparison-unavailable",
+    "validation.summary.cache-write-wait",
+    "validation.summary.inconsistent-input",
+    "validation.trusted-build.missing"
+  ],
+  "reasons": [
+    "external-blocker"
+  ],
+  "audit": "20261224-021250-b10e1de",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B02",
+    "B03",
+    "B04"
+  ],
+  "cloturees": [
+    "001",
+    "002"
+  ],
+  "nouvelles": [
+    "004",
+    "005",
+    "006"
+  ],
+  "restantes": [
+    "004",
+    "005",
+    "006",
+    "003"
+  ],
+  "decision": "PAUSE"
+}

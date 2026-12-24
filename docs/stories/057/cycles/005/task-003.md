@@ -1,0 +1,7 @@
+# 003 — Revue de confiance
+
+Le 24 décembre, candidat isolé cf6db93907661938b1522bb02fa65beac6d28117, arbre 03149db304035fda0f88ac7591e4e4bddf38b8b1 issu de b059660, 100 chemins du périmètre rapprochés après normalisation LF, IDE exclu. Dépôt de test uniquement. Courtier et pipeline locaux séparés de la copie Git testée. Trace privée build/057/c5/jenkins1 et jenkins1.log. Une tentative 26985bc6451f49e6a294a3b42f5edfbe, job review numéro 1, résultat SUCCESS, manifeste v2 et six rapports vérifiés. Archive source 24c962a7ba09f882dab43ada0f56c1f5be406fb3034c1c26ec72725b4128d75d et paquet 6565976f0f430904ec9dab09b8125826d7e6bd2c5d521eaee042c5f9e7b69e94.
+
+Quick 61302 ms dont Python 3.13.7 Git 2.47.3 hors réseau sans cache de résultats, tools 45 en 11112 ms et cycle 16 en 563 ms. Java 25, 140 tests en 30452 ms, web 76 en 9682 ms, contrat 17892 ms, build 25505 ms et paquet 4254 ms. Les prérequis applicatifs proviennent de l’image de confiance. python -B tools/workflow.py --story 057 code 0 localement, absent du rapport Jenkins. Aucun déploiement.
+
+Revue r03 défavorable à la clôture. Deux analyses PyCharm 2026.3.2 JDK 25 avec répertoires système distincts après doublons XML, profil Git a8c3a0f7054049e799af13d895c5bce8be7562489f4be00a258a91726a2b81bd. build/057/c5/separate, 16 diagnostics initiaux et 18 finaux. Comparaison et synthèses normale et --full code 1, aucune divergence, deux nouveaux weak dans ci/isolation.py:167 et ci/test_python_checks.py:44. Promotion refusée. Renouveler la preuve complète après correction.

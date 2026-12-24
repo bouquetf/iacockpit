@@ -1,0 +1,31 @@
+{
+  "diagnosticsPolicy": "regressions-v1",
+  "attempt": 2,
+  "causes": [
+    "validation.trusted-build.missing"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding",
+    "external-blocker"
+  ],
+  "audit": "20261224-130035-b10e1de",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B07"
+  ],
+  "cloturees": [
+    "006",
+    "007",
+    "008"
+  ],
+  "nouvelles": [
+    "009"
+  ],
+  "restantes": [
+    "003",
+    "009"
+  ],
+  "decision": "PAUSE"
+}

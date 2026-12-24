@@ -1,0 +1,3 @@
+# 003 — B01 en attente
+
+Revue r3, qa_trace sur b059660, cycle 004. Les prérequis locaux sont réalisés. Depuis #026 le mode build de ci/compose.yaml est actif. Les étapes de ci/runner/step.sh couvrent Java, web, contrat et paquet. Les suites Python de la story ne figurent pas dans ce périmètre. Aucun justificatif de confiance unique et complet pour ce candidat. Aucun appel au Jenkins partagé. Conserver 003 ouverte. Demander une attestation isolée avec inventaire des contrôles, versions, empreintes et résultats sans cache local puis comparer au candidat exact. Voir [B01](../../validation/20261224-021250-b10e1de/B01.md).

@@ -99,13 +99,82 @@ Le rapprochement suit les renommages Git puis les déplacements uniques à conte
 
 Poursuivre les contrôles indépendants et exiger compilation, tests, sécurité, architecture et couverture. Le code de comparaison seul ne vaut jamais décision de livraison.
 
+## Synthèse locale des comparaisons
+
+Sous `regressions-v1`, produire les rapports précédents hors de l’arbre analysé. Depuis la racine, fournir toutes les paires obligatoires dans un ordre stable, avec les mêmes emplacements pendant l’attente.
+
+```sh
+python -B tools/validation_summary.py --target master --reports ../reference.json ../candidate.json
+```
+
+Répéter `--reports` par outil. Le JSON v1 donne `verdict` (mêmes codes 0, 1 et 2 que ci-dessus), `full`, `promotion` toujours faux, `action` et, en attente, éventuellement `waiting`. Dans `counts`, `required` compte les paires déclarées, `calls` les appels de classification, `reused` les classifications évitées, `pending` les paires en attente, `duration_ns` le temps monotone total et `tokens: null` une mesure indisponible. `regressions` indique l’indice de la paire à partir de zéro, l’identifiant #056 et la gravité. Consulter `reports` pour retrouver les détails expurgés des comparaisons effectuées. Garder les originaux privés.
+
+- `continue` poursuit l’audit selon le verdict. `review` exige une revue. Une régression ou une couverture incomplète bloque la livraison.
+- Si la publication locale d’un rapport obligatoire échoue, `review` conserve les régressions connues, sans fournir de lien pour le rapport manquant ni de nouveau jeton. Après réparation, signaler explicitement le rétablissement en relançant la même commande sur les mêmes paires, sans `--waiting` pour cette panne. Écarter aussi tout ancien jeton bloqué par cette panne locale. Aucune relance automatique. Si une véritable attente externe précédait la panne, conserver son jeton pour `--waiting` sur le même candidat. La panne ne consomme pas la reprise.
+- `wait` suspend les missions et les cycles. Attendre une notification externe, sans interrogation périodique. Sur le même candidat, ajouter `--waiting <jeton>` à la commande si le jeton existe. Si les fichiers sont inchangés et le bilan local intact, le jeton restitue les rapports expurgés, les régressions et le nombre exact de paires en attente, sans Git ni comparaison. Les compteurs de la notification `calls` et `reused` restent à zéro. Le verdict reste `regression` si une régression est connue, sinon `pending`. Un jeton ne peut jamais établir un succès. Omettre le jeton après toute modification du candidat, de la cible ou du plan.
+- Si un rapport déjà publié disparaît, devient illisible ou change pendant l’attente, `review` conserve les liens vérifiés, les régressions et le nombre de paires externes attendues. Rétablir les droits de lecture ou restaurer les octets d’origine depuis une copie fiable. Vérifier que l’empreinte SHA-256 de chaque rapport correspond à son nom sans extension. Relancer explicitement la commande avec le même `--waiting <jeton>` pour confirmer le retour à `wait`. À réception de la preuve externe, la déposer à l’emplacement prévu puis notifier sa réception avec cette même commande.
+- `resume` permet une seule reprise explicite. `already-processed` interdit de redéléguer. Le dossier privé `build/validation/comparisons` conserve la décision SQLite par révision, empreinte, paires et preuve. Si une interruption survient après enregistrement et avant réception de la réponse, rapprocher manuellement le bilan des missions avant de reprendre.
+
+La vérification porte sur les entrées, la base Git, les renommages, les dépendances du comparateur, la commande, les versions, l’environnement, le profil et le périmètre. Seul un succès complet et intact est réutilisable. À empreinte Git inchangée, corriger le rapport d’un outil préserve les autres comparaisons. Une nouvelle empreinte globale impose de renouveler toutes les preuves #056 liées à l’ancienne. La synthèse ne lance pas les analyseurs. Ajouter `--full` pour recalculer toutes les paires sans consulter le cache. Vérifier la liste contre le plan. Le build de confiance seul vérifie une fois toute la couverture finale sur le candidat isolé et son résultat prime, même en cas d’échec.
+
+### Mesure reproductible
+
+Avant activation, conserver les neuf lignes de `python -B tools/validation_metrics.py` en UTF-8 dans `build/057/baseline-final.jsonl`. Pour vérifier l’archive, passer ce script à `python -B -` depuis la racine. En l’absence d’archive, il rejoue les séries avec un cache neuf par paire et conserve les 54 lignes. Utiliser un autre nom de fichier pour une nouvelle campagne.
+
+```python
+import json, sys, tempfile
+from pathlib import Path
+sys.path.insert(0, 'tools')
+import validation_metrics as metrics
+from validation_evidence import EvidenceStore
+
+root = Path('build/057')
+baseline = [json.loads(line) for line in (root / 'baseline-final.jsonl').read_text(encoding='utf-8-sig').splitlines()]
+archive = root / 'paired/measures.json'
+order = [(0, False), (0, True), (1, True), (1, False), (2, False), (2, True)]
+if not archive.exists():
+    rows = []
+    for series, cached in order:
+        def record(row):
+            rows.append(dict(row, series=series, cached=cached))
+        if cached:
+            with tempfile.TemporaryDirectory() as folder:
+                metrics.benchmark(record, lambda pair: EvidenceStore(Path(folder) / str(pair), reference='fixture').check)
+        else:
+            metrics.benchmark(record)
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    with archive.open('x', encoding='utf-8') as output:
+        json.dump(rows, output, indent=2)
+rows = json.loads(archive.read_bytes())
+assert len(baseline) == 9 and len(rows) == 54
+for i, row in enumerate(rows):
+    assert (row['series'], row['cached']) == order[i // 9]
+    old = baseline[i % 9]
+    assert all(row[k] == old[k] for k in old if k not in ('duration_ns', 'calls', 'rerun', 'reused'))
+for phase in metrics.PHASES:
+    totals = []
+    for cached in (False, True):
+        group = [r for r in rows if r['phase'] == phase and r['cached'] == cached]
+        assert len(group) == 9
+        totals.append([sum(r[k] for r in group) for k in ('duration_ns', 'calls', 'rerun', 'reused')])
+    print(phase, totals, totals[1][0] - totals[0][0])
+```
+
+Sous Windows AMD64 avec Python 3.13.7, les séries 0 et 2 commencent par le contrôle complet, la série 1 par le cache. Chaque passage enchaîne trois paires de scénarios à froid puis à chaud. Les 27 comparaisons concordent avec la référence initiale. Les temps cumulés en millisecondes incluent la gestion du cache. Les appels comptent les compilations Python, à raison d’une par contrôle rejoué. Les tokens sont indisponibles. Ces durées exploratoires montrent un surcoût à froid et ne mesurent pas la CI.
+
+| Phase | Complet | Cache | Écart | Appels complet → cache | Réemplois |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Défaut | 716,0898 | 1 224,0756 | +507,9858 | 18 → 18 | 0 |
+| Correction | 655,9635 | 423,4707 | −232,4928 | 18 → 9 | 9 |
+| Rejeu | 626,4681 | 32,7617 | −593,7064 | 18 → 0 | 18 |
+
 ## Piloter le workflow
 
 - Pour cadrer une évolution utiliser $specification-fr puis $story-fr. Le [plan](../stories/plan-implementation.md) tient compte des priorités fonctionnelles en plus du graphe.
 - Pour préparer un lot sans écrire de branche utiliser $story-orchestrator-fr plan stories 025 030. Préciser ensuite la base intégrée pour une exécution réelle. $story-prepare-fr réserve un worktree, vérifie les capacités, puis prépare conception, risques et tâches.
 - $story-loop-fr story 002 traite une story déjà découpée. $story-task-fr isole une tâche. $validation-workflow-fr story 002 base master exécute un audit indépendant si master est la base choisie. Sans base explicite vérifier le périmètre, en particulier les commits déjà réalisés.
 - Contrôler conception, stratégie non fonctionnelle et seuils avant le code. Lancer les vérifications courtes avant clôture, puis les suites globales, contrôles IDE, parcours et mesures avant verdict. Faire le bilan après chaque cycle. Présenter la valeur, la conception, les vérifications, les corrections restantes et les limites selon [le modèle de bilan](../../.agents/skills/story-bilan-fr/SKILL.md). Attendre le choix humain entre pause, objectif du prochain cycle et livraison sur GO confirmé. Même CONTINUER exige cet accord. Pour ouvrir le cycle 004 de la story 031 après accord, utiliser par exemple `cycle.py debut 031 --accord 003 --objectif "Vérifier les inspections"`. Une reprise du cycle ouvert conserve son plan. Après deux cycles au maximum ou blocage, seule une demande de reprise motivée ouvre une nouvelle série. Sur GO, mettre à jour le guide et le changelog fonctionnels, puis rendre la main.
-- La proposition de PR et le nettoyage sont des opérations distinctes sur demande. Aucun déploiement produit automatique. La [CI/CD locale](../specification/ci-cd-locale.md) suit un cycle distinct. Le [cluster Jenkins](../architecture/adr-002-jenkins-local.md) possède son propre Compose. Les commandes du cockpit ne doivent jamais gérer cette pile.
+- La publication exige un accord. Après chaque clôture intégrée, suivre [le nettoyage de story](../../.agents/skills/story-cleanup-fr/SKILL.md). Vérifier sur GitHub les deux intégrations et l’absence de commit de fusion dans master avant et après le retrait des espaces et branches dédiés. Signaler les éléments conservés et les motifs. Aucun déploiement produit automatique. La [CI/CD locale](../specification/ci-cd-locale.md) suit un cycle distinct. Le [cluster Jenkins](../architecture/adr-002-jenkins-local.md) possède son propre Compose. Les commandes du cockpit ne doivent jamais gérer cette pile.
 
 Sans intégration native, ouvrir le SKILL.md de chaque étape et transmettre au client le contenu du profil correspondant dans .codex/agents. Déclarer les limitations de contexte. Respecter la [gouvernance](../architecture/gouvernance-agents.md). Les contrôles Python vérifient les déclarations, sans exécuter les modèles ni créer les permissions système.
 
