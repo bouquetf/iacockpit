@@ -1,2 +1,2 @@
 rootProject.name = "iacockpit"
-include("foundation")
+include("foundation", "gateway")

@@ -11,7 +11,9 @@ import io.quarkus.test.junit.mockito.InjectSpy;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import java.util.function.Function;
-import org.jaalon.iacockpit.gateway.AuthorizationService;
+import org.jaalon.iacockpit.core.contract.ResourceId.Kind;
+import org.jaalon.iacockpit.gateway.policy.Access;
+import org.jaalon.iacockpit.gateway.policy.AuthorizationService;
 import org.jaalon.iacockpit.gateway.ReplayAssertions;
 import java.util.function.Supplier;
 import java.util.concurrent.CountDownLatch;
@@ -76,6 +78,9 @@ public class ActionResourceTest {
         Response saved = saveSchedule(path, original, field, value).then().statusCode(patch ? 200 : 201)
             .body("state", is("OPEN")).body("schedule." + field, is(value)).extract().response();
         InputValidationAssertions.assertCounts(entityManager, "Action", 1, initialCount + 1);
+        assertEquals(0L, entityManager.createQuery("""
+            select count(a) from AuditLog a where a.details like :secret
+            """, Long.class).setParameter("secret", "%" + value + "%").getSingleResult());
         String location = path + "/" + saved.path("id");
         given().get(location).then().statusCode(200).header("ETag", saved.header("ETag"))
             .body("state", is("OPEN")).body("schedule." + field, is(value));
@@ -125,9 +130,18 @@ public class ActionResourceTest {
 
     enum LinkRace { BOTH_READ, BEFORE_LINK_LOOKUP, BEFORE_PROJECT_CHECK }
 
+    static Object[][] linkRaces() {
+        return new Object[][] {
+            {false, LinkRace.BOTH_READ},
+            {true, LinkRace.BOTH_READ},
+            {false, LinkRace.BEFORE_LINK_LOOKUP},
+            {true, LinkRace.BEFORE_LINK_LOOKUP},
+            {true, LinkRace.BEFORE_PROJECT_CHECK}
+        };
+    }
+
     @ParameterizedTest
-    @CsvSource({"false,BOTH_READ", "true,BOTH_READ", "false,BEFORE_LINK_LOOKUP", "true,BEFORE_LINK_LOOKUP",
-        "true,BEFORE_PROJECT_CHECK"})
+    @org.junit.jupiter.params.provider.MethodSource("linkRaces")
     void concurrentCommandsOnSameLinkCommitOnce(boolean remove, LinkRace race) throws Exception {
         UUID a = createProject("A"), b = createProject("B");
         var created = given().header("Idempotency-Key", "create").contentType(ContentType.JSON)
@@ -184,7 +198,7 @@ public class ActionResourceTest {
             var two = second.get(15, TimeUnit.SECONDS);
             boolean firstWon = one.statusCode() == 204;
             if (race != LinkRace.BOTH_READ) assertFalse(firstWon);
-            (firstWon ? two : one).then().statusCode(412);
+            (firstWon ? two : one).then().statusCode(412).header("ETag", (firstWon ? one : two).header("ETag"));
             String next = (firstWon ? one : two).then().statusCode(204).extract().header("ETag");
             int revision = Integer.parseInt(etag.replace("\"", "")) + 1;
             assertEquals(revision, Integer.parseInt(next.replace("\"", "")));
@@ -224,8 +238,13 @@ public class ActionResourceTest {
     }
 
     private List<String> auditEvents(String id) {
-        return entityManager.createQuery("select a.action from AuditLog a where a.resource = :resource order by a.id",
+        var actions = entityManager.createQuery("select a.action from AuditLog a where a.resource = :resource order by a.id",
             String.class).setParameter("resource", "action/" + id).getResultList();
+        assertEquals(actions, entityManager.createNativeQuery("""
+            select operation from mutation_events
+            where resource_kind = 'ACTION' and resource_id = ?1 order by revision
+            """).setParameter(1, UUID.fromString(id)).getResultList());
+        return actions;
     }
 
     @ParameterizedTest
@@ -281,6 +300,71 @@ public class ActionResourceTest {
                     .then().statusCode(200).body("id", is(expected));
             }
         }
+    }
+
+    @Test
+    void bothReadPathsUseOneCompleteCommittedRevision() throws Exception {
+        UUID project = createProject("Project");
+        var created = given().contentType(ContentType.JSON).header("Idempotency-Key", "initial")
+            .body(Map.of("title", "Initial", "primaryProjectId", project, "schedule", Map.of("timeZone", "UTC")))
+            .post("/api/v1/actions").then().statusCode(201).extract();
+        UUID id = UUID.fromString(created.path("id"));
+        long initial = ConcurrentPatchAssertions.revision(created.header("ETag"));
+        var flushed = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        try (var pool = Executors.newSingleThreadExecutor()) {
+            var writer = pool.submit(() -> QuarkusTransaction.requiringNew().run(() -> {
+                var action = entityManager.find(Action.class, id);
+                action.title = "Updated";
+                action.planning.timezone = "Europe/Paris";
+                entityManager.flush();
+                flushed.countDown();
+                try {
+                    if (!release.await(10, TimeUnit.SECONDS)) throw new AssertionError("Reader timed out");
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new AssertionError(interrupted);
+                }
+            }));
+            try {
+                if (!flushed.await(10, TimeUnit.SECONDS)) throw new AssertionError("Writer timed out");
+                assertBothPaths(project, id, initial, "Initial", "UTC");
+            } finally {
+                release.countDown();
+            }
+            writer.get(10, TimeUnit.SECONDS);
+        }
+        assertBothPaths(project, id, initial + 1, "Updated", "Europe/Paris");
+    }
+
+    private void assertBothPaths(UUID project, UUID id, long revision, String title, String zone) {
+        var direct = given().get("/api/v1/actions/{id}", id).then().statusCode(200)
+            .header("ETag", "\"" + revision + "\"").body("title", is(title), "schedule.timeZone", is(zone))
+            .extract().jsonPath().getMap("$");
+        var indirect = given().get("/api/v1/projects/{project}/actions", project).then().statusCode(200)
+            .body("size()", is(1)).extract().jsonPath().getMap("[0]");
+        assertEquals(direct, indirect);
+        assertEquals(revision, ((Number) direct.get("revision")).longValue());
+    }
+
+    @Test
+    void itemDenialCoversTheProjectAliasAndReplay() {
+        UUID project = createProject("Project");
+        Supplier<Response> create = () -> given().contentType(ContentType.JSON).header("Idempotency-Key", "initial")
+            .body(Map.of("title", "Private", "primaryProjectId", project)).post("/api/v1/actions");
+        var created = create.get().then().statusCode(201).extract();
+        UUID id = UUID.fromString(created.path("id"));
+        var target = Access.item("action", id, "read").orElseThrow();
+        Mockito.doReturn(false).when(authorization).isAuthorized(ADMIN_ACTOR, target, "read");
+        given().get("/api/v1/actions/{id}", id).then().statusCode(403).body(not(containsString("Private")));
+        given().get("/api/v1/projects/{id}/actions", project).then().statusCode(403).body(not(containsString("Private")));
+        create.get().then().statusCode(403).body(not(containsString("Private")));
+        Mockito.reset(authorization);
+        var reference = Access.item("project", project, "read").orElseThrow();
+        Mockito.doReturn(false).when(authorization).isAuthorized(ADMIN_ACTOR, reference, "read");
+        given().get("/api/v1/projects/{id}", project).then().statusCode(403);
+        create.get().then().statusCode(403).body(not(containsString("Private")));
+        assertEquals(List.of("CREATE"), auditEvents(id.toString()));
     }
 
     @Test
@@ -349,7 +433,7 @@ public class ActionResourceTest {
             } finally {
                 resume.countDown();
             }
-            loser.get(10, TimeUnit.SECONDS).then().statusCode(412);
+            loser.get(10, TimeUnit.SECONDS).then().statusCode(412).header("ETag", current);
         }
         given().get(path).then().statusCode(200).header("ETag", current)
             .body("primaryProjectId", is((promotionWins ? b : a).toString()));
@@ -359,6 +443,25 @@ public class ActionResourceTest {
 
     @InjectSpy
     AuthorizationService authorization;
+
+    @Test
+    void outageOnlyOnProjectReferenceHidesActionAndRejectsWrite() {
+        UUID project = createProject("Private");
+        var created = given().contentType(ContentType.JSON).header("Idempotency-Key", "initial")
+            .body(new ActionCreateRequest("Private", null, project, null))
+            .post("/api/v1/actions").then().statusCode(201).extract();
+        String path = "/api/v1/actions/" + created.path("id");
+        Mockito.doThrow(new IllegalStateException("Private detail")).when(authorization).isAuthorized(
+            Mockito.any(), Mockito.eq(Access.item("project-reference", project, "read").orElseThrow()), Mockito.eq("read"));
+        given().get(path).then().statusCode(503).body(is("")).header("ETag", nullValue());
+        patchAction(path, created.header("ETag"), "failed", new ActionPatchRequest("New", null, null, null, null))
+            .then().statusCode(503).body(is("")).header("ETag", nullValue());
+        Mockito.reset(authorization);
+        given().get(path).then().statusCode(200).header("ETag", created.header("ETag")).body("title", is("Private"));
+        assertEquals(List.of("CREATE"), auditEvents(created.path("id")));
+        assertEquals(0L, entityManager.createQuery(
+            "select count(k) from IdempotencyKey k where k.key = 'failed'", Long.class).getSingleResult());
+    }
 
     @Test
     void completedActionRejectsReopeningAtomically() {
@@ -475,6 +578,7 @@ public class ActionResourceTest {
             () -> access.checkReadAccess(() -> given().get("/api/v1/actions/" + action), "action"),
             () -> access.checkReadAccess(primary, "action"),
             () -> access.checkReadAccess(linked, "action"),
+            () -> access.checkProjectAccess(() -> given().get("/api/v1/actions/" + action)),
             () -> access.checkProjectAccess(primary),
             () -> access.checkProjectAccess(linked));
     }
@@ -534,8 +638,10 @@ public class ActionResourceTest {
             given().queryParam("includeLinked", true).get(path).then().statusCode(200)
                 .body("size()", is(101), "[0].id", is(primary.toString()));
             Mockito.when(actorProvider.getCurrentActor()).thenReturn(USER_ACTOR);
-            Mockito.doReturn(true).when(authorization).isAuthorized(USER_ACTOR, "project", "read");
-            Mockito.doReturn(true).when(authorization).isAuthorized(USER_ACTOR, "action", "read");
+            Mockito.doReturn(true).when(authorization).isAuthorized(Mockito.eq(USER_ACTOR),
+                Mockito.argThat(target -> target != null && target.kind() == Kind.PROJECT), Mockito.eq("read"));
+            Mockito.doReturn(true).when(authorization).isAuthorized(Mockito.eq(USER_ACTOR),
+                Mockito.argThat(target -> target != null && target.kind() == Kind.ACTION), Mockito.eq("read"));
             long before = stats.getPrepareStatementCount();
             given().queryParam("includeLinked", true).get(path).then().statusCode(404);
             assertEquals(1L, stats.getPrepareStatementCount() - before);
@@ -569,6 +675,32 @@ public class ActionResourceTest {
         }
         assertEquals(1L, entityManager.createQuery("select count(l) from ActionProjectLink l").getSingleResult());
         assertEquals(6L, entityManager.createQuery("select count(a) from AuditLog a").getSingleResult());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void actionReadsHideTransferredPrimaryProject(boolean viaLinkedProject) {
+        UUID primary = UUID.randomUUID();
+        UUID linked = UUID.randomUUID();
+        UUID action = UUID.randomUUID();
+        QuarkusTransaction.requiringNew().run(() -> {
+            entityManager.persist(new Project(primary, "Primary", null, ADMIN_ID));
+            entityManager.persist(new Project(linked, "Linked", null, ADMIN_ID));
+            entityManager.persist(new Action(action, "Private", null, ADMIN_ID, primary));
+            entityManager.persist(new ActionProjectLink(action, linked));
+        });
+        String path = viaLinkedProject ? "/api/v1/projects/" + linked + "/actions?includeLinked=true"
+            : "/api/v1/actions/" + action;
+        given().get(path).then().statusCode(200)
+            .body(viaLinkedProject ? "[0].primaryProjectId" : "primaryProjectId", is(primary.toString()));
+
+        QuarkusTransaction.requiringNew().run(() ->
+            entityManager.find(Project.class, primary).ownerId = USER_ID);
+
+        given().get(path).then().statusCode(404).body(is("")).header("ETag", nullValue());
+        assertEquals(1L, entityManager.createQuery("select count(a) from Action a").getSingleResult());
+        assertEquals(1L, entityManager.createQuery("select count(l) from ActionProjectLink l").getSingleResult());
+        assertEquals(0L, entityManager.createQuery("select count(a) from AuditLog a").getSingleResult());
     }
 
     @Test
@@ -710,7 +842,7 @@ public class ActionResourceTest {
         String current = patchAction(path, beta, "remote", second).then().statusCode(200).extract().header("ETag");
 
         patchAction(path, beta, "remote", second).then().statusCode(200);
-        patchAction(path, beta, "stale", first).then().statusCode(412);
+        patchAction(path, beta, "stale", first).then().statusCode(412).header("ETag", current);
         patchAction(path, current, "same", second).then().statusCode(200).header("ETag", current);
         Mockito.when(actorProvider.getCurrentActor()).thenReturn(USER_ACTOR);
         patchAction(path, current, "denied", first).then().statusCode(403);
@@ -726,10 +858,10 @@ public class ActionResourceTest {
         given().get(path).then().statusCode(200).header("ETag", current).body("title", is("Remote"));
         var logs = assertUpdates(id, 2);
         assertEquals(mapper.readTree("""
-            {"title":{"before":"Initial","after":"From Beta"}}
+            {"title":{"changed":true}}
             """), mapper.readTree(logs.get(0)));
         assertEquals(mapper.readTree("""
-            {"title":{"before":"From Beta","after":"Remote"},"description":{"changed":true},
+            {"title":{"changed":true},"description":{"changed":true},
              "state":{"before":"OPEN","after":"COMPLETED"}}
             """), mapper.readTree(logs.get(1)));
     }
@@ -935,7 +1067,7 @@ public class ActionResourceTest {
             .then().statusCode(200).body("schedule.timeZone", is("Europe/Paris"));
         var logs = assertUpdates(actionId, 1);
         assertEquals(mapper.readTree("""
-            {"schedule.timeZone":{"before":"UTC","after":"Europe/Paris"}}
+            {"schedule.timeZone":{"changed":true}}
             """), mapper.readTree(logs.getFirst()));
     }
 }

@@ -54,13 +54,23 @@ public class DefaultGatewayTest {
     })
     void onlyExplicitPermissionsAreGranted(String resource, String operation, boolean allowed) {
         when(actorProvider.getCurrentActor()).thenReturn(OTHER);
-        assertThrows(UnauthorizedException.class, () -> gateway.enforce(resource, operation));
+        assertThrows(UnauthorizedException.class, () -> authorize(resource, operation));
 
         when(actorProvider.getCurrentActor()).thenReturn(new Actor(localActorId, "Local"));
         if (allowed) {
-            gateway.enforce(resource, operation);
+            authorize(resource, operation);
         } else {
-            assertThrows(UnauthorizedException.class, () -> gateway.enforce(resource, operation));
+            assertThrows(UnauthorizedException.class, () -> authorize(resource, operation));
+        }
+    }
+
+    private void authorize(String resource, String operation) {
+        if ("create".equals(operation)) {
+            gateway.collection(resource + "s", operation);
+        } else {
+            String alias = "action".equals(resource) && ("link".equals(operation) || "unlink".equals(operation))
+                ? "project-links" : resource;
+            gateway.item(alias, UUID.randomUUID(), operation);
         }
     }
 

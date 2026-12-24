@@ -5,6 +5,11 @@ services:
     tmpfs:
       - /var/lib/postgresql/data
   app:
+    build:
+      context: .
+      dockerfile: ${UI_REPORT_DIR:?Missing report directory}/Dockerfile
+    volumes:
+      - gateway-fault:/faults:ro
     ports: !reset []
   browser:
     build:
@@ -20,5 +25,8 @@ services:
       UI_CONTAINER: "1"
       PLAYWRIGHT_HTML_OPEN: never
     volumes:
+      - gateway-fault:/faults
       - ${UI_REPORT_DIR:?Missing report directory}:/reports
     command: ["./node_modules/.bin/playwright", "test"]
+volumes:
+  gateway-fault:

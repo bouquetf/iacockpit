@@ -34,7 +34,7 @@ public class FlywayMigrationTest {
             }
         });
         for (String table : Set.of("audit_log", "projects", "idempotency_keys",
-                "actions", "action_planning", "action_project_links")) {
+                "mutation_events", "actions", "action_planning", "action_project_links")) {
             assertTrue(tables.contains(table), () -> "Missing table after migration: " + table);
         }
     }

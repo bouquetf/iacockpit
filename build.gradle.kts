@@ -42,6 +42,7 @@ val quarkusPlatformVersion = providers.gradleProperty("quarkusPlatformVersion").
 
 dependencies {
     implementation(project(":foundation"))
+    implementation(project(":gateway"))
     implementation(enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}"))
     implementation("io.quarkus:quarkus-rest")
     implementation("io.quarkus:quarkus-hibernate-orm-panache")
@@ -143,6 +144,12 @@ val verifyModules = tasks.register("verifyModules") {
             visited.add(path)
         }
         graph.keys.forEach(::visit)
+        check(graph.getValue(":gateway") == setOf(":foundation")) {
+            "Gateway must depend only on foundation"
+        }
+        check(graph.getValue(":").containsAll(listOf(":gateway", ":foundation"))) {
+            "The application must assemble gateway and foundation"
+        }
         check(graph.getValue(":foundation").isEmpty()) {
             "Foundation must not depend on other projects"
         }
