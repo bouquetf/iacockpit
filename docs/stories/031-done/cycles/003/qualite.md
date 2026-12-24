@@ -17,4 +17,4 @@ Base bf0c614, Java 25, Gradle 9.9.4, Quarkus 3.40.2, Checkstyle 10.26.1, Postgre
 
 Chaque ligne est bloquante. Les preuves sont à produire lors de la réalisation.
 
-Étendre les contrôles GatewayTest, ConcurrentPatchAssertions et ReplayAssertions. Vérifier le schéma vide et le passage depuis V1.3.0 avec données synthétiques préexistantes. Conserver la compatibilité des DTO, du client et des ressources. Voir la [recette](../../reference/specification-cockpit-local.md).
+Étendre les contrôles GatewayTest, ConcurrentPatchAssertions et ReplayAssertions. Vérifier le schéma vide et le passage depuis V1.3.0 avec données synthétiques préexistantes. Conserver la compatibilité des DTO, du client et des ressources. Voir la [recette](../../../../reference/specification-cockpit-local.md).

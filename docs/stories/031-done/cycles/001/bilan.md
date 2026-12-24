@@ -8,7 +8,7 @@ Les deux tâches [prévues](plan.json) sont closes après une reprise chacune. [
 
 ## Deux nouveaux blocages P1 indépendants
 
-- [003 · B01](../../story/task-003.md) — fix_interface doit revalider sous Node 22 après intégration du correctif présent uniquement dans la copie 026. Sur 031, 32 avertissements React act persistent dans six cas malgré le code 0.
-- [004 · B02](../../story/task-004.md) — fix_outillage doit inspecter 031 avec le profil versionné. Connecteur hors cible, export tmp/analyse/inspection031 absent, diagnostics inconnus.
+- [003 · B01](../../story/task-003-done.md) — fix_interface doit revalider sous Node 22 après intégration du correctif présent uniquement dans la copie 026. Sur 031, 32 avertissements React act persistent dans six cas malgré le code 0.
+- [004 · B02](../../story/task-004-done.md) — fix_outillage doit inspecter 031 avec le profil versionné. Connecteur hors cible, export tmp/analyse/inspection031 absent, diagnostics inconnus.
 
 Après transmission, déblocage documenté et demande de reprise, reprendre sur .worktrees/031, branche story/031-gateway, base initiale bf0c614, avec `python .agents/skills/story-loop-fr/scripts/cycle.py debut 031 --nouvelle`.
