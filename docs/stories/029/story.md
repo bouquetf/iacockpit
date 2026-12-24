@@ -14,8 +14,11 @@ En tant que mainteneur, je veux maîtriser les ressources du service et retrouve
 - [ ] L’expiration ou le nettoyage d’une branche ne touche ni les autres instances, ni les données utilisateur. Les synthèses restent disponibles pendant la période configurée.
 - [ ] Un essai complet depuis une copie propre documente le démarrage, la détection, la validation, le déploiement, la panne et la reprise.
 - [ ] Sur deux branches parallèles, restaurer la file après arrêt, distinguer tentatives anciennes et récentes et libérer uniquement les ports, volumes et bases du périmètre expiré.
+- [ ] Après arrêt brutal du moteur Docker, marquer le nettoyage en attente. À son retour, rapprocher les identifiants du projet, de la branche et de la tentative avec les ressources réelles. Supprimer uniquement les ressources orphelines attribuées avec certitude. Préserver les preuves, ressources partagées et essais actifs. Borner les reprises, exposer les échecs partiels et permettre un rejeu sans effet supplémentaire.
 
 ## Tests automatisés
+
+- Interrompre un moteur Docker jetable en cours de build puis de purge. Simuler une panne prolongée et deux reprises. Vérifier réseaux, volumes, conteneurs et ports, y compris une ressource sans propriétaire et une branche voisine.
 
 - Simuler perte de réponse après admission, perte d’agent à échéance et arrêt concurrent au démarrage. Contrôler absence de doublon et de suppression croisée.
 - Test unitaire pour tester les bornes d’expiration avec une horloge simulée.

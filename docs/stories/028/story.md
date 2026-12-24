@@ -14,8 +14,11 @@ En tant que développeur, je veux retrouver automatiquement une version consulta
 - [ ] La bascule exige santé, version et parcours de fumée valides. Une tentative défaillante préserve la version saine et signale le défaut.
 - [ ] Un résultat ancien arrivé en retard ne remplace jamais la version récente. Deux branches simultanées ne partagent pas leurs données.
 - [ ] Le manifeste identifie chaque composant déployable et son empreinte. Déployer uniquement les composants présents au lot courant, sans reconstruction. Aucune fusion ni publication externe.
+- [ ] Un succès rejoué ne crée aucune seconde instance. Recontrôler le SHA attendu au moment de la bascule. Cette automatisation reste limitée au test local et ne vaut jamais accord de livraison.
 
 ## Tests automatisés
+
+- Rejouer le même succès puis terminer deux validations dans le désordre. Vérifier une seule bascule vers le dernier paquet admissible sans reconstruction.
 
 - Arrêter Jenkins après bascule et vérifier que l’instance de recette demeure saine et que son empreinte correspond au paquet archivé.
 - Test unitaire pour simuler des fins de jobs dans le désordre.
