@@ -27,4 +27,4 @@ Maintenir la CI depuis Jenkins et limiter les dépendances Python et les scripts
 
 ## Dépendances
 
-- [Story #026](../026/story.md)
+- [Story #026](../026-done/story.md)

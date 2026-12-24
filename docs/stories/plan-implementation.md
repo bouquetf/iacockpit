@@ -2,7 +2,7 @@
 
 Les stories #001, #025, #030, #056 et [#057](057-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
-La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026/story.md) et [#031](031-done/story.md) dans `master`. L’archivage de #026 reste à confirmer. La prochaine priorité est [#027](027/story.md) pour vérifier les preuves du candidat avant intégration. #032 et #033 peuvent également démarrer.
+La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md) dans `master`. La prochaine priorité est [#027](027/story.md) pour vérifier les preuves du candidat avant intégration. #032 et #033 peuvent également démarrer.
 
 ## Ordre d’implémentation recommandé
 
@@ -30,7 +30,7 @@ Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent d
 | Dès maintenant | [#058](058/story.md) | Préparer les worktrees et produire les rapports Qodana avant commit. Mesurer séparément le délai ajouté au commit. La réutilisation des preuves est disponible depuis [#057](057-done/story.md). |
 | Après #027, en parallèle de #028 | [#059](059/story.md) | Suivre dans SonarQube les révisions intégrées. Isoler cette étape du déploiement de test et coordonner les modifications du pipeline Jenkins avec #028. |
 | Après #058 | [#060](060/story.md) | Optimiser les contrôles intermédiaires de #057 et les inspections de #058 en conservant une validation finale complète. |
-| Après #026 | [#061](061/story.md) | Remplacer progressivement les responsabilités des scripts Python de ci/ par des plugins Jenkins maintenus ou développés pour le projet. |
+| Dès maintenant | [#061](061/story.md) | Remplacer progressivement les responsabilités des scripts Python de ci/ par des plugins Jenkins maintenus ou développés pour le projet. |
 | Après #032 | [#062](062/story.md) | Afficher dans le cockpit les écarts entre le plan initial et les progrès réels du projet et de chaque story. |
 | Après #027, en parallèle de #059 | [#063](063/story.md) | Présenter les tests et métriques de chaque build dans Jenkins à partir des preuves du candidat. Coordonner la publication avec #061. |
 
@@ -92,7 +92,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#023](023/story.md) | Gérer calendrier, rappels et récurrences locaux | #049, #003 | UC-09, UC-10, UC-13 |
 | [#024](024/story.md) | Choisir une prochaine action pour reprendre un projet | #053, #002 | UC-11 |
 | [#025](025-done/story.md) | Déclencher une vérification locale par révision | #001 | Critères de la fiche |
-| [#026](026/story.md) | Vérifier le code et les contrats sur une copie propre | #025, #030 | Critères de la fiche |
+| [#026](026-done/story.md) | Vérifier le code et les contrats sur une copie propre | #025, #030 | Critères de la fiche |
 | [#027](027/story.md) | Décider sur des preuves complètes liées au candidat | #026, #031 | Critères de la fiche |
 | [#028](028/story.md) | Déployer automatiquement le livrable validé en test | #027 | Critères de la fiche |
 | [#029](029/story.md) | Reprendre et nettoyer les essais de CI/CD locale | #028 | Critères de la fiche |
@@ -158,7 +158,6 @@ flowchart LR
     S022["022 · Utiliser un modèle distant sur autorisation explicite"]
     S023["023 · Gérer calendrier, rappels et récurrences locaux"]
     S024["024 · Choisir une prochaine action pour reprendre un projet"]
-    S026["026 · Vérifier le code et les contrats sur une copie propre"]
     S027["027 · Décider sur des preuves complètes liées au candidat"]
     S028["028 · Déployer automatiquement le livrable validé en test"]
     S029["029 · Reprendre et nettoyer les essais de CI/CD locale"]
@@ -195,7 +194,6 @@ flowchart LR
     S027 --> S063
     S027 --> S059
     S058 --> S060
-    S026 --> S061
     S032 --> S062
     S046 --> S002
     S038 --> S002
@@ -249,7 +247,6 @@ flowchart LR
     S003 --> S023
     S053 --> S024
     S002 --> S024
-    S026 --> S027
     S027 --> S028
     S028 --> S029
     S032 --> S035
