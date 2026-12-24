@@ -9,3 +9,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before writing code or preparing commits
 - Keep user documentation in the language of the existing guide. Preserve actual interface labels when explaining a workflow.
 - On successful story delivery, run [story-docs](.agents/skills/story-docs/SKILL.md) before the final report or delivery commit. For a validation loop, do this only on a confirmed GO or GO with optional reservations. Include links to the functional guide and changelog in the handoff.
 - A read-only audit, planning run or failed cycle must not publish functional changes. Do not rewrite existing commits or release history to apply these rules.
+
+## Linear integration
+
+Run `python -B tools/linear_history.py` from the trusted repository root on setup. Keep story, integration and master histories linear. Replay divergent story changes on the updated base and validate again. Check ancestry and reject any merge commit in the incoming range before `git merge --ff-only`. Use only rebase or squash for pull requests, including story closure. Never force-push shared history.
