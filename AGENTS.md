@@ -18,6 +18,6 @@ Run `python -B tools/linear_history.py` from the trusted repository root on setu
 
 Open a separate pull request for each story. Include its target story number in the title (for example, [#031] Secure gateway mutations). After committing and pushing a story, verify the remote branch SHA and run the trusted Jenkins build on that exact revision. Follow [the release gate](docs/guides/workflow.md#validation-jenkins-avant-fusion). Wait for a terminal status and verify the build evidence. Report the result and stop for fresh user approval before merging the PR. Approval to push or open a PR is insufficient. Never enable auto-merge. Recheck the PR head and target before merging. A new candidate invalidates the previous result and approval.
 
-## After each story closure
+## After each integration
 
-Once the closure PR has merged, always run [story-cleanup-fr](.agents/skills/story-cleanup-fr/SKILL.md). Verify linear history on GitHub and account for obsolete story branches and worktrees. Preserve active work, unique evidence and unrelated resources. Report any deferred cleanup.
+Record the source, replay and PR branches with their exact tips and the target SHA before merging. After every PR merged into master, including follow-ups and closures, run [story-cleanup-fr](.agents/skills/story-cleanup-fr/SKILL.md). Verify linear history on GitHub. Include dedicated local and remote branches and worktrees, even after rebase or squash. Verify the exact integrated changes before removing divergent branches. Obtain explicit remote deletion approval with the merge decision. Preserve active work, unique evidence and unrelated resources. Report any deferred cleanup.

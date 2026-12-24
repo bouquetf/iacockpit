@@ -92,7 +92,7 @@ Conserver `docs/stories/<id>/` jusqu’à la fusion dans `master`.
 
 Suivre la clôture de [story-delivery-fr](../story-delivery-fr/SKILL.md) avant le nettoyage.
 
-2. Après intégration de la clôture, appliquer systématiquement [story-cleanup-fr](../story-cleanup-fr/SKILL.md) et rendre compte du contrôle GitHub, des branches et des worktrees.
+2. Après chaque fusion dans master, y compris les correctifs et la clôture, appliquer systématiquement [story-cleanup-fr](../story-cleanup-fr/SKILL.md) et rendre compte du contrôle GitHub, des branches et des worktrees.
 
 ## Reprise après une pause
 
