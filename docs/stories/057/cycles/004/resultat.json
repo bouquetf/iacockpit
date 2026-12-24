@@ -1,0 +1,24 @@
+{
+  "diagnosticsPolicy": "regressions-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "validation.trusted-build.missing"
+  ],
+  "reasons": [
+    "external-blocker"
+  ],
+  "audit": "20261224-155850-b059660",
+  "verdict": "NO GO",
+  "constats": [
+    "B01"
+  ],
+  "cloturees": [
+    "009"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "003"
+  ],
+  "decision": "PAUSE"
+}

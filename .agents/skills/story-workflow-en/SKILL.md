@@ -93,9 +93,7 @@ Keep `docs/stories/<id>/` until the merge into `master`.
 
 After the delivery PR merges into `master`, follow [story-delivery-fr](../story-delivery-fr/SKILL.md) and run `python -B tools/complete_stories.py NNN` before cleanup.
 
-2. Before cleanup, verify that the dedicated worktree is clean and that the path exactly matches the worktree created for this story. If it contains changes, preserve them and ask the user how to handle them.
-3. Remove only the dedicated worktree, without a force option. Do not delete the local or remote branch unless explicitly requested.
-4. Confirm the merge and cleanup. If the PR is not merged or its state cannot be verified, keep the worktree and invite the user to remove it after the merge.
+2. After the closure PR merges, always follow [story-cleanup-fr](../story-cleanup-fr/SKILL.md) and report GitHub history checks, branches and worktrees.
 
 ## Resuming after a pause
 

@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- [Story 057](docs/functional/057.md) — Vous pouvez voir quelles comparaisons ont été réutilisées, retrouver leurs rapports et reprendre une validation une seule fois à réception de la preuve attendue.
 - [Story 031](docs/functional/031.md) — Si le contrôle d’accès est indisponible pendant la modification d’un projet, votre brouillon reste dans le formulaire. Vous pouvez réessayer après le rétablissement du service.
 - [Story 026](docs/functional/026.md) — Vous pouvez vérifier un commit local dans Jenkins, retrouver le motif d’un blocage après nettoyage et identifier le paquet effectivement testé.
 - [Story 056](docs/functional/056.md) — Vous pouvez distinguer les alertes introduites par une modification des alertes existantes. Les cycles déjà ouverts conservent leurs règles.

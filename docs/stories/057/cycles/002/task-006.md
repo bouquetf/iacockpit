@@ -1,0 +1,5 @@
+﻿# 006 — comparaison obtenue, régression
+
+b10e1de local. a206 fix_outillage 12 h 13 à 12 h 17, i206 qa_increment puis r206 qa_statique jusqu’à 12 h 20. Aucune écriture produit, aucun XML utilisateur modifié. Modèles non exposés. Collecte PyCharm 2026.3.2 PY-263.9005.85, PythonCore et Pythonid 263.9005.85, JDK 25.0.5.1, Python 3.13.7, profil Project Default versionné. Deux scans code 0, indexation achevée. Relecture indépendante XML et empreintes. build/057/a206 contient les preuves expurgées.
+
+python -B tools/diagnostics.py --target b10e1de --snapshot avant et après code 0, start.json et end.json identiques. Deux fichiers de référence et huit candidats dont six ajouts. diagnostics.py puis validation_summary.py en modes normal et --full code 1, verdict regression sans promotion, aucun appel réutilisé. 53 nouveaux dont 1 erreur, 42 avertissements, 10 faibles. 8 inchangés, 0 aggravé, amélioré ou résolu. 32 alertes liées au partage de méthodes de test. Workflow code 0 et suites 41 et 15 réutilisées sur les mêmes octets. Ouverte.

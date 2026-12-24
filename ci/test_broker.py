@@ -22,6 +22,7 @@ from .runner.prepare import TRUST
 from .runner.probe import STAGES
 from .snapshot import snapshot, validate_path
 from .source import Config
+from .test_python_checks import proof
 
 
 def copy_fixture(repo):
@@ -399,6 +400,7 @@ class AdmissionTests(unittest.TestCase):
             with self.subTest(marker=marker), tempfile.TemporaryDirectory() as folder:
                 broker, row, evidence = self.admitted_build(folder)
                 reason, details = inspect_log("quick", 0, output + marker)
+                details["python"] = proof()
                 broker.registry.reconcile = Mock()
                 lane = Lane(broker, "agent1")
                 session = Mock(evidence=evidence, data=evidence.data)
@@ -457,7 +459,7 @@ class AdmissionTests(unittest.TestCase):
 
     def after_quick(self, folder):
         broker, row, evidence = self.admitted_build(folder)
-        details = dict(exitCode=0, failed=[], notices=dict(react=0))
+        details = dict(python=proof(), exitCode=0, failed=[], notices=dict(react=0))
         evidence.record("quick", "PASS", 123, "verified", details)
         broker.registry.reconcile = Mock()
         lane = Lane(broker, "agent1")
@@ -792,7 +794,7 @@ class AdmissionTests(unittest.TestCase):
     def test_web_recovery_and_retry(self, cleanup):
         with tempfile.TemporaryDirectory() as folder:
             broker, row, evidence = self.admitted_build(folder)
-            details = dict(exitCode=0, failed=[], notices=dict(react=0),
+            details = dict(python=proof(), exitCode=0, failed=[], notices=dict(react=0),
                            junit=dict(flyway=True, tests=1, suites=1, skipped=0, failures=0, errors=0))
             for name in ("quick", "java"):
                 evidence.record(name, "PASS", 5, "verified", details)
@@ -846,7 +848,7 @@ class AdmissionTests(unittest.TestCase):
 
     def ready_to_package(self, folder):
         broker, row, evidence = self.admitted_build(folder)
-        details = dict(exitCode=0, failed=[], notices=dict(react=0), checks=["Tests 1 passed"],
+        details = dict(python=proof(), exitCode=0, failed=[], notices=dict(react=0), checks=["Tests 1 passed"],
                        junit=dict(flyway=True, tests=1, suites=1, skipped=0, failures=0, errors=0))
         for name in STAGES[:-1]:
             evidence.record(name, "PASS", 5, "verified", details)
@@ -975,7 +977,7 @@ class AdmissionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             broker, row, evidence = self.admitted_build(folder)
             target = evidence.path
-            evidence.record("quick", "PASS", 5, "verified", dict(exitCode=0, failed=[], notices=dict(react=0)))
+            evidence.record("quick", "PASS", 5, "verified", dict(python=proof(), exitCode=0, failed=[], notices=dict(react=0)))
             manifest = target / "manifest.json"
             original = manifest.read_bytes()
             report = target / "quick.json"
@@ -990,12 +992,24 @@ class AdmissionTests(unittest.TestCase):
                     broker.recover()
                 self.assertEqual(manifest.read_bytes(), before)
 
+            legacy = json.loads(original)
+            legacy["version"] = 1
+            old = json.loads(content)
+            del old["python"]
+            legacy["stages"][0]["sha256"] = write_json(report, old)
+            write_json(manifest, legacy)
+            self.assertEqual(verify_manifest(target, row)["version"], 1)
+            write_json(manifest, dict(legacy, version=2))
+            reject("missing Python proof")
+            report.write_bytes(content)
             for field, value in (("ref", "refs/heads/review"), ("parent", "b" * 32), ("build", 43)):
                 write_json(manifest, {**json.loads(original), field: value})
                 reject(field)
             for field, value in (("stage", "web"), ("status", "FAIL"), ("durationMs", 6),
                                  ("reason", "error"), ("exitCode", 1), ("failed", [":test"]),
-                                 ("notices", {"react": 1})):
+                                 ("notices", {"react": 1}), ("python", dict(proof(), version="3.12.0")),
+                                 ("python", dict(proof(), tools=dict(proof()["tools"], durationMs=6))),
+                                 ("python", dict(proof(), loop=dict(proof()["loop"], collected=2)))):
                 data = json.loads(original)
                 data["stages"][0]["sha256"] = write_json(report, {**json.loads(content), field: value})
                 write_json(manifest, data)

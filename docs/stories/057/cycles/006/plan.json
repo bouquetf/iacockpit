@@ -1,0 +1,66 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/057-validation",
+    "head": "b0596607ed54a3e17b8f762b6625023b6052dda7"
+  },
+  "audits": [
+    "20261224-021250-b10e1de",
+    "20261224-122129-b10e1de",
+    "20261224-130035-b10e1de",
+    "20261224-155850-b059660",
+    "20261224-163141-b059660"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "005",
+  "objective": "Revue du mandat, corrections PyCharm et attestation du candidat final",
+  "ordre": [
+    "011",
+    "012",
+    "003"
+  ],
+  "disponibles": [
+    "011"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "004",
+    "005",
+    "006",
+    "007",
+    "008",
+    "009",
+    "010"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 1,
+      "dependances": [
+        "002",
+        "006",
+        "012"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_trace",
+      "empreinte": "a230a2e3ee8627b754813ac24ece78ce6a6d2bb7c404020171dea1e85fa1c1fc"
+    },
+    "011": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_governance",
+      "empreinte": "e410b1830479176e960440a4582407c278cb6b312ecaac688443363fee8d4e79"
+    },
+    "012": {
+      "priorite": 1,
+      "dependances": [
+        "011"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "195d0234073c9c931b98b40105424bb23a01f4e77ab0d67db7733d1005b2cfd3"
+    }
+  }
+}

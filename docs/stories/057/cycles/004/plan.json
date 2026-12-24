@@ -1,0 +1,52 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/057-validation",
+    "head": "b0596607ed54a3e17b8f762b6625023b6052dda7"
+  },
+  "audits": [
+    "20261224-021250-b10e1de",
+    "20261224-122129-b10e1de",
+    "20261224-130035-b10e1de"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "003",
+  "objective": "Reprendre sur b059660, traiter B07 et vérifier le prérequis B01 après intégration du nettoyage de clôture",
+  "ordre": [
+    "003",
+    "009"
+  ],
+  "disponibles": [
+    "003",
+    "009"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "004",
+    "005",
+    "006",
+    "007",
+    "008"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 1,
+      "dependances": [
+        "002",
+        "006"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_trace",
+      "empreinte": "d486f3e029e3d63c8c2b1c2269ac03d9d7035821156ea66062e8a430c2070d1b"
+    },
+    "009": {
+      "priorite": 2,
+      "dependances": [],
+      "responsable": "fix_outillage",
+      "relecture": "qa_robustesse",
+      "empreinte": "13c863cc8c3cf9e32cbd856f5d483e8a8a5808c8acd49bb92a493dcdc10bbaac"
+    }
+  }
+}

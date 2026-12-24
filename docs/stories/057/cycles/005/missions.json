@@ -1,0 +1,46 @@
+[
+  {
+    "id": "a10",
+    "role": "fix_outillage",
+    "scope": "task-010",
+    "paths": [
+      "ci/isolation.py",
+      "ci/evidence.py",
+      "ci/python_checks.py",
+      "ci/test_python_checks.py",
+      "ci/test_broker.py",
+      "ci/README.md",
+      "ci/test_build.py"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "r10",
+    "role": "qa_robustesse",
+    "scope": "task-010",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a10"
+  },
+  {
+    "id": "r03",
+    "role": "qa_trace",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "v5",
+    "role": "story_validation",
+    "scope": "audit-005",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "b5",
+    "role": "story_bilan",
+    "scope": "bilan-005",
+    "paths": [],
+    "minutes": 15
+  }
+]

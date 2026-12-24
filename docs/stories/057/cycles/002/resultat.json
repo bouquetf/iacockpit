@@ -1,0 +1,32 @@
+{
+  "diagnosticsPolicy": "regressions-v1",
+  "attempt": 1,
+  "causes": [
+    "validation.jetbrains.python-regressions",
+    "validation.summary.publication-wait",
+    "validation.trusted-build.missing"
+  ],
+  "reasons": [],
+  "audit": "20261224-122129-b10e1de",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B05",
+    "B06"
+  ],
+  "cloturees": [
+    "004",
+    "005"
+  ],
+  "nouvelles": [
+    "007",
+    "008"
+  ],
+  "restantes": [
+    "006",
+    "003",
+    "007",
+    "008"
+  ],
+  "decision": "CONTINUER"
+}

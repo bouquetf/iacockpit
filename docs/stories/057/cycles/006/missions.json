@@ -1,0 +1,55 @@
+[
+  {
+    "id": "a11",
+    "role": "story_workspace",
+    "scope": "task-011",
+    "minutes": 15,
+    "paths": []
+  },
+  {
+    "id": "r11",
+    "role": "qa_governance",
+    "scope": "task-011",
+    "minutes": 15,
+    "paths": []
+  },
+  {
+    "id": "a12",
+    "role": "fix_outillage",
+    "scope": "task-012",
+    "minutes": 15,
+    "paths": [
+      "ci/isolation.py",
+      "ci/test_python_checks.py"
+    ]
+  },
+  {
+    "id": "r12",
+    "role": "qa_statique",
+    "scope": "task-012",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "a12"
+  },
+  {
+    "id": "r3",
+    "role": "qa_trace",
+    "scope": "task-003",
+    "minutes": 15,
+    "paths": []
+  },
+  {
+    "id": "v6",
+    "role": "story_validation",
+    "scope": "audit-006",
+    "minutes": 15,
+    "paths": []
+  },
+  {
+    "id": "b6",
+    "role": "story_bilan",
+    "scope": "bilan-006",
+    "minutes": 15,
+    "paths": []
+  }
+]

@@ -1,0 +1,1 @@
+﻿B01 en attente. Mandat limité à la revue sur attestation autorisée, sans sollicitation du Jenkins partagé. Le Jenkinsfile versionné de 057 reçoit les métadonnées uniquement. Aucun justificatif de build de confiance pour le candidat local corrigé. Les contrôles locaux sans promotion ne remplacent pas cette preuve. Aucune nouvelle mission de réalisation identique.
