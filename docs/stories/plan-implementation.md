@@ -2,9 +2,11 @@
 
 Les stories #001, #025, #030 et #056 sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
+La story [#026](026/story.md) est intégrée localement dans `master`. Sa publication et son archivage restent à confirmer. [#031](031/story.md) est la prochaine priorité pour débloquer #027, #032, #033, #034 et #039.
+
 ## Ordre d’implémentation recommandé
 
-Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent dans les fiches et le graphe. Les 59 fiches sont numérotées en continu dans leur ordre d’origine. Un lot optionnel exige une décision d’activation.
+Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent dans les fiches et le graphe. Les 62 fiches sont numérotées en continu dans leur ordre d’origine. Un lot optionnel exige une décision d’activation.
 
 | Vague | Stories à engager | Résultat et justification |
 | --- | --- | --- |
@@ -28,6 +30,9 @@ Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent d
 | --- | --- | --- |
 | Dès maintenant | [#057](057/story.md) et [#058](058/story.md) | Mesurer puis réduire le coût des validations en parallèle de la préparation des worktrees et du contrôle Qodana avant commit. #057 possède la réutilisation des preuves et #058 le producteur de rapports. Mesurer séparément le délai ajouté au commit. |
 | Après #027, en parallèle de #028 | [#059](059/story.md) | Suivre dans SonarQube les révisions intégrées. Isoler cette étape du déploiement de test et coordonner les modifications du pipeline Jenkins avec #028. |
+| Après #057, #058 | [#060](060/story.md) | Optimiser les contrôles intermédiaires de #057 et les inspections de #058 en conservant une validation finale complète. |
+| Après #026 | [#061](061/story.md) | Remplacer progressivement les responsabilités des scripts Python de ci/ par des plugins Jenkins maintenus ou développés pour le projet. |
+| Après #032 | [#062](062/story.md) | Afficher dans le cockpit les écarts entre le plan initial et les progrès réels du projet et de chaque story. |
 
 Ce chantier ne retarde pas le MVP CI/CD. Jusqu’à l’activation de chaque évolution, conserver les contrôles en vigueur. Jenkins vérifie le candidat combiné même si le contrôle local est vert. Le suivi historique reste hors du chemin de promotion.
 
@@ -121,6 +126,9 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#057](057/story.md) | Réutiliser les contrôles et mesurer le coût de validation | #056 | Critères de la fiche |
 | [#058](058/story.md) | Préparer les worktrees et inspecter avec Qodana avant commit | #056 | Critères de la fiche |
 | [#059](059/story.md) | Suivre la qualité de la branche principale avec SonarQube | #027 | Critères de la fiche |
+| [#060](060/story.md) | Réduire les validations répétées entre cycles | #057, #058 | Critères de la fiche |
+| [#061](061/story.md) | Migrer les scripts Python de CI/CD vers des plugins Jenkins | #026 | Critères de la fiche |
+| [#062](062/story.md) | Suivre en direct les stories et le projet | #032 | Critères de la fiche |
 
 ## Diagramme de dépendances
 
@@ -181,7 +189,14 @@ flowchart LR
     S057["057 · Réutiliser les contrôles et mesurer le coût de validation"]
     S058["058 · Préparer les worktrees et inspecter avec Qodana avant commit"]
     S059["059 · Suivre la qualité de la branche principale avec SonarQube"]
+    S060["060 · Réduire les validations répétées entre cycles"]
+    S061["061 · Migrer les scripts Python de CI/CD vers des plugins Jenkins"]
+    S062["062 · Suivre en direct les stories et le projet"]
     S027 --> S059
+    S057 --> S060
+    S058 --> S060
+    S026 --> S061
+    S032 --> S062
     S046 --> S002
     S038 --> S002
     S002 --> S003
