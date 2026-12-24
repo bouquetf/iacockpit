@@ -13,3 +13,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before writing code or preparing commits
 ## Linear integration
 
 Run `python -B tools/linear_history.py` from the trusted repository root on setup. Keep story, integration and master histories linear. Replay divergent story changes on the updated base and validate again. Check ancestry and reject any merge commit in the incoming range before `git merge --ff-only`. Use only rebase or squash for pull requests, including story closure. Never force-push shared history.
+
+## Jenkins and human approval before merging
+
+Open a separate pull request for each story. Include its target story number in the title (for example, [#031] Secure gateway mutations). After committing and pushing a story, verify the remote branch SHA and run the trusted Jenkins build on that exact revision. Follow [the release gate](docs/guides/workflow.md#validation-jenkins-avant-fusion). Wait for a terminal status and verify the build evidence. Report the result and stop for fresh user approval before merging the PR. Approval to push or open a PR is insufficient. Never enable auto-merge. Recheck the PR head and target before merging. A new candidate invalidates the previous result and approval.
