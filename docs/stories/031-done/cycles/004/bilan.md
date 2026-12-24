@@ -20,4 +20,4 @@ Certaines revues partagent le contexte du validateur faute de créneaux. Jenkins
 
 ## Décision demandée
 
-Autoriser un cycle limité aux P1 ou mettre en pause. Traiter la [projection du propriétaire](../../story/task-008.md), les [quatre espions de test](../../story/task-009.md), puis [l’injection CDI](../../story/task-010.md) avec fix_backend et relecture qa_statique. Relancer ensuite la [comparaison finale](../../story/task-004.md) avec fix_outillage et qa_statique sur la base effective. Attendre une analyse complète sans diagnostic nouveau ou aggravé, sans exclusion ni perte d’assertion. Aucune livraison sur ce verdict.
+Autoriser un cycle limité aux P1 ou mettre en pause. Traiter la [projection du propriétaire](../../story/task-008-done.md), les [quatre espions de test](../../story/task-009-done.md), puis [l’injection CDI](../../story/task-010-done.md) avec fix_backend et relecture qa_statique. Relancer ensuite la [comparaison finale](../../story/task-004-done.md) avec fix_outillage et qa_statique sur la base effective. Attendre une analyse complète sans diagnostic nouveau ou aggravé, sans exclusion ni perte d’assertion. Aucune livraison sur ce verdict.

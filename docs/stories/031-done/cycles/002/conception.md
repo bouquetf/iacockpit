@@ -1,6 +1,6 @@
 # Identité canonique et transaction commune
 
-Proposition du 23 décembre 2026 pour [ADR 001](../../architecture/adr-001-modules-gradle.md). Une seule application Quarkus. Le [cadrage](qualite.md) relie les trois critères aux essais.
+Proposition du 23 décembre 2026 pour [ADR 001](../../../../architecture/adr-001-modules-gradle.md). Une seule application Quarkus. Le [cadrage](qualite.md) relie les trois critères aux essais.
 
 ## Modules et droits
 
