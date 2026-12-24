@@ -1,0 +1,310 @@
+"""Serve two fixed Jenkins mailboxes. Jenkins alone schedules stages."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+import tarfile
+import time
+from threading import Event
+import uuid
+
+from .client import build_result, matches, parameters, positive_id
+from .evidence import Evidence, recover_evidence, success_issue
+from .isolation import Sandbox, cleanup
+from .registry import Registry
+from .runner.probe import STAGES, docker
+from .source import Config
+
+INBOX = "/home/jenkins/mail/inbox"
+ERRORS = (OSError, ValueError, TypeError, KeyError, sqlite3.Error, subprocess.SubprocessError, tarfile.TarError)
+
+
+@dataclass(frozen=True)
+class Request:
+    agent: str
+    job: str
+    build: int
+    attempt: str
+    stage: str
+    sent: int
+
+    @classmethod
+    def parse(cls, agent, message) -> "Request":
+        match = re.fullmatch(r"026 (agent[12]) ([a-zA-Z0-9_-]{1,64}) ([1-9]\d{0,9}) "
+                             r"([a-f0-9]{32}) ([a-z]+) (\d{10})", message)
+        if not match or match[1] != agent or match[5] not in STAGES:
+            raise ValueError("Invalid request")
+        return cls(agent, match[2], int(match[3]), match[4], match[5], int(match[6]))
+
+    def active(self, registry):
+        with registry.transaction(False) as db:
+            row = db.execute("SELECT * FROM attempts WHERE id=?", (self.attempt,)).fetchone()
+        client = registry.client
+        path = f"/job/{self.job}/{self.build}/"
+        if (not row or row["status"] != "running" or row["url"] != client.url + path
+                or row["job"] != self.job or row["repo"] != registry.config.alias
+                or registry.config.job(row["ref"]) != self.job):
+            raise ValueError("No matching admission")
+        build = client.query(path + "api/json?tree=building,number,result,timestamp,description,"
+                                    "actions[parameters[name,value]]")
+        key = f"026 {self.agent} {self.job} {self.build} {self.attempt} {self.stage}"
+        elapsed = time.time() - build["timestamp"] / 1000
+        if (build["building"] is not True or build["result"] is not None or build["number"] != self.build
+                or build["description"] != key + " " + row["sha"] or not 0 <= elapsed < 1800 or not matches(build, parameters(row))):
+            raise ValueError("Inactive Jenkins stage")
+        return row
+
+
+class Mailbox:
+    def __init__(self, project, agent):
+        self.project = project
+        self.agent = agent
+        self.container = None
+
+    def connect(self):
+        container = docker("ps", "--no-trunc", "-q", "--filter", "label=com.docker.compose.project=" + self.project,
+                           "--filter", "label=com.docker.compose.service=" + self.agent)
+        if not re.fullmatch("[0-9a-f]{64}", container):
+            raise ValueError("Agent unavailable")
+        mounts = json.loads(docker("inspect", "--format", "{{json .Mounts}}", container))
+        if not any(m["Type"] == "volume" and m["Name"] == self.project + "_mail" + self.agent[-1]
+                   and m["Destination"] == "/home/jenkins/mail" for m in mounts):
+            raise ValueError("Unexpected mailbox")
+        docker("exec", "-u", "0", container, "install", "-d", "-m", "700", "-o", "jenkins", INBOX)
+        self.container = container
+
+    def read(self):
+        if not self.container:
+            self.connect()
+        return docker("exec", "-w", INBOX, self.container, "sh", "-ec",
+                      "if test -f request && test ! -L request; then head -c 257 request; fi", timeout=5)
+
+    def reply(self, request: Request, status, duration):
+        identity = f"{request.attempt}-{request.build}-{request.stage}"
+        data = f"{identity} {status} {duration}\n".encode()
+        docker("exec", "-i", "-w", INBOX, self.container, "sh", "-ec",
+               "cat > answer && mv -f answer reply", data=data, timeout=5)
+
+
+class Lane:
+    def __init__(self, broker, agent):
+        self.broker = broker
+        self.mail = Mailbox(broker.project, agent)
+        self.session = None
+        self.pending_cleanup = None
+        self.expired = None
+        self.previous = None
+        self.last = 0
+
+    def release(self) -> str | None:
+        if self.session is None:
+            return None
+        session = self.session
+        self.session = None
+        try:
+            session.close()
+        except ERRORS:
+            # Closing is idempotent and restricted to this owner's attempt.
+            try:
+                session.close()
+            except ERRORS:
+                self.pending_cleanup = session.data["attempt"]
+                outcome = "pending"
+            else:
+                outcome = "recovered"
+            print(self.mail.agent, session.data["attempt"], "cleanup failed", outcome, flush=True)
+            return outcome
+        return None
+
+    @staticmethod
+    def check_age(request):
+        if not -3 <= time.time() - request.sent < 60:
+            raise ValueError("Expired request")
+
+    def finish_previous(self, evidence):
+        registry = self.broker.registry
+        data = evidence.data
+        with registry.transaction(False) as db:
+            row = db.execute("SELECT * FROM attempts WHERE id=?", (data["attempt"],)).fetchone()
+        path = f"/job/{data['job']}/{data['build']}/"
+        if (not row or row["status"] != "finished" or row["result"] not in ("ABORTED", "FAILURE")
+                or row["url"] != registry.client.url + path or row["repo"] != registry.config.alias
+                or row["job"] != data["job"] or row["ref"] != data["ref"] or row["sha"] != data["requestedSha"]
+                or registry.config.job(row["ref"]) != data["job"] or data["agent"] != self.mail.agent):
+            raise ValueError("Previous admission not confirmed finished")
+        build = registry.client.query(path + "api/json?tree=building,number,result,actions[parameters[name,value]]")
+        if (positive_id(build["number"]) != data["build"] or build_result(build) != row["result"]
+                or not matches(build, parameters(row))):
+            raise ValueError("Previous Jenkins build not confirmed finished")
+        recover_evidence(evidence.path, row, agent=self.mail.agent)
+
+    def expire_session(self):
+        if self.session and time.monotonic() - self.last > 60:
+            self.expired = self.session.evidence
+        if self.expired is None:
+            return
+        try:
+            self.broker.registry.reconcile()
+            self.finish_previous(self.expired)
+            self.expired = None
+        finally:
+            # Release resources even when confirmation must wait for another poll.
+            outcome = self.release()
+        if outcome:
+            raise ValueError("Expired session cleanup failed")
+
+    def handle(self, request: Request, stop):
+        registry = self.broker.registry
+        start = time.monotonic()
+        if request.agent != self.mail.agent:
+            raise ValueError("Wrong mailbox")
+        if self.expired is not None:
+            raise ValueError("Expired session awaiting confirmation")
+        self.check_age(request)
+        registry.reconcile()
+        row = request.active(registry)
+        if self.session and request.attempt != self.session.data["attempt"]:
+            if request.stage != STAGES[0] or (self.broker.root / request.attempt).exists():
+                raise ValueError("Unexpected step")
+            if stop.is_set() or Request.parse(self.mail.agent, self.mail.read()) != request:
+                raise ValueError("Lost agent")
+            self.finish_previous(self.session.evidence)
+            if self.release():
+                raise ValueError("Previous cleanup failed")
+            self.check_age(request)
+            row = request.active(registry)
+        if self.session is None:
+            if request.stage != STAGES[0]:
+                raise ValueError("Missing session")
+            # Never allocate a replacement runner while the previous one may still exist.
+            if self.pending_cleanup is not None:
+                cleanup(self.broker.owner, self.pending_cleanup)
+                self.pending_cleanup = None
+            evidence = Evidence(self.broker.root / request.attempt, row, request.agent,
+                                request.build, self.broker.image)
+            self.session = Sandbox(self.broker.owner, evidence)
+        evidence = self.session.evidence
+        index = STAGES.index(request.stage)
+        if (request.attempt != evidence.data["attempt"] or request.build != evidence.data["build"]
+                or evidence.stages[index]["status"] != "BLOCKED"
+                or any(step["status"] != "PASS" for step in evidence.stages[:index])):
+            raise ValueError("Unexpected step")
+
+        def guard():
+            if stop.is_set():
+                raise ValueError("Interrupted")
+            request.active(registry)
+            if Request.parse(request.agent, self.mail.read()) != request:
+                raise ValueError("Lost agent")
+
+        try:
+            if not index:
+                self.session.prepare(registry.config, guard)
+            reason, details, package = self.session.run(request.stage, guard)
+            guard()
+            if reason == "verified":
+                reason = success_issue(request.stage, details) or reason
+            status = "PASS" if reason == "verified" else "FAIL"
+            if status != "PASS":
+                package = None
+        except ERRORS as error:
+            status, details, package = "BLOCKED", {}, None
+            reason = "runner or admission unavailable: " + type(error).__name__
+            # Recording the blocked stage can itself fail on the same locked manifest.
+            print(request.agent, request.attempt, request.stage, reason, flush=True)
+        duration = int((time.monotonic() - start) * 1000)
+        if status != "PASS" or request.stage == STAGES[-1]:
+            outcome = self.release()
+            if outcome:
+                details = dict(details, cleanup=outcome)
+                if status == "PASS":
+                    status, reason, package = "BLOCKED", "cleanup failed", None
+        try:
+            evidence.record(request.stage, status, duration, reason, details, package=package)
+            print(request.agent, request.attempt, request.stage, status, duration, reason, flush=True)
+            self.last = time.monotonic()
+            self.mail.reply(request, status, duration)
+        except ERRORS:
+            self.release()
+            raise
+
+    def serve(self, stop):
+        try:
+            while not stop.wait(1):
+                pending_reply: Request | None = None
+                try:
+                    self.expire_session()
+                    message = self.mail.read()
+                    if not message:
+                        continue
+                    request = Request.parse(self.mail.agent, message)
+                    if request == self.previous:
+                        continue
+                    self.previous = pending_reply = request
+                    self.handle(request, stop)
+                except ERRORS as error:
+                    print(self.mail.agent, "request unavailable", type(error).__name__, flush=True)
+                    if pending_reply is not None:
+                        try:
+                            self.mail.reply(pending_reply, "BLOCKED", 0)
+                        except ERRORS:
+                            pass
+                    self.mail.container = None
+                    stop.wait(2)
+        finally:
+            self.release()
+
+
+class Broker:
+    def __init__(self, registry, project, image):
+        if not re.fullmatch("[a-z0-9][a-z0-9_-]{0,62}", project) or not re.fullmatch("sha256:[0-9a-f]{64}", image):
+            raise ValueError("Expected project and immutable image")
+        self.registry = registry
+        self.project = project
+        self.image = image
+        self.root = registry.config.state.parent / "builds"
+        self.owner = None
+
+    def recover(self):
+        self.root.mkdir(exist_ok=True)
+        marker = self.root / "owner"
+        if not marker.exists():
+            marker.write_text(uuid.uuid4().hex)
+        self.owner = marker.read_text()
+        if not re.fullmatch("[a-f0-9]{32}", self.owner):
+            raise ValueError("Invalid owner")
+        cleanup(self.owner)
+        rows = {row["id"]: row for row in self.registry.history()}
+        for path in self.root.glob("*/manifest.json"):
+            recover_evidence(path.parent, rows[path.parent.name])
+
+    def serve(self, stop):
+        with closing(sqlite3.connect(self.registry.config.state.with_suffix(".broker"), timeout=0)) as lock:
+            lock.execute("BEGIN EXCLUSIVE")
+            self.recover()
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                tasks = [pool.submit(Lane(self, agent).serve, stop) for agent in ("agent1", "agent2")]
+                try:
+                    while not stop.wait(1):
+                        for task in tasks:
+                            if task.done():
+                                task.result()
+                finally:
+                    stop.set()
+                for task in tasks:
+                    task.result()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--project", required=True)
+    parser.add_argument("--image", required=True)
+    options = parser.parse_args()
+    Broker(Registry(Config.read(options.config)), options.project, options.image).serve(Event())

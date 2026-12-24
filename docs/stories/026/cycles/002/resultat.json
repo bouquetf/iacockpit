@@ -1,0 +1,45 @@
+{
+  "attempt": 2,
+  "causes": [
+    "ci.cleanup.lost-diagnostic",
+    "ci.evidence.report-size",
+    "ci.modules.consumer-diagnostic",
+    "ci.session.cancelled-between-stages",
+    "ci.web.warning-path"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding"
+  ],
+  "audit": "20261223-0844-bf0c614",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B06",
+    "B07",
+    "B08",
+    "B09"
+  ],
+  "cloturees": [
+    "003",
+    "004",
+    "005",
+    "006",
+    "007"
+  ],
+  "nouvelles": [
+    "008",
+    "009",
+    "010",
+    "011",
+    "012"
+  ],
+  "restantes": [
+    "008",
+    "009",
+    "010",
+    "011",
+    "012"
+  ],
+  "decision": "PAUSE"
+}

@@ -1,0 +1,226 @@
+[
+  {
+    "id": "author02601",
+    "role": "fix_outillage",
+    "scope": "task-001",
+    "paths": [
+      "ci/runner",
+      "ci/test_runner.py",
+      "ci/README.md"
+    ],
+    "minutes": 45
+  },
+  {
+    "id": "inc02601",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "author02601"
+  },
+  {
+    "id": "rev02601",
+    "role": "qa_architecture",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "author02601"
+  },
+  {
+    "id": "fix02601",
+    "role": "fix_outillage",
+    "scope": "task-001",
+    "paths": [
+      "ci/runner",
+      "ci/test_runner.py",
+      "ci/README.md"
+    ],
+    "minutes": 30
+  },
+  {
+    "id": "ifix02601",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "fix02601"
+  },
+  {
+    "id": "rfix02601",
+    "role": "qa_architecture",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "fix02601"
+  },
+  {
+    "id": "author02602",
+    "role": "story_realisation",
+    "scope": "task-002",
+    "paths": [
+      "ci"
+    ],
+    "minutes": 60
+  },
+  {
+    "id": "inc02602",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 12,
+    "reviews": "author02602"
+  },
+  {
+    "id": "rev02602",
+    "role": "qa_securite",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 12,
+    "reviews": "author02602"
+  },
+  {
+    "id": "fix02602",
+    "role": "story_realisation",
+    "scope": "task-002",
+    "paths": [
+      "ci",
+      "web/tests/components.test.tsx"
+    ],
+    "minutes": 45
+  },
+  {
+    "id": "ifix02602",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 12,
+    "reviews": "fix02602"
+  },
+  {
+    "id": "rfix02602",
+    "role": "qa_securite",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 12,
+    "reviews": "fix02602"
+  },
+  {
+    "id": "audit0261",
+    "role": "story_validation",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 40
+  },
+  {
+    "id": "v026perimetre",
+    "role": "qa_perimetre",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026metier",
+    "role": "qa_metier",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026regression",
+    "role": "qa_regression",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026architecture",
+    "role": "qa_architecture",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026robustesse",
+    "role": "qa_robustesse",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026securite",
+    "role": "qa_securite",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026performance",
+    "role": "qa_performance",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026couverture",
+    "role": "qa_couverture",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026statique",
+    "role": "qa_statique",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026execution",
+    "role": "qa_execution",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026trace",
+    "role": "qa_trace",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026governance",
+    "role": "qa_governance",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026synthese",
+    "role": "qa_synthese",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v026planification",
+    "role": "qa_planification",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "bilan0261",
+    "role": "story_bilan",
+    "scope": "026 cycle 001",
+    "paths": [],
+    "minutes": 6
+  }
+]

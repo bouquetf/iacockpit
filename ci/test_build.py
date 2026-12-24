@@ -1,0 +1,930 @@
+"""End-to-end builds on a disposable two-agent Jenkins installation."""
+
+import base64
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+import hashlib
+import http.client
+from itertools import batched
+import json
+import os
+from pathlib import Path
+import secrets
+import subprocess
+from threading import Event
+import time
+import unittest
+from unittest.mock import Mock, call, patch
+
+from .broker import Broker, Mailbox
+from .evidence import inspect_log, summary, verify_manifest
+from .isolation import Sandbox, java_reports, owned
+from .measure import fixture, git
+from .registry import Registry
+from .runner.prepare import TRUST
+from .runner.probe import STAGES, docker
+from .source import Config
+from .test_broker import check_disclosure, copy_fixture
+from .test_cluster import Cluster
+
+IMAGE = os.environ.get("CI_RUNNER_IMAGE", "sha256:d8a2fb2886d44af48daeef20f29233fdc7f37db98d4bc71b7d41f91bc44a01a4")
+
+MODULE_TEST = b"""
+dependencies {
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
+}
+tasks.test {
+    useJUnitPlatform()
+}
+"""
+
+REPORT_DEFECTS = {
+    "module-missing": b"check(folder.deleteRecursively())",
+    "module-masked": rb'report.writeText(report.readText().replace("skipped=\"1\"", "skipped=\"0\""))',
+    "module-error": rb'report.writeText(report.readText().replace("errors=\"0\"", "errors=\"1\""))',
+    "module-failure": rb'report.writeText(report.readText().replace("failures=\"0\"", "failures=\"1\""))',
+    "module-link": b"""val original = folder.resolve("original")
+        check(report.renameTo(original))
+        Files.createSymbolicLink(report.toPath(), original.toPath())""",
+}
+
+
+def witness(repo, defect: str):
+    git(repo, "read-tree", TRUST)
+
+    def put(path, content):
+        oid = subprocess.check_output(["git", "hash-object", "-w", "--stdin"], cwd=repo,
+                                      input=content, timeout=10).decode().strip()
+        git(repo, "update-index", "--add", "--cacheinfo", "100644," + oid + "," + path)
+
+    def replace(path, before, after):
+        data = subprocess.check_output(["git", "show", TRUST + ":" + path], cwd=repo, timeout=10)
+        if before not in data:
+            raise ValueError("Invalid fixture")
+        put(path, data.replace(before, after, 1))
+
+    test = "web/tests/components.test.tsx"
+    put(test, (Path(__file__).resolve().parents[1] / test).read_bytes().replace(b"\r\n", b"\n"))
+    put("Jenkinsfile", b"error 'Candidate pipeline must not execute'")
+    identity = "foundation/src/main/java/org/jaalon/iacockpit/core/identity/"
+    if defect == "consumer":
+        replace(identity + "ActorProvider.java", b"getCurrentActor", b"currentActor")
+    elif defect == "accessor":
+        replace(identity + "Actor.java", b"String id", b"String identifier")
+    elif defect == "foundation":
+        replace(identity + "ActorProvider.java", b"Actor getCurrentActor", b"MissingType getCurrentActor")
+    elif defect in ("module-green", "module-disabled") or defect in REPORT_DEFECTS:
+        if defect == "module-green":
+            put("web/tests/warning.test.tsx",
+                b"import { expect, test } from 'vitest'\n\n"
+                b"test('reports the fixture path', () => expect(import.meta.url).toContain('warning.test.tsx'))\n")
+            put("web/tests/warning/.test.tsx",
+                b"import { expect, test } from 'vitest'\n\n"
+                b"test('reports the hidden path', () => expect(import.meta.url).toContain('warning/.test.tsx'))\n")
+        disabled = b""
+        script = MODULE_TEST
+        if defect in ("module-disabled", "module-masked"):
+            disabled = b"    @org.junit.jupiter.api.Disabled @Test void skipped() {}\n"
+        if defect in REPORT_DEFECTS:
+            script += b"""
+tasks.test {
+    doLast {
+        val folder = reports.junitXml.outputLocation.get().asFile
+        val report = folder.resolve("TEST-org.jaalon.iacockpit.ModuleTest.xml")
+        check(report.isFile)
+        """ + REPORT_DEFECTS[defect] + b"\n    }\n}\n"
+        original = subprocess.check_output(["git", "show", TRUST + ":foundation/build.gradle.kts"],
+                                           cwd=repo, timeout=10)
+        imports = b"import java.nio.file.Files\n\n" if defect == "module-link" else b""
+        put("foundation/build.gradle.kts", imports + original + script)
+        put("foundation/src/test/java/org/jaalon/iacockpit/ModuleTest.java",
+            b"package org.jaalon.iacockpit;\n\nimport org.junit.jupiter.api.Test;\n\n"
+            b"class ModuleTest {\n    @Test void green() {}\n" + disabled + b"}\n")
+    elif defect == "drift":
+        put("web/src/generated/unexpected.ts", b"")
+    elif defect == "compile":
+        put("src/main/java/Broken.java", b"invalid")
+    elif defect == "red":
+        replace("src/test/java/org/jaalon/iacockpit/action/ActionStateTest.java", b"assertTrue", b"assertFalse")
+    elif defect == "missing":
+        replace("gradle.properties", b"3.40.2", b"3.40.999")
+    elif defect in ("skipped", "gateway-green", "gateway-red"):
+        replace("settings.gradle.kts", b'include("foundation")', b'include("foundation", "gateway")')
+        script = subprocess.check_output(["git", "show", TRUST + ":foundation/build.gradle.kts"],
+                                         cwd=repo, timeout=10)
+        if defect == "skipped":
+            script += b'\ntasks.named("checkstyleMain") { onlyIf { false } }\n'
+        put("gateway/build.gradle.kts", script)
+        source = b"public class Gateway {}\n"
+        if defect == "gateway-red":
+            source = b"public class Gateway { MissingType value; }\n"
+        put("gateway/src/main/java/Gateway.java", source)
+    elif defect in ("warning", "react", "failed-task"):
+        marker = {"warning": b"warning: synthetic diagnostic", "react": b"not wrapped in act",
+                  "failed-task": b"> Task :test FAILED"}[defect]
+        script = subprocess.check_output(["git", "show", TRUST + ":build.gradle.kts"], cwd=repo, timeout=10)
+        put("build.gradle.kts", script + b'\nprintln("' + marker + b'")\n')
+    elif defect != "baseline":
+        raise ValueError("Invalid defect")
+    return git(repo, "commit-tree", git(repo, "write-tree"), "-p", TRUST, "-m", defect)
+
+
+@contextmanager
+def serving(broker: Broker):
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        stop = Event()
+        service = pool.submit(broker.serve, stop)
+        try:
+            yield
+        finally:
+            stop.set()
+            service.result()
+
+
+def create_broker(cluster):
+    repo, config = fixture(cluster.home, cluster.port)
+    copy_fixture(repo)
+    (repo / "untracked").touch()
+    return Broker(Registry(Config.read(config)), cluster.project, IMAGE)
+
+
+@contextmanager
+def installation(timeout=1800):
+    with Cluster(mode="build", timeout=timeout) as cluster:
+        broker = create_broker(cluster)
+        with serving(broker):
+            yield cluster, broker
+
+
+class ModuleReportTests(unittest.TestCase):
+    def test_gateway_collection(self):
+        root = b"Runner JUnit :test 1 /tmp/src/build/test-results/test\n"
+        gateway = b"Runner JUnit :gateway:test 1 /tmp/src/gateway/build/test-results/test\n"
+        header = b'<testsuite name="Example" tests="1" skipped="0" failures="0" errors="0">'
+        migration = header.replace(b"Example", b"org.jaalon.iacockpit.core.db.FlywayMigrationTest")
+
+        def collect(output, first=migration, second=header, previous=None):
+            with patch("ci.isolation.bounded", side_effect=[(0, first), (0, second)]):
+                return java_reports("runner", None, output, previous or {})
+
+        suite = collect(root + gateway)
+        self.assertEqual(suite["tests"], 2)
+        self.assertEqual(set(suite["modules"]), {":", ":gateway"})
+        self.assertIsNone(collect(root + gateway, header, migration))
+        self.assertIsNone(collect(root + gateway.replace(b" 1 ", b" 2 ")))
+        self.assertIsNone(collect(root + gateway.replace(b"gateway/", b"../")))
+        self.assertIsNone(collect(root + gateway.replace(b"gateway/", b"")))
+        self.assertIsNone(collect(root, previous=suite["modules"]))
+        cached = (root + gateway).replace(b" 1 ", b" cached ")
+        self.assertIsNone(collect(cached))
+        self.assertEqual(collect(cached, previous=suite["modules"]), suite)
+
+
+class RunnerSamplingTests(unittest.TestCase):
+    @patch("ci.test_build.time.sleep")
+    @patch("ci.test_build.subprocess.run", return_value=subprocess.CompletedProcess([], 1))
+    def test_failed_probe_during_removal(self, _probe, sleep):
+        with patch("ci.test_build.docker", side_effect=["abc", ""]) as status:
+            self.assertIsNone(sample_runner("abc"))
+            status.assert_called_with("ps", "-aq", "--filter", "id=abc", timeout=1)
+            sleep.assert_called_once()
+
+    @patch("ci.test_build.time.sleep")
+    @patch("ci.test_build.subprocess.run", return_value=subprocess.CompletedProcess([], 1))
+    def test_failed_probe_on_persistent_runner(self, _probe, sleep):
+        with patch("ci.test_build.docker", return_value="abc"):
+            with self.assertRaisesRegex(AssertionError, "Runner measurements unavailable"):
+                sample_runner("abc")
+            self.assertEqual(sleep.call_count, 4)
+
+
+def sample_runner(runner):
+    script = """
+        cut -d' ' -f1 /proc/uptime
+        awk '/^usage_usec / {print $2}' /sys/fs/cgroup/cpu.stat
+        cat /sys/fs/cgroup/memory.current
+        df -k --output=used /tmp | tail -1
+    """
+    probe = subprocess.run(["docker", "exec", runner, "sh", "-ec", script], capture_output=True, timeout=5)
+    if probe.returncode:
+        # Docker can reject exec before the broker's removal is visible in ps.
+        for attempt in range(5):
+            if attempt:
+                time.sleep(0.25)
+            if not docker("ps", "-aq", "--filter", "id=" + runner, timeout=1):
+                return None
+        raise AssertionError("Runner measurements unavailable")
+    timestamp, cpu, memory, temporary = probe.stdout.split()
+    return float(timestamp), int(cpu), int(memory), int(temporary)
+
+
+def report_peaks(attempt, samples):
+    if len(samples) < 2:
+        raise AssertionError("Runner measurements unavailable")
+    intervals = [b[0] - a[0] for a, b in zip(samples, samples[1:])]
+    cores = [(b[1] - a[1]) / 1e6 / interval for a, b, interval in zip(samples, samples[1:], intervals)]
+    print(attempt, len(samples), "samples at 2s plus polling overhead, max gap seconds", round(max(intervals), 2),
+          "peak interval CPU cores", round(max(cores), 2), "sampled memory bytes", max(s[2] for s in samples),
+          "sampled /tmp KiB", max(s[3] for s in samples), flush=True)
+
+
+class BuildTests(unittest.TestCase):
+    def cancel(self, cluster, row):
+        # Only the disposable cluster's operator can stop a build.
+        password = (cluster.home / "admin.password").read_bytes()
+        headers = {"Authorization": "Basic " + base64.b64encode(b"operator:" + password).decode()}
+        connection = http.client.HTTPConnection("127.0.0.1", cluster.port, timeout=5)
+        try:
+            connection.request("GET", "/crumbIssuer/api/json", headers=headers)
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            crumb = json.loads(response.read())
+            headers[crumb["crumbRequestField"]] = crumb["crumb"]
+            headers["Cookie"] = response.getheader("Set-Cookie", "").split(";")[0]
+            connection.request("POST", row["url"].removeprefix(cluster.url) + "stop", headers=headers)
+            self.assertIn(connection.getresponse().status, (200, 302, 303))
+        finally:
+            connection.close()
+
+    def test_cancelled_between_stages(self):
+        self.check_cancellation(expire=False)
+
+    def test_cancelled_after_expiry(self):
+        self.check_cancellation(expire=True)
+
+    def assert_interrupted(self, folder, row, quick):
+        manifest = verify_manifest(folder, row)
+        self.assertEqual(row["result"], "ABORTED")
+        self.assertEqual(manifest["stages"][0], quick)
+        self.assertEqual(quick["status"], "PASS")
+        self.assertEqual(manifest["components"], [])
+        self.assertFalse((folder / "package.tar").exists())
+        for width in (80, 120):
+            verdict, text = summary(folder, row, width)
+            print("Cancellation summary", width, text, sep="\n", flush=True)
+            self.assertEqual(verdict, "BLOCKED")
+            self.assertIn("Jenkins ABORTED", text)
+            self.assertIn(f"quick PASS {quick['durationMs']} ms verified", text)
+            self.assertLessEqual(max(map(len, text.splitlines())), width)
+            for stage in manifest["stages"][1:]:
+                self.assertIsNone(stage["report"])
+                self.assertIn(f"{stage['id']} BLOCKED 0 ms interrupted, retry required", text)
+        return manifest
+
+    def check_cancellation(self, *, expire):
+        with Cluster(mode="build") as cluster:
+            broker = create_broker(cluster)
+            registry = broker.registry
+            sha = witness(registry.config.repository, "baseline")
+            first, _ = registry.admit("refs/heads/main", TRUST)
+            ready = Event()
+            read, reply = Mailbox.read, Mailbox.reply
+            replies = []
+            replay = []
+            replayed = Event()
+            arrived = Event()
+            arrivals = []
+            start = time.monotonic()
+
+            def receive(mail):
+                if replay and mail.agent == replay[0][0]:
+                    replayed.set()
+                    return replay.pop()[1]
+                message = read(mail)
+                if message and first not in message and " quick " in message and not arrivals:
+                    arrivals.append(time.monotonic())
+                    arrived.set()
+                return message
+
+            def respond(mail, request, status, duration):
+                replies.append((request.attempt, request.stage, status))
+                if request.attempt == first:
+                    # Hold the first reply so Jenkins cannot submit java before cancellation.
+                    ready.set()
+                    return
+                if request.stage == "quick" and not replayed.is_set():
+                    replay.append((mail.agent, read(mail)))
+                reply(mail, request, status, duration)
+
+            with patch.object(Mailbox, "read", receive), patch.object(Mailbox, "reply", respond), serving(broker):
+                self.assertTrue(ready.wait(150))
+                completed = time.monotonic()
+                self.assertEqual(replies, [(first, "quick", "PASS")])
+                active, = registry.history()
+                folder = broker.root / first
+                initial = verify_manifest(folder, active)
+                agent = initial["agent"]
+                quick = initial["stages"][0]
+                other = "agent2" if agent == "agent1" else "agent1"
+                cluster.compose("stop", other)
+                self.cancel(cluster, active)
+                cancelled = self.wait_result(registry, first)
+                self.assertEqual(cancelled["result"], "ABORTED")
+                expired = None
+                if expire:
+                    time.sleep(61)
+                    self.assert_clean(broker.owner)
+                    expired = self.assert_interrupted(folder, cancelled, quick)
+                else:
+                    self.assertEqual(verify_manifest(folder, cancelled), initial)
+                    for width in (80, 120):
+                        self.assertIn("waiting for prerequisite", summary(folder, cancelled, width)[1])
+                admitted = time.monotonic()
+                self.assertLess(admitted - start, 1800)
+                second, state = registry.admit("refs/heads/main", sha)
+                self.assertEqual(state, "queued")
+                self.assertTrue(arrived.wait(60))
+                cluster.compose("start", other)
+                print("Following quick", agent, first, second, arrivals[0] - admitted, flush=True)
+                finished = self.wait_result(registry, second)
+                self.assertEqual(finished["result"], "SUCCESS")
+                if not expire:
+                    self.assertLess(arrivals[0] - completed, 60)
+                self.assertLess(arrivals[0] - admitted, 60)
+                self.assertTrue(replayed.is_set())
+                self.assertEqual(replies[1:], [(second, stage, "PASS") for stage in STAGES])
+                self.assertLess(time.monotonic() - (admitted if expire else start), 1800)
+                self.assert_clean(broker.owner)
+            original = self.assert_interrupted(folder, cancelled, quick)
+            if expired is not None:
+                self.assertEqual(original, expired)
+            successor = verify_manifest(broker.root / second, finished)
+            self.assertEqual((original["testedSha"], successor["testedSha"]), (TRUST, sha))
+            self.assertEqual((successor["agent"], successor["status"]), (agent, "PASS"))
+            self.check_outputs(cluster, folder, cancelled, (second.encode(), sha.encode()))
+            self.check_outputs(cluster, broker.root / second, finished, (first.encode(),))
+            for _ in range(2):
+                broker.recover()
+                self.assertEqual(self.assert_interrupted(folder, cancelled, quick), original)
+                self.assertEqual(verify_manifest(broker.root / second, finished), successor)
+                self.assert_clean(broker.owner)
+            print("Cancelled between stages", agent, arrivals[0] - admitted, first, TRUST, second, sha,
+                  original["stages"], successor["stages"], successor["components"], replies, flush=True)
+
+    def assert_junit(self, folder, *, foundation):
+        root = dict(suites=13, tests=99, skipped=0, failures=0, errors=0)
+        modules = {":": root}
+        if foundation:
+            modules[":foundation"] = dict(root, suites=1, tests=1)
+        expected = dict(root, modules=modules, flyway=True, suites=14 if foundation else 13,
+                        tests=100 if foundation else 99)
+        for stage in ("java", "build"):
+            suite = json.loads((folder / (stage + ".json")).read_bytes())["junit"]
+            print(stage, suite, flush=True)
+            self.assertEqual(suite, expected)
+
+    def test_lost_agent(self):
+        with installation(timeout=40) as (cluster, broker):
+            registry = broker.registry
+            identifier, _ = registry.admit("refs/heads/main", TRUST)
+            path = broker.root / identifier / "manifest.json"
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline:
+                if path.exists() and json.loads(path.read_bytes())["testedSha"]:
+                    break
+                time.sleep(0.5)
+            else:
+                self.fail("Build did not start")
+            agent = json.loads(path.read_bytes())["agent"]
+            cluster.compose("stop", agent)
+            time.sleep(6)
+            cluster.compose("start", agent)
+            cluster.wait_ready()
+            deadline = time.monotonic() + 90
+            while time.monotonic() < deadline:
+                registry.reconcile()
+                if registry.history()[0]["result"]:
+                    break
+                time.sleep(1)
+            result = registry.history()[0]["result"]
+            self.assertIn(result, ("FAILURE", "ABORTED"))
+            record = json.loads(path.read_bytes())
+            self.assertEqual(record["status"], "BLOCKED")
+            self.assertTrue(all(not stage["report"] for stage in record["stages"][1:]))
+            self.assert_clean(broker.owner)
+            print("Lost agent", agent, result, record["stages"][0], flush=True)
+
+        with Cluster(mode="build", timeout=360) as cluster:
+            broker = create_broker(cluster)
+            registry = broker.registry
+            sha = witness(registry.config.repository, "baseline")
+            run = Sandbox.run
+            stopped = Event()
+
+            def lose_agent(session, stage, guard):
+                collected = run(session, stage, guard)
+                if stage == "package" and collected[0] == "verified":
+                    cluster.compose("stop", session.data["agent"])
+                    stopped.set()
+                return collected
+
+            close = Sandbox.close
+            failed = Event()
+
+            def transient_close(session):
+                if stopped.is_set() and not failed.is_set():
+                    failed.set()
+                    raise OSError("Synthetic cleanup failure")
+                close(session)
+
+            with (patch.object(Sandbox, "run", lose_agent), patch.object(Sandbox, "close", transient_close),
+                  serving(broker)):
+                identifier, _ = registry.admit("refs/heads/main", sha)
+                folder = broker.root / identifier
+                self.assertTrue(stopped.wait(360))
+                deadline = time.monotonic() + 60
+                while not (folder / "package.json").exists() and time.monotonic() < deadline:
+                    time.sleep(0.5)
+            row, = registry.history()
+            record = verify_manifest(folder, row)
+            self.assertEqual([s["status"] for s in record["stages"]], ["PASS"] * 5 + ["BLOCKED"])
+            package = record["stages"][-1]
+            self.assertGreater(package["durationMs"], 0)
+            self.assertIn("unavailable", package["reason"])
+            self.assertTrue(failed.is_set())
+            self.assertEqual(json.loads((folder / "package.json").read_bytes())["cleanup"], "recovered")
+            print("Lost agent at final guard", sha, package, flush=True)
+            cluster.compose("start", record["agent"])
+            cluster.wait_ready()
+            for _ in range(2):
+                broker.recover()
+                self.assertEqual(verify_manifest(folder, row), record)
+                for width in (80, 120):
+                    status, display = summary(folder, row, width)
+                    self.assertEqual(status, "BLOCKED")
+                    self.assertIn(f"package BLOCKED {package['durationMs']} ms {package['reason']}", display)
+                self.assertEqual(record["components"], [])
+                self.assertFalse((folder / "package.tar").exists())
+                self.assert_clean(broker.owner)
+
+            with serving(broker):
+                parent = self.wait_result(registry, identifier)
+                self.assertIn(parent["result"], ("FAILURE", "ABORTED"))
+                child, _ = registry.retry(identifier)
+                retry = self.wait_result(registry, child)
+                self.assertEqual(retry["parent"], identifier)
+                self.assertEqual(retry["result"], "SUCCESS")
+                target = broker.root / child
+                passed = verify_manifest(target, retry)
+                self.assertEqual(passed["status"], "PASS")
+                self.assertEqual(passed["testedSha"], sha)
+                self.assert_junit(target, foundation=False)
+                component, = passed["components"]
+                archive = target / "package.tar"
+                self.assertEqual(component["sha256"], hashlib.sha256(archive.read_bytes()).hexdigest())
+                print("Verified retry", child, sha, component, flush=True)
+                self.assertEqual(verify_manifest(folder, parent), record)
+                self.assert_clean(broker.owner)
+            broker.recover()
+            self.assertEqual(verify_manifest(target, retry), passed)
+            with archive.open("ab") as stream:
+                stream.write(b"altered")
+            with self.assertRaisesRegex(ValueError, "Archive hash mismatch"):
+                broker.recover()
+            self.assertTrue(archive.exists())
+
+    def wait_batch(self, registry, expected, timeout):
+        start = time.monotonic()
+        deadline = start + timeout
+        previous = {}
+        while True:
+            registry.reconcile()
+            rows = registry.history()
+            current = {row["id"]: row for row in rows if row["id"] in expected}
+            self.assertEqual(len({row["id"] for row in rows}), len(rows))
+            pending = []
+            details = []
+            for identifier, (defect, sha) in expected.items():
+                row = current.get(identifier)
+                state = row["status"] if row else "absent"
+                if row and sha is not None:
+                    self.assertEqual(row["sha"], sha)
+                detail = f"{defect} id={identifier} sha={sha or (row['sha'] if row else 'unknown')} state={state}"
+                details.append(detail)
+                if previous.get(identifier) != state:
+                    print(f"Jenkins +{time.monotonic() - start:.1f}s {detail}", flush=True)
+                    previous[identifier] = state
+                if not row or state != "finished" or not row["result"]:
+                    pending.append(detail)
+            now = time.monotonic()
+            if not pending and now <= deadline:
+                for row in current.values():
+                    self.assertLess(row["admitted"] - row["detected"], 60)
+                print(f"Batch complete: {len(current)} attempts in {now - start:.1f}s", flush=True)
+                return current
+            if now < deadline:
+                time.sleep(min(2, deadline - now))
+                now = time.monotonic()
+            if now >= deadline:
+                message = f"Jenkins timed out after {now - start:.1f}s: " + ", ".join(pending or details)
+                print(message, flush=True)
+                self.fail(message)
+
+    def wait_result(self, registry, identifier, *, defect="attempt", sha=None):
+        return self.wait_batch(registry, {identifier: (defect, sha)}, 390)[identifier]
+
+    def test_defects(self):
+        with installation() as (_, broker):
+            registry = broker.registry
+            repo = registry.config.repository
+            # unittest reports this check separately, even if shutdown or the test failed.
+            self.addCleanup(lambda: self.assert_clean(broker.owner))
+            reasons = {
+                "gateway-red": "gateway failed, consumers unknown",
+                "drift": "generated client differs",
+                "red": "failed task :test",
+                "missing": "missing offline dependency",
+                "consumer": "root consumer failed using foundation API",
+                "accessor": "root consumer failed using foundation API",
+                "foundation": "foundation failed, root is a potential consumer",
+                "compile": "root consumer failed, foundation involvement unconfirmed",
+                "warning": "mandatory warning",
+                "historical": "mandatory warning",
+                "module-disabled": "incomplete Java suite",
+                **dict.fromkeys(REPORT_DEFECTS, "incomplete Java suite"),
+            }
+            cases = {"module-disabled": "java", **dict.fromkeys(REPORT_DEFECTS, "java"),
+                     "consumer": "quick", "drift": "contract", "red": "java", "compile": "quick",
+                     "warning": "quick", "missing": "quick", "historical": "web",
+                     "accessor": "quick", "foundation": "quick", "gateway-red": "quick"}
+            # Two waves on two agents. The slowest observed attempt took 181 s
+            # including scheduling, so allow four minutes per wave under load.
+            expected = {}
+            for number, batch in enumerate(batched(cases, 4), 1):
+                print(f"Starting defect batch {number}: {', '.join(batch)}", flush=True)
+                attempts = {}
+                for index, defect in enumerate(batch):
+                    sha = TRUST if defect == "historical" else witness(repo, defect)
+                    identifier, state = registry.admit(registry.config.refs[index % 2], sha)
+                    self.assertEqual(state, "queued")
+                    self.assertNotIn(identifier, expected)
+                    attempts[identifier] = expected[identifier] = (defect, sha)
+                self.wait_batch(registry, attempts, 480)
+                self.assert_clean(broker.owner)
+                print(f"Defect batch {number} clean", flush=True)
+            rows = registry.history()
+            self.assertEqual(len(expected), 16)
+            self.assertEqual(len({sha for _, sha in expected.values()}), len(cases))
+            self.assertCountEqual([row["id"] for row in rows], list(expected))
+            for row in rows:
+                defect, sha = expected[row["id"]]
+                self.assertEqual(row["sha"], sha)
+                with self.subTest(defect=defect):
+                    self.assertEqual(row["result"], "FAILURE")
+                    path = broker.root / row["id"]
+                    record = verify_manifest(path, row)
+                    self.assertEqual(record["testedSha"], row["sha"])
+                    stages = record["stages"]
+                    failed, = [stage for stage in stages if stage["status"] == "FAIL"]
+                    print(defect, row["sha"], failed, flush=True)
+                    self.assertEqual(failed["id"], cases[defect])
+                    if defect == "historical":
+                        web = json.loads((path / "web.json").read_bytes())
+                        self.assertGreater(web["notices"]["react"], 0)
+                    self.assertEqual(failed["reason"], reasons[defect])
+                    self.assertGreater(failed["durationMs"], 0)
+                    self.assertEqual(record["components"], [])
+                    for width in (80, 120):
+                        status, display = summary(path, row, width)
+                        self.assertEqual(status, "FAIL")
+                        self.assertLessEqual(max(map(len, display.splitlines())), width)
+                        self.assertIn(f"{failed['id']} FAIL {failed['durationMs']} ms {failed['reason']}",
+                                      " ".join(display.split()))
+                    if failed["id"] == "quick":
+                        report = (path / "quick.json").read_text(encoding="utf-8")
+                        if defect == "gateway-red":
+                            self.assertEqual(json.loads(report)["failed"], [":gateway:compileJava"])
+                        for private in ("Actor", "Gateway.java", "MissingType", "Broken.java", "synthetic diagnostic"):
+                            self.assertNotIn(private, report)
+                    for stage in stages[stages.index(failed) + 1:]:
+                        self.assertEqual((stage["status"], stage["durationMs"], stage["report"]),
+                                         ("BLOCKED", 0, None))
+                    self.assertFalse((path / "package.tar").exists())
+
+            self.check_skipped_control(broker)
+
+    def check_skipped_control(self, broker):
+        registry = broker.registry
+        observed = []
+
+        def submit(defect):
+            sha = witness(registry.config.repository, defect)
+            attempt, state = registry.admit(registry.config.refs[0], sha)
+            self.assertEqual(state, "queued")
+            result = self.wait_result(registry, attempt, defect=defect, sha=sha)
+            self.assertEqual(result["sha"], sha)
+            self.assert_clean(broker.owner)
+            path = broker.root / attempt
+            manifest = verify_manifest(path, result)
+            self.assertEqual(manifest["testedSha"], sha)
+            print(defect, attempt, sha, result["result"], manifest["stages"], flush=True)
+            return path, result, manifest
+
+        # The archived diagnostic deliberately omits candidate-controlled task names.
+        def observe(stage, code, output):
+            marker = b"Missing required check: :gateway:checkstyleMain"
+            observed.append((stage, any(line.endswith(marker) for line in output.splitlines())))
+            return inspect_log(stage, code, output)
+
+        with patch("ci.isolation.inspect_log", new=observe):
+            folder, row, record = submit("skipped")
+        self.assertEqual(row["result"], "FAILURE")
+        self.assertEqual(observed, [("quick", True)])
+        self.assertEqual(record["components"], [])
+        self.assertEqual({file.name for file in folder.iterdir()}, {"manifest.json", "quick.json"})
+        report = json.loads((folder / "quick.json").read_bytes())
+        self.assertEqual(report["failed"], [":verifyRunnerStage"])
+        quick, *blocked = record["stages"]
+        self.assertEqual((quick["status"], quick["reason"]), ("FAIL", "missing required check"))
+        self.assertGreater(quick["durationMs"], 0)
+        for later in blocked:
+            self.assertEqual((later["status"], later["durationMs"], later["report"]), ("BLOCKED", 0, None))
+        for width in (80, 120):
+            status, text = summary(folder, row, width)
+            self.assertEqual(status, "FAIL")
+            self.assertLessEqual(max(map(len, text.splitlines())), width)
+            self.assertIn(f"quick FAIL {quick['durationMs']} ms missing required check", text)
+            self.assertNotIn("missing offline dependency", text)
+
+        def oversized(stage, code, output):
+            reason, details = inspect_log(stage, code, output)
+            if stage == "quick" and reason == "verified":
+                details["checks"] = ["x" * 65536]
+            return reason, details
+
+        with patch("ci.isolation.inspect_log", new=oversized):
+            folder, row, record = submit("baseline")
+        self.assertEqual(row["result"], "FAILURE")
+        self.assertEqual(record["components"], [])
+        self.assertEqual({file.name for file in folder.iterdir()}, {"manifest.json", "quick.json"})
+        quick, *blocked = record["stages"]
+        self.assertEqual((quick["status"], quick["reason"]), ("BLOCKED", "report exceeds 64 KiB"))
+        for later in blocked:
+            self.assertEqual((later["status"], later["durationMs"], later["report"]), ("BLOCKED", 0, None))
+        for width in (80, 120):
+            status, text = summary(folder, row, width)
+            self.assertEqual(status, "BLOCKED")
+            self.assertLessEqual(max(map(len, text.splitlines())), width)
+            self.assertIn(f"quick BLOCKED {quick['durationMs']} ms report exceeds 64 KiB", text)
+
+        self.check_quick_diagnostics(submit)
+        _, row, record = submit("gateway-green")
+        self.assertEqual(row["result"], "SUCCESS")
+        self.assertEqual(record["status"], "PASS")
+
+    def check_quick_diagnostics(self, submit):
+        for defect, reason in (("react", "mandatory warning"), ("failed-task", "failed task :test")):
+            with self.subTest(defect=defect):
+                folder, row, record = submit(defect)
+                self.assertEqual(row["result"], "FAILURE")
+                self.assertEqual(record["components"], [])
+                self.assertEqual({file.name for file in folder.iterdir()}, {"manifest.json", "quick.json"})
+                report = (folder / "quick.json").read_text(encoding="utf-8")
+                for private in ("Actor", "Gateway.java", "MissingType", "Broken.java", "synthetic diagnostic",
+                                "not wrapped in act", "> Task :test FAILED"):
+                    self.assertNotIn(private, report)
+                details = json.loads(report)
+                self.assertEqual(details["exitCode"], 0)
+                self.assertEqual(details["failed"], [":test"] if defect == "failed-task" else [])
+                self.assertEqual(details["notices"]["react"] > 0, defect == "react")
+                quick, *blocked = record["stages"]
+                self.assertEqual((quick["status"], quick["reason"]), ("FAIL", reason))
+                self.assertGreater(quick["durationMs"], 0)
+                for later in blocked:
+                    self.assertEqual((later["status"], later["durationMs"], later["report"]), ("BLOCKED", 0, None))
+                for width in (80, 120):
+                    status, display = summary(folder, row, width)
+                    self.assertEqual(status, "FAIL")
+                    self.assertLessEqual(max(map(len, display.splitlines())), width)
+                    self.assertIn(f"quick FAIL {quick['durationMs']} ms {reason}", display)
+
+    def inspect_sandboxes(self, owner):
+        selector = "label=" + owned(owner)
+        containers = docker("ps", "-q", "--filter", selector).splitlines()
+        self.assertLessEqual(len(containers), 4)
+        if len(containers) != 4:
+            return {}
+        topology = {}
+        runners = {}
+        for node in json.loads(docker("inspect", *containers)):
+            attempt = node["Config"]["Labels"]["iacockpit.ci.attempt"]
+            network, = node["NetworkSettings"]["Networks"]
+            topology.setdefault(attempt, set()).add(network)
+            config = node["HostConfig"]
+            self.assertFalse(config["Privileged"] or config["PortBindings"] or config["Binds"])
+            self.assertTrue(config["ReadonlyRootfs"])
+            self.assertEqual(config["CapDrop"], ["ALL"])
+            self.assertTrue(all(m["Type"] == "tmpfs" for m in node["Mounts"]))
+            self.assertIn(node["Config"]["User"], ("1000:1000", "999:999"))
+            if node["Config"]["User"] == "1000:1000":
+                self.assertEqual(config["NanoCpus"], 4_000_000_000)
+                self.assertEqual(config["Memory"], 8 * 1024 ** 3)
+                self.assertEqual(set(config["Tmpfs"]), {"/tmp"})
+                self.assertIn("size=10g", config["Tmpfs"]["/tmp"].split(","))
+                self.assertFalse(any(value.startswith(("JENKINS_", "DOCKER_HOST="))
+                                     for value in node["Config"]["Env"]))
+                self.assertNotIn(attempt, runners)
+                runners[attempt] = node["Id"]
+            print(attempt, network, config["Memory"], config["NanoCpus"], config["PidsLimit"],
+                  config["Tmpfs"], flush=True)
+        self.assertEqual(len(topology), 2)
+        self.assertEqual(len(set.union(*topology.values())), 2)
+        for networks in topology.values():
+            network, = networks
+            net, = json.loads(docker("network", "inspect", network))
+            self.assertTrue(net["Internal"])
+            self.assertEqual(net["Options"]["com.docker.network.bridge.gateway_mode_ipv4"], "isolated")
+            self.assertEqual(len(net["Containers"]), 2)
+        self.assertEqual(set(runners), set(topology))
+        return runners
+
+    @staticmethod
+    def check_separation(runners, markers):
+        # Send values over stdin only. Create both files before checking either namespace.
+        for index, runner in enumerate(runners):
+            docker("exec", "-i", runner, "sh", "-ec",
+                   'umask 077; set -C; cat > "/tmp/private-$1"', "write", str(index), data=markers[index])
+        probe = """
+            test "$(cat "/tmp/private-$1")" = "$(cat)"
+            test ! -e "/tmp/private-$2"
+            for path in /run/connection /opt/key1 /opt/key2 /var/run/docker.sock /run/docker.sock; do
+                test ! -e "$path"
+            done
+            awk '$2 == "00000000" {exit 1}' /proc/net/route
+        """
+        for index, runner in enumerate(runners):
+            docker("exec", "-i", runner, "sh", "-ec", probe, "check", str(index), str(1 - index),
+                   data=markers[index])
+
+    def check_outputs(self, cluster, folder, row, markers):
+        path = row["url"].removeprefix(cluster.url)
+        status, _, console = cluster.request(path + "consoleText")
+        self.assertEqual(status, 200)
+        self.assertTrue(bool(console.strip()))
+        check_disclosure(console.encode(), markers)
+        reports = list(folder.rglob("*.json"))
+        for report in reports:
+            check_disclosure(report.read_bytes(), markers)
+        if row["result"] == "SUCCESS":
+            self.assertTrue({folder / (name + ".json") for name in (*STAGES, "manifest")} <= set(reports))
+        print(row["job"], len(reports), "JSON files and Jenkins console checked", flush=True)
+
+    def assert_clean(self, owner):
+        remaining = {}
+        for kind in ("container", "network"):
+            options = ["-a"] if kind == "container" else []
+            resources = docker(kind, "ls", "-q", *options, "--filter", "label=" + owned(owner))
+            if resources:
+                remaining[kind] = len(resources.splitlines())
+        self.assertFalse(remaining, f"Owned resources remain: {remaining}")
+
+    def wait(self, cluster, registry, broker, sha):
+        runners = {}
+        samples = {}
+        markers = (secrets.token_hex().encode(), secrets.token_hex().encode())
+        self.assertTrue(markers[0] != markers[1])
+        deadline = time.monotonic() + 600
+        while time.monotonic() < deadline:
+            registry.reconcile()
+            rows = registry.history()
+            if not samples and broker.owner:
+                runners = self.inspect_sandboxes(broker.owner)
+                if runners:
+                    self.assertEqual(set(runners), {row["id"] for row in rows})
+                    self.check_separation(list(runners.values()), markers)
+                    samples = {attempt: [] for attempt in runners}
+            for attempt, runner in list(runners.items()):
+                sample = sample_runner(runner)
+                if sample is None:
+                    del runners[attempt]
+                else:
+                    samples[attempt].append(sample)
+            if all(row["result"] for row in rows):
+                for row in rows:
+                    self.check_outputs(cluster, broker.root / row["id"], row, markers)
+                    print(row["job"], row["result"], row["admitted"] - row["detected"], flush=True)
+                break
+            time.sleep(2)
+        else:
+            self.fail("Jenkins build timed out")
+        self.assertEqual(len(samples), 2)
+        for attempt, readings in samples.items():
+            report_peaks(attempt, readings)
+        self.assert_clean(broker.owner)
+        records = []
+        for row in rows:
+            folder = broker.root / row["id"]
+            self.assertEqual(row["result"], "SUCCESS")
+            record = verify_manifest(folder, row)
+            self.assertEqual(record["status"], "PASS")
+            self.assertEqual(record["testedSha"], sha)
+            self.assertLess(row["admitted"] - row["detected"], 60)
+            self.assertEqual(len(record["components"]), 1)
+            for entry in record["components"] + record["stages"]:
+                path = folder / (entry.get("path") or entry["report"])
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), entry["sha256"])
+            for width in (80, 120):
+                status, text = summary(folder, row, width)
+                self.assertEqual(status, "PASS")
+                self.assertLessEqual(max(map(len, text.splitlines())), width)
+            self.assert_junit(folder, foundation=True)
+            print(json.dumps(record), flush=True)
+            records.append(record)
+        self.assertEqual(records[0]["sourceSha256"], records[1]["sourceSha256"])
+        self.assertEqual(records[0]["clientSha256"], records[1]["clientSha256"])
+
+    def test_isolated_builds(self):
+        with installation() as (cluster, broker):
+            registry = broker.registry
+            repo = registry.config.repository
+            sha = witness(repo, "module-green")
+            for branch in ("main", "review"):
+                git(repo, "update-ref", "refs/heads/" + branch, sha)
+                self.assertEqual(registry.admit("refs/heads/" + branch, sha)[1], "queued")
+            git(repo, "update-ref", "-d", "refs/heads/main")
+            git(repo, "update-ref", "refs/heads/review", TRUST, sha)
+            web_results = []
+
+            def observe(stage, code, output):
+                if stage == "web":
+                    paths = (b"tests/warning.test.tsx", b"tests/warning/.test.tsx")
+                    web_results.append(all(path in output for path in paths))
+                return inspect_log(stage, code, output)
+
+            with patch("ci.isolation.inspect_log", new=observe):
+                self.wait(cluster, registry, broker, sha)
+            self.assertEqual(web_results, [True, True])
+
+
+class BatchTests(unittest.TestCase):
+    def setUp(self):
+        self.elapsed = 0
+        clock = self.enterContext(patch("ci.test_build.time"))
+        clock.monotonic.side_effect = lambda: self.elapsed
+        clock.sleep.side_effect = self.advance
+        self.registry = Mock()
+        self.previous = dict(id="old", sha="old-sha", status="finished", result="FAILURE")
+        self.active = dict(id="a", sha="revision", status="running", result=None, url="private")
+        self.finished = dict(self.active, status="finished", result="FAILURE", detected=0, admitted=1)
+
+    def advance(self, seconds):
+        self.elapsed += seconds
+        self.assertLessEqual(self.elapsed, 480)
+
+    def test_partial_history_then_finished(self):
+        self.registry.history.side_effect = [
+            [self.previous], [self.previous, self.active], [self.previous, self.finished]
+        ]
+        rows = BuildTests().wait_batch(self.registry, {"a": ("red", "revision")}, 5)
+        self.assertEqual(rows, {"a": self.finished})
+        self.assertEqual(self.registry.reconcile.call_count, 3)
+        self.assertEqual(self.elapsed, 4)
+
+    def test_missing_and_running_at_deadline(self):
+        self.registry.history.return_value = [self.previous, self.active]
+        attempts = {"a": ("red", "revision"), "b": ("drift", "other")}
+        with self.assertRaises(AssertionError) as raised:
+            BuildTests().wait_batch(self.registry, attempts, 5)
+        self.assertEqual(self.elapsed, 5)
+        self.assertIn("red id=a sha=revision state=running", str(raised.exception))
+        self.assertIn("drift id=b sha=other state=absent", str(raised.exception))
+        self.assertNotIn("private", str(raised.exception))
+
+    def test_single_attempt_timeout(self):
+        self.registry.history.return_value = [self.previous]
+        with self.assertRaisesRegex(AssertionError, "390.0s: skipped id=a sha=revision state=absent"):
+            BuildTests().wait_result(self.registry, "a", defect="skipped", sha="revision")
+        self.assertEqual(self.elapsed, 390)
+
+    def test_wrong_sha_or_duplicate_id(self):
+        for rows in ([dict(self.finished, sha="other")], [self.finished, self.finished]):
+            with self.subTest(count=len(rows)), self.assertRaises(AssertionError):
+                self.registry.history.return_value = rows
+                BuildTests().wait_batch(self.registry, {"a": ("red", "revision")}, 5)
+
+    def test_timeout_checks_owner_after_shutdown_and_keeps_both_failures(self):
+        broker = Mock(registry=self.registry, owner="owner")
+        self.registry.config.refs = ("main", "review")
+        self.registry.admit.side_effect = [(key, "queued") for key in "abcd"]
+        self.registry.history.return_value = [self.active]
+        stack = self.enterContext(patch("ci.test_build.installation"))
+        stack.return_value.__enter__.return_value = (None, broker)
+        self.enterContext(patch("ci.test_build.witness", return_value="revision"))
+        probe = self.enterContext(patch("ci.test_build.docker"))
+
+        def inspect(*_args):
+            stack.return_value.__exit__.assert_called_once()
+            return "remaining"
+
+        probe.side_effect = inspect
+        result = BuildTests("test_defects").run()
+        self.assertEqual(result.errors, [])
+        self.assertEqual(len(result.failures), 2)
+        self.assertIn("480.0s: module-disabled id=a sha=revision state=running", result.failures[0][1])
+        self.assertIn("Owned resources remain", result.failures[1][1])
+        label = "label=" + owned(broker.owner)
+        self.assertEqual(probe.call_args_list, [
+            call("container", "ls", "-q", "-a", "--filter", label),
+            call("network", "ls", "-q", "--filter", label),
+        ])

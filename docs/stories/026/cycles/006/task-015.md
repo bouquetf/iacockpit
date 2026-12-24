@@ -1,0 +1,1 @@
+Revalidation de a415 sans modification de la logique des annulations. [Suite et revue communes](task-017.md). B12 conforme, deux annulations réelles, conservation des motifs à 80/120 colonnes après deux reprises. Successeurs sur le même agent après 0,39 et 1,44 s. Six étapes réussies, nettoyage vérifié.

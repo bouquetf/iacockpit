@@ -16,11 +16,15 @@ Le projet autonome `iacockpit-ci` télécharge les images par empreinte et les [
 
 Exporter les identifiants une fois après création du volume, vers un nouveau dossier privé hors des clones (ACL du compte sous Windows ou mode 700 sous Linux). Si l’export échoue après création du dossier, choisir un autre dossier privé neuf avant de réessayer et protéger aussi le premier. Sous Linux, choisir par exemple `export CI_HOME="$HOME/.iacockpit-ci"`. Pour l'interface, utiliser le compte `operator` et le contenu du fichier `admin.password`. Réserver `adapter.token` au compte `adapter` pour la lecture et le déclenchement des jobs. Ne jamais placer ces valeurs dans une commande ou un journal. Les secrets restent aussi dans le volume du contrôleur. Protéger l'accès au moteur Docker et aux sauvegardes. Chaque agent reçoit uniquement sa clé sur un volume dédié en lecture seule. Les espaces de travail et les caches sont distincts.
 
-Le contrôleur conserve la file et l'historique avec zéro exécuteur. Chaque agent possède un exécuteur. Le [script d'initialisation](jenkins/init.groovy) installe le [Pipeline](jenkins/Jenkinsfile) par branche depuis l'image du contrôleur, sans checkout du candidat. Une seule exécution simultanée par job. Le délai de 1 800 s commence après validation et couvre l'attente de l'agent. Le temps en file avant démarrage du Pipeline reste distinct. Pour les essais jetables, `CI_TIMEOUT` réduit ce délai et `CI_HOLD` fixe une pause sur l'agent en secondes (0 par défaut). Ces réglages proviennent du projet Compose de confiance. La réussite atteste uniquement la prise en charge des métadonnées.
+Le contrôleur conserve la file et l'historique avec zéro exécuteur. Chaque agent possède un exécuteur. Le [script d'initialisation](jenkins/init.groovy) installe le [Pipeline](jenkins/Jenkinsfile) par branche depuis l'image du contrôleur, sans checkout du candidat. Une seule exécution simultanée par job. Le délai de 1 800 s commence après validation et couvre l'attente de l'agent. Le temps en file avant démarrage du Pipeline reste distinct. Pour les essais jetables, `CI_TIMEOUT` réduit ce délai et `CI_HOLD` fixe une pause sur l'agent en secondes (0 par défaut). Ces réglages proviennent du projet Compose de confiance. En mode explicite `CI_MODE=metadata`, la réussite atteste uniquement la prise en charge des métadonnées. Par défaut, suivre aussi la section « Construction Jenkins de la story 026 » avant toute admission.
 
 ### Contrat de soumission v1
 
-[jobs.json](jenkins/jobs.json) associe chaque alias puis chaque ref complète à son job. Après modification, vérifier les noms et reconstruire avec `up -d --build` hors activité. Les jobs retirés sont désactivés. Ne jamais réaffecter un nom de job à une autre branche.
+[jobs.json](jenkins/jobs.json) associe chaque alias puis chaque ref complète à son job. Chaque nom doit être unique et contenir de 1 à 64 caractères ASCII parmi les lettres, chiffres, tirets et traits de soulignement (`[a-zA-Z0-9_-]{1,64}`). L’observateur et le courtier vérifient les noms avant d’ouvrir le registre. Jenkins valide toute la liste avant de modifier les jobs. En cas de message `Invalid job name`, corriger la configuration de confiance avant toute admission. Aucun nom n’est tronqué.
+
+Pour migrer un nom incompatible, suspendre les admissions avec l’ancienne installation, vider la file en laissant les builds se terminer et réconcilier les tentatives avec `status`. Sauvegarder le dossier privé et les volumes. Choisir un nom inédit pour la même ref dans `jobs.json`, puis reconstruire hors activité avec `docker compose -f ci/compose.yaml up -d --build`. Conserver les volumes, les jetons, le registre v4, le chemin du dépôt, l’alias et le port. Vérifier les journaux du contrôleur et l’historique avant de redémarrer le courtier en mode build puis l’observateur.
+
+Les jobs retirés sont désactivés. Ne jamais réaffecter un nom de job à une autre branche. Les anciennes tentatives conservent leur nom et leur SHA. Un changement de nom ne rejoue pas un SHA déjà admis et empêche `retry` sur les tentatives de l’ancien job. Soumettre une nouvelle révision pour démarrer sous le nouveau nom.
 
 Envoyer un formulaire `application/x-www-form-urlencoded` en POST sur `/job/{job}/buildWithParameters`, avec authentification HTTP Basic de l'adaptateur sur boucle locale.
 
@@ -94,3 +98,95 @@ python -m ci measure
 Prévoir Git, Docker Linux et les images du cluster. Les essais créent leurs propres projets Compose et dossiers temporaires. La suite teste la perte de réponse, une échéance de 15 s avec deux places occupées et perte d’un agent, puis un redémarrage du contrôleur avec un budget de 30 s. La pause de test utilise le pas Pipeline `sleep` dans le bloc `node`, sans processus système orphelin. Ces essais ne couvrent pas les futurs builds applicatifs.
 
 Le banc affiche le démarrage (construction incluse), les images, un échantillon de CPU et mémoire, l’échauffement puis trois paires de SHA et le nettoyage. La détection inclut la commande Git de publication et va jusqu’à la confirmation de Jenkins. Les intervalles en millisecondes proviennent des messages horodatés du Pipeline dans le bloc agent. Le banc exige huit succès, un pic de deux pour chaque paire, aucun chevauchement par branche ou agent et moins de 60 s de détection. Le délai normal de 1 800 s reste configuré pendant la mesure.
+
+## Runner hors ligne de la story 026
+
+Depuis une installation de confiance du dépôt, avec Git, Python 3.13, Node pour les tests locaux et Docker Linux amd64 avec BuildKit et pont isolé. Ne jamais lancer ces commandes depuis le dépôt candidat. La suite Python crée des piles Jenkins de test sur des ports locaux dynamiques.
+
+```powershell
+python -B -m unittest ci.test_runner ci.test_ci
+python -B -m ci.runner.prepare
+python -B -m ci.runner.probe
+```
+
+La préparation seule exige Internet. Le contexte contient une liste fermée de fichiers du runner et l'archive Git de `bf0c614a43cf9d8b1c3c0b2c534544659f72f712`, explicitement approuvée. Aucun fichier non suivi de l'application, cache du poste ou identifiant n'est envoyé. Le Dockerfile fixe les images par digest et vérifie le script racine, le JAR du wrapper (empreinte publiée pour 7.5.1), ses propriétés et la distribution Gradle 9.9.4. Le test unitaire ActionStateTest amorce les dépendances de test. L'empreinte agrégée vérifie noms et contenus de tous les artefacts Gradle acquis. npm utilise les intégrités du package-lock. Le JAR OpenAPI Generator 7.28.0 vient de Maven Central avec SHA-256 imposé. L'image finale contient les outils et caches, sans le projet de préparation.
+
+Les images officielles Docker fournissent Eclipse Temurin 25 (GPLv2 avec exception Classpath), Node 22.20.0 (MIT), npm 10.9.3 (Artistic-2.0) et PostgreSQL 17 (PostgreSQL License). Gradle, Quarkus et OpenAPI Generator sont sous Apache-2.0, Checkstyle sous LGPL-2.1. Les dépendances transitives gardent leurs propres licences. Aucun service payant supplémentaire requis. Prévoir environ 1,8 Go pour le runner, plus PostgreSQL, les couches de préparation et le cache Docker. Par tentative, limiter le runner à 4 CPU, 8 Gio de RAM, 512 processus et 10 Gio de tmpfs (comptés dans la RAM), la base à 1 CPU et 1 Gio. La sonde prend environ deux minutes après acquisition.
+
+### Interface du courtier
+
+Installer les scripts et l'image depuis la version approuvée. Conserver hors candidat l'identifiant immuable affiché par la préparation. Le tag local `iacockpit026-runner:bf0c614` sert à la sonde. Utiliser l'identifiant approuvé pour le courtier et refuser sa disparition. Les constantes `NETWORK`, `RUNNER`, `POSTGRES`, `DATABASE`, `STAGES` et la fonction `command` de `ci.runner.probe` définissent les options et commandes. Reprendre le modèle de la sonde avec ses propres étiquettes de tentative et le nettoyage du courtier.
+
+1. Créer un pont interne isolé neuf, sans passerelle hôte. Y créer uniquement PostgreSQL 17 sous l'alias `db` et le runner sans privilèges. Ne publier aucun port et ne monter ni socket, ni dossier, ni volume partagé. Les valeurs de connexion sont synthétiques. Le système est en lecture seule sauf espaces temporaires privés. Les téléchargements Gradle et npm sont interdits.
+2. Transférer uniquement les fichiers réguliers validés du SHA admis, octets Git bruts sans conversion CRLF, par entrée standard de `tar -xf - -C /tmp/src` après création du répertoire vide. Ne pas utiliser `source()` pour une admission, cette fonction est réservée au cas témoin. Exécuter `node /opt/contract.mjs snapshot` avant tout code soumis et conserver les 64 caractères hexadécimaux hors du runner.
+3. Enchaîner par `docker exec` les arguments de `command(stage, snapshot)` sans shell côté poste. Le courtier impose l'ordre, les rapports bornés et les 30 minutes cumulées. Seul un code zéro avec preuves complètes permet de poursuivre. Un échec, un contrôle absent, un délai ou un verdict inconnu bloque les étapes suivantes.
+
+| Étape | Preuve |
+|---|---|
+| quick | Wrapper, intégrité des règles, installWeb, compilation principale et tests, Checkstyle, verifyModules, TypeScript et ESLint |
+| java | Suite racine, rapports XML sous `/tmp/src/build/test-results/test`, dont FlywayMigrationTest réussi |
+| web | Vitest en mode non interactif |
+| contract | Serveur intermédiaire sur loopback, schéma réel, génération dans un dossier vide, normalisation de confiance et comparaison exhaustive du client avec empreinte initiale |
+| build | Build complet du wrapper racine et des modules, avec `buildWeb` et `copyWeb` obligatoires même après le serveur intermédiaire |
+| package | Démarrage du paquet extrait, santé HTTP et comparaison du HTML servi à la racine et de ses entrées JavaScript et CSS avec `web/dist` (type MIME et contenu), puis empreinte de `/tmp/package.tar` |
+
+Collecter uniquement les sorties régulières autorisées et recalculer la somme du tar avant archivage. Ne jamais extraire ce tar sur le poste. Les chemins et sorties du candidat restent non fiables. Supprimer uniquement les ressources de la tentative, y compris après interruption. Pour une dépendance absente ou un changement du wrapper ou des règles, revoir la référence approuvée, les empreintes et les licences, reconstruire et tester l'image à part, puis enregistrer le nouvel identifiant avant une nouvelle tentative. Ne pas ouvrir le réseau du runner.
+
+Les cinq sondes négatives ci-dessous doivent sortir en erreur. Vérifier respectivement la résolution hors ligne impossible, la compilation du consommateur de `ActorProvider`, la dérive du client avant le build final, le refus de Checkstyle ignoré sur un module Java synthétique et le refus de `buildWeb` ignoré avant le contrôle du paquet. Un module sans sources de test reste admis.
+
+```powershell
+python -B -m ci.runner.probe --witness missing
+python -B -m ci.runner.probe --witness consumer
+python -B -m ci.runner.probe --witness drift
+python -B -m ci.runner.probe --witness skipped
+python -B -m ci.runner.probe --witness web-skipped
+```
+
+## Construction Jenkins de la story 026
+
+### Installation
+
+Préparer le runner et conserver son identifiant `sha256:` complet après revue. Utiliser uniquement le moteur Docker Linux local de confiance. Ne donner les droits moteur ni à Jenkins ni aux agents. Le courtier utilise Git (GPLv2), Docker CLI (Apache-2.0) et la bibliothèque standard de Python 3.13 (PSF), sans paquet Python ni plugin Jenkins supplémentaire. La première installation du cluster et du runner télécharge les images, plugins et dépendances. Les constructions courantes restent hors ligne. Prévoir les ressources de deux runners et deux bases simultanés, plus Jenkins et l’espace des archives.
+
+Pour une nouvelle installation, suivre « Cluster Jenkins de confiance » puis préparer `monitor.json` comme dans « Observation locale et reprise ». Pour mettre à niveau une installation 025, suspendre les admissions, attendre la fin de la file et des builds, sauvegarder le dossier privé et les volumes, reconstruire le cluster depuis les fichiers de confiance actualisés. Conserver le registre v4, les jetons et les volumes. Le mode par défaut est `CI_MODE=build`. Démarrer le courtier **avant** l’observateur. Remplacer la valeur d’exemple par l’empreinte approuvée lors de la préparation.
+
+```powershell
+$env:CI_RUNNER_IMAGE = "sha256:<approved-image-id>"
+python -B -m ci.broker --config "$env:CI_HOME/monitor.json" --project iacockpit-ci --image "$env:CI_RUNNER_IMAGE"
+```
+
+Dans un autre terminal de confiance, lancer `watch`, `scan` ou `retry` comme ci-dessus. Le courtier prend un verrou distinct de celui de l’observateur. Il dessert une boîte par agent et ne soumet aucun job. Il recoupe les paramètres v1, la tentative en cours, le lien et le numéro du build, la description de l’étape produite par Jenkins et le canal de l’agent. Il refuse les messages âgés de 60 s ou plus, les étapes hors séquence et les tentatives déjà réservées sur disque. Le délai Jenkins inclut attente d’agent, transfert et collecte. Sans courtier, la construction échoue ou expire.
+
+Le dépôt doit conserver ses objets Git dans un magasin ordinaire local sans alternates, lien ou jonction. Le courtier vérifie les objets du commit par empreinte avec un Git temporaire sans configuration candidate. Il ignore les attributs de transformation et les fichiers non suivis. Il limite les objets lus à 64 Mio par copie, 16 Mio par objet, 10 000 entrées et 250 000 fichiers de métadonnées du magasin. Il refuse notamment sous-modules, liens, collisions de casse, chemins ambigus, noms hors alphabet ASCII autorisé et répertoires de sortie. Les objets envoyés sont les octets Git originaux, y compris les archives suivies, jamais extraites sur le poste. Une dépendance absente oblige à revoir l’image, sans accès réseau de secours.
+
+### Résultats et reprise
+
+```powershell
+python -B -m ci --config "$env:CI_HOME/monitor.json" status
+python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --width 80 <id>
+python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --width 120 <id>
+```
+
+Le JSON de `status` conserve le résultat Jenkins et le lien. La seconde commande lit le dernier état connu hors ligne, vérifie les empreintes des fichiers présents dans le manifeste et rend le verdict sans couleur. Code 0 uniquement pour les six étapes réussies, le paquet contrôlé et le succès Jenkins correspondant. Code 1 pour un échec, un blocage, un dossier absent ou une preuve altérée. Un succès de métadonnées 025 seul n’autorise aucune livraison.
+
+Chaque dossier privé `builds/<id>` contient `manifest.json` v1, les rapports JSON des étapes effectuées, et en fin de parcours `package.tar`. Le SHA annoncé, le SHA extrait et l’empreinte de l’inventaire sérialisé permettent de comparer deux copies. Les dates internes des paquets peuvent différer. Utiliser uniquement les octets vérifiés de la tentative concernée. Ne jamais extraire le paquet sur le poste. Protéger ces archives au même niveau que le clone et le registre. Aucun déploiement ni purge automatique.
+
+Les durées en millisecondes incluent préparation et collecte. Les rapports indiquent notamment tâches Gradle, code de retour, échec du consommateur, contrôles Flyway, Vitest et contrat. Les sorties brutes restent non fiables et ne sont pas publiées. Le courtier limite chaque journal à 4 Mio, les en-têtes JUnit à 1 Mio et le paquet à 128 Mio. Un contrôle obligatoire absent ou en erreur, un avertissement obligatoire, un test ignoré détecté ou une interruption bloque la suite. Les avertissements Vitest, dont ceux de React sur `act`, bloquent même si tous les tests passent. Les notifications JVM et générateur sont comptées séparément. Les sorties du code soumis dans son propre processus ne constituent pas une attestation contre un candidat falsifiant ses tests.
+
+La consultation et la reprise exigent un manifeste et des rapports JSON réguliers sans lien de 64 Kio maximum chacun. Elles vérifient la tentative, la référence, la tentative parente, le SHA, le job et le numéro Jenkins auprès du registre. Pour chaque rapport, elles contrôlent l’empreinte, l’étape, le statut, le motif et la durée. Si une archive incohérente empêche le démarrage du courtier, conserver les fichiers et le registre pour diagnostic et restaurer une sauvegarde cohérente avant reprise.
+
+Suspendre les admissions avec `stop` avant tout arrêt planifié, puis drainer la file et les agents. Arrêter le courtier par Ctrl+C. Après interruption, rétablir le moteur et la pile, puis relancer le même courtier avec le même dossier privé. Il réconcilie les ressources par étiquette de propriétaire sous verrou exclusif, retire les conteneurs et ponts de ses tentatives interrompues et marque les étapes restantes bloquées. Ne pas effacer `builds/owner` ni copier un même propriétaire sur deux installations actives. En cas de panne moteur, la remise en route du courtier est indispensable au nettoyage. Vérifier `status`, les rapports et la console Jenkins avant toute relance explicite avec `retry <id>`. Une étape ambiguë ne repart jamais automatiquement.
+
+Pour revenir aux métadonnées, suspendre et drainer, arrêter le courtier, définir `$env:CI_MODE = "metadata"`, puis recréer les services avec `docker compose -f ci/compose.yaml up -d --build` sans supprimer de volumes. Les nouvelles descriptions portent alors `METADATA ONLY`. Préserver les preuves, interdire toute promotion. Pour réactiver les constructions, procéder de même avec `CI_MODE=build` et relancer le courtier avant les admissions.
+
+### Sondes jetables
+
+```powershell
+python -B -m unittest ci.test_ci ci.test_runner ci.test_broker
+python -B -m unittest ci.test_cluster
+python -B -m unittest ci.test_build
+```
+
+Les tests 025 choisissent explicitement les métadonnées. Les tests de construction utilisent l’image approuvée par identifiant, configurable par `CI_RUNNER_IMAGE`, un dépôt temporaire indépendant et des piles de test sur ports locaux dynamiques. Ils contrôlent les deux copies concurrentes, la topologie, l’intégrité des rapports et paquets, la perte d’agent et les refus sur six révisions synthétiques. Ne jamais les diriger vers un service permanent.
+
+La sonde `ci.runner.probe` exécute les commandes sur le SHA historique `bf0c614` utilisé pour préparer l’image. Son code de sortie ne donne pas le verdict Jenkins. Ce SHA émet des avertissements React et le test Jenkins historique vérifie son rejet à l’étape web. Pour les deux constructions positives et les six témoins dérivés, `ci.test_build` crée uniquement dans son dépôt temporaire des révisions contenant le fichier corrigé `web/tests/components.test.tsx` et un Jenkinsfile témoin. Le courtier construit toujours les octets Git du SHA admis, sans substitution.

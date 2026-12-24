@@ -12,6 +12,41 @@ timeout(time: @TIMEOUT@, unit: 'SECONDS') {
         if (@HOLD@ > 0) {
             sleep time: @HOLD@, unit: 'SECONDS'
         }
-        echo "Accepted ${params.SHA} at ${System.currentTimeMillis()}"
+        if ('@MODE@' == 'metadata') {
+            currentBuild.description = "METADATA ONLY ${currentBuild.description}"
+            echo "Accepted ${params.SHA} at ${System.currentTimeMillis()}"
+        } else {
+            for (stepName in ['quick', 'java', 'web', 'contract', 'build', 'package']) {
+                echo "Running ${stepName}"
+                def key = "026 ${env.NODE_NAME} ${env.JOB_NAME} ${env.BUILD_NUMBER} ${params.ATTEMPT} ${stepName}"
+                currentBuild.description = "${key} ${params.SHA}"
+                withEnv(["REQUEST=${key}", "STEP=${stepName}"]) {
+                    sh '''#!/bin/sh
+set -eu
+cd /home/jenkins/mail
+for i in $(seq 1 30); do
+    test ! -w inbox || break
+    sleep 1
+done
+cd inbox
+printf '%s %s\\n' "$REQUEST" "$(date +%s)" > pending
+mv -f pending request
+trap 'rm -f request' EXIT
+while :; do
+    if test -f reply; then
+        read -r identity status duration < reply
+        if test "$identity" = "$ATTEMPT-$BUILD_NUMBER-$STEP"; then
+            echo "$STEP $status ${duration}ms"
+            test "$status" = PASS
+            exit 0
+        fi
+    fi
+    sleep 1
+done
+'''
+                }
+            }
+            currentBuild.description = "026 verified ${params.SHA} ${params.ATTEMPT}"
+        }
     }
 }

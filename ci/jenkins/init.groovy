@@ -40,6 +40,15 @@ if (!User.getById('adapter', false)) {
 }
 
 def jobs = new JsonSlurper().parse(new File('/opt/jobs.json'))
+jobs.each { repo, refs ->
+    assert repo ==~ /[a-zA-Z0-9_-]+/
+    refs.each { ref, name ->
+        assert ref ==~ /refs\/heads\/[a-zA-Z0-9_][a-zA-Z0-9_.\/-]*/
+        if (!(name instanceof String) || !(name ==~ /[a-zA-Z0-9_-]{1,64}/)) {
+            throw new IllegalArgumentException('Invalid job name in jobs.json: expected [a-zA-Z0-9_-]{1,64}')
+        }
+    }
+}
 def names = jobs.values().collectMany { it.values().toList() }
 assert names.unique(false).size() == names.size()
 server.getAllItems(WorkflowJob).each { job ->
@@ -47,17 +56,17 @@ server.getAllItems(WorkflowJob).each { job ->
         job.makeDisabled(true)
     }
 }
+def mode = System.getenv('CI_MODE')
+assert mode in ['metadata', 'build']
 int limit = System.getenv('CI_TIMEOUT').toInteger()
 int hold = System.getenv('CI_HOLD').toInteger()
 assert limit in 1..1800 && hold in 0..3600
 jobs.each { repo, refs ->
-    assert repo ==~ /[a-zA-Z0-9_-]+/
     refs.each { ref, name ->
-        assert ref ==~ /refs\/heads\/[a-zA-Z0-9_][a-zA-Z0-9_.\/-]*/
-        assert name ==~ /[a-zA-Z0-9_-]+/
         def job = server.getItem(name) ?: server.createProject(WorkflowJob, name)
         def script = new File('/opt/Jenkinsfile').text
             .replace('@REPO@', repo).replace('@REF@', ref)
+            .replace('@MODE@', mode)
             .replace('@TIMEOUT@', limit.toString()).replace('@HOLD@', hold.toString())
         job.definition = new CpsFlowDefinition(script, true)
         job.quietPeriod = 0

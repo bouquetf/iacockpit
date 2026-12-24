@@ -1,0 +1,27 @@
+{
+  "attempt": 2,
+  "causes": [
+    "ci.tests.defects-batch-timeout"
+  ],
+  "reasons": [
+    "cycle-budget"
+  ],
+  "audit": "20261224-0343-bf0c614",
+  "verdict": "NO GO",
+  "constats": [
+    "B13"
+  ],
+  "cloturees": [
+    "012",
+    "013",
+    "014"
+  ],
+  "nouvelles": [
+    "016"
+  ],
+  "restantes": [
+    "016",
+    "015"
+  ],
+  "decision": "PAUSE"
+}

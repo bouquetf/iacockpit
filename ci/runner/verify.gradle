@@ -1,0 +1,64 @@
+// Root controls always apply. Subprojects may have no production or test sources.
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    def stage = System.getenv('RUNNER_STAGE')
+    def names = [
+        quick: ['installWeb', 'compileJava', 'compileTestJava', 'checkstyleMain', 'checkstyleTest', 'verifyModules'],
+        java: ['test'],
+        contract: ['quarkusBuild'],
+        build: ['build', 'test', 'verifyModules', 'checkstyleMain', 'checkstyleTest',
+                'buildWeb', 'copyWeb', 'quarkusBuild']
+    ][stage]
+    if (!names) throw new GradleException('Missing runner stage')
+    def mandatory = names.collect { root.tasks.getByName(it) }.toSet()
+    root.allprojects.each { module ->
+        if (!module.plugins.hasPlugin('java')) return
+        if (stage == 'build') mandatory.add(module.tasks.getByName('build'))
+        ['main', 'test'].each { kind ->
+            def sources = module.sourceSets.getByName(kind)
+            if (sources.allJava.empty && module.fileTree("src/${kind}/java").matching {
+                include '**/*.java'
+            }.empty) return
+            if (stage in ['quick', 'build']) {
+                mandatory.add(module.tasks.getByName(sources.compileJavaTaskName))
+                mandatory.add(module.tasks.getByName('checkstyle' + kind.capitalize()))
+            }
+            if (kind == 'test' && stage in ['java', 'build']) mandatory.add(module.tasks.getByName('test'))
+        }
+    }
+    // Compare XML totals with the test engine, even when only one suite file disappears.
+    def counts = new java.util.concurrent.ConcurrentHashMap()
+    mandatory.findAll { it.name == 'test' }.each { task ->
+        if (!(task instanceof Test)) throw new GradleException("Expected Test task: ${task.path}")
+        task.addTestListener([
+            beforeSuite: {},
+            beforeTest: {},
+            afterTest: { ignoredTest, ignoredResult -> },
+            afterSuite: { descriptor, result ->
+                if (!descriptor.parent) {
+                    def incomplete = result.skippedTestCount > 0 || result.failedTestCount > 0
+                    counts[task.path] = incomplete ? 'incomplete' : result.testCount
+                }
+            }
+        ] as TestListener)
+    }
+    root.tasks.register('verifyRunnerStage') {
+        mustRunAfter mandatory
+        doLast {
+            mandatory.each { task ->
+                def state = task.state
+                if (!task.enabled || !state.executed || state.noSource ||
+                        (state.skipped && !state.upToDate)) {
+                    throw new GradleException("Missing required check: ${task.path}")
+                }
+                if (task instanceof Test) {
+                    if (task.ignoreFailures) throw new GradleException("Ignored test failures: ${task.path}")
+                    def xml = task.reports.junitXml
+                    if (!xml.required.get()) throw new GradleException("Missing required check: ${task.path}")
+                    def count = counts.getOrDefault(task.path, state.upToDate ? 'cached' : 'missing')
+                    println "Runner JUnit ${task.path} ${count} ${xml.outputLocation.get().asFile}"
+                }
+            }
+        }
+    }
+}

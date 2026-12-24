@@ -1,0 +1,36 @@
+{
+  "attempt": 1,
+  "causes": [
+    "ci.admission.job-length",
+    "ci.evidence.pass-diagnostic",
+    "ci.session.expired-reason",
+    "ci.web.warning-path"
+  ],
+  "reasons": [],
+  "audit": "20261223-2019-bf0c614",
+  "verdict": "NO GO",
+  "constats": [
+    "B09",
+    "B10",
+    "B11",
+    "B12"
+  ],
+  "cloturees": [
+    "008",
+    "009",
+    "010",
+    "011"
+  ],
+  "nouvelles": [
+    "013",
+    "014",
+    "015"
+  ],
+  "restantes": [
+    "013",
+    "012",
+    "014",
+    "015"
+  ],
+  "decision": "CONTINUER"
+}
