@@ -16,9 +16,11 @@ Le parent vérifie le rapprochement, publie `bilan.md` dans le cycle et communiq
 Indiquer le numéro de tentative sur deux, la durée, les reprises et les motifs de pause issus de resultat.json. Distinguer une répétition de cause, un budget épuisé et une dépendance externe. Préciser le changement de stratégie nécessaire à une reprise. Donner le bilan des seuils non fonctionnels et des écarts de mandat, sans exposer de données personnelles.
 
 - **Story et cycle — verdict, décision.** Donner la raison principale en langage métier et la différence avec la validation précédente.
+- **Valeur et conception.** Comparer le bénéfice attendu et obtenu. Expliquer les composants, flux, contrats et compromis qui ont changé.
 - **Réalisé.** Tâches prévues, terminées, échecs et reports avec numéros. Expliquer concrètement les effets pour l’utilisateur. Distinguer une tâche terminée d’un constat résolu par revalidation.
-- **Vérifié.** Tests distincts par suite, échecs, contrôles non exécutés et limites. Relier les preuves ou exemples significatifs au constat. Mentionner les contextes partagés si l’isolation a été dégradée.
+- **Vérifié.** Candidat et périmètre, preuves fraîches ou réutilisées, durées mesurées ou inconnues, tests distincts par suite, échecs, contrôles non exécutés et limites. Relier les preuves ou exemples significatifs au constat. Mentionner les contextes partagés si l’isolation a été dégradée.
 - **Reste à faire.** Anomalies disparues avec preuve, persistantes, nouvelles et non revérifiées. Tâches créées ou réutilisées, priorité, responsable, dépendances, risques et éventuelle question bloquante.
 - **Documentation fonctionnelle.** Sur décision positive, reprendre du suivi les liens vers le guide et le changelog fonctionnel, ou le motif d’absence. Signaler toute vérification incomplète. Ne générer aucun document fonctionnel depuis cette synthèse en lecture seule.
 
-- **Suite.** Liens vers l’index, le bilan et la première tâche disponible. Annoncer la poursuite effective sur NO GO actionnable, ou indiquer pourquoi l’utilisateur reprend la main. En pause, donner la commande de reprise exacte et la cible Git.
+- **Limites et améliorations.** Séparer les corrections obligatoires des améliorations différables. Préciser leurs effets, leur priorité et les incertitudes.
+- **Choix demandé.** Lier l’index, le bilan et la première tâche disponible. Proposer un objectif précis pour le prochain cycle, son gain et son critère de sortie, ou une pause. Sur GO confirmé, proposer aussi la livraison avec ses réserves. Indiquer la cible Git et les conditions de reprise. Demander le choix de l’utilisateur et arrêter. Aucun verdict ne vaut accord.

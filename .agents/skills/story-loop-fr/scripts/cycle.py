@@ -112,7 +112,11 @@ def main():
     parser.add_argument("--audit", help="Nom du dossier de validation de cette vague")
     parser.add_argument("--nouvelle", action="store_true", help="Relance explicitement demandée après restitution")
     parser.add_argument("--facultatives", action="store_true", help="Restes vérifiés comme facultatifs")
+    parser.add_argument("--accord", help="Last completed cycle approved by the user")
+    parser.add_argument("--objectif", help="Scope chosen by the user for the next cycle")
     args = parser.parse_args()
+    approval = args.accord is not None or args.objectif is not None or args.nouvelle
+    require(not approval or args.action == "debut", "Approval is only valid when starting a cycle")
     m = re.fullmatch(r"(?:story-)?(\d{1,3})", args.story)
     require(m, "Identifiant de story invalide")
     story = Path("docs/stories") / m[1].zfill(3)
@@ -131,19 +135,24 @@ def main():
     last = history[-1] if history else None
     opened = last and not (last / "resultat.json").exists()
     if args.action == "debut":
+        require(not approval or (last and not opened), "No completed cycle awaiting approval")
         if opened:
             old, _ = read_plan(last / "plan.json")
             require(old["git"] == identity, "Reprise impossible sans vérifier le changement de cible Git")
             print("REPRISE", last)
             return
         attempt = 1
+        scope = {}
         if last:
+            require(args.accord == last.name and args.objectif and args.objectif.strip(),
+                    "Obtain user approval first, then supply --accord " + last.name + " and --objectif")
+            scope = dict(approvedAfter=last.name, objective=args.objectif.strip())
             previous = json.loads(read(last/"resultat.json"))
             require((last/"bilan.md").is_file(), "Rédiger le bilan avant toute nouvelle vague")
+            require((last/"transmis.md").is_file(), "Present the report before starting another cycle")
             if previous["decision"] in {"RENDRE", "RENDRE_AVEC_RESERVES", "INCOHERENCE"}:
                 require(args.nouvelle, "Validation terminée ou incohérente. Rendre la main.")
             else:
-                require((last/"transmis.md").is_file(), "Transmettre le bilan avant toute nouvelle vague")
                 require(previous["decision"] != "PAUSE" or args.nouvelle,
                         "Pause. Vérifier le déblocage avant la reprise explicite.")
             if previous["decision"] == "CONTINUER":
@@ -154,7 +163,7 @@ def main():
         audits = [p.name for p in (story/"validation").glob("*") if p.is_dir()]
         dest.mkdir(parents=True, exist_ok=False)
         save(dest/"plan.json", dict(git=identity, audits=audits, attempt=attempt,
-                                   diagnosticsPolicy=DIAGNOSTICS_POLICY, **current))
+                                   diagnosticsPolicy=DIAGNOSTICS_POLICY, **scope, **current))
         print("DEBUT", dest)
         return
     require(opened, "Aucun cycle ouvert")
@@ -200,7 +209,7 @@ def main():
                 "Justifier les tâches facultatives dans reserves.md")
         require(all(t["priorite"] != 0 for t in current["taches"].values()), "Priorité P0 encore ouverte")
     decision = decide(verdict[1], current["ordre"], repeated, args.facultatives)
-    result = dict(diagnosticsPolicy=policy,
+    result = dict(diagnosticsPolicy=policy, humanDecisionRequired=True,
                   attempt=attempt, causes=causes, reasons=reasons, audit=name, verdict=verdict[1], constats=issues, cloturees=closed,
                   nouvelles=created, restantes=current["ordre"], decision=decision)
     save(last/"resultat.json", result)
