@@ -115,7 +115,7 @@ Une story conserve son numéro pendant la validation et la revue. Après confirm
 
 ## Historique linéaire
 
-Dans chaque nouveau clone de confiance, lancer `python -B tools/linear_history.py`. La configuration Git locale impose les avances rapides pour les fusions et les mises à jour. Le hook versionné refuse aussi les commits de fusion inclus dans les nouvelles révisions de master, story/* et integration/*. Chaque worktree doit contenir cette version de .githooks. Préserver les hooks existants lors de la configuration.
+Dans chaque nouveau clone de confiance, lancer `python -B tools/linear_history.py`. La configuration Git locale impose les avances rapides pour les fusions et les mises à jour. Le hook versionné refuse aussi les commits de fusion inclus dans les nouvelles révisions de master, story/* et integration/*. L’installation copie le hook depuis .githooks dans le répertoire Git commun à tous les worktrees. Elle refuse de remplacer un hook différent. Après une évolution du hook, comparer les versions et intégrer les modifications locales avant de réinstaller. Le tag workflow/linear-v3 identifie cette version.
 
 Actualiser la cible. Rejouer les commits divergents sur cette base dans une branche de préparation, résoudre les écarts et revalider. Depuis master, vérifier que `git merge-base --is-ancestor HEAD <candidat>` réussit et que `git rev-list --merges HEAD..<candidat>` est vide avant `git merge --ff-only <candidat>`. Vérifier ensuite le SHA et le graphe. Pour les PR, y compris de clôture, utiliser uniquement Rebase and merge ou Squash and merge. Activer la protection d’historique linéaire côté hébergeur pour les autres clients. Aucun push forcé.
 
