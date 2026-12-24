@@ -1,0 +1,277 @@
+[
+  {
+    "id": "author03101",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "paths": [
+      "settings.gradle.kts",
+      "build.gradle.kts",
+      "foundation",
+      "gateway",
+      "src/main/java",
+      "src/test",
+      "tools"
+    ],
+    "minutes": 45
+  },
+  {
+    "id": "inc03101",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "author03101"
+  },
+  {
+    "id": "rev03101",
+    "role": "qa_securite",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "author03101"
+  },
+  {
+    "id": "fix03101",
+    "role": "fix_droits",
+    "scope": "task-001",
+    "paths": [
+      "src/main/java",
+      "src/test",
+      "foundation",
+      "gateway"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "ifix03101",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "fix03101"
+  },
+  {
+    "id": "rfix03101",
+    "role": "qa_securite",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "fix03101"
+  },
+  {
+    "id": "author03102",
+    "role": "fix_backend",
+    "scope": "task-002",
+    "paths": [
+      "src/main",
+      "src/test",
+      "web/tests",
+      "web/scripts/validate-ui.ps1",
+      "web/playwright.config.ts",
+      "compose.ui.yaml"
+    ],
+    "minutes": 45
+  },
+  {
+    "id": "ui03102",
+    "role": "qa_execution",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 18
+  },
+  {
+    "id": "ui031final",
+    "role": "qa_execution",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 18
+  },
+  {
+    "id": "inc03102",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 12,
+    "reviews": "author03102"
+  },
+  {
+    "id": "rev03102",
+    "role": "qa_robustesse",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 12,
+    "reviews": "author03102"
+  },
+  {
+    "id": "fix03102",
+    "role": "fix_backend",
+    "scope": "task-002",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/gateway"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "ifix03102",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "fix03102"
+  },
+  {
+    "id": "rfix03102",
+    "role": "qa_robustesse",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "fix03102"
+  },
+  {
+    "id": "audit0311",
+    "role": "story_validation",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 45
+  },
+  {
+    "id": "v031perimetre",
+    "role": "qa_perimetre",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031metier",
+    "role": "qa_metier",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031regression",
+    "role": "qa_regression",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031architecture",
+    "role": "qa_architecture",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031robustesse",
+    "role": "qa_robustesse",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031securite",
+    "role": "qa_securite",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031performance",
+    "role": "qa_performance",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031navigation",
+    "role": "qa_navigation",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031accessibilite",
+    "role": "qa_accessibilite",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031couverture",
+    "role": "qa_couverture",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031statique",
+    "role": "qa_statique",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031execution",
+    "role": "qa_execution",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031navigation4",
+    "role": "qa_navigation",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031accessibilite4",
+    "role": "qa_accessibilite",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031trace",
+    "role": "qa_trace",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031governance",
+    "role": "qa_governance",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031synthese",
+    "role": "qa_synthese",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v031planification",
+    "role": "qa_planification",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "bilan0311",
+    "role": "story_bilan",
+    "scope": "031 cycle 001",
+    "paths": [],
+    "minutes": 8
+  }
+]

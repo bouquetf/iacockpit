@@ -1,0 +1,134 @@
+[
+  {
+    "id": "a031c5",
+    "role": "fix_backend",
+    "scope": "task-005",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/action/ActionResourceTest.java",
+      "build/validation/031-003-5"
+    ],
+    "minutes": 35
+  },
+  {
+    "id": "r031c5",
+    "role": "qa_statique",
+    "scope": "task-005",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a031c5"
+  },
+  {
+    "id": "a031c6",
+    "role": "fix_backend",
+    "scope": "task-006",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/gateway/GatewayPolicyTest.java",
+      "src/test/java/org/jaalon/iacockpit/gateway/GatewayBoundaryTest.java",
+      "src/test/java/org/jaalon/iacockpit/gateway/GatewayTestResource.java",
+      "build/validation/031-003-6"
+    ],
+    "minutes": 25
+  },
+  {
+    "id": "i031c6",
+    "role": "qa_increment",
+    "scope": "task-006",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a031c6"
+  },
+  {
+    "id": "r031c6",
+    "role": "qa_statique",
+    "scope": "task-006",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a031c6"
+  },
+  {
+    "id": "a031c7",
+    "role": "fix_backend",
+    "scope": "task-007",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/gateway/UpgradedMutationTest.java",
+      "build/validation/031-003-7"
+    ],
+    "minutes": 25
+  },
+  {
+    "id": "i031c7",
+    "role": "qa_increment",
+    "scope": "task-007",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a031c7"
+  },
+  {
+    "id": "r031c7",
+    "role": "qa_statique",
+    "scope": "task-007",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a031c7"
+  },
+  {
+    "id": "a031c4",
+    "role": "fix_outillage",
+    "scope": "task-004",
+    "paths": [
+      "build/validation/031-003-4"
+    ],
+    "minutes": 25
+  },
+  {
+    "id": "r031c4",
+    "role": "qa_statique",
+    "scope": "task-004",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a031c4"
+  },
+  {
+    "id": "i031c5",
+    "role": "qa_increment",
+    "scope": "task-005",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a031c5"
+  },
+  {
+    "id": "v031c",
+    "role": "story_validation",
+    "scope": "031 cycle 003 audit",
+    "paths": [],
+    "minutes": 110
+  },
+  {
+    "id": "v031cgovernance",
+    "role": "qa_governance",
+    "scope": "031 cycle 003 audit",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v031csynthese",
+    "role": "qa_synthese",
+    "scope": "031 cycle 003 audit",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "v031cplanification",
+    "role": "qa_planification",
+    "scope": "031 cycle 003 audit",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "b031c",
+    "role": "story_bilan",
+    "scope": "031 cycle 003 bilan",
+    "paths": [],
+    "minutes": 8
+  }
+]

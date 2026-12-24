@@ -1,0 +1,1 @@
+﻿Communication confirmée par le parent vers 15 h 00 CET. Consignation 2026-12-23T15:01:05.2797083+01:00. NO GO, CONTINUER, tentative 1 sur 2 malgré la mention de plafond de l’audit. Résultats, réserves, limites d’indépendance, cinq P1 ouvertes et accès à 005 communiqués.

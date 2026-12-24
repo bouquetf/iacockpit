@@ -1,0 +1,11 @@
+# 004 · Inspection du candidat
+
+Sur ea3d284, a031d4 (fix_outillage) a travaillé exclusivement sur des copies isolées. i031d4 (qa_increment) a contrôlé la comparaison et les limites de la couverture. Les sources et le profil versionné sont inchangés. Le manifeste des 39 chemins de build/validation/031-004-4 concorde avec le cycle 003. coverage.csv couvre 38 fichiers présents et un retrait. 33 analyses nouvelles et cinq preuves reprises sur empreinte identique, dont la fixture Java compilée à son chemin injecté.
+
+Sous JDK 25 et Project Default, le premier essai TypeScript tsFresh est rejeté malgré son code 0. Le processus a été interrompu par son délai. La copie web isolée sous Node 22.20.0 a permis deux inspections terminées sans diagnostic, dont webRunner/tsVerified.txt. Le contrôle complémentaire hors réseau des deux versions via build/validation/031-004-web/compare.py confirme ESLint et tsc sans régression. L’archive Git utilise core.autocrlf=false. Les images PNG sont contrôlées sans conversion de fins de ligne.
+
+Dans build/validation/031-004-4, voir evidence.md, java-start.txt, java-end.txt et java-result.txt. Le profil provient de Git et les instantanés au début et à la fin de Java concordent. La commande python -B tools/diagnostics.py --target ea3d284 build/validation/031-004-4/reference.json build/validation/031-004-4/candidate.json a renvoyé 1. Le registre a évolué ensuite. 57 sources Java sur 57 en référence et 68 sur 68 dans le candidat. 50 diagnostics inchangés, deux résolus et six nouveaux avertissements. Aucun aggravé. Sur les 20 avertissements du périmètre, 14 sont antérieurs.
+
+Le champ calculé de Action, les quatre espions de GatewayTest et MutationAssertions et la source de données injectée de UpgradedMutationTest sont signalés. L’affectation à l’exécution est plausible. Aucune exclusion ni dérogation. La mission 004 est en lecture seule sur le produit et les tests. La tâche reste ouverte.
+
+r031d4 (qa_statique) confirme le blocage, les 38 empreintes et le retrait, les exports sans erreur ni alerte faible, et les six diagnostics nouveaux. Vérifier la reconnaissance des injections et du modèle CDI sans retirer les vérifications. Le plugin PowerShell spécialisé n'est pas attesté. La comparaison CLI IntelliJ porte sur Java, les autres fichiers disposent de traces nominatives.

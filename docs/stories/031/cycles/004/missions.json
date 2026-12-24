@@ -1,0 +1,143 @@
+[
+  {
+    "id": "a031d3",
+    "role": "fix_interface",
+    "scope": "task-003",
+    "paths": [
+      "build/validation/031-004-3"
+    ],
+    "minutes": 12
+  },
+  {
+    "id": "a031d4",
+    "role": "fix_outillage",
+    "scope": "task-004",
+    "paths": [
+      "build/validation/031-004-4"
+    ],
+    "minutes": 25
+  },
+  {
+    "id": "i031d3",
+    "role": "qa_increment",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 4,
+    "reviews": "a031d3"
+  },
+  {
+    "id": "r031d3",
+    "role": "qa_statique",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "a031d3"
+  },
+  {
+    "id": "i031d4",
+    "role": "qa_increment",
+    "scope": "task-004",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "a031d4"
+  },
+  {
+    "id": "r031d4",
+    "role": "qa_statique",
+    "scope": "task-004",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "a031d4"
+  },
+  {
+    "id": "v031d",
+    "role": "story_validation",
+    "scope": "031 cycle 004 audit",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "vdperimetre",
+    "role": "qa_perimetre",
+    "scope": "031 audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "vdmetier",
+    "role": "qa_metier",
+    "scope": "031 audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "vdnavigation",
+    "role": "qa_navigation",
+    "scope": "031 audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "vdaccessibilite",
+    "role": "qa_accessibilite",
+    "scope": "031 audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "vdcouverture",
+    "role": "qa_couverture",
+    "scope": "031 audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "vdstatique",
+    "role": "qa_statique",
+    "scope": "031 audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "vdexecution",
+    "role": "qa_execution",
+    "scope": "031 audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "vdtrace",
+    "role": "qa_trace",
+    "scope": "031 audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "vdgovernance",
+    "role": "qa_governance",
+    "scope": "031 audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "vdsynthese",
+    "role": "qa_synthese",
+    "scope": "031 audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "vdplanification",
+    "role": "qa_planification",
+    "scope": "031 audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "b031d",
+    "role": "story_bilan",
+    "scope": "031 cycle 004 bilan",
+    "paths": [],
+    "minutes": 3
+  }
+]

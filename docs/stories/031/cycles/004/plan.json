@@ -1,0 +1,47 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/031-gateway",
+    "head": "ea3d284024e95854b2528c796fabc70f80e22c11"
+  },
+  "audits": [
+    "2026-12-23-0255-bf0c614",
+    "2026-12-23-1454-bf0c614",
+    "2026-12-23-1658-bf0c614"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "003",
+  "objective": "Finaliser 031 sur la base de 026 et du workflow linéaire",
+  "ordre": [
+    "003",
+    "004"
+  ],
+  "disponibles": [
+    "003",
+    "004"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "005",
+    "006",
+    "007"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_interface",
+      "relecture": "qa_statique",
+      "empreinte": "703e3adda61707b558080c515f8ad8eb0e2db26a51c071985edaca286dc79f1c"
+    },
+    "004": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "f1304f6f4847a1f192722dc1cfc5e4e873805a7497d7bb5a98bebffc8db55c6e"
+    }
+  }
+}

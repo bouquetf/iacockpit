@@ -1,0 +1,29 @@
+{
+  "attempt": 1,
+  "causes": [
+    "quality.jetbrains.missing-inspection",
+    "web.project-list.react-act"
+  ],
+  "reasons": [
+    "external-blocker"
+  ],
+  "audit": "2026-12-23-0255-bf0c614",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B02"
+  ],
+  "cloturees": [
+    "001",
+    "002"
+  ],
+  "nouvelles": [
+    "003",
+    "004"
+  ],
+  "restantes": [
+    "003",
+    "004"
+  ],
+  "decision": "PAUSE"
+}

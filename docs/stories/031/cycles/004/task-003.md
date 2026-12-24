@@ -1,0 +1,7 @@
+# 003 · Contrôle de ProjectList
+
+Sur story/031-gateway à ea3d284, le correctif 1ad5c29 est intégré. a031d3 (fix_interface), i031d3 (qa_increment) et r031d3 (qa_statique) ont vérifié le lot sans modifier les sources. Avis favorables. Le runner historique cbff5ff6 a été remplacé par le [successeur approuvé de 026](../../../026/cycles/002/task-005.md) d8a2fb2886d44af48daeef20f29233fdc7f37db98d4bc71b7d41f91bc44a01a4. La commande et l’image sont consignées dans build/validation/031-004-3/docker-command.txt et image-id.txt. Entrée en lecture seule, sans réseau, 79 empreintes vérifiées, neuf contrôles internes conformes. Manifeste LF 1abbf021b2b083c795ac22f76ad85e19a6b76c28bf380250c634712e346a9771.
+
+Node 22.20.0, npm 10.9.3 et Vitest 4.1.12. Après npm --prefix web ci --no-audit --no-fund --offline, les commandes npm --prefix web test, npm --prefix web run check et npm --prefix web run lint renvoient 0 en 3,208 s, 1,762 s et 1,537 s. Neuf fichiers, 76 succès. Trois sorties d’erreur vides. Les six flux vérifiés dans logs ne comportent aucun diagnostic. Le compteur initial de verification.log confondait une option de commande avec un avertissement. verify.py before détecte les 32 avertissements act du témoin historique et renvoie 1. verify.py renvoie 0 sur le candidat, voir before.log et after.log.
+
+Les six cas gardent leurs assertions sur les noms blancs, la conservation de la saisie et la soumission unique. API simulée. La preuve ne couvre ni Jenkins ni la totalité de la story. [Tâche clôturée](../../story/task-003-done.md).

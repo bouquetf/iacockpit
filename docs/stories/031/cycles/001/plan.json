@@ -1,0 +1,35 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/031-gateway",
+    "head": "bf0c614a43cf9d8b1c3c0b2c534544659f72f712"
+  },
+  "audits": [],
+  "attempt": 1,
+  "ordre": [
+    "001",
+    "002"
+  ],
+  "disponibles": [
+    "001"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 99,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_securite",
+      "empreinte": "e04ab2cf8000eb603b44b945ea65d856494efc69a09383260be871804bb44ec5"
+    },
+    "002": {
+      "priorite": 99,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "fix_backend",
+      "relecture": "qa_robustesse",
+      "empreinte": "18ebadd99dc715d51e8af7377cff0d0a2979a3b499bbeae6cd099b5de7e9471c"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Préparation du 23 décembre 2026
+
+Mission wave2plan en lecture seule dès 01 h 35, registre local tmp/wave2-bf0c614/missions.json. Confirmation du niveau commun après intégration du SHA bf0c614 sur master, Jenkins permanent n° 4 en succès sur les métadonnées. Branche story/031-gateway, racine .worktrees/031, serveur et modules Gradle, port local 18031 si libre, projet iacockpit031. Recontrôler les ressources avant chaque essai.
+
+Du 23 décembre vers 01 h 38 à 01 h 44, [missions](missions.json) communes aux deux dossiers, contextes vierges distincts, modèles non relevés, lecture seule. w2story_workspace vérifie les deux racines, workflow et prérequis. w2qa_readiness et w2qa_strategy proposent la matrice, w2design_architecture, w2design_contract et w2design_experience les flux et contrats, w2qa_securite les limites, w2qa_nonfunctional les protocoles. w2qa_architecture relève des précisions reprises en fin de conception avant découpage. Le coordinateur rédige les documents. Aucune mesure de recette pendant la préparation. Suivre la branche cible et revalider la combinaison avant livraison.
