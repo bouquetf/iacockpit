@@ -20,4 +20,4 @@ Base bf0c614, Java 25, Gradle 9.9.4, Quarkus 3.40.2, Checkstyle 10.26.1, Postgre
 
 Chaque ligne est bloquante. Les preuves sont à produire lors de la réalisation.
 
-Compléter les tests Python de ci et les essais du cluster dédié. Les tests unitaires seuls ne prouvent pas l’isolation. Vérifier la détection, les limites de concurrence et la durée totale selon la [spécification CI](../../specification/ci-cd-locale.md).
+Compléter les tests Python de ci et les essais du cluster dédié. Les tests unitaires seuls ne prouvent pas l’isolation. Vérifier la détection, les limites de concurrence et la durée totale selon la [spécification CI](../../../../specification/ci-cd-locale.md).

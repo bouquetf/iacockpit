@@ -1,6 +1,6 @@
 # Construction isolée du SHA
 
-Proposition du 23 décembre 2026 pour compléter [ADR 002](../../architecture/adr-002-jenkins-local.md). Périmètre ci, sans changer le contrat des applications ni déployer. Le [cadrage](qualite.md) associe C1 à C6 aux preuves attendues.
+Proposition du 23 décembre 2026 pour compléter [ADR 002](../../../../architecture/adr-002-jenkins-local.md). Périmètre ci, sans changer le contrat des applications ni déployer. Le [cadrage](qualite.md) associe C1 à C6 aux preuves attendues.
 
 ## Responsabilités et flux
 

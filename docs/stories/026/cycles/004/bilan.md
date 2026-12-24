@@ -16,6 +16,6 @@ CI-2 échoue deux fois en suite (75/76), puis en reprise isolée. À 700 s, 12 r
 
 ## Suite
 
-Sur nouvelle demande explicite, story_realisation traitera [016](../../story/task-016.md) P1 en lots mesurés sans réduire les 21 essais, puis revalidera [015](task-015.md) P2. Le motif d’interruption après expiration est conforme sur les témoins. Documentation fonctionnelle différée.
+Sur nouvelle demande explicite, story_realisation traitera [016](../../story/task-016-done.md) P1 en lots mesurés sans réduire les 21 essais, puis revalidera [015](task-015.md) P2. Le motif d’interruption après expiration est conforme sur les témoins. Documentation fonctionnelle différée.
 
 Après transmission du bilan et nouvelle demande humaine, depuis ., branche story/026-build, bf0c614 avec incrément local, lancer la nouvelle série avec `python .agents/skills/story-loop-fr/scripts/cycle.py debut 026 --nouvelle`.
