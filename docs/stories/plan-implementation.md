@@ -1,6 +1,6 @@
 # Plan d’implémentation des stories
 
-Les stories #001, #025, #030 et #056 sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
+Les stories #001, #025, #030, #056 et [#057](057-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
 La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026/story.md) et [#031](031-done/story.md) dans `master`. L’archivage de #026 reste à confirmer. La prochaine priorité est [#027](027/story.md) pour vérifier les preuves du candidat avant intégration. #032 et #033 peuvent également démarrer.
 
@@ -27,9 +27,9 @@ Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent d
 
 | Quand | Stories | Résultat attendu |
 | --- | --- | --- |
-| Dès maintenant | [#057](057/story.md) et [#058](058/story.md) | Mesurer puis réduire le coût des validations en parallèle de la préparation des worktrees et du contrôle Qodana avant commit. #057 possède la réutilisation des preuves et #058 le producteur de rapports. Mesurer séparément le délai ajouté au commit. |
+| Dès maintenant | [#058](058/story.md) | Préparer les worktrees et produire les rapports Qodana avant commit. Mesurer séparément le délai ajouté au commit. La réutilisation des preuves est disponible depuis [#057](057-done/story.md). |
 | Après #027, en parallèle de #028 | [#059](059/story.md) | Suivre dans SonarQube les révisions intégrées. Isoler cette étape du déploiement de test et coordonner les modifications du pipeline Jenkins avec #028. |
-| Après #057, #058 | [#060](060/story.md) | Optimiser les contrôles intermédiaires de #057 et les inspections de #058 en conservant une validation finale complète. |
+| Après #058 | [#060](060/story.md) | Optimiser les contrôles intermédiaires de #057 et les inspections de #058 en conservant une validation finale complète. |
 | Après #026 | [#061](061/story.md) | Remplacer progressivement les responsabilités des scripts Python de ci/ par des plugins Jenkins maintenus ou développés pour le projet. |
 | Après #032 | [#062](062/story.md) | Afficher dans le cockpit les écarts entre le plan initial et les progrès réels du projet et de chaque story. |
 
@@ -122,7 +122,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#054](054/story.md) | Inspecter et reprendre un workflow à plusieurs branches | #053 | Critères de la fiche |
 | [#055](055/story.md) | Partager des données sélectionnées entre deux postes | #015, #023, #004 | ACL-01 |
 | [#056](056-done/story.md) | Distinguer les régressions de la dette existante | #001 | Critères de la fiche |
-| [#057](057/story.md) | Réutiliser les contrôles et mesurer le coût de validation | #056 | Critères de la fiche |
+| [#057](057-done/story.md) | Réutiliser les contrôles et mesurer le coût de validation | #056 | Critères de la fiche |
 | [#058](058/story.md) | Préparer les worktrees et inspecter avec Qodana avant commit | #056 | Critères de la fiche |
 | [#059](059/story.md) | Suivre la qualité de la branche principale avec SonarQube | #027 | Critères de la fiche |
 | [#060](060/story.md) | Réduire les validations répétées entre cycles | #057, #058 | Critères de la fiche |
@@ -184,14 +184,12 @@ flowchart LR
     S053["053 · Revenir à une comparaison depuis sa notification"]
     S054["054 · Inspecter et reprendre un workflow à plusieurs branches"]
     S055["055 · Partager des données sélectionnées entre deux postes"]
-    S057["057 · Réutiliser les contrôles et mesurer le coût de validation"]
     S058["058 · Préparer les worktrees et inspecter avec Qodana avant commit"]
     S059["059 · Suivre la qualité de la branche principale avec SonarQube"]
     S060["060 · Réduire les validations répétées entre cycles"]
     S061["061 · Migrer les scripts Python de CI/CD vers des plugins Jenkins"]
     S062["062 · Suivre en direct les stories et le projet"]
     S027 --> S059
-    S057 --> S060
     S058 --> S060
     S026 --> S061
     S032 --> S062

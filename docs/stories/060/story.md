@@ -30,5 +30,5 @@ Obtenir plus vite une décision fiable et comprendre le temps réellement écono
 
 ## Dépendances
 
-- [Story #057](../057/story.md)
+- [Story #057](../057-done/story.md)
 - [Story #058](../058/story.md)

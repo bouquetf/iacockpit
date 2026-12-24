@@ -19,3 +19,9 @@ Sur story/057-validation à b059660, [003](task-003.md) renouvelle l’attestati
 Aucune correction obligatoire. Coût et concurrence inconnus. Renforcement du test de mutation facultatif. [Guide](../../../../functional/057.md) et [journal](../../../../../CHANGELOG.md) actualisés. Les reçus et la documentation ultérieurs restent hors SHA testé. Un nouveau build du SHA publié et une approbation de fusion restent nécessaires. Le nettoyage systématique intervient après intégration de la clôture.
 
 Préparer la livraison de la story ou conserver le travail local en attente ?
+
+## Livraison du 24 décembre 2026
+
+La [PR n° 8](https://github.com/bouquetf/iacockpit/pull/8) a intégré la story dans master au commit 2a32af8c22a4a5a6d567b7d6f3239a4c20905d06. Après clôture de #031, le rejeu de la tête a071c802d2772bf2641e493c4375a2a2427d8dbd sur 0eb4613e5f85f640979d7390342b23345e7a3f5c a produit le candidat 48a3c9c6915f1b9072305e1f5b237138f4f6fa4f. L’arbre intégré et l’arbre validé sont identiques, e2f9293a239ba3d825676f7ce9c6c620940d0dcc.
+
+Jenkins isolé, job review numéro 1, tentative 12def15a1bc44928b7e676bfb3a858e2, résultat SUCCESS avec six étapes PASS, 140 tests Java et 76 web. Les contrôles Python complémentaires sur la même archive couvrent 45 tests des outils et 16 du cycle. Les 16 diagnostics PyCharm restent inchangés. Les réserves facultatives du cycle demeurent.
