@@ -57,9 +57,32 @@ class LoopTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cycle.assignment(body, "038")
 
+    def restart(self, number="001", *flags):
+        return self.cmd("debut", "--accord", number, "--objectif", "Fix the blocker", *flags)
+
+    def test_user_choice_is_bound_to_the_last_report(self):
+        with self.assertRaises(ValueError):
+            self.restart()
+        self.cmd("debut")
+        with self.assertRaises(ValueError):
+            self.restart()
+        self.assertTrue(self.audit("first", "NO GO")["humanDecisionRequired"])
+        with self.assertRaises(ValueError):
+            self.restart()
+        self.delivered()
+        for flags in ((), ("--nouvelle",), ("--accord", "001", "--objectif", "  "),
+                      ("--accord", "002", "--objectif", "Fix")):
+            with self.assertRaises(ValueError):
+                self.cmd("debut", *flags)
+        with self.assertRaises(ValueError):
+            self.restart("001", "--nouvelle")
+        self.restart()
+        plan = json.loads((self.root / "cycles/002/plan.json").read_text(encoding="utf8"))
+        self.assertEqual((plan["approvedAfter"], plan["objective"]), ("001", "Fix the blocker"))
+
     def test_renumbering_and_budget_survive_restart(self):
         for name, old, new in (("first","001","002"), ("second","002","003")):
-            self.cmd("debut")
+            self.cmd("debut") if name == "first" else self.restart()
             self.close(old)
             self.task(new)
             result = self.audit(name, "NO GO", f"| [M{new}](M{new}.md) |\n- Cause stable : api.contract")
@@ -68,7 +91,7 @@ class LoopTest(unittest.TestCase):
         self.assertEqual(set(result["reasons"]), {"cycle-budget", "recurring-finding"})
         with self.assertRaises(ValueError):
             self.cmd("debut")
-        self.cmd("debut","--nouvelle")
+        self.restart("002", "--nouvelle")
         self.assertEqual(self.audit("third","NO GO","| [N11](N11.md) |")["attempt"], 1)
 
     def test_external_blocker(self):
@@ -106,7 +129,7 @@ class LoopTest(unittest.TestCase):
         self.delivered()
         with self.assertRaises(ValueError):
             self.cmd("debut")
-        self.cmd("debut", "--nouvelle")
+        self.restart("001", "--nouvelle")
         self.close("001")
         self.assertEqual(self.audit("second", "GO")["decision"], "RENDRE")
 
@@ -120,7 +143,7 @@ class LoopTest(unittest.TestCase):
         self.assertIn("REPRISE", self.cmd("debut"))
         self.assertEqual(self.audit("old", "NO GO")["diagnosticsPolicy"], "strict")
         self.delivered()
-        self.cmd("debut")
+        self.restart()
         self.assertEqual(plan.read_bytes(), legacy)
         self.assertEqual(self.audit("new", "NO GO")["diagnosticsPolicy"], "regressions-v1")
 
@@ -166,7 +189,7 @@ class LoopTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.cmd("debut")
         self.delivered()
-        self.cmd("debut")
+        self.restart()
         self.close("002")
         with self.assertRaises(ValueError):
             self.cmd("bilan", "--audit", "first")
@@ -189,7 +212,7 @@ class LoopTest(unittest.TestCase):
 
     def test_no_progress(self):
         for name, decision in [("a","CONTINUER"), ("b","PAUSE")]:
-            self.cmd("debut")
+            self.cmd("debut") if name == "a" else self.restart()
             self.assertEqual(self.audit(name, "NO GO", "| [M01](M01.md) |")["decision"], decision)
 
             self.delivered()
