@@ -152,9 +152,17 @@ class DiagnosticTest(unittest.TestCase):
         new["findings"][0]["context"] = "private"
         self.assertEqual(len(self.compare([old, new], 0)["improved"]), 1)
 
-    def test_combined_requires_first_parent_and_clean_candidate(self):
+    def test_combined_requires_clean_linear_descendant(self):
         self.invoke(2, "--snapshot", "--combined")
-        self.git("update-ref", "HEAD", self.revision(self.target, self.head))
+        merge = self.revision(self.target, self.head)
+        self.git("update-ref", "HEAD", merge)
+        self.invoke(2, "--snapshot", "--combined")
+        self.git("update-ref", "HEAD", self.revision(merge))
+        self.invoke(2, "--snapshot", "--combined")
+        linear = self.revision(self.target)
+        self.git("update-ref", "HEAD", linear)
+        self.invoke(0, "--snapshot", "--combined")
+        self.git("update-ref", "HEAD", self.revision(linear))
         reports = self.reports("--combined")
         self.assertEqual(reports[0]["revision"], self.target)
         self.assertEqual(self.compare(reports, 0, "--combined")["status"], "pass")
