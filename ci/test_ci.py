@@ -41,6 +41,52 @@ class MonitorTest(unittest.TestCase):
         git(self.repo, "update-ref", ref, sha)
         return sha
 
+    def test_job_names_before_registry_access(self):
+        alias = self.config.alias
+        jobs = source.JOBS[alias].copy()
+        self.assertEqual(set(jobs.values()), {"master", "main", "review"})
+        with patch.dict(source.JOBS, {alias: jobs}):
+            for offline in (False, True):
+                for name in ("j", "j" * 64, "A_0-z", "master", "main", "review"):
+                    jobs[self.review] = name
+                    self.assertEqual(Config.read(self.path, offline=offline).job(self.review), name)
+            before = self.config.state.read_bytes()
+            for name in ("j" * 65, "", "a.b", None):
+                jobs[self.review] = name
+                for command in ("scan", "stop"):
+                    args = ["ci", "--config", str(self.path), command]
+                    with self.subTest(name=name, command=command), patch.object(sys, "argv", args), \
+                            patch("ci.__main__.Registry") as registry, patch("sys.stderr", new_callable=StringIO) as error:
+                        with self.assertRaisesRegex(ValueError, "Invalid job name"):
+                            main()
+                        self.assertIn("Invalid job name", error.getvalue())
+                        registry.assert_not_called()
+                        self.assertEqual(self.config.state.read_bytes(), before)
+            jobs[self.review] = "review"
+            jobs["refs/heads/master"] = "j" * 65
+            with self.assertRaisesRegex(ValueError, "Invalid job name"):
+                Config.read(self.path)
+
+    def test_job_rename_preserves_v4_attempts(self):
+        with patch.object(Jenkins, "submit", return_value=("rejected", None)) as submit:
+            previous, _ = self.registry.admit(self.main, "a" * 40)
+            legacy = "j" * 65
+            with self.registry.transaction() as db:
+                db.execute("UPDATE attempts SET job=? WHERE id=?", (legacy, previous))
+            jobs = {**source.JOBS[self.config.alias], self.main: "j" * 64}
+            with patch.dict(source.JOBS, {self.config.alias: jobs}):
+                migrated = Registry(Config.read(self.path))
+                self.assertIsNone(migrated.admit(self.main, "a" * 40))
+                with self.assertRaisesRegex(ValueError, "Unknown parent"):
+                    migrated.retry(previous)
+                current, _ = migrated.admit(self.main, "b" * 40)
+                migrated = Registry(Config.read(self.path))
+                migrated.retry(current)
+                old, new, child = migrated.history()
+                self.assertEqual((old["id"], old["job"]), (previous, legacy))
+                self.assertEqual((new["job"], child["job"], child["parent"]), ("j" * 64, "j" * 64, current))
+                self.assertEqual(submit.call_count, 3)
+
     def test_exact_ref_and_read_only_git(self):
         (self.repo / "monitor.json").write_text('{"refs":["refs/heads/excluded"]}')
         self.commit("refs/heads/main/child")

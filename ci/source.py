@@ -49,8 +49,14 @@ class Config:
                 or path.is_relative_to(Path(__file__).resolve().parents[1])):
             raise ValueError("Invalid trust boundary or refs")
         for ref in config.refs:
-            if not valid_ref(ref) or not re.fullmatch(r"[a-zA-Z0-9_-]+", config.job(ref)):
+            if not valid_ref(ref) or ref not in JOBS[config.alias]:
                 raise ValueError("Invalid job")
+        for jobs in JOBS.values():
+            for name in jobs.values():
+                if not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", name):
+                    message = "Invalid job name in jobs.json: expected [a-zA-Z0-9_-]{1,64}"
+                    print(message, file=sys.stderr)
+                    raise ValueError(message)
         for value, maximum in [(config.poll_seconds, 30), (config.port, 65535)]:
             if type(value) is not int or not 1 <= value <= maximum:
                 raise ValueError("Invalid setting")

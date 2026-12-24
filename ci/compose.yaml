@@ -15,6 +15,7 @@ services:
     build: ./jenkins
     environment:
       JAVA_OPTS: -Djenkins.install.runSetupWizard=false
+      CI_MODE: "${CI_MODE:-build}"
       CI_TIMEOUT: "${CI_TIMEOUT:-1800}"
       CI_HOLD: "${CI_HOLD:-0}"
     ports:
@@ -32,6 +33,7 @@ services:
     volumes:
       - cache1:/home/jenkins/.jenkins
       - work1:/home/jenkins/agent
+      - mail1:/home/jenkins/mail
       - key1:/run/connection:ro
   agent2:
     <<: *agent
@@ -40,6 +42,7 @@ services:
     volumes:
       - cache2:/home/jenkins/.jenkins
       - work2:/home/jenkins/agent
+      - mail2:/home/jenkins/mail
       - key2:/run/connection:ro
 
 networks:
@@ -57,3 +60,5 @@ volumes:
   work2:
   key1:
   key2:
+  mail1:
+  mail2:

@@ -1,0 +1,1 @@
+Revalidation sans retouche de a516. [Suite et revue communes](task-017.md). B13 conforme. Seize refus et cinq essais vérifiés par identifiant et SHA, lots de 159,1 / 176,6 / 113,5 / 111,6 s sur 480 s. Aucun résidu observé. Sonde build/c505-interrupt.log à 18 s, deux actifs et deux en file, démontage vérifié. Une requête déjà engagée peut déborder de la boucle de sondage.

@@ -1,0 +1,39 @@
+{
+  "attempt": 1,
+  "causes": [
+    "ci.isolation.canary-evidence",
+    "ci.junit.module-coverage",
+    "ci.modules.consumer-diagnostic",
+    "ci.package.interrupted-finalization",
+    "ci.required-check.jenkins-witness"
+  ],
+  "reasons": [],
+  "audit": "20261223-0332-bf0c614",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05"
+  ],
+  "cloturees": [
+    "001",
+    "002"
+  ],
+  "nouvelles": [
+    "003",
+    "004",
+    "005",
+    "006",
+    "007"
+  ],
+  "restantes": [
+    "003",
+    "004",
+    "005",
+    "006",
+    "007"
+  ],
+  "decision": "CONTINUER"
+}

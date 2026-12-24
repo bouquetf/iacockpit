@@ -1,0 +1,8 @@
+# Tâche 004 — B01
+
+23 décembre, 04 h 12–04 h 57. bf0c614 avec incrément. author02604 fix_outillage a modifié ci/{evidence,test_broker,test_build}.py pour attribuer les erreurs à partir des tâches échouées et des diagnostics javac. La racine peut être consommatrice observée ou potentielle. Les formes non reconnues restent incertaines. Aucun symbole brut publié. inc02604 et rev02604 ont identifié un faux positif en cas de commentaire ou chaîne. Reprise fix02604 fix_outillage limitée aux deux premiers fichiers, revue inc02604b qa_increment et rev02604b qa_regression favorable après extension du test à un commentaire reprenant un diagnostic entier. L’attribution des noms de types non qualifiés reste heuristique.
+
+Python 3.13.7 Docker 29.9.2 Compose 5.6.1 image cbff5ff6. .\gradlew.bat --version code 0 après accès au cache, Gradle 9.9.4 JDK 25.0.5.1, notification native du lanceur.
+
+- python -B -m unittest -v ci.test_broker.EvidenceTests ci.test_build.BuildTests.test_defects, 5 tests code 0 en 293,270 s avant, cinq sous-cas rouges ajoutés avant correction, puis 332,917 s code 0. build/author02604-*.log. Sur reprise, python -B -m unittest -v ci.test_broker.EvidenceTests.test_diagnostics, deux puis un échecs code 1, build/fix02604-red*.log. Ciblé complet définitif 5 succès en 330,056 s, build/fix02604-target-final.log.
+- python -B -m unittest -v ci.test_ci ci.test_runner ci.test_broker ci.test_cluster ci.test_build, 48 tests code 0 en 1183,971 s, neuf refus dont deux ruptures consommateur, erreur locale et bibliothèque en échec, deux paquets et nouvelle tentative réussie, build/fix02604-final.log. PyCharm ci26o, 35 fichiers zéro diagnostic après correction de l’alternance. git diff --check code 0. Clôture task-004-done.md.

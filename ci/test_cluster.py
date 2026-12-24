@@ -6,27 +6,31 @@ import http.client
 import json
 import os
 from pathlib import Path
+import shutil
 import socket
 import subprocess
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 from urllib.parse import urlencode
 import uuid
 
 from ci.jenkins.credentials import COMPOSE, export_credentials
+from ci.registry import Registry
+from ci.source import Config, JOBS
 
 
 class Cluster:
     """Disposable stack shared by integration tests and CI measurements."""
 
-    def __init__(self, timeout=1800, hold=0):
+    def __init__(self, timeout=1800, hold=0, mode="metadata"):
         self.project = "ci025-" + uuid.uuid4().hex
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             self.port = sock.getsockname()[1]
         self.url = f"http://127.0.0.1:{self.port}"
-        self.env = dict(os.environ, CI_PORT=str(self.port), CI_TIMEOUT=str(timeout), CI_HOLD=str(hold))
+        self.env = dict(os.environ, CI_MODE=mode, CI_PORT=str(self.port), CI_TIMEOUT=str(timeout), CI_HOLD=str(hold))
         self.command = ["docker", "compose", "-p", self.project, "-f", str(COMPOSE)]
 
     def compose(self, *args):
@@ -35,6 +39,13 @@ class Cluster:
         ).strip()
 
     def __enter__(self):
+        for kind in ("container", "network", "volume"):
+            options = ["-a"] if kind == "container" else []
+            args = ["docker", kind, "ls", "-q", *options, "--filter", "name=" + self.project]
+            if subprocess.check_output(args, timeout=20):
+                raise ValueError("Test project already exists")
+        if subprocess.check_output(["docker", "image", "ls", "-q", self.project + "-controller"], timeout=20):
+            raise ValueError("Test image already exists")
         self.directory = tempfile.TemporaryDirectory()
         self.home = Path(self.directory.name) / "credentials"
         try:
@@ -113,6 +124,7 @@ class ClusterTests(unittest.TestCase):
             expected = (
                 {"state": ("/var/jenkins_home", True), "key1": ("/opt/key1", True), "key2": ("/opt/key2", True)}
                 if controller else {
+                    "mail" + index: ("/home/jenkins/mail", True),
                     "work" + index: ("/home/jenkins/agent", True),
                     "cache" + index: ("/home/jenkins/.jenkins", True),
                     "key" + index: ("/run/connection", False),
@@ -152,14 +164,68 @@ class ClusterTests(unittest.TestCase):
                     agent["NetworkSettings"]["Networks"] = bad["agent2"]["NetworkSettings"]["Networks"]
                 self.assert_isolated(cluster.project, bad, cluster.port)
 
-    def result(self, cluster, number):
+    def result(self, cluster, number, job="main"):
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
-            status, _, data = cluster.request(f"/job/main/{number}/api/json")
+            status, _, data = cluster.request(f"/job/{job}/{number}/api/json")
             if status == 200 and (result := json.loads(data)["result"]):
-                return result, cluster.request(f"/job/main/{number}/consoleText")[2]
+                return result, cluster.request(f"/job/{job}/{number}/consoleText")[2]
             time.sleep(0.5)
         self.fail(f"Build {number} did not finish")
+
+    def test_job_configuration_restart(self):
+        from ci.test_build import create_broker, serving
+
+        with Cluster() as cluster:
+            root = cluster.home.parent
+            context = root / "jenkins"
+            shutil.copytree(COMPOSE.parent / "jenkins", context)
+            override = root / "override.json"
+            override.write_text(json.dumps({"services": {"controller": {"build": str(context)}}}))
+            cluster.command.extend(["-f", str(override)])
+            broker = create_broker(cluster)
+            registry = broker.registry
+            main, review = registry.config.refs
+            jobs = {main: "j", review: "j" * 65}
+
+            def rebuild():
+                (context / "jobs.json").write_text(json.dumps({"iacockpit": jobs}))
+                cluster.compose("up", "-d", "--build", "--force-recreate")
+                cluster.wait_ready()
+
+            before = registry.config.state.read_bytes()
+            for name in ("j" * 65, "", "a.b"):
+                jobs[review] = name
+                with patch.dict(JOBS, {"iacockpit": jobs}), self.assertRaisesRegex(ValueError, "Invalid job name"):
+                    Config.read(cluster.home / "monitor.json")
+                rebuild()
+                self.assertTrue("Invalid job name" in cluster.compose("logs", "controller"))
+                self.assertEqual({job["name"] for job in cluster.get("/api/json")["jobs"]},
+                                 {"master", "main", "review"})
+                for existing in ("master", "main", "review"):
+                    self.assertTrue(cluster.get(f"/job/{existing}/api/json")["buildable"])
+                self.assertFalse(cluster.get("/queue/api/json")["items"])
+                self.assertEqual(registry.config.state.read_bytes(), before)
+
+            jobs[review] = "j" * 64
+            with patch.dict(JOBS, {"iacockpit": jobs}):
+                rebuild()
+                registry = Registry(Config.read(cluster.home / "monitor.json"))
+                self.assertFalse(cluster.get("/job/main/api/json")["buildable"])
+                registry.admit(main, "a" * 40)
+                self.assertEqual(self.result(cluster, 1, jobs[main])[0], "SUCCESS")
+                registry.reconcile()
+                cluster.env["CI_MODE"] = "build"
+                rebuild()
+                broker.registry = Registry(Config.read(cluster.home / "monitor.json"))
+                self.assertEqual(self.result(cluster, 1, jobs[main])[0], "SUCCESS")
+                with serving(broker):
+                    # A missing synthetic commit must produce a broker reply, not a timeout.
+                    broker.registry.admit(review, "b" * 40)
+                    result, log = self.result(cluster, 1, jobs[review])
+                    self.assertEqual(result, "FAILURE")
+                    self.assertIn("quick BLOCKED", log)
+                    self.assertNotIn("Running java", log)
 
     def test_real_cluster(self):
         with Cluster() as cluster:
@@ -173,6 +239,7 @@ class ClusterTests(unittest.TestCase):
             result, log = self.result(cluster, 1)
             self.assertEqual(result, "SUCCESS", log)
             self.assertIn("Accepted " + fields["SHA"], log)
+            self.assertTrue(cluster.get("/job/main/1/api/json")["description"].startswith("METADATA ONLY"))
 
             queued = dict(fields, REF="refs/heads/review", ATTEMPT=uuid.uuid4().hex)
             status, _, _ = cluster.request("/job/review/buildWithParameters?delay=300sec", queued)
