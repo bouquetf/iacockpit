@@ -1,7 +1,7 @@
 # Tâche #010 - Story #057 - Contrôles Python dans Jenkins
 
 ## Objectif
-Lever le défaut de couverture C3 avant revue de [003](task-003.md). Voir [B01](../validation/20261224-155850-b059660/B01.md).
+Lever le défaut de couverture C3 avant revue de [003](task-003-done.md). Voir [B01](../validation/20261224-155850-b059660/B01.md).
 
 ## Contexte
 - Dépend de : Aucune
