@@ -112,3 +112,11 @@ Sans intégration native, ouvrir le SKILL.md de chaque étape et transmettre au 
 ## Clôture après fusion
 
 Une story conserve son numéro pendant la validation et la revue. Après confirmation de sa livraison dans `master`, suivre [la clôture](../../.agents/skills/story-delivery-fr/SKILL.md) dans un worktree propre sur la dernière révision intégrée. Par exemple, `python -B tools/complete_stories.py 001` déplace `docs/stories/001/` vers [001-done](../stories/001-done/story.md). Les tâches facultatives restent visibles. Le planificateur considère les prérequis livrés comme satisfaits. Ce changement est indépendant de la suppression du worktree.
+
+## Historique linéaire
+
+Dans chaque nouveau clone de confiance, lancer `python -B tools/linear_history.py`. La configuration Git locale impose les avances rapides pour les fusions et les mises à jour. Le hook versionné refuse aussi les commits de fusion inclus dans les nouvelles révisions de master, story/* et integration/*. Chaque worktree doit contenir cette version de .githooks. Préserver les hooks existants lors de la configuration.
+
+Actualiser la cible. Rejouer les commits divergents sur cette base dans une branche de préparation, résoudre les écarts et revalider. Depuis master, vérifier que `git merge-base --is-ancestor HEAD <candidat>` réussit et que `git rev-list --merges HEAD..<candidat>` est vide avant `git merge --ff-only <candidat>`. Vérifier ensuite le SHA et le graphe. Pour les PR, y compris de clôture, utiliser uniquement Rebase and merge ou Squash and merge. Activer la protection d’historique linéaire côté hébergeur pour les autres clients. Aucun push forcé.
+
+La référence historique du runner #026 est conservée séparément sous le tag `ci/026-runner-source`. Pour transférer le dépôt, inclure ce tag et vérifier la présence de l’objet Git approuvé avant de préparer le runner.
