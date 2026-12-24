@@ -6,7 +6,7 @@ La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](0
 
 ## Ordre d’implémentation recommandé
 
-Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent dans les fiches et le graphe. Les 62 fiches sont numérotées en continu dans leur ordre d’origine. Un lot optionnel exige une décision d’activation.
+Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent dans les fiches et le graphe. Les 63 fiches sont numérotées en continu dans leur ordre d’origine. Un lot optionnel exige une décision d’activation.
 
 | Vague | Stories à engager | Résultat et justification |
 | --- | --- | --- |
@@ -32,6 +32,7 @@ Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent d
 | Après #057, #058 | [#060](060/story.md) | Optimiser les contrôles intermédiaires de #057 et les inspections de #058 en conservant une validation finale complète. |
 | Après #026 | [#061](061/story.md) | Remplacer progressivement les responsabilités des scripts Python de ci/ par des plugins Jenkins maintenus ou développés pour le projet. |
 | Après #032 | [#062](062/story.md) | Afficher dans le cockpit les écarts entre le plan initial et les progrès réels du projet et de chaque story. |
+| Après #027, en parallèle de #059 | [#063](063/story.md) | Présenter les tests et métriques de chaque build dans Jenkins à partir des preuves du candidat. Coordonner la publication avec #061. |
 
 Ce chantier ne retarde pas le MVP CI/CD. Jusqu’à l’activation de chaque évolution, conserver les contrôles en vigueur. Jenkins vérifie le candidat combiné même si le contrôle local est vert. Le suivi historique reste hors du chemin de promotion.
 
@@ -128,6 +129,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#060](060/story.md) | Réduire les validations répétées entre cycles | #057, #058 | Critères de la fiche |
 | [#061](061/story.md) | Migrer les scripts Python de CI/CD vers des plugins Jenkins | #026 | Critères de la fiche |
 | [#062](062/story.md) | Suivre en direct les stories et le projet | #032 | Critères de la fiche |
+| [#063](063/story.md) | Consulter les tests et les métriques de chaque build dans Jenkins | #027 | Critères de la fiche |
 
 ## Diagramme de dépendances
 
@@ -190,6 +192,8 @@ flowchart LR
     S060["060 · Réduire les validations répétées entre cycles"]
     S061["061 · Migrer les scripts Python de CI/CD vers des plugins Jenkins"]
     S062["062 · Suivre en direct les stories et le projet"]
+    S063["063 · Consulter les tests et les métriques de chaque build dans Jenkins"]
+    S027 --> S063
     S027 --> S059
     S057 --> S060
     S058 --> S060
