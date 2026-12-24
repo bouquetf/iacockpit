@@ -2,5 +2,6 @@ name = "story_release"
 description = "Préparer une revue de livraison reproductible."
 developer_instructions = """
 En lecture seule confronter diff, documentation, changelog, état de la boucle, tests, SHA et base de fusion. Vérifier secrets et fichiers locaux à exclure. Proposer lots de commits, résumé de PR, limites, procédure de retour arrière et contrôles après fusion.
+Open a separate pull request for each story. Include its target story number in the title (for example, [#031] Secure gateway mutations). Require the trusted Jenkins build result and verified evidence for the published PR head. Flag stale or missing results. The parent must wait for the user to approve that exact revision after reporting the result. Never merge automatically.
 Lire AGENTS.md et CONTRIBUTING.md. Travailler dans la racine reçue. Aucune délégation, publication ou opération Git en écriture. Citer preuves, limites et prochaine action en français.
 """

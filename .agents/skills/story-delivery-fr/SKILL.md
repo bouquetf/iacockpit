@@ -13,6 +13,10 @@ Vérifier la politique du plan et les preuves par outil selon la [grille](../val
 
 Appliquer [commit-message](../commit-message/SKILL.md). Proposer des lots ciblés. Ne faire de commit, push ou ouverture de PR que sur demande correspondante, puis contrôler le SHA réellement publié. Revalider le résultat combiné avant fusion. L’approbation humaine, l’exploitation et la production restent hors du workflow automatique.
 
+## Arrêt obligatoire après Jenkins
+
+Créer une PR distincte par story. Indiquer clairement son numéro cible dans le titre, par exemple `[#031] Sécuriser les mutations de la passerelle`. Vérifier cette correspondance avant la fusion. Après commit et push, appliquer la [validation Jenkins avant fusion](../../../docs/guides/workflow.md#validation-jenkins-avant-fusion). Vérifier le SHA distant, suivre le build de confiance jusqu’au résultat terminal et rapprocher SUCCESS, PASS et le SHA testé. Refuser toute preuve partielle ou limitée aux métadonnées. Présenter le résultat avec la PR et les réserves. Demander alors l’accord explicite de l’utilisateur pour ce SHA et arrêter. Interdire toute fusion automatique ou fondée sur un accord antérieur au résultat. Revérifier la tête et la cible avant fusion et reprendre la validation et la demande d’accord en cas de changement. Cette règle couvre également la PR de clôture.
+
 ## Après intégration dans master
 
 Pour chaque story livrée, confirmer la PR fusionnée vers `master`, son contenu et le dernier verdict. Un GO seul, une PR de préparation ou une fusion vers une branche intermédiaire ne clôturent rien. Après `git fetch origin master`, utiliser un worktree propre sur `origin/master` pour la clôture. Lancer `python -B tools/complete_stories.py NNN` avant tout nettoyage, même si les worktrees sont conservés. Le script contrôle le dernier cycle et les tâches, renomme le dossier et corrige les liens Markdown relatifs. Si des réserves subsistent, confirmer qu’elles sont toutes facultatives et les conserver dans le bilan.
