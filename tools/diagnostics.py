@@ -59,8 +59,8 @@ def snapshot(target, combined):
     head = git("rev-parse", "--verify", "HEAD").strip()
     tip = git("rev-parse", "--verify", "--end-of-options", target + "^{commit}").strip()
     if combined:
-        parents = git("rev-list", "--parents", "-1", head).split()[1:]
-        require(len(parents) == 2 and parents[0] == tip)
+        require(head != tip and git("merge-base", "--all", tip, head).split() == [tip])
+        require(not git("rev-list", "--merges", "-1", f"{tip}..{head}"))
         require(not git("status", "--porcelain", "--untracked-files=all"))
         base = tip
     else:
