@@ -2,7 +2,7 @@
 
 Les stories #001, #025, #030 et #056 sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
-La story [#026](026/story.md) est intégrée localement dans `master`. Sa publication et son archivage restent à confirmer. [#031](031/story.md) est la prochaine priorité pour débloquer #027, #032, #033, #034 et #039.
+La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026/story.md) et [#031](031-done/story.md) dans `master`. L’archivage de #026 reste à confirmer. La prochaine priorité est [#027](027/story.md) pour vérifier les preuves du candidat avant intégration. #032 et #033 peuvent également démarrer.
 
 ## Ordre d’implémentation recommandé
 
@@ -10,7 +10,6 @@ Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent d
 
 | Vague | Stories à engager | Résultat et justification |
 | --- | --- | --- |
-| 2 | #026 et #031 | Construire le SHA sur copie propre et fixer les contrats communs avant les extractions. |
 | 3 | #027, #032 et #033 | Prouver la conformité du candidat et supprimer les dépendances circulaires entre projets et actions. |
 | 4 | #028, #034 et #039 | Déployer le paquet validé en test. Démontrer séparément un dialogue local et la définition d’un type inédit. |
 | 5 | #029, #035 et #040 | Prouver la reprise sur deux branches. Choisir les profils et vérifier les relations d’un premier domaine. |
@@ -97,7 +96,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#028](028/story.md) | Déployer automatiquement le livrable validé en test | #027 | Critères de la fiche |
 | [#029](029/story.md) | Reprendre et nettoyer les essais de CI/CD locale | #028 | Critères de la fiche |
 | [#030](030-done/story.md) | Construire le serveur depuis un projet Gradle multi-modules | #001 | Critères de la fiche |
-| [#031](031/story.md) | Partager les contrôles d’accès et de révision | #030 | GW-01, GW-02, CONC-01 |
+| [#031](031-done/story.md) | Partager les contrôles d’accès et de révision | #030 | GW-01, GW-02, CONC-01 |
 | [#032](032/story.md) | Retrouver ses espaces de travail indépendamment des actions | #031 | UC-06 |
 | [#033](033/story.md) | Préserver les actions existantes pendant la transition | #031 | Critères de la fiche |
 | [#034](034/story.md) | Dialoguer avec un modèle local sans sortie implicite | #031 | GPU-01, LOCAL-02 |
@@ -161,7 +160,6 @@ flowchart LR
     S027["027 · Décider sur des preuves complètes liées au candidat"]
     S028["028 · Déployer automatiquement le livrable validé en test"]
     S029["029 · Reprendre et nettoyer les essais de CI/CD locale"]
-    S031["031 · Partager les contrôles d’accès et de révision"]
     S032["032 · Retrouver ses espaces de travail indépendamment des actions"]
     S033["033 · Préserver les actions existantes pendant la transition"]
     S034["034 · Dialoguer avec un modèle local sans sortie implicite"]
@@ -250,18 +248,13 @@ flowchart LR
     S053 --> S024
     S002 --> S024
     S026 --> S027
-    S031 --> S027
     S027 --> S028
     S028 --> S029
-    S031 --> S032
-    S031 --> S033
-    S031 --> S034
     S032 --> S035
     S035 --> S036
     S034 --> S037
     S036 --> S037
     S037 --> S038
-    S031 --> S039
     S032 --> S039
     S039 --> S040
     S040 --> S041

@@ -29,5 +29,5 @@ Je peux décrire mes objets avec mon vocabulaire.
 
 ## Dépendances
 
-- [Story #031](../031/story.md) — Partager les contrôles d’accès et de révision.
+- [Story #031](../031-done/story.md) — Partager les contrôles d’accès et de révision.
 - [Story #032](../032/story.md) — Retrouver ses espaces de travail indépendamment des actions.

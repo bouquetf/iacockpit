@@ -38,4 +38,4 @@ Je peux examiner les risques réels du résultat à intégrer.
 ## Dépendances
 
 - [Story #026](../026/story.md) — Vérifier le code et les contrats sur une copie propre.
-- [Story #031](../031/story.md) — Partager les contrôles d’accès et de révision.
+- [Story #031](../031-done/story.md) — Partager les contrôles d’accès et de révision.

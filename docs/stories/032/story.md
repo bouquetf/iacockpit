@@ -29,4 +29,4 @@ Je peux commencer un projet sans adopter un modèle prédéfini.
 
 ## Dépendances
 
-- [Story #031](../031/story.md) — Partager les contrôles d’accès et de révision.
+- [Story #031](../031-done/story.md) — Partager les contrôles d’accès et de révision.

@@ -19,3 +19,7 @@ L’audit a réutilisé ces preuves et huit inspections antérieures sur fichier
 [Guide utilisateur](../../../../functional/031.md), [guide technique](../../guide.md) et [journal des nouveautés](../../../../../CHANGELOG.md) actualisés. Aucune correction obligatoire restante. Zoom à 200 % et annonces vocales restent à vérifier à titre facultatif. Jenkins sur le futur commit et contrôles du candidat linéaire relèvent de la livraison. Aucun commit ni publication.
 
 Autoriser la préparation de la livraison avec ces réserves, demander les vérifications complémentaires ou mettre en pause ?
+
+## Livraison du 24 décembre 2026
+
+La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a été intégrée dans `master` après accord explicite. Jenkins isolé, job `review` n° 1, tentative `cad3831ce3c64698a76b1bf3842f2133`, a rendu SUCCESS avec six étapes PASS sur `06bf203873240ff0a1c340961210f80e31afd70d`. Après rebase, l’arbre de `b0596607ed54a3e17b8f762b6625023b6052dda7` est identique. Les contrôles à 200 % et au lecteur d’écran ont été écartés par décision utilisateur et restent non vérifiés.
