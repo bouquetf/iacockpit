@@ -18,6 +18,8 @@ En tant que mainteneur, je veux maîtriser les ressources du service et retrouve
 
 ## Tests automatisés
 
+- Test de régression : placer des témoins hors du périmètre TEST pour simuler l’instance personnelle et ses sauvegardes. Vérifier leur intégrité après reprise, expiration et purge de deux branches.
+
 - Interrompre un moteur Docker jetable en cours de build puis de purge. Simuler une panne prolongée et deux reprises. Vérifier réseaux, volumes, conteneurs et ports, y compris une ressource sans propriétaire et une branche voisine.
 
 - Simuler perte de réponse après admission, perte d’agent à échéance et arrêt concurrent au démarrage. Contrôler absence de doublon et de suppression croisée.
