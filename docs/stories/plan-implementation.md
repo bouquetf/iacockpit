@@ -6,7 +6,7 @@ La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](0
 
 ## Ordre d’implémentation recommandé
 
-Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent dans les fiches et le graphe. Les 63 fiches sont numérotées en continu dans leur ordre d’origine. Un lot optionnel exige une décision d’activation.
+Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent dans les fiches et le graphe. Les 64 fiches sont numérotées en continu dans leur ordre d’origine. Un lot optionnel exige une décision d’activation.
 
 | Vague | Stories à engager | Résultat et justification |
 | --- | --- | --- |
@@ -130,6 +130,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#061](061/story.md) | Migrer les scripts Python de CI/CD vers des plugins Jenkins | #026 | Critères de la fiche |
 | [#062](062/story.md) | Suivre en direct les stories et le projet | #032 | Critères de la fiche |
 | [#063](063/story.md) | Consulter les tests et les métriques de chaque build dans Jenkins | #027 | Critères de la fiche |
+| [#064](064/story.md) | Sauvegarder et restaurer le socle de données | #028 | Restauration isolée avant mise à jour |
 
 ## Diagramme de dépendances
 
@@ -191,6 +192,8 @@ flowchart LR
     S061["061 · Migrer les scripts Python de CI/CD vers des plugins Jenkins"]
     S062["062 · Suivre en direct les stories et le projet"]
     S063["063 · Consulter les tests et les métriques de chaque build dans Jenkins"]
+    S064["064 · Sauvegarder et restaurer le socle de données"]
+    S028 --> S064
     S027 --> S063
     S027 --> S059
     S058 --> S060
