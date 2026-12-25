@@ -2,46 +2,46 @@
 
 Les stories #001, #025, #030, #056 et [#057](057-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
-La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md) dans `master`. La prochaine priorité est [#027](027/story.md) pour vérifier les preuves du candidat avant intégration. #032 et #033 peuvent également démarrer.
+La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). **Commencer par #027, #032 et #034** pour fiabiliser la validation, ouvrir un espace de travail et essayer le dialogue local. Enchaîner #028 et #062 dès que leurs prérequis respectifs sont intégrés.
 
 ## Ordre d’implémentation recommandé
 
-Les vagues indiquent un ordre de travail. Les prérequis obligatoires figurent dans les fiches et le graphe. Les 64 fiches sont numérotées en continu dans leur ordre d’origine. Un lot optionnel exige une décision d’activation.
+Les 65 fiches conservent leurs identifiants. Les vagues indiquent des priorités, les flèches un ordre de réalisation dans une même vague. Seuls les prérequis du catalogue conditionnent le démarrage. Les jalons sont des objectifs d’usage, sans date de livraison ni publication automatique.
 
-| Vague | Stories à engager | Résultat et justification |
+| Vague | Livraison et qualité | Agents IA | Plateforme et métier | Résultat à essayer |
+| --- | --- | --- | --- | --- |
+| 1 | #027, #058 | #034 | #032, #033 | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
+| 2 | #028, #063 | #035 | #062, #039 | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
+| 3 | #029, #059, #064 | #036 | #040 | Achever la CI/CD locale avec #029. Vérifier la récupération des premières données et définir les relations métier. |
+| 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
+| 5 | Vérifier les parcours sur le paquet testé | #038 | #045 | **V0.4** — Faire relire une proposition par un second agent et, séparément, saisir des données dans un formulaire généré. |
+| 6 | Vérifier le parcours complet en TEST | #043 | #046, #047 | **V0.5** — Décrire des candidatures et leurs entretiens, corriger la proposition, publier, saisir et filtrer les fiches. |
+| 7 | Éprouver les migrations sur copie | #044 | #002, #048 | Faire évoluer les données, reprendre la revue et appliquer des décisions groupées. |
+| 8 | #003 après #049 | | #049 | Reprendre les engagements existants et restaurer l’ensemble du modèle personnel sur une installation vierge. |
+| 9 | Recette intégrée | | #050 | **V1.0** — Vérifier un domaine inédit et une revue personnelle complète, y compris hors ligne. |
+| 10 | Suivi continu | #051 → #052 → #053 → #054 | #005 → #006 | **V1.1** — Exploiter les documents avec leurs sources et déléguer une comparaison suivie depuis sa notification. |
+| 11 | | #024, #004, #008 | #007, #023, #021, #010 → #011 | Reprendre un projet, utiliser la voix, simuler, parcourir le wiki et préparer calendrier, secrets et travail logiciel. |
+| 12 | | #013 si compatible, #016, #017 | #009, #012 | Réagir aux événements, livrer un binaire et étendre les outils et harnais. |
+| 13 | | #018, #019 si activée | #014 → #015 | Éprouver les connecteurs, la délégation A2A et les sorties Web autorisées. |
+| Extensions | | #022 après #034 et #021 | #020 après #006 et un export réel, #055 après #015, #023 et #004 | Autoriser chaque modèle distant, importer explicitement le Space et vérifier la révocation avant un second poste. |
+
+## Du développement à l’usage personnel
+
+| Espace | Déclenchement | Données et décision |
 | --- | --- | --- |
-| 3 | #027, #032 et #033 | Prouver la conformité du candidat et supprimer les dépendances circulaires entre projets et actions. |
-| 4 | #028, #034 et #039 | Déployer le paquet validé en test. Démontrer séparément un dialogue local et la définition d’un type inédit. |
-| 5 | #029, #035 et #040 | Prouver la reprise sur deux branches. Choisir les profils et vérifier les relations d’un premier domaine. |
-| 6 | #036 → #037 → #038 en parallèle de #041 → #042 | Tester le passage de relais entre agents et la manipulation d’instances par API avant de les réunir. |
-| 7 | #043 → #044 et #045 puis #046 et #047 | Démontrer la proposition vérifiée sur un exemple réel puis sa migration. Après le formulaire, avancer sur listes et transitions en parallèle. |
-| 8 | #002 et #048, puis #049 | Restaurer le contexte, composer des décisions et reprendre les données historiques sur une copie peuplée. |
-| 9 | #003 → #050 | Restaurer les données avant la recette du MVP. Exiger un domaine inédit et une revue personnelle complète. |
-| 10 | #051 → #052 → #053, puis #054 et #024 | Lot 2. Déléguer, rouvrir le résultat et piloter le travail. La reprise guidée peut avancer avec le graphe. |
-| 11 | #004, #005 → #006 → #007, #008, #023, #021 et #010 → #011 | Lots 3 à 7. Après le socle de délégation, privilégier la voix, les preuves, la simulation ou le parcours logiciel selon l’usage. Préparer calendrier et portefeuille avant les événements externes. |
-| 12 | #009, #012, #013 si compatible, #016 et #017 | Les événements réutilisent le worker. Le build intégré et le pilote ACP partagent le contrat de worktree. Les façades MCP et le second harnais réutilisent les profils et le transfert. |
-| 13 | #014 → #015, #018, #019 si activée | Lot 8. Valider chaque connecteur séparément, vérifier la reprise A2A et contrôler les sorties Web. |
-| Extensions | #020 après les connaissances et un export réel, #022 après le dialogue local et le portefeuille, #055 après #015, #023 et #004 | L’import Markdown reste explicite. Autoriser séparément chaque modèle distant. Avant le second poste, éprouver partage sélectif et révocation. |
+| DEV | Travail isolé par story, contrôles locaux #056 à #058, optimisation #060 | Données techniques. Une PR par story. |
+| TEST | #025 détecte la révision, #026 construit, #027 vérifie le candidat, #028 déploie automatiquement le même paquet après succès complet. #029 assure reprise et nettoyage. | Données synthétiques par branche. Consulter URL, SHA et rapports, essayer le parcours puis décider de la fusion. |
+| PERSONNEL | [#064](064/story.md) vérifie la récupération. [#065](065/story.md) installe localement un paquet validé du SHA intégré de `master` sur décision distincte. | Données réelles persistantes hors de portée de Jenkins et de TEST. Vérifier la sauvegarde avant mise à jour et préparer le retour arrière. |
 
-### Chantier qualité en parallèle des premières vagues
-
-| Quand | Stories | Résultat attendu |
-| --- | --- | --- |
-| Dès maintenant | [#058](058/story.md) | Préparer les worktrees et produire les rapports Qodana avant commit. Mesurer séparément le délai ajouté au commit. La réutilisation des preuves est disponible depuis [#057](057-done/story.md). |
-| Après #027, en parallèle de #028 | [#059](059/story.md) | Suivre dans SonarQube les révisions intégrées. Isoler cette étape du déploiement de test et coordonner les modifications du pipeline Jenkins avec #028. |
-| Après #058 | [#060](060/story.md) | Optimiser les contrôles intermédiaires de #057 et les inspections de #058 en conservant une validation finale complète. |
-| Dès maintenant | [#061](061/story.md) | Remplacer progressivement les responsabilités des scripts Python de ci/ par des plugins Jenkins maintenus ou développés pour le projet. |
-| Après #032 | [#062](062/story.md) | Afficher dans le cockpit les écarts entre le plan initial et les progrès réels du projet et de chaque story. |
-| Après #027, en parallèle de #059 | [#063](063/story.md) | Présenter les tests et métriques de chaque build dans Jenkins à partir des preuves du candidat. Coordonner la publication avec #061. |
-
-Ce chantier ne retarde pas le MVP CI/CD. Jusqu’à l’activation de chaque évolution, conserver les contrôles en vigueur. Jenkins vérifie le candidat combiné même si le contrôle local est vert. Le suivi historique reste hors du chemin de promotion.
+Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-jenkins-avant-fusion) sur la révision exacte et attendre une approbation humaine fraîche. Un changement de candidat impose une nouvelle validation et une nouvelle décision. Après intégration, si le SHA diffère, vérifier le nouveau build avant toute promotion personnelle. #003 étend la restauration de #064 aux modèles publiés, profils, historiques et contextes après #049.
 
 ## Stories développables en parallèle
 
-- **Construction et CI/CD**. Le [cluster Jenkins](../architecture/adr-002-jenkins-local.md), son propre Compose, le pipeline de confiance et l’adaptateur Git sous `ci/` sont en place. #026 utilise la commande Gradle racine. #031 fournit les règles de dépendance que #027 contrôle. Les environnements de recette de #028 restent séparés de la CI.
-- **Modules**. #032 et #033 consomment le contrat projet arrêté dans #031. Réserver la composition des routes au serveur. Tester ensemble le projet vide et l’action partagée avant intégration.
-- **Produit**. #034 et #039 peuvent avancer indépendamment. #043 réunit #038 et #041. #045 peut utiliser des modèles de test publiés pendant la réalisation de #043. #046 et #047 partagent le contrat de formulaire sans dépendre l’une de l’autre.
-- **Après le MVP**. #004, #008 et #010 peuvent progresser indépendamment après leurs prérequis. Rejouer la recette vocale documentaire quand #004 et #006 sont disponibles. La planification peut anticiper un chantier indépendant sans supprimer un contrôle obligatoire.
+- **CI/CD** — Faire avancer #027 avec #058. Après #027, privilégier #028 puis #029. Coordonner #063 (rapports Jenkins) et #059 (historique SonarQube) sans bloquer le déploiement par le suivi historique. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
+- **Usage personnel** — Après #028, mener #064 en parallèle de #029. Réunir leurs résultats pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
+- **Projets et agents** — #032 et #033 partagent le contrat de #031. Tester le projet vide et l’action partagée. #034 avance indépendamment. Après #032, #062 peut avancer avec #035 → #036 et #039 → #040. #037 attend #034 et #036.
+- **Premier outil métier** — #043 réunit #038 et #041. #045 peut avancer dès #027 et #042 sur un modèle publié d’essai, puis #046 et #047 en parallèle. Valider ensemble #043, #045 et #046 avant de présenter le parcours conversationnel complet. #044 attend #042 et #043.
+- **Intégration** — Isoler les worktrees, ports, bases et volumes. Réserver les numéros de migrations et coordonner OpenAPI et le client généré. Rejouer les contrôles sur la base actualisée. Après le MVP, les connaissances et la délégation peuvent avancer séparément.
 
 ## Décisions communes
 
@@ -131,6 +131,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#062](062/story.md) | Suivre en direct les stories et le projet | #032 | Critères de la fiche |
 | [#063](063/story.md) | Consulter les tests et les métriques de chaque build dans Jenkins | #027 | Critères de la fiche |
 | [#064](064/story.md) | Sauvegarder et restaurer le socle de données | #028 | Restauration isolée avant mise à jour |
+| [#065](065/story.md) | Promouvoir une version stable vers mon instance personnelle | #029, #064 | Décision locale et retour arrière |
 
 ## Diagramme de dépendances
 
@@ -193,7 +194,11 @@ flowchart LR
     S062["062 · Suivre en direct les stories et le projet"]
     S063["063 · Consulter les tests et les métriques de chaque build dans Jenkins"]
     S064["064 · Sauvegarder et restaurer le socle de données"]
+    S065["065 · Promouvoir une version stable vers mon instance personnelle"]
     S028 --> S064
+    S029 --> S065
+    S064 --> S065
+    S064 --> S003
     S027 --> S063
     S027 --> S059
     S058 --> S060
@@ -202,7 +207,6 @@ flowchart LR
     S038 --> S002
     S002 --> S003
     S049 --> S003
-    S064 --> S003
     S053 --> S004
     S049 --> S004
     S003 --> S005
