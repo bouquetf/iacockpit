@@ -8,6 +8,8 @@ En tant qu’utilisateur, je veux retrouver mes engagements dans les vues géné
 
 ## Critères d'acceptation
 
+- [ ] Partir d’exemples d’engagements pour faire proposer et vérifier le modèle de pilotage par le parcours conversationnel de #043. Valider la révision avant de reprendre les données. Distinguer une action métier d’une tâche d’agent et conserver le projet comme contexte de travail.
+
 - [ ] Configurer Action et Échéance, Aujourd’hui et En attente avec navigation vers le projet, la dépendance et le dernier résultat. Conserver identifiants, rattachements, historique et liens historiques.
 - [ ] Comparer avant bascule les nombres, valeurs et références sur une copie peuplée. Un échec conserve l’ancien parcours. Après réussite, une seule source fait foi et une relance ne duplique rien.
 - [ ] Vérifier sur deux projets la revue, la clôture partielle, le report et le regroupement. Le noyau ne dépend pas des noms du modèle personnel.
@@ -17,7 +19,7 @@ En tant qu’utilisateur, je veux retrouver mes engagements dans les vues géné
 
 - Test unitaire : correspondance des anciens états et liens.
 - Test d’intégration : migration répétée et panne avant bascule.
-- Test E2E : rejouer les parcours historiques et comparer les vues après recharge.
+- Test E2E : corriger une proposition issue du dialogue, vérifier que seule la révision approuvée sert à la migration, rejouer les parcours historiques et comparer les vues après recharge.
 
 ## Documentation
 
