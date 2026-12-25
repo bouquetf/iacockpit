@@ -8,6 +8,8 @@ En tant que développeur, je veux retrouver automatiquement une version consulta
 
 ## Critères d'acceptation
 
+- [ ] Identifier clairement TEST sur la page de suivi et dans l’instance de branche. Depuis le lien de la tentative, retrouver la révision testée et ses rapports. Le déploiement ne fusionne aucune PR et ne met jamais à jour l’instance personnelle.
+
 - [ ] Le pipeline Jenkins déclenche un déploiement de test hors du cluster CI, par un mécanisme dédié. Aucun volume ni réseau du contrôleur ou des agents ne sert à héberger l’application.
 - [ ] Le succès complet déclenche sans action humaine le déploiement du paquet identifié par son empreinte, sans reconstruction. Un statut incomplet ne le déclenche jamais.
 - [ ] L’instance n’est exposée que localement avec données synthétiques, base et ports distincts. La page de suivi indique URL, tentative et SHA.
@@ -23,7 +25,7 @@ En tant que développeur, je veux retrouver automatiquement une version consulta
 - Arrêter Jenkins après bascule et vérifier que l’instance de recette demeure saine et que son empreinte correspond au paquet archivé.
 - Test unitaire pour simuler des fins de jobs dans le désordre.
 - Test d’intégration pour vérifier la conservation de la version saine après échec de démarrage.
-- Test E2E pour déployer deux branches et retrouver leur SHA et leurs données distinctes.
+- Test E2E pour déployer deux branches, suivre les liens TEST et retrouver le SHA, les rapports et les données propres à chaque tentative.
 - Test de régression : rendre un composant indisponible et vérifier que toutes les empreintes de l’instance saine restent inchangées.
 
 ## Documentation
