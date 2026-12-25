@@ -6,11 +6,11 @@ La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](0
 
 ## Ordre d’implémentation recommandé
 
-Les 65 fiches conservent leurs identifiants. Les vagues indiquent des priorités, les flèches un ordre de réalisation dans une même vague. Seuls les prérequis du catalogue conditionnent le démarrage. Les jalons sont des objectifs d’usage, sans date de livraison ni publication automatique.
+Les 66 fiches conservent leurs identifiants. Les vagues indiquent des priorités, les flèches un ordre de réalisation dans une même vague. Seuls les prérequis du catalogue conditionnent le démarrage. Les jalons sont des objectifs d’usage, sans date de livraison ni publication automatique.
 
 | Vague | Livraison et qualité | Agents IA | Plateforme et métier | Résultat à essayer |
 | --- | --- | --- | --- | --- |
-| 1 | #027, #058 | #034 | #032, #033 | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
+| 1 | #027, #058, #066 | #034 | #032, #033 | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
 | 2 | #028, #063 | #035 | #062, #039 | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
 | 3 | #029, #059, #064 | #036 | #040 | Achever la CI/CD locale avec #029. Vérifier la récupération des premières données et définir les relations métier. |
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
@@ -29,13 +29,15 @@ Les 65 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 
 | Espace | Déclenchement | Données et décision |
 | --- | --- | --- |
-| DEV | Travail isolé par story, contrôles locaux #056 à #058, optimisation #060 | Données techniques. Une PR par story. |
+| DEV | Travail isolé par story, contrôles locaux #056 à #058, planification #066 et inspections #060 | Données techniques. Une PR par story. |
 | TEST | #025 détecte la révision, #026 construit, #027 vérifie le candidat, #028 déploie automatiquement le même paquet après succès complet. #029 assure reprise et nettoyage. | Données synthétiques par branche. Consulter URL, SHA et rapports, essayer le parcours puis décider de la fusion. |
 | PERSONNEL | [#064](064/story.md) vérifie la récupération. [#065](065/story.md) installe localement un paquet validé du SHA intégré de `master` sur décision distincte. | Données réelles persistantes hors de portée de Jenkins et de TEST. Vérifier la sauvegarde avant mise à jour et préparer le retour arrière. |
 
 Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-jenkins-avant-fusion) sur la révision exacte et attendre une approbation humaine fraîche. Un changement de candidat impose une nouvelle validation et une nouvelle décision. Après intégration, si le SHA diffère, vérifier le nouveau build avant toute promotion personnelle. #003 étend la restauration de #064 aux modèles publiés, profils, historiques et contextes après #049.
 
 ## Stories développables en parallèle
+
+- **Validation locale** — Lancer [#066](066/story.md) avec #027 et #058 dans un worktree distinct, sans utiliser leurs piles, profils ni rapports actifs. Intégrer le planificateur aux inspections dans #060 après #058 et #066.
 
 - **CI/CD** — Faire avancer #027 avec #058. Après #027, privilégier #028 puis #029. Coordonner #063 (rapports Jenkins) et #059 (historique SonarQube) sans bloquer le déploiement par le suivi historique. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
 - **Usage personnel** — Après #028, mener #064 en parallèle de #029. Réunir leurs résultats pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
@@ -126,12 +128,13 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#057](057-done/story.md) | Réutiliser les contrôles et mesurer le coût de validation | #056 | Critères de la fiche |
 | [#058](058/story.md) | Préparer les worktrees et inspecter avec Qodana avant commit | #056 | Critères de la fiche |
 | [#059](059/story.md) | Suivre la qualité de la branche principale avec SonarQube | #027 | Critères de la fiche |
-| [#060](060/story.md) | Réduire les validations répétées entre cycles | #057, #058 | Critères de la fiche |
+| [#060](060/story.md) | Réduire les validations répétées entre cycles | #057, #058, #066 | Intégration des inspections |
 | [#061](061/story.md) | Migrer les scripts Python de CI/CD vers des plugins Jenkins | #026 | Critères de la fiche |
 | [#062](062/story.md) | Suivre en direct les stories et le projet | #032 | Critères de la fiche |
 | [#063](063/story.md) | Consulter les tests et les métriques de chaque build dans Jenkins | #027 | Critères de la fiche |
 | [#064](064/story.md) | Sauvegarder et restaurer le socle de données | #028 | Restauration isolée avant mise à jour |
 | [#065](065/story.md) | Promouvoir une version stable vers mon instance personnelle | #029, #064 | Décision locale et retour arrière |
+| [#066](066/story.md) | Choisir les contrôles avant de relancer un cycle | #057 | Ordonnancement local et mesures |
 
 ## Diagramme de dépendances
 
@@ -195,6 +198,8 @@ flowchart LR
     S063["063 · Consulter les tests et les métriques de chaque build dans Jenkins"]
     S064["064 · Sauvegarder et restaurer le socle de données"]
     S065["065 · Promouvoir une version stable vers mon instance personnelle"]
+    S066["066 · Choisir les contrôles avant de relancer un cycle"]
+    S066 --> S060
     S028 --> S064
     S029 --> S065
     S064 --> S065
