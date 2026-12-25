@@ -69,7 +69,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | --- | --- | --- | --- |
 | [#001](001-done/story.md) | Créer et retrouver projets et actions | Aucun | UC-06 |
 | [#002](002/story.md) | Changer de projet et reprendre son contexte | #046, #038 | CTX-01, UI-01 |
-| [#003](003/story.md) | Préserver et restaurer les données locales | #002, #049 | Critères de la fiche |
+| [#003](003/story.md) | Préserver et restaurer les données locales | #002, #049, #064 | Critères de la fiche |
 | [#004](004/story.md) | Continuer une revue entre la voix et l’écran | #053, #049 | VOX-01, LOCAL-01 |
 | [#005](005/story.md) | Indexer des sources locales et retrouver leurs preuves | #003, #034 | GW-02, UI-01, SRC-01, KB-03, SRCH-01, GPU-01 |
 | [#006](006/story.md) | Consigner des connaissances avec leur provenance | #005, #042 | LOCAL-01, UC-07, UC-08, UC-12, KB-01, KB-02, KB-03, NAV-01 |
@@ -202,6 +202,7 @@ flowchart LR
     S038 --> S002
     S002 --> S003
     S049 --> S003
+    S064 --> S003
     S053 --> S004
     S049 --> S004
     S003 --> S005
