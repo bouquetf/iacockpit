@@ -1,0 +1,180 @@
+[
+  {
+    "id": "a1",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "minutes": 15,
+    "paths": [
+      "tools/validation_reservations.py",
+      "tools/test_validation_plan.py",
+      "docs/guides/validation-locale.md"
+    ]
+  },
+  {
+    "id": "i1",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "a1"
+  },
+  {
+    "id": "r1",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "a1"
+  },
+  {
+    "id": "g2",
+    "role": "qa_governance",
+    "scope": "066",
+    "minutes": 15,
+    "paths": []
+  },
+  {
+    "id": "a2",
+    "role": "fix_outillage",
+    "scope": "task-002",
+    "minutes": 15,
+    "paths": [
+      "build/066-ide"
+    ]
+  },
+  {
+    "id": "i2",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "a2"
+  },
+  {
+    "id": "r2",
+    "role": "qa_statique",
+    "scope": "task-002",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "a2"
+  },
+  {
+    "id": "v2",
+    "role": "story_validation",
+    "scope": "066",
+    "minutes": 15,
+    "paths": []
+  },
+  {
+    "id": "v2-perimetre",
+    "role": "qa_perimetre",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-metier",
+    "role": "qa_metier",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-regression",
+    "role": "qa_regression",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-architecture",
+    "role": "qa_architecture",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-robustesse",
+    "role": "qa_robustesse",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-securite",
+    "role": "qa_securite",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-performance",
+    "role": "qa_performance",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-couverture",
+    "role": "qa_couverture",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-statique",
+    "role": "qa_statique",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-execution",
+    "role": "qa_execution",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-trace",
+    "role": "qa_trace",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-governance",
+    "role": "qa_governance",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-synthese",
+    "role": "qa_synthese",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v2-planification",
+    "role": "qa_planification",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "b2",
+    "role": "story_bilan",
+    "scope": "066",
+    "minutes": 15,
+    "paths": []
+  }
+]

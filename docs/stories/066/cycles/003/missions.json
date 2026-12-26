@@ -1,0 +1,146 @@
+[
+  {
+    "id": "a2",
+    "role": "fix_outillage",
+    "scope": "task-002",
+    "minutes": 15,
+    "paths": [
+      "build/066-ide"
+    ]
+  },
+  {
+    "id": "i2",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "a2"
+  },
+  {
+    "id": "r2",
+    "role": "qa_statique",
+    "scope": "task-002",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "a2"
+  },
+  {
+    "id": "v3",
+    "role": "story_validation",
+    "scope": "066",
+    "minutes": 15,
+    "paths": []
+  },
+  {
+    "id": "v3-perimetre",
+    "role": "qa_perimetre",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-metier",
+    "role": "qa_metier",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-architecture",
+    "role": "qa_architecture",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-regression",
+    "role": "qa_regression",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-robustesse",
+    "role": "qa_robustesse",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-securite",
+    "role": "qa_securite",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-performance",
+    "role": "qa_performance",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-couverture",
+    "role": "qa_couverture",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-statique",
+    "role": "qa_statique",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-execution",
+    "role": "qa_execution",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-trace",
+    "role": "qa_trace",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-governance",
+    "role": "qa_governance",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-synthese",
+    "role": "qa_synthese",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "v3-planification",
+    "role": "qa_planification",
+    "scope": "066",
+    "minutes": 5,
+    "paths": []
+  },
+  {
+    "id": "b3",
+    "role": "story_bilan",
+    "scope": "066",
+    "minutes": 15,
+    "paths": []
+  }
+]

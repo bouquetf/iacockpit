@@ -1,0 +1,1 @@
+﻿Bilan 002 transmis. L’utilisateur confirme avoir ouvert le projet et terminé l’indexation en réponse à la demande de reprise ciblée de 002. Nouvelle fenêtre native 066 identifiée pour la collecte. Aucune autre tâche.

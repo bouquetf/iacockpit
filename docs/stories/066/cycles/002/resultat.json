@@ -1,0 +1,24 @@
+{
+  "diagnosticsPolicy": "regressions-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "validation.inspection.missing-comparison"
+  ],
+  "reasons": [
+    "external-blocker"
+  ],
+  "audit": "2026-12-26-0005-edca17d",
+  "verdict": "NO GO",
+  "constats": [
+    "I01"
+  ],
+  "cloturees": [
+    "001"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "002"
+  ],
+  "decision": "PAUSE"
+}

@@ -1,0 +1,17 @@
+{
+  "diagnosticsPolicy": "regressions-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [],
+  "reasons": [],
+  "audit": "2026-12-26-1026-edca17d",
+  "verdict": "GO",
+  "constats": [],
+  "cloturees": [
+    "002",
+    "003"
+  ],
+  "nouvelles": [],
+  "restantes": [],
+  "decision": "RENDRE"
+}

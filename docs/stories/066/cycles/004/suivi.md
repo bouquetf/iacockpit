@@ -1,0 +1,9 @@
+﻿26 décembre 01h06. Accord dans ../003/transmis.md. Base edca17d story/066-validation, un cycle, UI applicative non applicable. Préserver les sept fichiers produit sauf les deux Python visés, historique et écarts IDE préexistants (.name, inspectionProfiles/Project_Default.xml, misc.xml, vcs.xml, suppression db-forest-config.xml). Dernier index 2026-12-26-0037-edca17d. 15 minutes par mission, une reprise ciblée. Plan local synchronisé. Dépendance 003 ajoutée au contexte 002 avant plan. Auteur a3, coordinateur seul sur interface native.
+a3 stabilisé, i3 et r3 en parallèle sur les deux fichiers Python. Référence native disponible. Recherche du projet 066 dans la même instance IntelliJ.
+i3 et r3 favorables après 22 tests ciblés et comparaison en mémoire. Plan local synchronisé. Vérification des suites sur candidat figé. Ouverture dans une fenêtre séparée laissée à l’utilisateur après refus automatique.
+01h11. 92 tests verts, revues et reçu vérifiés. Clôture de 003, prochaine tâche 002. Attendre la fenêtre IntelliJ 066 avant collecte et audit. Préserver master et la boîte Open Project. Pas de nouvelle série.
+26 décembre 10h09. Nouvelle fenêtre #066 confirmée. Reprise de 002 sur le même état, inspection native par le coordinateur uniquement. Mandats a2 pour prérequis, i2 et r2 pour contrôles sur pièces.
+i2 et r2 favorables sur la paire du reçu task-002.md avant renommage. Huit XML de problèmes identiques. Preuve locale à renouveler avant livraison.
+10h17. Audit v4 sur pièces après les trois clôtures, deux places pour délégations applicables.
+10h27. Audit 2026-12-26-1026-edca17d GO et RENDRE. Guide docs/functional/066.md et CHANGELOG.md vérifiés, liens réciproques et --check code 0. Synthèse b4 en lecture seule.
+Bilan b4 rapproché et publié localement. Exemple du guide vérifié en mémoire. Aucun mandat de livraison.

@@ -9,6 +9,8 @@ Appliquer les instructions des profils dans .codex/agents. Sur un client sans d�
 
 ## Cadrage avant découpage et avant cycle
 
+Avant la première tâche, utiliser le [plan local](../../../docs/guides/validation-locale.md) avec `python -B tools/validation_plan.py demande.json`. Établir la matrice des prérequis, isoler les preuves externes manquantes et consigner le travail indépendant possible. En cas de risque inconnu, couvrir toutes les familles. Le coordinateur synchronise chaque transition avec `--sync` et la révision attendue. Le plan ne remplace aucun contrôle obligatoire.
+
 1. Confier à qa_readiness la matrice critère, nominal, erreur, preuve, bloquant. Confier à qa_strategy l’inventaire réel des manifestes, scripts, versions, consommateurs et risques. Vérifier les commandes et les dépendances disponibles localement et dans les conteneurs. Une installation manquante pour un risque applicable est un blocage à traiter.
 2. Selon le projet examiner tests unitaires, contrats, base et migrations, analyse statique, dépendances, secrets, accessibilité, performances et retour arrière. Activer les contrôles sur les changements directs ou indirects. Exemple pour IA Cockpit, un changement API active le client web et les parcours affectés. Pour un autre projet retenir ses propres outils et documenter les équivalences. Ne pas imposer Gradle à un projet sans Java. Ne pas dégrader les exigences explicites.
 3. Si un outil manque, comparer d’abord l’existant à une solution locale reproductible, préciser versions, coûts, licences, sorties réseau et isolation. Proposer au responsable fix_outillage une tâche de configuration et un test montrant qu’un défaut est détecté. L’intégrer via tasks-fr si la réalisation est autorisée. En audit rester en lecture seule.
@@ -16,7 +18,7 @@ Appliquer les instructions des profils dans .codex/agents. Sur un client sans d�
 
 ## Incrément avant clôture
 
-Faire intervenir qa_increment après l’auteur, avant la relecture. Exécuter tests ciblés, compilation et lint du composant. Java avec le wrapper Gradle et JDK 25, utiliser compileJava et checkstyleMain, ajouter compileTestJava et checkstyleTest si tests touchés. Web avec npm run check et npm run lint depuis web puis tests ciblés. Pour une évolution de workflow exécuter ses tests Python. Vérifier le contrat dès une modification API et les migrations sur une base jetable. Tester le clavier dès un changement de navigation. Un échec requis empêche la clôture. Consigner dans le reçu la commande, le résultat et les limites.
+Faire intervenir qa_increment après l’auteur, en parallèle de la relecture indépendante quand les entrées sont figées et les sorties isolées. Exécuter tests ciblés, compilation et lint du composant. Java avec le wrapper Gradle et JDK 25, utiliser compileJava et checkstyleMain, ajouter compileTestJava et checkstyleTest si tests touchés. Web avec npm run check et npm run lint depuis web puis tests ciblés. Pour une évolution de workflow exécuter ses tests Python. Vérifier le contrat dès une modification API et les migrations sur une base jetable. Tester le clavier dès un changement de navigation. Un échec requis empêche la clôture. Consigner dans le reçu la commande, le résultat et les limites.
 
 ## Story et livraison
 

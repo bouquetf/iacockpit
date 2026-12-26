@@ -1,0 +1,40 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/066-validation",
+    "head": "edca17d8fe9391722547fd3491e795f0182eb00e"
+  },
+  "audits": [
+    "2026-12-25-2321-edca17d"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "001",
+  "objective": "Corriger le retour au candidat et établir la couverture JetBrains",
+  "ordre": [
+    "001",
+    "002"
+  ],
+  "disponibles": [
+    "001"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 0,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "a1d25c20ad4d7cf5d5fa352368bb75c4e679f56aab46ba9fcda86ea4f3e5c497"
+    },
+    "002": {
+      "priorite": 0,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "6e413c056df2c9f584a32709431443c5db35973d27e794cb4408056c60b67ae9"
+    }
+  }
+}

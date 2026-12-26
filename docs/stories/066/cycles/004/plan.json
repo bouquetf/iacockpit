@@ -1,0 +1,47 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/066-validation",
+    "head": "edca17d8fe9391722547fd3491e795f0182eb00e"
+  },
+  "audits": [
+    "2026-12-25-2321-edca17d",
+    "2026-12-26-0005-edca17d",
+    "2026-12-26-0037-edca17d"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "003",
+  "objective": "Corriger les deux alertes Python puis refaire la comparaison native I01",
+  "ordre": [
+    "003",
+    "002"
+  ],
+  "disponibles": [
+    "003"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 0,
+      "dependances": [
+        "001",
+        "003"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "d0b258a5eb07e017f27909202c9dc3d879e1d050c4498bf838ea16eb43c36711"
+    },
+    "003": {
+      "priorite": 0,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "96f328add6e2e69a6cd05c8126c785769299bed4c5cda00a2c1499d79c798358"
+    }
+  }
+}
