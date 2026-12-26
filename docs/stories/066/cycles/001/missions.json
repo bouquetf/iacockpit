@@ -1,0 +1,183 @@
+[
+  {
+    "id": "a1",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "minutes": 20,
+    "paths": [
+      "tools/validation_plan.py",
+      "tools/test_validation_plan.py",
+      "tools/validation_reservations.py",
+      "docs/guides/validation-locale.md",
+      ".agents/skills/story-quality-fr/SKILL.md",
+      ".agents/skills/story-task-fr/SKILL.md",
+      ".agents/skills/story-loop-fr/references/reprise.md"
+    ]
+  },
+  {
+    "id": "i1",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "a1"
+  },
+  {
+    "id": "r1",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "a1"
+  },
+  {
+    "id": "a1b",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "minutes": 15,
+    "paths": [
+      "tools/validation_plan.py",
+      "tools/test_validation_plan.py",
+      "tools/validation_reservations.py",
+      "docs/guides/validation-locale.md",
+      ".agents/skills/story-quality-fr/SKILL.md",
+      ".agents/skills/story-task-fr/SKILL.md",
+      ".agents/skills/story-loop-fr/references/reprise.md"
+    ]
+  },
+  {
+    "id": "i1b",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "a1b"
+  },
+  {
+    "id": "r1b",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "a1b"
+  },
+  {
+    "id": "v1",
+    "role": "story_validation",
+    "scope": "066",
+    "minutes": 15,
+    "paths": []
+  },
+  {
+    "id": "v1perimetre",
+    "role": "qa_perimetre",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1metier",
+    "role": "qa_metier",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1architecture",
+    "role": "qa_architecture",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1regression",
+    "role": "qa_regression",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1robustesse",
+    "role": "qa_robustesse",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1securite",
+    "role": "qa_securite",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1performance",
+    "role": "qa_performance",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1couverture",
+    "role": "qa_couverture",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1statique",
+    "role": "qa_statique",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1execution",
+    "role": "qa_execution",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1trace",
+    "role": "qa_trace",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1governance",
+    "role": "qa_governance",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1synthese",
+    "role": "qa_synthese",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "v1planification",
+    "role": "qa_planification",
+    "scope": "066",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "b1",
+    "role": "story_bilan",
+    "scope": "066",
+    "minutes": 15,
+    "paths": []
+  }
+]

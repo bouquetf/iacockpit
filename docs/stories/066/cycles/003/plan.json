@@ -1,0 +1,35 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/066-validation",
+    "head": "edca17d8fe9391722547fd3491e795f0182eb00e"
+  },
+  "audits": [
+    "2026-12-25-2321-edca17d",
+    "2026-12-26-0005-edca17d"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "002",
+  "objective": "Vérifier I01 dans la fenêtre du worktree ouverte après intervention",
+  "ordre": [
+    "002"
+  ],
+  "disponibles": [
+    "002"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 0,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "6e413c056df2c9f584a32709431443c5db35973d27e794cb4408056c60b67ae9"
+    }
+  }
+}

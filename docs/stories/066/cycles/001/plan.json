@@ -1,0 +1,26 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/066-validation",
+    "head": "edca17d8fe9391722547fd3491e795f0182eb00e"
+  },
+  "audits": [],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "ordre": [
+    "001"
+  ],
+  "disponibles": [
+    "001"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 99,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "c199c2392355aa0d05390d9e6bf7231791a0af4cea846ae9fbec67ba79794901"
+    }
+  }
+}

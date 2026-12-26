@@ -1,0 +1,58 @@
+[
+  {
+    "id": "p1",
+    "role": "story_planning",
+    "scope": "066",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "w1",
+    "role": "story_workspace",
+    "scope": "066",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "r",
+    "role": "qa_readiness",
+    "scope": "066",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "s",
+    "role": "qa_strategy",
+    "scope": "066",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "a",
+    "role": "design_architecture",
+    "scope": "066",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "c",
+    "role": "design_contract",
+    "scope": "066",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "n",
+    "role": "qa_nonfunctional",
+    "scope": "066",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "f",
+    "role": "qa_architecture",
+    "scope": "066",
+    "paths": [],
+    "minutes": 5
+  }
+]

@@ -1,0 +1,10 @@
+﻿# Cycle 001
+
+25 décembre 23h02. Base edca17d story/066-validation, un cycle, UI non applicable, [préparation](../../preparation/missions.json). Aucun audit ni fichier étranger initial. Préserver le plan et les copies. Un auteur, 20 minutes, une reprise ciblée maximum, 15 minutes par contrôle sauf mention au registre. 001 disponible. Tests de référence Windows bloqués sur les dossiers temporaires dans le bac puis relancés hors bac par le coordinateur. Aucune pile partagée. Début a1.
+23h03. Référence edca17d avant code, découverte unittest tools 50 tests en 101,862 s, story-loop 16 en 0,972 s, story-docs 4 en 1,300 s, OK. Essai initial WinError 5 dans les répertoires temporaires, processus tools de cet essai arrêté. Le connecteur IDE répond aux chemins absolus, racine du projet #066 non attestée. Signalement exploratoire de résolution SQL communiqué à a1.
+23h07. a1 terminé, 13 tests ciblés. Ajustement C3 validé, verrou système et remplacement atomique de #057 au lieu de SQLite pour un seul état local, sans dépendance au modèle SQL du projet. Les copies initiales restent intactes. Contrôle i1 et suites générales puis r1.
+23h10. i1 favorable ciblé 13 tests, discovery tools 63 en 104,009 s, boucle 16 en 0,931 s et docs 4 en 1,319 s. Guide et trois paires de processus vérifiés. r1 bloque sur suspension et réservation périmée, attente hors phase et risques inconnus successifs. Reprise unique a1b. Conception courante alignée, copie de départ figée.
+a1b terminé sur les trois scripts et le guide. 7 échecs avant correction, 16 tests ciblés verts après. i1b et r1b sur contenu figé, sans pile partagée.
+23h13. r1b défavorable après reprise, C3/N1 reproduit sur fichier local. 001 reste ouverte. Audit indépendant v1 sur le diff de edca17d, UI non applicable. Voir task-001.md. Suites générales finales en cours.
+23h23. v1 NO GO PAUSE externe, contrôle strict et registre code 0. 86 tests verts au reçu, C3/N1 bloqué B01, 001 réutilisée et 002 créée pour I01. Pas de publication fonctionnelle. Bilan b1.
+Bilan b1 rapproché du reçu et de l’index, transmis. Aucune nouvelle série.
