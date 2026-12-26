@@ -1,6 +1,6 @@
 ﻿# I01 — Comparaison en attente
 
-25 décembre, 23h55–23h56. Worktree story/066-validation, ancêtre commun unique et HEAD edca17d8fe9391722547fd3491e795f0182eb00e. Mission a2 collecte uniquement. Aucun changement de code, test, seuil ou profil. Aucune seconde inspection CLI. [Exigences](../../story/task-002.md).
+25 décembre, 23h55–23h56. Worktree story/066-validation, ancêtre commun unique et HEAD edca17d8fe9391722547fd3491e795f0182eb00e. Mission a2 collecte uniquement. Aucun changement de code, test, seuil ou profil. Aucune seconde inspection CLI. [Exigences](../../story/task-002-done.md).
 
 ## Cible et couverture
 

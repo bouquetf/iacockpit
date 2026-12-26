@@ -1,6 +1,6 @@
 ﻿# Contrôles de #066
 
-Cadrage r et s, [registre](preparation/missions.json). Chaque ligne est obligatoire et demande une assertion Python locale.
+Cadrage r et s, [registre](../../preparation/missions.json). Chaque ligne est obligatoire et demande une assertion Python locale.
 
 | Critère | Nominal | Limite et preuve |
 | --- | --- | --- |

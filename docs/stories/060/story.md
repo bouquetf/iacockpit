@@ -4,7 +4,7 @@
 
 ## Description
 
-Appliquer le planificateur local de [#066](../066/story.md) aux inspections réelles de #058. Les critères communs ci-dessous vérifient son intégration à IntelliJ et Qodana. Réutiliser ses décisions et ses mesures sans créer un second ordonnanceur.
+Appliquer le planificateur local de [#066](../066-done/story.md) aux inspections réelles de #058. Les critères communs ci-dessous vérifient son intégration à IntelliJ et Qodana. Réutiliser ses décisions et ses mesures sans créer un second ordonnanceur.
 
 ## Critères d'acceptation
 
@@ -32,4 +32,4 @@ Obtenir plus vite une décision fiable et comprendre le temps réellement écono
 
 - [Story #057](../057-done/story.md)
 - [Story #058](../058/story.md)
-- [Story #066](../066/story.md)
+- [Story #066](../066-done/story.md)

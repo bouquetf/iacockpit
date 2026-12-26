@@ -1,6 +1,6 @@
 # Plan d’implémentation des stories
 
-Les stories #001, #025, #030, #056 et [#057](057-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
+Les stories #001, #025, #030, #056, [#057](057-done/story.md) et [#066](066-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
 La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). **Commencer par #027, #032 et #034** pour fiabiliser la validation, ouvrir un espace de travail et essayer le dialogue local. Enchaîner #028 et #062 dès que leurs prérequis respectifs sont intégrés.
 
@@ -10,7 +10,7 @@ Les 66 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 
 | Vague | Livraison et qualité | Agents IA | Plateforme et métier | Résultat à essayer |
 | --- | --- | --- | --- | --- |
-| 1 | #027, #058, #066 | #034 | #032, #033 | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
+| 1 | #027, #058 | #034 | #032, #033 | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
 | 2 | #028, #063 | #035 | #062, #039 | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
 | 3 | #029, #059, #064 | #036 | #040 | Achever la CI/CD locale avec #029. Vérifier la récupération des premières données et définir les relations métier. |
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
@@ -37,7 +37,7 @@ Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-je
 
 ## Stories développables en parallèle
 
-- **Validation locale** — Lancer [#066](066/story.md) avec #027 et #058 dans un worktree distinct, sans utiliser leurs piles, profils ni rapports actifs. Intégrer le planificateur aux inspections dans #060 après #058 et #066.
+- **Validation locale** — La [PR nº 25](https://github.com/bouquetf/iacockpit/pull/25) a intégré le [planificateur local de #066](066-done/story.md). Après #058, intégrer ses décisions aux inspections dans #060.
 
 - **CI/CD** — Faire avancer #027 avec #058. Après #027, privilégier #028 puis #029. Coordonner #063 (rapports Jenkins) et #059 (historique SonarQube) sans bloquer le déploiement par le suivi historique. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
 - **Usage personnel** — Après #028, mener #064 en parallèle de #029. Réunir leurs résultats pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
@@ -134,7 +134,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#063](063/story.md) | Consulter les tests et les métriques de chaque build dans Jenkins | #027 | Critères de la fiche |
 | [#064](064/story.md) | Sauvegarder et restaurer le socle de données | #028 | Restauration isolée avant mise à jour |
 | [#065](065/story.md) | Promouvoir une version stable vers mon instance personnelle | #029, #064 | Décision locale et retour arrière |
-| [#066](066/story.md) | Choisir les contrôles avant de relancer un cycle | #057 | Ordonnancement local et mesures |
+| [#066](066-done/story.md) | Choisir les contrôles avant de relancer un cycle | #057 | Ordonnancement local et mesures |
 
 ## Diagramme de dépendances
 
@@ -198,8 +198,6 @@ flowchart LR
     S063["063 · Consulter les tests et les métriques de chaque build dans Jenkins"]
     S064["064 · Sauvegarder et restaurer le socle de données"]
     S065["065 · Promouvoir une version stable vers mon instance personnelle"]
-    S066["066 · Choisir les contrôles avant de relancer un cycle"]
-    S066 --> S060
     S028 --> S064
     S029 --> S065
     S064 --> S065

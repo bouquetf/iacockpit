@@ -12,4 +12,4 @@ L’[audit](../../validation/2026-12-26-0005-edca17d/index.md) des sept fichiers
 
 ## Reprise
 
-[002](../../story/task-002.md) réutilisée, aucune nouvelle tâche. I01 reste P0. Le connecteur JetBrains cible master. La [comparaison](task-002.md) attend deux exports isolés sur les bonnes racines. Aucune conclusion sur les diagnostics, aucune publication fonctionnelle. Maintenir la pause jusqu’à disponibilité des preuves, puis reprendre uniquement 002 après accord avec fix_outillage et qa_statique.
+[002](../../story/task-002-done.md) réutilisée, aucune nouvelle tâche. I01 reste P0. Le connecteur JetBrains cible master. La [comparaison](task-002.md) attend deux exports isolés sur les bonnes racines. Aucune conclusion sur les diagnostics, aucune publication fonctionnelle. Maintenir la pause jusqu’à disponibilité des preuves, puis reprendre uniquement 002 après accord avec fix_outillage et qa_statique.

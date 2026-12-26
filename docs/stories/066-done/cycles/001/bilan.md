@@ -14,7 +14,7 @@ Sur story/066-validation, base edca17d, sept fichiers produit. Le [reçu](task-0
 
 Aucune tâche clôturée. Les deux P0 empêchent la livraison et la publication fonctionnelle.
 
-1. [001](../../story/task-001.md) réutilisée. C3/N1 échoue au retour A → B → A, même sans suspension. story_realisation doit conserver la réservation antérieure et interdire tout deuxième démarrage avant confirmation de l’arrêt.
-2. [002](../../story/task-002.md) créée. Après 001, fix_outillage doit établir la comparaison JetBrains dans un environnement dont la racine, le profil et la couverture sont attestés.
+1. [001](../../story/task-001-done.md) réutilisée. C3/N1 échoue au retour A → B → A, même sans suspension. story_realisation doit conserver la réservation antérieure et interdire tout deuxième démarrage avant confirmation de l’arrêt.
+2. [002](../../story/task-002-done.md) créée. Après 001, fix_outillage doit établir la comparaison JetBrains dans un environnement dont la racine, le profil et la couverture sont attestés.
 
 Maintenir la pause ou autoriser une nouvelle série ciblée sur ces deux preuves. Aucun redémarrage automatique.
