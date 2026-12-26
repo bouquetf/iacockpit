@@ -10,4 +10,4 @@ Aucun changement des sept fichiers produit sur story/066-validation à edca17d. 
 
 Le [reçu](task-002.md) établit l’ouverture et l’indexation du bon projet, Java 25 et l’export XML du candidat. Deux observations faibles restent à qualifier, dans coordinate et setUp. Méthodes différentes sur master et le candidat, profils à rapprocher, couverture individuelle non attestée. Comparaison en attente. Aucun changement de profil ou de seuil par le coordinateur.
 
-Seule la [tâche 002](../../story/task-002.md), P0, reste ouverte. Aucune nouvelle tâche, livraison ou publication. Maintenir la pause jusqu’à disponibilité des exports comparables puis reprendre sur accord avec fix_outillage et qa_statique.
+Seule la [tâche 002](../../story/task-002-done.md), P0, reste ouverte. Aucune nouvelle tâche, livraison ou publication. Maintenir la pause jusqu’à disponibilité des exports comparables puis reprendre sur accord avec fix_outillage et qa_statique.

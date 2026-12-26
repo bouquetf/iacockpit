@@ -1,6 +1,6 @@
 ﻿# Tâche 001 ouverte — 25 décembre, 23h02–23h14
 
-Base edca17d story/066-validation, modèle non relevé. [Registre](missions.json), [prompt](../../story/task-001.md), [plan](plan.json). Avant a1, commande absente. Deux auteurs successifs autorisés sur les sept chemins du registre. a1 les a créés ou modifiés, a1b a touché les trois modules Python et le guide. Aucun changement de service ou autre story. Remplacement du projet SQLite par verrou système et écriture atomique, voir [conception actualisée](../../conception.md).
+Base edca17d story/066-validation, modèle non relevé. [Registre](missions.json), [prompt](../../story/task-001-done.md), [plan](plan.json). Avant a1, commande absente. Deux auteurs successifs autorisés sur les sept chemins du registre. a1 les a créés ou modifiés, a1b a touché les trois modules Python et le guide. Aucun changement de service ou autre story. Remplacement du projet SQLite par verrou système et écriture atomique, voir [conception actualisée](../../conception.md).
 
 a1, i1 et r1 de 23h02 à 23h10. 13 tests ciblés verts, contrôles généraux au suivi. Relecture défavorable sur suspension, attente hors phase et risques inconnus. a1b de 23h10 à 23h12, sept échecs reproduits puis 16 réussites en 1,177 s. Élévation Windows ciblée après refus des répertoires temporaires. i1b et r1b indépendants de 23h12 à 23h13, puis sonde du coordinateur. Aucun test de service, aucun script de publication.
 
