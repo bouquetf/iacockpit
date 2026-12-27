@@ -149,14 +149,8 @@ val verifyModules = tasks.register("verifyModules") {
         check(graph.getValue(":gateway") == setOf(":foundation")) {
             "Gateway must depend only on foundation"
         }
-        check(graph.getValue(":infrastructure") == setOf(":foundation", ":gateway")) {
-            "Infrastructure must depend only on foundation and gateway"
-        }
-        check(graph.getValue(":legacy-actions") == setOf(":foundation", ":infrastructure")) {
-            "Legacy actions must depend only on foundation and infrastructure"
-        }
-        check(graph.getValue(":").containsAll(listOf(":gateway", ":foundation", ":infrastructure", ":legacy-actions"))) {
-            "The application must assemble gateway and foundation with infrastructure and legacy actions"
+        check(graph.getValue(":").containsAll(listOf(":gateway", ":foundation"))) {
+            "The application must assemble gateway and foundation"
         }
         check(graph.getValue(":foundation").isEmpty()) {
             "Foundation must not depend on other projects"
@@ -166,3 +160,23 @@ val verifyModules = tasks.register("verifyModules") {
 
 tasks.named("check") { dependsOn(verifyModules) }
 tasks.named("quarkusBuild") { dependsOn(verifyModules) }
+
+// Keep the shared verification task intact and enforce the additional module boundaries.
+verifyModules.configure {
+    doLast {
+        val graph = modules.associate { module ->
+            module.path to module.configurations.flatMap {
+                it.dependencies.withType<ProjectDependency>().map { dependency -> dependency.path }
+            }.toSet()
+        }
+        check(graph.getValue(":infrastructure") == setOf(":foundation", ":gateway")) {
+            "Infrastructure must depend only on foundation and gateway"
+        }
+        check(graph.getValue(":legacy-actions") == setOf(":foundation", ":infrastructure")) {
+            "Legacy actions must depend only on foundation and infrastructure"
+        }
+        check(graph.getValue(":").containsAll(listOf(":gateway", ":foundation", ":infrastructure", ":legacy-actions"))) {
+            "The application must assemble gateway and foundation with infrastructure and legacy actions"
+        }
+    }
+}
