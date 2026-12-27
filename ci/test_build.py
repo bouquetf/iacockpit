@@ -201,7 +201,11 @@ class ModuleReportTests(unittest.TestCase):
                                 "forbidden module dependency"),
                                (b"Workspace must depend only on foundation and infrastructure",
                                 "forbidden module dependency"),
+                               (b"Legacy actions must depend only on foundation and infrastructure",
+                                "forbidden module dependency"),
                                (b"The application must assemble gateway, foundation, infrastructure and workspace",
+                                "forbidden module dependency"),
+                               (b"The application must assemble gateway, foundation, infrastructure, workspace and legacy actions",
                                 "forbidden module dependency"),
                                (b"GatewayBoundaryTest > routesCannotUsePersistence", "gateway boundary violation")]:
             with self.subTest(marker=marker, reason=reason):

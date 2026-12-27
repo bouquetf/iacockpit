@@ -1,0 +1,16 @@
+[
+  {
+    "id": "d1",
+    "role": "story_release",
+    "scope": "preparation PR",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "d2",
+    "role": "qa_trace",
+    "scope": "revue livraison",
+    "paths": [],
+    "minutes": 15
+  }
+]

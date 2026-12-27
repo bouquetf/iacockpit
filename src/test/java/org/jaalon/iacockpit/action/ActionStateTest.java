@@ -6,6 +6,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class ActionStateTest {
 
     @Test
+    void historicalStateNamesRemainStable() {
+        assertArrayEquals(new String[]{"OPEN", "IN_PROGRESS", "COMPLETED", "CANCELLED"},
+            java.util.Arrays.stream(ActionState.values()).map(Enum::name).toArray(String[]::new));
+    }
+
+    @Test
     void testTransitionsFromOpen() {
         assertTrue(ActionState.OPEN.canTransitionTo(ActionState.IN_PROGRESS));
         assertTrue(ActionState.OPEN.canTransitionTo(ActionState.COMPLETED));
