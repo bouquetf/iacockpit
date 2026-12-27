@@ -32,6 +32,6 @@ Mes engagements survivent au changement de stockage.
 
 ## Dépendances
 
-- [Story #033](../033/story.md) — Préserver les actions existantes pendant la transition.
+- [Story #033](../033-done/story.md) — Préserver les actions existantes pendant la transition.
 - [Story #044](../044/story.md) — Faire évoluer un modèle peuplé sans perte.
 - [Story #048](../048/story.md) — Appliquer des commandes composées à des objets liés.
