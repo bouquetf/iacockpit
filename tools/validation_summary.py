@@ -62,12 +62,9 @@ class FrozenReport:
         return self.data.decode(encoding)
 
 
-def compare(reports, snapshot, old, new, moves, full, counts):
+def compare(reports, snapshot, old, new, full, counts):
     left, right = reports
-    metadata, before = diagnostics.report(left, snapshot["reference"], old, moves)
-    other, after = diagnostics.report(right, snapshot["candidate"], new, {})
-    diagnostics.require(metadata == other)
-    diagnostics.check_unresolved_moves(before, after, old, new, moves)
+    metadata, before, after, moves = diagnostics.prepare_pair(reports, snapshot, old, new)
     tool, version, profile, scope = metadata
     if not diagnostics.__file__ or not validation_evidence.__file__:
         raise ValueError("Missing validation dependency")
@@ -205,11 +202,10 @@ def summarize(target, pairs, *, full=False, waiting=None):
             return summary
         snapshot, old, new = diagnostics.snapshot(target, False)
         key = digest(encode([snapshot, [[report.path for report in pair] for pair in reports]]))
-        moves = diagnostics.renames(snapshot["reference"]["revision"], old, new)
         publication_failed = False
         for index, pair in enumerate(reports):
             try:
-                link, findings = compare(pair, snapshot, old, new, moves, full, counts)
+                link, findings = compare(pair, snapshot, old, new, full, counts)
                 if link is None:
                     publication_failed = True
                     counts["pending"] += 1

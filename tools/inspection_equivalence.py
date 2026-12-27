@@ -64,6 +64,8 @@ def compare(draft, findings, spec, old, new):
     for side in SIDES:
         expected = spec[side]["jetbrains"]
         reports[side] = normalize(expected, draft["sides"][side]["pieces"], findings[side], draft["levels"])
+    old = diagnostics.scoped_files(old, spec["reference"]["jetbrains"]["covered"])
+    new = diagnostics.scoped_files(new, spec["candidate"]["jetbrains"]["covered"])
     moves = diagnostics.renames(draft["snapshot"]["reference"]["revision"], old, new)
     result = classify(reports, spec, old, new, moves)
     ci_moves = review.moves(old, new)

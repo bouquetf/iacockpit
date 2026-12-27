@@ -74,10 +74,40 @@ def snapshot(target, combined):
     return evidence, old, new
 
 
+def coverage(files, tool):
+    if tool in ("javac", "checkstyle"):
+        return sorted(path for path in files if path.endswith(".java") and "/java/" in path)
+    if tool == "typescript":
+        return sorted(path for path in files if path.startswith(("web/src/", "web/tests/"))
+                      and path.endswith((".ts", ".tsx")))
+    if tool == "eslint":
+        return sorted(path for path in files if path.startswith("web/") and not path.startswith("web/src/generated/")
+                      and path.endswith((".ts", ".tsx", ".js", ".cjs", ".mjs")))
+    return sorted(path for path in files if path.endswith((
+        ".java", ".gradle", ".kts", ".ts", ".tsx", ".js", ".cjs", ".mjs", ".py", ".groovy", ".sh", ".ps1",
+        ".sql", ".xml", ".properties", ".yaml", ".yml", ".json", ".css", ".html", ".bat", ".toml"))
+        or Path(path).name in ("Jenkinsfile", "gradlew") or Path(path).name.startswith("Dockerfile"))
+
+
+def scoped_files(files, covered):
+    return {path: files[path] for path in covered}
+
+
+def report_files(data, files):
+    # Legacy and third-party reports retain the conservative repository-wide comparison.
+    tool = data["tool"]
+    if tool not in ("javac", "checkstyle", "typescript", "eslint", "jetbrains") or "covered" not in data:
+        return files
+    expected = coverage(files, tool)
+    require(data["covered"] == expected)
+    return scoped_files(files, expected)
+
+
 def renames(base, old, new):
     pairs = git("diff", "--no-ext-diff", "--no-textconv", "-M", "--diff-filter=R",
                 "--name-status", "-z", base, "--").split("\0")[:-1]
-    mapping = dict(zip(pairs[1::3], pairs[2::3], strict=True))
+    mapping = {source: dest for source, dest in zip(pairs[1::3], pairs[2::3], strict=True)
+               if source in old and dest in new}
     removed = Counter(old[p] for p in old.keys() - new.keys())
     require(mapping.keys() <= old.keys() - new.keys())
     # Git can choose arbitrarily among identical sources even for edited destinations.
@@ -115,8 +145,17 @@ def fields(data, keys):
     return values
 
 
-def report(path, expected, files, moves):
+def read_report(path):
     data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_object)
+    require(isinstance(data, dict))
+    return data
+
+
+def report(path, expected, files, moves):
+    return group_findings(read_report(path), expected, files, moves)
+
+
+def group_findings(data, expected, files, moves):
     metadata = fields(data, METADATA)
     require(all(data[key] == value for key, value in expected.items()))
     require(data["complete"] is True and isinstance(data["findings"], list))
@@ -134,6 +173,18 @@ def check_unresolved_moves(before, after, old, new, moves):
     if missing:
         added = new.keys() - old.keys() - set(moves.values())
         require(not any(key[0] in added and key[1:] in missing for key in after))
+
+
+def prepare_pair(reports, evidence, old, new):
+    reference, candidate = map(read_report, reports)
+    require(("covered" in reference) == ("covered" in candidate))
+    old, new = report_files(reference, old), report_files(candidate, new)
+    moves = renames(evidence["reference"]["revision"], old, new)
+    metadata, before = group_findings(reference, evidence["reference"], old, moves)
+    other, after = group_findings(candidate, evidence["candidate"], new, {})
+    require(metadata == other)
+    check_unresolved_moves(before, after, old, new, moves)
+    return metadata, before, after, moves
 
 
 def classify(before, after):
@@ -175,12 +226,7 @@ def main():
             require(not args.reports)
             print(json.dumps(evidence))
             return 0
-        reference, candidate = args.reports
-        moves = renames(evidence["reference"]["revision"], old, new)
-        metadata, before = report(reference, evidence["reference"], old, moves)
-        other, after = report(candidate, evidence["candidate"], new, {})
-        require(metadata == other)
-        check_unresolved_moves(before, after, old, new, moves)
+        metadata, before, after, _ = prepare_pair(args.reports, evidence, old, new)
         evidence["metadata"] = {key: hashlib.sha256(value.encode()).hexdigest()
                                 for key, value in zip(METADATA, metadata, strict=True)}
         result = classify(before, after)
