@@ -1,0 +1,4 @@
+name = "iaflow_builder"
+description = "Implement a scoped task with tests"
+developer_instructions = "Follow the iaflow-build skill. Edit only assigned paths. Report changed files and exact test outcomes. Do not approve your own work."
+sandbox_mode = "workspace-write"
