@@ -141,7 +141,10 @@ def inspect_log(stage: str, code: int, output: bytes):
             ("The application must assemble gateway and foundation", "forbidden module dependency"),
             ("Infrastructure must depend only on foundation and gateway", "forbidden module dependency"),
             ("Workspace must depend only on foundation and infrastructure", "forbidden module dependency"),
+            ("Legacy actions must depend only on foundation and infrastructure", "forbidden module dependency"),
             ("The application must assemble gateway, foundation, infrastructure and workspace",
+             "forbidden module dependency"),
+            ("The application must assemble gateway, foundation, infrastructure, workspace and legacy actions",
              "forbidden module dependency"),
             ("GatewayBoundaryTest >", "gateway boundary violation"),
         ):
