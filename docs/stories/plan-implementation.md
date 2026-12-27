@@ -2,7 +2,7 @@
 
 Les stories #001, #025, #030, #056, [#057](057-done/story.md) et [#066](066-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
-La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). La [PR nº 27](https://github.com/bouquetf/iacockpit/pull/27) a intégré [#027](027-done/story.md). La [PR nº 31](https://github.com/bouquetf/iacockpit/pull/31) a intégré [#032](032-done/story.md). La [PR nº 37](https://github.com/bouquetf/iacockpit/pull/37) a intégré [#033](033-done/story.md). **Poursuivre avec #028 et #034** pour essayer le paquet en environnement isolé et le dialogue local. La #062 peut désormais avancer.
+La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). La [PR nº 27](https://github.com/bouquetf/iacockpit/pull/27) a intégré [#027](027-done/story.md). La [PR nº 31](https://github.com/bouquetf/iacockpit/pull/31) a intégré [#032](032-done/story.md). La [PR nº 37](https://github.com/bouquetf/iacockpit/pull/37) a intégré [#033](033-done/story.md). La [PR nº 40](https://github.com/bouquetf/iacockpit/pull/40) a intégré [#034](034-done/story.md). **Poursuivre avec #028 et #058** dès que leurs prérequis sont disponibles. La #062 peut avancer en parallèle.
 
 ## Ordre d’implémentation recommandé
 
@@ -10,7 +10,7 @@ Les 66 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 
 | Vague | Livraison et qualité | Agents IA | Plateforme et métier | Résultat à essayer |
 | --- | --- | --- | --- | --- |
-| 1 | #028, #058 | #034 | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
+| 1 | #028, #058 | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
 | 2 | #063 | #035 | #062, #039 | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
 | 3 | #029, #059, #064 | #036 | #040 | Achever la CI/CD locale avec #029. Vérifier la récupération des premières données et définir les relations métier. |
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
@@ -23,7 +23,7 @@ Les 66 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 | 11 | | #024, #004, #008 | #007, #023, #021, #010 → #011 | Reprendre un projet, utiliser la voix, simuler, parcourir le wiki et préparer calendrier, secrets et travail logiciel. |
 | 12 | | #013 si compatible, #016, #017 | #009, #012 | Réagir aux événements, livrer un binaire et étendre les outils et harnais. |
 | 13 | | #018, #019 si activée | #014 → #015 | Éprouver les connecteurs, la délégation A2A et les sorties Web autorisées. |
-| Extensions | | #022 après #034 et #021 | #020 après #006 et un export réel, #055 après #015, #023 et #004 | Autoriser chaque modèle distant, importer explicitement le Space et vérifier la révocation avant un second poste. |
+| Extensions | | #022 après #021 | #020 après #006 et un export réel, #055 après #015, #023 et #004 | Autoriser chaque modèle distant, importer explicitement le Space et vérifier la révocation avant un second poste. |
 
 ## Du développement à l’usage personnel
 
@@ -41,7 +41,7 @@ Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-je
 
 - **CI/CD** — Faire avancer #028 avec #058, puis privilégier #029. Coordonner #063 (rapports Jenkins) et #059 (historique SonarQube) sans bloquer le déploiement par le suivi historique. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
 - **Usage personnel** — Après #028, mener #064 en parallèle de #029. Réunir leurs résultats pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
-- **Projets et agents** — #034 avance indépendamment. #062 peut avancer avec #035 → #036 et #039 → #040. #037 attend #034 et #036.
+- **Projets et agents** — #062 peut avancer avec #035 → #036 et #039 → #040. #037 attend #036.
 - **Premier outil métier** — #043 réunit #038 et #041. #045 peut avancer dès #042 sur un modèle publié d’essai, puis #046 et #047 en parallèle. Valider ensemble #043, #045 et #046 avant de présenter le parcours conversationnel complet. #044 attend #042 et #043.
 - **Intégration** — Isoler les worktrees, ports, bases et volumes. Réserver les numéros de migrations et coordonner OpenAPI et le client généré. Rejouer les contrôles sur la base actualisée. Après le MVP, les connaissances et la délégation peuvent avancer séparément.
 
@@ -102,7 +102,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#031](031-done/story.md) | Partager les contrôles d’accès et de révision | #030 | GW-01, GW-02, CONC-01 |
 | [#032](032-done/story.md) | Retrouver ses espaces de travail indépendamment des actions | #031 | UC-06 |
 | [#033](033-done/story.md) | Préserver les actions existantes pendant la transition | #031 | Critères de la fiche |
-| [#034](034/story.md) | Dialoguer avec un modèle local sans sortie implicite | #031 | GPU-01, LOCAL-02 |
+| [#034](034-done/story.md) | Dialoguer avec un modèle local sans sortie implicite | #031 | GPU-01, LOCAL-02 |
 | [#035](035/story.md) | Choisir des profils de projet et d’agents versionnés | #032 | Critères de la fiche |
 | [#036](036/story.md) | Retrouver les consignes réellement utilisées | #035 | SKL-01 |
 | [#037](037/story.md) | Suivre une session interactive isolée | #034, #036 | Critères de la fiche |
@@ -165,7 +165,6 @@ flowchart LR
     S024["024 · Choisir une prochaine action pour reprendre un projet"]
     S028["028 · Déployer automatiquement le livrable validé en test"]
     S029["029 · Reprendre et nettoyer les essais de CI/CD locale"]
-    S034["034 · Dialoguer avec un modèle local sans sortie implicite"]
     S035["035 · Choisir des profils de projet et d’agents versionnés"]
     S036["036 · Retrouver les consignes réellement utilisées"]
     S037["037 · Suivre une session interactive isolée"]
@@ -207,7 +206,6 @@ flowchart LR
     S053 --> S004
     S049 --> S004
     S003 --> S005
-    S034 --> S005
     S005 --> S006
     S042 --> S006
     S006 --> S007
@@ -246,7 +244,6 @@ flowchart LR
     S006 --> S020
     S044 --> S020
     S003 --> S021
-    S034 --> S022
     S021 --> S022
     S049 --> S023
     S003 --> S023
@@ -254,7 +251,6 @@ flowchart LR
     S002 --> S024
     S028 --> S029
     S035 --> S036
-    S034 --> S037
     S036 --> S037
     S037 --> S038
     S039 --> S040

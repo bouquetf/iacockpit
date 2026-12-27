@@ -36,4 +36,4 @@ Les réponses documentaires deviennent vérifiables et restent limitées aux sou
 ## Dépendances
 
 - [Story #003](../003/story.md) — Préserver et restaurer les données locales.
-- [Story #034](../034/story.md) — Dialoguer avec un modèle local sans sortie implicite.
+- [Story #034](../034-done/story.md) — Dialoguer avec un modèle local sans sortie implicite.
