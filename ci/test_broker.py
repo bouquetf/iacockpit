@@ -2025,7 +2025,7 @@ class PromotionTests(unittest.TestCase):
             archive.addfile(entry, io.BytesIO(content))
         return stream.getvalue()
 
-    def create(self, target=True):
+    def create(self, target=True, duplicates=None):
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.repo, config = fixture(self.home)
         if target:
@@ -2039,10 +2039,17 @@ class PromotionTests(unittest.TestCase):
         web = self.repo / "web/src"
         web.mkdir(parents=True)
         (web / "old.ts").write_text("export const value = 1")
+        if duplicates:
+            for name in ("first", "second"):
+                (web / (name + duplicates)).write_text("identical")
         git(self.repo, "add", ".")
         git(self.repo, "commit", "-m", "base")
         base = git(self.repo, "rev-parse", "HEAD")
         git(self.repo, "mv", "web/src/old.ts", "web/src/new.ts")
+        if duplicates:
+            for name in ("first", "second"):
+                path = "web/src/" + name
+                git(self.repo, "mv", path + duplicates, path + "-archived" + duplicates)
         git(self.repo, "commit", "-m", "move")
         revision = git(self.repo, "rev-parse", "HEAD")
         git(self.repo, "update-ref", "refs/heads/main", revision)
@@ -2217,6 +2224,15 @@ class PromotionTests(unittest.TestCase):
                 stage["sha256"] = write_json(path, original)
                 write_json(self.selected / "manifest.json", manifest)
         self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "PASS")
+
+    def test_duplicate_documents_do_not_block_promotion(self):
+        self.create(duplicates=".md")
+        self.assertEqual(review.compare(self.document, self.context, self.snapshots)[0], "PASS")
+
+    def test_ambiguous_typescript_moves_still_block_promotion(self):
+        self.create(duplicates=".ts")
+        with self.assertRaises(ValueError):
+            review.compare(self.document, self.context, self.snapshots)
 
     def test_source_revision_cannot_replace_combined_inspection(self):
         self.create()

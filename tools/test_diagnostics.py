@@ -66,6 +66,30 @@ class DiagnosticTest(unittest.TestCase):
             Path(path).write_text(json.dumps(data), encoding="utf8")
         return self.invoke(expected, *flags, *self.paths)
 
+    def test_verified_scope_excludes_only_unrelated_duplicates(self):
+        for name in ("one", "two"):
+            Path(name + ".md").write_text("same")
+        self.base = self.revision(self.head)
+        self.target = self.base
+        for name in ("one", "two"):
+            Path(name + ".md").rename("archive-" + name + ".md")
+        self.git("update-ref", "HEAD", self.revision(self.base))
+        reports = self.reports("--combined")
+        self.compare(reports, 2, "--combined")
+        for data in reports:
+            data.update(tool="jetbrains", covered=[self.destination.name])
+        self.compare(reports, 0, "--combined")
+        reports[1]["findings"] = [self.finding(self.destination, "error")]
+        self.compare(reports, 1, "--combined")
+        reports[1]["findings"] = [self.finding(Path("archive-one.md"), "error")]
+        self.compare(reports, 2, "--combined")
+        reports[1].update(findings=[], covered=[])
+        self.compare(reports, 2, "--combined")
+        for data in reports:
+            data["fingerprint"] = reports[0]["fingerprint"]
+            data["covered"] = [self.destination.name]
+        self.compare(reports, 2, "--combined")
+
     def test_local_rename_duplicates_and_severity(self):
         old, new = self.reports()
         self.assertEqual(old["revision"], self.base)

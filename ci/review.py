@@ -9,6 +9,7 @@ import re
 import tarfile
 
 from tools import diagnostics
+from tools.diagnostics import coverage
 
 from .evidence import archive_file
 from .snapshot import MIB
@@ -39,21 +40,6 @@ def inventory(archive, revision):
                 raise ValueError("Missing source file")
             files[entry.name] = diagnostics.blob_id(algorithm, stream.read())
     return files
-
-
-def coverage(files, tool):
-    if tool in ("javac", "checkstyle"):
-        return sorted(path for path in files if path.endswith(".java") and "/java/" in path)
-    if tool == "typescript":
-        return sorted(path for path in files if path.startswith(("web/src/", "web/tests/"))
-                      and path.endswith((".ts", ".tsx")))
-    if tool == "eslint":
-        return sorted(path for path in files if path.startswith("web/") and not path.startswith("web/src/generated/")
-                      and path.endswith((".ts", ".tsx", ".js", ".cjs", ".mjs")))
-    return sorted(path for path in files if path.endswith((
-        ".java", ".gradle", ".kts", ".ts", ".tsx", ".js", ".cjs", ".mjs", ".py", ".groovy", ".sh", ".ps1",
-        ".sql", ".xml", ".properties", ".yaml", ".yml", ".json", ".css", ".html", ".bat", ".toml"))
-        or Path(path).name in ("Jenkinsfile", "gradlew") or Path(path).name.startswith("Dockerfile"))
 
 
 def requirements(context, snapshots):
@@ -135,15 +121,17 @@ def compare(document, context, snapshots):
         failed = True
     new = snapshots["candidate"][1]
     old = snapshots["reference"][1] if "reference" in snapshots else {}
-    renamed = moves(old, new)
     outcomes: dict[str, dict[str, object]] = {}
     for tool in reports["candidate"]:
         metadata, after = normalized(reports["candidate"][tool], spec["reports"]["candidate"][tool], {})
         before = defaultdict(Counter)
         if "reference" in reports:
+            old_scope = diagnostics.scoped_files(old, spec["reports"]["reference"][tool]["covered"])
+            new_scope = diagnostics.scoped_files(new, spec["reports"]["candidate"][tool]["covered"])
+            renamed = moves(old_scope, new_scope)
             other, before = normalized(reports["reference"][tool], spec["reports"]["reference"][tool], renamed)
             require(metadata == other)
-            diagnostics.check_unresolved_moves(before, after, old, new, renamed)
+            diagnostics.check_unresolved_moves(before, after, old_scope, new_scope, renamed)
         result = diagnostics.classify(before, after)
         outcomes[tool] = {key: len(rows) for key, rows in result.items()}
         if result["new"] or result["worsened"]:
