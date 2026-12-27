@@ -1,0 +1,79 @@
+[
+  {
+    "id": "a2",
+    "role": "fix_backend",
+    "scope": "task-002",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/chat/LocalChatTest.java",
+      "src/test/java/org/jaalon/iacockpit/chat/LocalChatRunner.java"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r2",
+    "role": "qa_robustesse",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a2"
+  },
+  {
+    "id": "a3",
+    "role": "fix_interface",
+    "scope": "task-003",
+    "paths": [
+      "web/tests/e2e/visual"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r3",
+    "role": "qa_navigation",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a3"
+  },
+  {
+    "id": "v2",
+    "role": "story_validation",
+    "scope": "audit cycle 002",
+    "paths": [],
+    "minutes": 25
+  },
+  {
+    "id": "qa_governance",
+    "role": "qa_governance",
+    "scope": "story-034",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "qa_trace",
+    "role": "qa_trace",
+    "scope": "story-034",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "qa_synthese",
+    "role": "qa_synthese",
+    "scope": "story-034",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "qa_planification",
+    "role": "qa_planification",
+    "scope": "story-034",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "story_bilan",
+    "role": "story_bilan",
+    "scope": "story-034",
+    "paths": [],
+    "minutes": 12
+  }
+]
