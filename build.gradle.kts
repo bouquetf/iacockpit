@@ -40,10 +40,19 @@ val quarkusPlatformGroupId = providers.gradleProperty("quarkusPlatformGroupId").
 val quarkusPlatformArtifactId = providers.gradleProperty("quarkusPlatformArtifactId").get()
 val quarkusPlatformVersion = providers.gradleProperty("quarkusPlatformVersion").get()
 
+configure(listOf(rootProject, project(":infrastructure"), project(":workspace"))) {
+    pluginManager.withPlugin("java") {
+        dependencies {
+            implementation(enforcedPlatform("$quarkusPlatformGroupId:$quarkusPlatformArtifactId:$quarkusPlatformVersion"))
+        }
+    }
+}
+
 dependencies {
     implementation(project(":foundation"))
     implementation(project(":gateway"))
-    implementation(enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}"))
+    implementation(project(":infrastructure"))
+    implementation(project(":workspace"))
     implementation("io.quarkus:quarkus-rest")
     implementation("io.quarkus:quarkus-hibernate-orm-panache")
     implementation("io.quarkus:quarkus-hibernate-validator")
@@ -158,3 +167,23 @@ val verifyModules = tasks.register("verifyModules") {
 
 tasks.named("check") { dependsOn(verifyModules) }
 tasks.named("quarkusBuild") { dependsOn(verifyModules) }
+
+// Keep the shared verification task intact and enforce the additional module boundaries.
+verifyModules.configure {
+    doLast {
+        val graph = modules.associate { module ->
+            module.path to module.configurations.flatMap {
+                it.dependencies.withType<ProjectDependency>().map { dependency -> dependency.path }
+            }.toSet()
+        }
+        check(graph.getValue(":infrastructure") == setOf(":foundation", ":gateway")) {
+            "Infrastructure must depend only on foundation and gateway"
+        }
+        check(graph.getValue(":workspace") == setOf(":foundation", ":infrastructure")) {
+            "Workspace must depend only on foundation and infrastructure"
+        }
+        check(graph.getValue(":").containsAll(listOf(":gateway", ":foundation", ":infrastructure", ":workspace"))) {
+            "The application must assemble gateway, foundation, infrastructure and workspace"
+        }
+    }
+}

@@ -195,8 +195,16 @@ class ModuleReportTests(unittest.TestCase):
     def test_boundary_diagnostics_are_independent(self):
         for marker, reason in [(b"Project dependency cycle:", "module dependency cycle"),
                                (b"Gateway must depend only on foundation", "forbidden module dependency"),
+                               (b"Foundation must not depend on other projects", "forbidden module dependency"),
+                               (b"The application must assemble gateway and foundation", "forbidden module dependency"),
+                               (b"Infrastructure must depend only on foundation and gateway",
+                                "forbidden module dependency"),
+                               (b"Workspace must depend only on foundation and infrastructure",
+                                "forbidden module dependency"),
+                               (b"The application must assemble gateway, foundation, infrastructure and workspace",
+                                "forbidden module dependency"),
                                (b"GatewayBoundaryTest > routesCannotUsePersistence", "gateway boundary violation")]:
-            with self.subTest(reason=reason):
+            with self.subTest(marker=marker, reason=reason):
                 actual, facts = inspect_log("quick", 1, marker + b" SYNTHETIC_MARKER")
                 self.assertEqual(actual, reason)
                 self.assertNotIn("SYNTHETIC_MARKER", json.dumps(facts))

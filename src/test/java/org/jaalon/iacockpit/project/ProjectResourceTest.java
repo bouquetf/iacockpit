@@ -1,6 +1,9 @@
 package org.jaalon.iacockpit.project;
 
 import org.jaalon.iacockpit.InputValidationAssertions;
+import org.jaalon.iacockpit.core.contract.ProjectRef;
+import org.jaalon.iacockpit.core.contract.ProjectReferences;
+import org.jaalon.iacockpit.core.contract.Revision;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.jaalon.iacockpit.ConcurrentPatchAssertions;
@@ -180,6 +183,9 @@ public class ProjectResourceTest {
             .then().statusCode(200).extract().asString());
         InputValidationAssertions.assertProblemContract(schema, path);
         var paths = schema.required("paths");
+        var actions = paths.required(path + "/{projectId}/actions").required("get");
+        assertEquals("apiV1ProjectsProjectIdActionsGet", actions.required("operationId").asText());
+        assertEquals("Project Resource", actions.at("/tags/0").asText());
         var post = paths.required(path).at("/post/responses");
         var detail = paths.required(path + "/{id}");
         InputValidationAssertions.assertIfMatch(detail.required("patch"));
@@ -209,6 +215,75 @@ public class ProjectResourceTest {
             .header("If-Match", created.header("ETag")).body(java.util.Map.of("name", "edited"))
             .patch(url).then().statusCode(200).contentType(ContentType.JSON).header("ETag", "\"1\"")
             .body("id", is(id)).body("name", is("edited")).body("revision", is(1));
+    }
+
+    @Inject
+    ProjectReferences references;
+
+    private ProjectRef readReference(UUID id) {
+        // Each HTTP mutation commits outside the test's persistence context.
+        return io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().call(() -> references.requireAccessible(id));
+    }
+
+    @Test
+    void historicalProjectsKeepTheirReferencesAndLinksAcrossTransitions() {
+        var primary = UUID.randomUUID();
+        var secondary = UUID.randomUUID();
+        var action = UUID.randomUUID();
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() -> {
+            entityManager.createNativeQuery("""
+                insert into projects (id, name, status, revision, owner_id)
+                values (?1, 'Primary', 'ACTIVE', 4, 'local-admin'),
+                       (?2, 'Secondary', 'INCUBATION', 7, 'local-admin')
+                """).setParameter(1, primary).setParameter(2, secondary).executeUpdate();
+            entityManager.createNativeQuery("""
+                insert into actions (id, title, state, revision, owner_id, primary_project_id)
+                values (?1, 'Historic', 'OPEN', 5, 'local-admin', ?2)
+                """).setParameter(1, action).setParameter(2, primary).executeUpdate();
+            entityManager.createNativeQuery("""
+                insert into action_project_links (action_id, project_id) values (?1, ?2)
+                """).setParameter(1, action).setParameter(2, secondary).executeUpdate();
+        });
+        String path = "/api/v1/projects/" + secondary;
+        int revision = 7;
+        assertEquals(new ProjectRef(secondary, new Revision(revision)), readReference(secondary));
+        for (String status : java.util.List.of("ACTIVE", "PAUSED", "ACTIVE", "CLOSED")) {
+            given().contentType(ContentType.JSON).header("Idempotency-Key", "status-" + revision)
+                .header("If-Match", "\"" + revision + "\"").body(java.util.Map.of("status", status))
+                .patch(path).then().statusCode(200).body("status", is(status)).body("ownerId", is(ADMIN_ID))
+                .body("id", is(secondary.toString())).body("revision", is(revision + 1));
+            revision++;
+            assertEquals(new ProjectRef(secondary, new Revision(revision)), readReference(secondary));
+            given().get(path + "/actions").then().statusCode(200).body("$.size()", is(0));
+            given().queryParam("includeLinked", true).get(path + "/actions").then().statusCode(200)
+                .body("$.size()", is(1)).body("[0].id", is(action.toString())).body("[0].revision", is(5));
+        }
+        given().get("/api/v1/projects/" + primary + "/actions").then().statusCode(200)
+            .body("$.size()", is(1)).body("[0].id", is(action.toString()));
+        assertEquals(new ProjectRef(primary, new Revision(4)), readReference(primary));
+    }
+
+    @Test
+    void emptyProjectRejectsStaleUpdatesAndForbiddenReferencesWithoutWrites() {
+        var access = new ReplayAssertions(entityManager, actorProvider, authorization, ADMIN_ACTOR, USER_ACTOR);
+        var created = given().contentType(ContentType.JSON).header("Idempotency-Key", "empty")
+            .body(new ProjectCreateRequest("Empty", null)).post("/api/v1/projects").then().statusCode(201).extract();
+        String path = created.header("Location");
+        String id = created.path("id");
+        given().contentType(ContentType.JSON).header("Idempotency-Key", "rename")
+            .header("If-Match", created.header("ETag")).body(java.util.Map.of("name", "Renamed"))
+            .patch(path).then().statusCode(200).header("ETag", "\"1\"").body("id", is(id));
+        given().get(path + "/actions?includeLinked=true").then().statusCode(200).body("$.size()", is(0));
+        var before = access.snapshot();
+        given().contentType(ContentType.JSON).header("Idempotency-Key", "stale")
+            .header("If-Match", created.header("ETag")).body(java.util.Map.of("name", "Stale"))
+            .patch(path).then().statusCode(412).header("ETag", "\"1\"");
+        assertEquals(before, access.snapshot());
+        access.checkProjectAccess(() -> given().contentType(ContentType.JSON).header("Idempotency-Key", "denied")
+            .body(java.util.Map.of("title", "Forbidden", "primaryProjectId", id)).post("/api/v1/actions"));
+        access.checkProjectAccess(() -> given().get(path + "/actions?includeLinked=true"));
+        access.checkReadAccess(() -> given().get(path + "/actions"), "action");
+        given().get(path).then().statusCode(200).body("name", is("Renamed")).body("revision", is(1));
     }
 
     @Test

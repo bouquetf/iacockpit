@@ -1,0 +1,90 @@
+[
+  {
+    "id": "a1",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "paths": [
+      "workspace",
+      "infrastructure",
+      "src",
+      "settings.gradle.kts",
+      "build.gradle.kts",
+      "tools/verify_modules.py",
+      "ci/runner",
+      "Dockerfile",
+      "web/tests"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "r1",
+    "role": "qa_architecture",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "a1"
+  },
+  {
+    "id": "b1",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "paths": [
+      "ci/qualify_probe.py",
+      "ci/evidence.py",
+      "ci/test_build.py",
+      "ci/test_broker.py"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "s1",
+    "role": "qa_architecture",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "b1"
+  },
+  {
+    "id": "i1",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "b1"
+  },
+  {
+    "id": "story_validation",
+    "role": "story_validation",
+    "scope": "story-032",
+    "paths": [],
+    "minutes": 20
+  },
+  {
+    "id": "qa_governance",
+    "role": "qa_governance",
+    "scope": "story-032",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "qa_trace",
+    "role": "qa_trace",
+    "scope": "story-032",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "qa_synthese",
+    "role": "qa_synthese",
+    "scope": "story-032",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "story_bilan",
+    "role": "story_bilan",
+    "scope": "story-032",
+    "paths": [],
+    "minutes": 8
+  }
+]

@@ -1,6 +1,6 @@
 """Compare the root build with a pre-extraction snapshot.
 
-In a clean checkout of c944e80, with JDK 25 and Node 22.20, run:
+In a clean checkout of 7fba426, with JDK 25 and Node 22.20, run:
     npm --prefix web ci --no-audit
     ./gradlew quarkusBuild
     python -c "import shutil; shutil.copytree('build/openapi', 'out/reference/openapi'); shutil.copytree('build/quarkus-app/app', 'out/reference/app')"
@@ -11,6 +11,8 @@ Keep that snapshot unchanged. From the candidate checkout with JDK 25 and Node 2
 
 import argparse
 import json
+import os
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZipFile
@@ -34,6 +36,41 @@ def resources(directory: Path) -> dict[str, bytes]:
     if not any(name.startswith(MIGRATIONS) for name in files) or WEB + "index.html" not in files:
         raise ValueError(f"Incomplete migrations or web bundle in {directory}")
     return files
+
+
+def check_packaging(package: Path) -> None:
+    for module, entry in (
+        ("workspace", "project/ProjectResource.class"),
+        ("infrastructure", "gateway/SecurityGateway.class"),
+    ):
+        jars = list((package / "lib/main").glob(f"org.jaalon.{module}-*.jar"))
+        if len(jars) != 1:
+            raise ValueError(f"Expected one packaged {module} jar, found {len(jars)}")
+        with ZipFile(jars[0]) as archive:
+            archive.getinfo("META-INF/beans.xml")
+            archive.getinfo("org/jaalon/iacockpit/" + entry)
+            if any(name.startswith("org/jaalon/iacockpit/action/") for name in archive.namelist()):
+                raise ValueError(f"Action class packaged in {module}")
+
+
+def test_forbidden_dependencies() -> None:
+    wrapper = [str(Path("gradlew.bat").resolve())] if os.name == "nt" else ["sh", "./gradlew"]
+    with TemporaryDirectory() as directory:
+        fixture = Path(directory) / "forbidden.gradle"
+        for target, reason in (
+            (":gateway", "Workspace must depend only on foundation and infrastructure"),
+            (":", "Project dependency cycle"),
+        ):
+            fixture.write_text(
+                "gradle.projectsEvaluated {\n"
+                "    def workspace = gradle.rootProject.project(':workspace')\n"
+                f"    workspace.dependencies.add('implementation', gradle.rootProject.project('{target}'))\n"
+                "}\n", encoding="utf-8")
+            result = subprocess.run([*wrapper, "--offline", "--init-script", fixture, "verifyModules"],
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+            if not result.returncode or reason not in result.stdout:
+                raise ValueError(f"Unexpected result for workspace -> {target}: {result.stdout}")
+            print(f"Rejected workspace -> {target}: {reason}")
 
 
 def compare(reference: Path, build: Path) -> None:
@@ -77,11 +114,13 @@ def test_missing_asset(reference: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("reference", type=Path)
-    parser.add_argument("--self-test", action="store_true", help="Also test a copy with a missing web asset.")
+    parser.add_argument("--self-test", action="store_true", help="Test missing assets and forbidden workspace dependencies.")
     args = parser.parse_args()
     try:
         compare(args.reference, Path("build"))
+        check_packaging(Path("build/quarkus-app"))
         if args.self_test:
             test_missing_asset(args.reference)
-    except (OSError, ValueError, BadZipFile) as error:
+            test_forbidden_dependencies()
+    except (OSError, ValueError, KeyError, BadZipFile) as error:
         raise SystemExit(str(error)) from error

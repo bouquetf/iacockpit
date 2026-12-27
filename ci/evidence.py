@@ -139,6 +139,10 @@ def inspect_log(stage: str, code: int, output: bytes):
             ("Gateway must depend only on foundation", "forbidden module dependency"),
             ("Foundation must not depend on other projects", "forbidden module dependency"),
             ("The application must assemble gateway and foundation", "forbidden module dependency"),
+            ("Infrastructure must depend only on foundation and gateway", "forbidden module dependency"),
+            ("Workspace must depend only on foundation and infrastructure", "forbidden module dependency"),
+            ("The application must assemble gateway, foundation, infrastructure and workspace",
+             "forbidden module dependency"),
             ("GatewayBoundaryTest >", "gateway boundary violation"),
         ):
             if marker.lower() in log.lower():

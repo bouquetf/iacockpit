@@ -13,8 +13,6 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.jaalon.iacockpit.core.idempotency.IdempotencyKeys;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.*;
-import org.jaalon.iacockpit.action.ActionDTO;
-import org.jaalon.iacockpit.action.ActionService;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -30,9 +28,6 @@ public class ProjectResource {
 
     @Inject
     ProjectService projectService;
-
-    @Inject
-    ActionService actionService;
 
     @GET
     @Operation(operationId = "apiV1ProjectsGet")
@@ -115,19 +110,5 @@ public class ProjectResource {
         } catch (OptimisticLockException conflict) {
             return SecurityGateway.conflict(projectService.getProject(id).revision);
         }
-    }
-
-    @GET
-    @Operation(operationId = "apiV1ProjectsProjectIdActionsGet")
-    @Path("/{projectId}/actions")
-    @APIResponse(responseCode = "200", description = "OK", content = @Content(
-        mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.ARRAY, implementation = ActionDTO.class)))
-    @APIResponse(responseCode = "403", description = "Project or action read permission denied")
-    @APIResponse(responseCode = "404", description = "Project not found or owned by another actor")
-    public List<ActionDTO> listActions(@PathParam("projectId") UUID projectId,
-                                       @QueryParam("includeLinked") @DefaultValue("false") boolean includeLinked) {
-        return actionService.listActionsForProject(projectId, includeLinked).stream()
-            .map(ActionDTO::from)
-            .toList();
     }
 }

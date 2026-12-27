@@ -207,15 +207,23 @@ for (const [label, raw] of [['ordinary', 'Alpha'], ['internal NBSP', 'Alpha\u00A
 }
 
 test('keyboard project edits persist under the original UUID', async ({ page }) => {
+  const historical = `Historical ${randomUUID()}`;
   const original = `Original ${Date.now()}`;
   const renamed = `Renamed ${Date.now()}`;
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await page.goto('/');
+  await page.getByLabel('Project Name').fill(historical);
+  await button('Create Project').press('Enter');
+  await button(historical).press('Enter');
+  const id = page.getByTestId('project-id');
+  await expect(id).toHaveText(/^ID: [a-f0-9-]{36}$/);
+  const historicalId = await id.innerText();
   await page.getByLabel('Project Name').fill(original);
   await button('Create Project').press('Enter');
   await button(original).press('Enter');
-  const id = page.getByTestId('project-id');
-  await expect(id).toHaveText(/^ID: [a-f0-9-]{36}$/);
+  await expect(page.getByRole('heading', { name: original })).toBeVisible();
+  await expect(page.getByText('No actions yet for this project.')).toBeVisible();
+  await expect(id).not.toHaveText(historicalId);
   const before = await id.innerText();
   await button('Edit Project').press('Enter');
   await expect(page.getByLabel('Name', { exact: true })).toBeFocused();
@@ -237,6 +245,10 @@ test('keyboard project edits persist under the original UUID', async ({ page }) 
   await expect(page.getByRole('heading', { name: renamed })).toBeVisible();
   await expect(page.getByText('New description')).toBeVisible();
   await expect(page.getByText('Status: ACTIVE')).toBeVisible();
+  await expect(page.getByText('No actions yet for this project.')).toBeVisible();
+  await button(historical).press('Enter');
+  await expect(id).toHaveText(historicalId);
+  await expect(page.getByText('Status: INCUBATION')).toBeVisible();
 });
 
 test('Unicode project names survive description edits and use code point limits', async ({ page }) => {
@@ -426,6 +438,7 @@ test('projects and actions persist, retain UUIDs, and share secondary links', as
   await page.getByRole('button', { name: 'Link to another project' }).click();
   await page.getByLabel('Select Target Project').selectOption({ label: `${p2Name} (${p2Id})` });
   await page.getByRole('button', { name: 'Confirm Link' }).click();
+  await expect(page.getByText('Action linked to the selected project.')).toBeVisible();
 
   // Verify Action 1 is now in Project 2
   expect(await selectProject(p2Name)).toBe(p2Id);
