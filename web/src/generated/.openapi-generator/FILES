@@ -1,5 +1,6 @@
 .openapi-generator-ignore
 apis/ActionResourceApi.ts
+apis/LocalChatResourceApi.ts
 apis/ProjectResourceApi.ts
 apis/index.ts
 docs/ActionCreateRequest.md
@@ -10,6 +11,9 @@ docs/ActionProjectLinkRequest.md
 docs/ActionResourceApi.md
 docs/ActionState.md
 docs/InputProblem.md
+docs/LocalChatReply.md
+docs/LocalChatRequest.md
+docs/LocalChatResourceApi.md
 docs/ProjectCreateRequest.md
 docs/ProjectDTO.md
 docs/ProjectPatchRequest.md
@@ -23,6 +27,8 @@ models/ActionPlanningDTO.ts
 models/ActionProjectLinkRequest.ts
 models/ActionState.ts
 models/InputProblem.ts
+models/LocalChatReply.ts
+models/LocalChatRequest.ts
 models/ProjectCreateRequest.ts
 models/ProjectDTO.ts
 models/ProjectPatchRequest.ts

@@ -7,6 +7,8 @@ export * from './ActionPlanningDTO';
 export * from './ActionProjectLinkRequest';
 export * from './ActionState';
 export * from './InputProblem';
+export * from './LocalChatReply';
+export * from './LocalChatRequest';
 export * from './ProjectCreateRequest';
 export * from './ProjectDTO';
 export * from './ProjectPatchRequest';
