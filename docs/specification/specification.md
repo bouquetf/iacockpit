@@ -1,5 +1,7 @@
 # Spécification — IA Cockpit, gestion multi-agents et modélisation dynamique
 
+Appliquer les [exigences non fonctionnelles transversales](exigences-non-fonctionnelles.md) selon le périmètre de chaque fonctionnalité.
+
 ## Vue d'ensemble
 
 Une personne qui passe du suivi de ses engagements à celui de ses candidatures doit pouvoir décrire ce qu’elle veut conserver, relier et consulter. Dans le cockpit local, elle pilote deux agents IA qui proposent puis vérifient un modèle de données. Elle décide de sa publication et peut le faire évoluer sans perdre le travail déjà saisi.

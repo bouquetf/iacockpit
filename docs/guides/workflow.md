@@ -49,6 +49,10 @@ docker compose -f compose.yaml -f compose.ide.yaml stop ide-postgres
 
 Lorsque la base de test sera disponible, remplacer l’hôte, le port, la base et le compte dans la source IntelliJ, la renommer et vérifier la cible avant de synchroniser les métadonnées. Arrêter le relais de production et retirer sa configuration devenue inutile.
 
+## Politique des nouveaux cycles
+
+Appliquer les [décisions transversales](../specification/exigences-non-fonctionnelles.md). Les nouveaux plans utilisent `errors-v1`. Ajouter `--policy errors-v1` aux commandes de comparaison `tools/diagnostics.py` et `tools/validation_summary.py`. Comparer les outils obligatoires, conserver les avertissements recensés sans bloquer sur leur seule présence. Une erreur nouvelle ou aggravée et une preuve obligatoire manquante restent bloquantes. La revue de conception Q6 reste obligatoire. Les inspections IDE ou équivalentes sont recommandées et se traitent séparément. Les règles plus strictes ci-dessous concernent les anciens plans. Ne pas modifier leurs verdicts.
+
 ## Vérifier les diagnostics avant de clôturer une correction
 
 Les tâches de correction et la validation finale utilisent le même niveau d’exigence. Conserver les preuves dans un dossier neuf sous `build/validation/` et résumer les résultats dans le reçu de la tâche. Pour un nouvel audit, terminer la première ligne de l’index par le verdict exact attendu par `cycle.py bilan`.
@@ -61,7 +65,7 @@ Les tâches de correction et la validation finale utilisent le même niveau d’
 
 ## Comparer les diagnostics statiques
 
-Chaque nouveau `cycle.py debut` inscrit `diagnosticsPolicy` dans le plan. Le bilan reprend cette valeur. Le mode `regressions-v1` commence au prochain cycle ouvert après activation. Une reprise conserve le plan existant. Sans plan, sans champ ou en mode `strict`, toute erreur ou alerte reste bloquante. Une valeur inconnue ou mal formée bloque la reprise et le bilan, même avec un audit GO. Aucun résultat n’est écrit. Reprendre avec une version du script qui reconnaît la politique du plan. Pour revenir au mode strict sur les cycles futurs, fixer `DIAGNOSTICS_POLICY` à `"strict"` dans `cycle.py`. Ne modifier aucun ancien plan, index ou verdict.
+Chaque nouveau `cycle.py debut` inscrit `diagnosticsPolicy` dans le plan. Le bilan reprend cette valeur. Les anciens plans `regressions-v1` conservent leurs règles. Une reprise conserve le plan existant. Sans plan, sans champ ou en mode `strict`, toute erreur ou alerte reste bloquante. Une valeur inconnue ou mal formée bloque la reprise et le bilan, même avec un audit GO. Aucun résultat n’est écrit. Reprendre avec une version du script qui reconnaît la politique du plan. Pour revenir au mode strict sur les cycles futurs, fixer `DIAGNOSTICS_POLICY` à `"strict"` dans `cycle.py`. Ne modifier aucun ancien plan, index ou verdict.
 
 Depuis la racine, désigner la cible locale vérifiée et conserver les rapports hors du dépôt. Exemple pour une cible `master` locale actualisée et deux rapports dans le dossier parent.
 
@@ -167,6 +171,15 @@ Sous Windows AMD64 avec Python 3.13.7, les séries 0 et 2 commencent par le cont
 | Défaut | 716,0898 | 1 224,0756 | +507,9858 | 18 → 18 | 0 |
 | Correction | 655,9635 | 423,4707 | −232,4928 | 18 → 9 | 9 |
 | Rejeu | 626,4681 | 32,7617 | −593,7064 | 18 → 0 | 18 |
+
+## Suivre les exigences non fonctionnelles
+
+1. Dans la spécification générale ou thématique, décrire chaque exigence retenue sous un titre unique tel que `### NFR-A11Y-001`. Préciser la source, les parcours concernés, les conditions, le résultat observable et la preuve attendue. Garder les propositions hors de ces titres.
+2. Dans les critères d’acceptation de la story puis dans le contexte de chaque tâche, écrire une seule ligne telle que `- NFR: NFR-A11Y-001 NFR-PERF-002` avec les seuls identifiants concernés. Utiliser `- NFR: NONE` en l’absence de critère applicable et expliquer pourquoi à la ligne suivante.
+3. Après découpage, lancer `python -B tools/workflow.py --story 001` avec le numéro réel. Le contrôle rapproche les identifiants des titres de spécification, de la story et des tâches ouvertes ou terminées. Une ancienne story sans déclaration reste à examiner manuellement.
+4. À la clôture, rapprocher chaque exigence de ses assertions, des résultats et du rapport sur la révision testée. Vérifier aussi les omissions dans la story et les exclusions. La présence d’un identifiant ne démontre pas la conformité.
+
+Par exemple, si la spécification exige que le focus revienne sur la commande de sauvegarde après un refus, la story décrit ce comportement et la tâche teste le refus au clavier. Une trace montrant le focus peut couvrir ce critère. Si la spécification exige aussi une annonce audible, prévoir une vérification qui permette de l’entendre.
 
 ## Piloter le workflow
 

@@ -251,7 +251,14 @@ class EvidenceTests(unittest.TestCase):
     def test_diagnostics(self):
         for stage in STAGES:
             self.assertEqual(inspect_log(stage, 0, b"")[0], "missing evidence")
-        self.assertEqual(inspect_log("quick", 0, b"warning: synthetic")[0], "mandatory warning")
+        self.assertEqual(inspect_log("quick", 0, b"warning: synthetic")[0], "missing evidence")
+        log = (b"> Task :verifyRunnerStage\nBUILD SUCCESSFUL in 1s\n> Task :verifyModules\n"
+               b"> tsc --noEmit\n> eslint . --report-unused-disable-directives\n"
+               b"Example.java:1: warning: synthetic\n[WARN] synthetic\n")
+        reason, details = inspect_log("quick", 0, log)
+        self.assertEqual(reason, "verified")
+        self.assertEqual(details["notices"]["staticWarnings"], 2)
+        self.assertNotEqual(inspect_log("quick", 1, log)[0], "verified")
         message = b"> Task :compileJava FAILED\nActorProvider\nsynthetic-token"
         reason, details = inspect_log("quick", 1, message)
         self.assertIn("root consumer", reason)

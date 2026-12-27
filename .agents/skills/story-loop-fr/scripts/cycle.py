@@ -20,7 +20,7 @@ def save(path, data):
 
 AGENTS = Path(__file__).resolve().parents[4] / ".codex/agents"
 MAX_CYCLES = 2
-DIAGNOSTICS_POLICY = "regressions-v1"
+DIAGNOSTICS_POLICY = "errors-v1"
 
 
 def assignment(body, number):
@@ -91,7 +91,7 @@ def decide(verdict, pending, repeated, optional=False):
 
 def diagnostics_policy(plan):
     policy = plan.get("diagnosticsPolicy", "strict")
-    require(policy in ("strict", "regressions-v1"), "Unsupported diagnostics policy")
+    require(policy in ("strict", "regressions-v1", "errors-v1"), "Unsupported diagnostics policy")
     return policy
 
 

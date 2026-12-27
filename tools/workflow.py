@@ -13,6 +13,7 @@ PROFILES = ROOT / ".codex/agents"
 WORKFLOW = """story-orchestrator-fr story-plan-fr story-prepare-fr story-design-fr
 story-quality-fr story-nfr-fr story-loop-fr story-task-fr validation-workflow-fr
 validation-tasks-fr story-bilan-fr story-docs story-delivery-fr story-cleanup-fr
+tasks-en story-en specification-en
 tasks-fr story-fr specification-fr commit-message playwright-cli""".split()
 
 
@@ -50,6 +51,47 @@ def check_missions(rows, profiles):
         seen[key] = row
 
 
+NFR_ID = r"NFR-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]{3,}"
+
+
+def requirement_ids(path):
+    lines = re.findall(r"^- NFR:[ \t]*(.*)$", path.read_text(encoding="utf-8-sig"), re.MULTILINE)
+    if not lines:
+        return None
+    require(len(lines) == 1, f"Duplicate NFR declaration in {path}")
+    values = lines[0].split()
+    if values == ["NONE"]:
+        return set()
+    require(values and all(re.fullmatch(NFR_ID, value) for value in values), f"Invalid NFR declaration in {path}")
+    return set(values)
+
+
+def check_requirements(docs, number):
+    story = docs / "stories" / number
+    expected = requirement_ids(story / "story.md")
+    if expected is None:
+        print("Legacy story without NFR mapping. Review requirements manually.")
+        return
+    sources = set()
+    for path in (docs / "specification").rglob("*.md"):
+        for key in re.findall(rf"^### ({NFR_ID})[ \t]*$", path.read_text(encoding="utf-8-sig"), re.MULTILINE):
+            require(key not in sources, f"Duplicate requirement {key} in {path}")
+            sources.add(key)
+    require(expected <= sources, f"Unknown requirements: {sorted(expected - sources)}")
+    covered = set()
+    for path in sorted((story / "story").glob("task-*.md")):
+        if not re.fullmatch(r"task-\d{3,}(-done)?\.md", path.name):
+            continue
+        assigned = requirement_ids(path)
+        if assigned is None and path.name.endswith("-done.md"):
+            continue  # Preserve historical tasks without inferring coverage.
+        require(assigned is not None, f"Missing NFR declaration in {path}")
+        require(assigned <= expected, f"Requirements outside story in {path}: {sorted(assigned - expected)}")
+        covered.update(assigned)
+    require(expected <= covered, f"Requirements without tasks: {sorted(expected - covered)}")
+    print(f"Mapped {len(expected)} requirements to tasks. Verify outcomes separately.")
+
+
 def verify():
     profiles = set()
     for path in PROFILES.glob("*.toml"):
@@ -82,6 +124,9 @@ def main():
         print("Mission declarations valid")
     commands = [[SKILLS / "story-plan-fr/scripts/plan.py"]]
     if args.story:
+        match = re.fullmatch(r"(?:story-)?(\d{1,3})", args.story)
+        require(match, "Invalid story number")
+        check_requirements(ROOT / "docs", match[1].zfill(3))
         commands.append([SKILLS / "story-loop-fr/scripts/cycle.py", "plan", args.story])
     for command in commands:
         subprocess.run([sys.executable, "-B", *command], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)

@@ -37,7 +37,13 @@ docs/stories/
 
 **Tasks** for a story are created by the `tasks-en` skill under `docs/stories/<id>/story/`; a completed task is renamed to `task-YYY-done.md` (see `tasks-en` skill).
 
+## Non-functional coverage
+
+For new and existing stories, read general and topic specifications. Map each applicable requirement to observable acceptance criteria with a source link, direct or indirect scope, outcome and expected evidence. Preserve thresholds and conditions. In the plan map each in-scope ID to responsible stories and justify exclusions. Report uncovered requirements before closure. Return new product requirements to specification for a decision. Preserve history.
+
 ## Workflow
+
+Read the [shared decisions](../../../docs/specification/exigences-non-fonctionnelles.md). Map only applicable mandatory items (O) to NFR IDs. Track recommendations (R) separately, exclude declined items (N) and seek a user decision before adding obligations.
 
 ### Case 1: No Stories Exist (start from scratch)
 
@@ -148,6 +154,9 @@ As a [role], I want [action] so that [benefit].
 - [ ] Criterion 1
 - [ ] Criterion 2
 - [ ] Criterion 3
+
+- NFR: NFR-A11Y-001
+- [Replace with the applicable space-separated IDs on one NFR line, or NONE with justification on the next line. Link each criterion to its source section and test or observation.]
 
 ## Automated Tests
 - Unit test: [Description]

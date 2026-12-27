@@ -539,7 +539,6 @@ class BuildTests(unittest.TestCase):
                 "accessor": "root consumer failed using foundation API",
                 "foundation": "foundation failed, root is a potential consumer",
                 "compile": "root consumer failed, foundation involvement unconfirmed",
-                "warning": "mandatory warning",
                 "historical": "mandatory warning",
                 "module-disabled": "incomplete Java suite",
                 **dict.fromkeys(REPORT_DEFECTS, "incomplete Java suite"),
@@ -571,8 +570,14 @@ class BuildTests(unittest.TestCase):
                 defect, sha = expected[row["id"]]
                 self.assertEqual(row["sha"], sha)
                 with self.subTest(defect=defect):
-                    self.assertEqual(row["result"], "FAILURE")
                     path = broker.root / row["id"]
+                    if defect == "warning":
+                        self.assertEqual(row["result"], "SUCCESS")
+                        self.assertEqual(verify_manifest(path, row)["status"], "PASS")
+                        quick = json.loads((path / "quick.json").read_bytes())
+                        self.assertGreater(quick["notices"]["staticWarnings"], 0)
+                        continue
+                    self.assertEqual(row["result"], "FAILURE")
                     record = verify_manifest(path, row)
                     self.assertEqual(record["testedSha"], row["sha"])
                     stages = record["stages"]

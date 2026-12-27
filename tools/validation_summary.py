@@ -250,8 +250,14 @@ def main():
     parser.add_argument("--reports", nargs=2, type=Path, action="append", required=True)
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--waiting", help="Previous wait token for the same unchanged candidate")
+    parser.add_argument("--policy", choices=("regressions-v1", "errors-v1"), default="regressions-v1")
     args = parser.parse_args()
     summary = summarize(args.target, args.reports, full=args.full, waiting=args.waiting)
+    # Apply the decision policy after retrieval so cached observations stay policy-neutral.
+    if args.policy == "errors-v1":
+        summary["policy"] = args.policy
+        if summary["verdict"] == "regression" and not diagnostics.blocks(summary["regressions"], args.policy):
+            summary["verdict"] = "pending" if summary["counts"]["pending"] else "pass"
     print(json.dumps(summary))
     return {"pass": 0, "regression": 1, "pending": 2}[summary["verdict"]]
 

@@ -32,6 +32,8 @@ docs/specification/
 
 ## Process
 
+Read the [shared decisions](../../../docs/specification/exigences-non-fonctionnelles.md). Map only applicable mandatory items (O) to NFR IDs. Track recommendations (R) separately, exclude declined items (N) and seek a user decision before adding obligations.
+
 ### Step 0 - Brief & Context (TOP-DOWN)
 - **Create** `docs/specification/` if it doesn't exist
 - **Extract brief**: if the user provides a brief (objectives, users, scope/out of scope, constraints, known stack), apply it directly without questions
@@ -43,6 +45,14 @@ docs/specification/
 - **Infer intelligently**: leverage the codebase to propose stack/style/conventions consistent with existing patterns
 - **List assumptions** in `assumptions.md` as `[INFERRED]` or `[PROPOSED]` with justification and impact
 - **Don't ask** about things clearly inferable or already specified in the brief
+
+### Define non-functional requirements in the first draft
+
+Read the general and topic specifications, brief and applicable policies. Consider accessibility, performance, security, privacy, resilience, compatibility and operations for the affected users. Keep relevant requirements only. Explain if none apply. Reference cross-cutting requirements at their single source.
+
+Define observable outcomes before splitting stories. Give each adopted requirement a level-three heading containing only its stable ID, unique across docs/specification, using NFR-DOMAIN-001. Preserve IDs across revisions. Require a particular method (screen reader, tool, version, etc.) only when mandated by the source. Never infer a standard or threshold from available tools.
+
+Keep proposals separate without requirement headings. Treat an essential decision preventing a testable outcome as a blocker. Before deleting temporary files, move accepted requirements and outstanding decisions into the durable specification. After two rounds, identify any unresolved scope, leave it pending and keep assumptions non-binding.
 
 ### Step 2 - Identify only blockers
 - **Analyze** the draft to detect only **real blockers** for moving to `story-en`:
@@ -63,14 +73,14 @@ docs/specification/
 - **Re-read**: only regenerate `questions.md` if **new blockers** appear. Maximum **2 rounds** total
 
 ### Step 4 - Pragmatic closure
-- When no blockers remain (or after 2 rounds with assumptions applied):
+- For the scope with no remaining blockers:
   - Delete `questions.md` and `assumptions.md`
   - Quick check that spec is **sufficient to derive testable user stories** (clear MVP scope, actors identified, core features defined)
   - Announce the specification is **ready for `story-en`/`story-fr`**
 
 ## Rule: targeted clarification (mandatory)
 
-- **Only blocking**: ask only if it prevents defining the problem/MVP scope or resolving a direct contradiction
+- **Only blocking**: ask only if it prevents defining the problem/MVP scope or defining success for an essential requirement or resolving a direct contradiction
 - **Assume intelligently**: everything else becomes an assumption in `assumptions.md`, justified and applied
 - **Stop criterion**: *"Clear enough to let `story-en`/`story-fr` generate testable user stories without guessing the MVP scope"* — NOT "no ambiguity possible"
 - **Max 2 rounds**: beyond that, formulate reasoned assumptions and conclude
@@ -121,7 +131,15 @@ Include: **Stake**, **Context**, **Dependencies**, **Question**, **Proposals** (
 - [Key features for MVP]
 
 ## Constraints
-- [Technical, non-functional, legal if known]
+- [Technical and legal if known]
+
+## Non-functional requirements
+### NFR-DOMAIN-001
+- Source and scope — [decision or policy, actors, journeys, conditions and exclusions]
+- Expected outcome — [observable behavior or metric, unit, threshold and conditions]
+- Verification — [scenario, sufficient evidence and pass rule]
+
+[Replace this illustrative example, NFR-A11Y-001. When a keyboard user submits a form and saving fails, preserve the draft and visibly focus the retry control without a click. Verify rejection and retry with a keyboard trace. A spoken announcement would be a separate requirement if requested.]
 
 ## Architecture / Stack (proposed)
 [Stack consistent with existing codebase + rationale]
