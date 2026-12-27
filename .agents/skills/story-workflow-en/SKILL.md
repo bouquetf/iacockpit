@@ -93,7 +93,7 @@ Keep `docs/stories/<id>/` until the merge into `master`.
 
 After the delivery PR merges into `master`, follow [story-delivery-fr](../story-delivery-fr/SKILL.md) and run `python -B tools/complete_stories.py NNN` before cleanup.
 
-2. After each PR merges into master, including follow-ups and closure, always follow [story-cleanup-fr](../story-cleanup-fr/SKILL.md) and report GitHub history checks, branches and worktrees.
+2. After each PR merges into master, including follow-ups and closure, always follow [story-cleanup-fr](../story-cleanup-fr/SKILL.md) and report GitHub history checks, branches and worktrees. After each merge, assign `iaflow_deployer` using the [local runbook](../../../docs/guides/deploiement-local.md). Preserve the promoted package before cleanup and require separate deployment approval.
 
 ## Resuming after a pause
 

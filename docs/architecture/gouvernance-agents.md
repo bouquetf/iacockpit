@@ -9,6 +9,7 @@ Le parent garde la responsabilité de la mission. Les règles suivent la révisi
 | Exécution et mesures | Build, données synthétiques, services jetables du projet | Durée, volumes et concurrence bornés |
 | Validation et synthèse | Lecture des sources, écriture des rapports par le coordinateur | Aucune autocertification |
 | Livraison | Proposition de diff, preuves et message | Git en écriture et publication réservés au parent sur mandat |
+| Déploiement local après fusion | `iaflow_deployer` vérifie la promotion et exécute uniquement la procédure approuvée sur la cible nommée | Aucun changement de source ou Git, aucune publication, suppression de données ou restauration implicite |
 
 ## Registre local
 

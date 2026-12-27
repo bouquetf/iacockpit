@@ -1,0 +1,34 @@
+project:
+  name: iacockpit
+  default_branch: master
+  language: fr
+
+conventions:
+  contributing: CONTRIBUTING.md
+  governance: docs/architecture/gouvernance-agents.md
+  workflow: docs/guides/workflow.md
+  validation: docs/guides/validation-locale.md
+  deployment: docs/guides/deploiement-local.md
+
+skills:
+  plan: story-plan-fr
+  design: story-design-fr
+  implement: story-task-fr
+  build: project-build
+  test: validation-workflow-fr
+  review: story-delivery-fr
+  documentation: story-docs
+  cleanup: story-cleanup-fr
+  deploy: project-deploy
+  rollback: project-rollback
+
+deployment:
+  enabled: true
+  trigger: after-merge
+  approval: required
+  environment: local
+  checks: [promotion, database, image, readiness, homepage, functional]
+  requires:
+    - compose.yaml
+    - tools/deploy_local.py
+    - docs/guides/deploiement-local.md

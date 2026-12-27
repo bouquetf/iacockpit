@@ -24,3 +24,7 @@ Pour chaque story livrée, confirmer la PR fusionnée vers `master`, son contenu
 Actualiser les vagues et le graphe du [plan](../../../docs/stories/plan-implementation.md), garder la fiche dans le catalogue et vérifier les liens. Exécuter `python -B tools/workflow.py`. Préserver les preuves historiques et les identifiants numériques. Soumettre le changement de clôture via une PR distincte selon le mandat de publication, exclusivement par Rebase and merge ou Squash and merge. Vérifier le chemin sur master. Une PR de clôture ne déclenche pas une autre clôture.
 
 Après chaque fusion dans master, y compris une reprise, un correctif sur une story archivée et la clôture, exécuter systématiquement [story-cleanup-fr](../story-cleanup-fr/SKILL.md). Vérifier la linéarité sur GitHub, traiter les worktrees et branches de la story puis restituer les éléments conservés et les blocages éventuels.
+
+## Déploiement après fusion
+
+Dès confirmation de chaque fusion, avant retrait des espaces, préserver hors worktree le dossier de promotion et son paquet. Mandater `iaflow_deployer` selon [iaflow-deploy](../iaflow-deploy/SKILL.md) et le [guide local](../../../docs/guides/deploiement-local.md). L’accord de fusion ne couvre pas le déploiement. Continuer clôture et nettoyage même si la mise en service attend une décision. Si master avance, reprendre la vérification sur sa nouvelle pointe. Restituer séparément le SHA réellement en service, les preuves et les éventuels blocages.

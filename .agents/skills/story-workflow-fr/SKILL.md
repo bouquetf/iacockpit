@@ -92,7 +92,7 @@ Conserver `docs/stories/<id>/` jusqu’à la fusion dans `master`.
 
 Suivre la clôture de [story-delivery-fr](../story-delivery-fr/SKILL.md) avant le nettoyage.
 
-2. Après chaque fusion dans master, y compris les correctifs et la clôture, appliquer systématiquement [story-cleanup-fr](../story-cleanup-fr/SKILL.md) et rendre compte du contrôle GitHub, des branches et des worktrees.
+2. Après chaque fusion dans master, y compris les correctifs et la clôture, appliquer systématiquement [story-cleanup-fr](../story-cleanup-fr/SKILL.md) et rendre compte du contrôle GitHub, des branches et des worktrees. Mandater `iaflow_deployer` après chaque fusion selon [le guide local](../../../docs/guides/deploiement-local.md). Conserver le paquet promu avant nettoyage et obtenir un accord de déploiement distinct.
 
 ## Reprise après une pause
 
