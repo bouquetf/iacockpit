@@ -13,7 +13,7 @@ En tant que développeur, je veux ouvrir un build du Jenkins local pour savoir c
 - [ ] Le rapport de tests accessible depuis le build détaille par module et suite les tests réussis, en échec, en erreur et ignorés, avec totaux et durées. Pour chaque échec, retrouver le nom du test, le message et la trace expurgée. Inclure les suites Java, web et E2E lorsqu’elles produisent des résultats.
 - [ ] Afficher la durée totale, le nombre de tests en échec, la couverture Java et web et les anomalies des contrôles statiques disponibles. Montrer les écarts avec le dernier build comparable de la même branche et identifier cette référence. Signaler toute mesure absente ou non comparable, y compris au premier build.
 - [ ] Publier les résultats disponibles même après échec ou interruption. Signaler les rapports incomplets et écarter ceux d’une autre tentative hors réutilisation validée. Conserver la synthèse après nettoyage de l’agent et indiquer les pièces expirées. Respecter les droits de lecture du job et neutraliser les secrets et contenus actifs.
-- [ ] Réutiliser les preuves de [#027](../027/story.md) sans modifier le verdict de promotion. La consultation fonctionne sans cockpit ni SonarQube. Le suivi après intégration reste couvert par [#059](../059/story.md).
+- [ ] Réutiliser les preuves de [#027](../027-done/story.md) sans modifier le verdict de promotion. La consultation fonctionne sans cockpit ni SonarQube. Le suivi après intégration reste couvert par [#059](../059/story.md).
 
 ## Tests automatisés
 
@@ -31,4 +31,4 @@ Je peux identifier le contrôle à relancer et vérifier si la correction résou
 
 ## Dépendances
 
-- [Story #027](../027/story.md) — Exploiter le manifeste et les rapports du candidat.
+- [Story #027](../027-done/story.md) — Exploiter le manifeste et les rapports du candidat.

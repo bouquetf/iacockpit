@@ -1,3 +1,0 @@
-# 004 – attente d’une preuve indépendante D01
-
-La [correction B09](task-010.md) précède désormais le gel. [004](../../story/task-004.md) devient première du graphe. Aucun nouvel export complet ou équivalence exhaustive approuvée indépendamment lié aux contenus exacts de la référence et du candidat. Les anciens inventaires sont périmés. Comme demandé dans la fiche, aucune relance de recherche, inspection ni comparaison en leur absence. L’outillage de 008 reste disponible. Sur preuve nouvelle et mandat distinct après revue d’isolement, contrôler la provenance puis les cinq paires sans attente ni régression.
