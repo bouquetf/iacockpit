@@ -1,0 +1,64 @@
+[
+  {
+    "id": "a3",
+    "role": "fix_interface",
+    "scope": "task-003",
+    "paths": [
+      "web/tests/e2e/visual/projects-320.png",
+      "web/tests/e2e/visual/projects-390.png",
+      "web/tests/e2e/visual/projects-768.png",
+      "web/tests/e2e/visual/projects-1440.png"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r3",
+    "role": "qa_navigation",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a3"
+  },
+  {
+    "id": "v3",
+    "role": "story_validation",
+    "scope": "audit cycle 003",
+    "paths": [],
+    "minutes": 25
+  },
+  {
+    "id": "qa_governance",
+    "role": "qa_governance",
+    "scope": "story-034",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "qa_trace",
+    "role": "qa_trace",
+    "scope": "story-034",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "qa_synthese",
+    "role": "qa_synthese",
+    "scope": "story-034",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "qa_planification",
+    "role": "qa_planification",
+    "scope": "story-034",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "story_bilan",
+    "role": "story_bilan",
+    "scope": "story-034",
+    "paths": [],
+    "minutes": 12
+  }
+]

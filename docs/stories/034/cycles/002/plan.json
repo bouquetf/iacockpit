@@ -1,0 +1,41 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/034",
+    "head": "0745fbc9305d2218b3541423e60d4cad73174a65"
+  },
+  "audits": [
+    "2026-12-27-1332-7fba426"
+  ],
+  "attempt": 2,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "001",
+  "objective": "Lever les blocages du cycle 001 selon le bilan transmis",
+  "ordre": [
+    "002",
+    "003"
+  ],
+  "disponibles": [
+    "002",
+    "003"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_robustesse",
+      "empreinte": "e5245e65693ae391775e15ca1cfcf01dd2268aa5663425e48042ea0837cf53fb"
+    },
+    "003": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_interface",
+      "relecture": "qa_navigation",
+      "empreinte": "a7bb31e1d96de5e8754c9717b1dab53609767caf6556746ee48807ec31806bff"
+    }
+  }
+}

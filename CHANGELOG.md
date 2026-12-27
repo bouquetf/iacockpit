@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- [Story 034](docs/functional/034.md) — Ouvrez **Local chat** pour poser une question au modèle de votre poste, même sans projet sélectionné. Si le moteur est indisponible, votre brouillon reste dans le champ pour réessayer.
 - [Story 033](docs/functional/033.md) — Vos actions existantes conservent leur état, leur planification et leurs liens. Une action partagée reste modifiable depuis les deux projets sans créer de copie.
 - [Story 032](docs/functional/032.md) — Vous pouvez ouvrir et renommer un projet vide, puis le mettre en pause ou le reprendre sans perdre ses liens. Aucune ressaisie n’est nécessaire.
 - [Story 027](docs/functional/027.md) — Vous pouvez vérifier quel paquet a été testé avec la branche cible et pourquoi il est admissible ou bloqué. Archiver des documents identiques hors du périmètre analysé ne bloque plus cette vérification. Si l’enregistrement d’un projet échoue, votre brouillon reste disponible et le focus revient sur Save Project, sauf si vous l’avez déplacé.

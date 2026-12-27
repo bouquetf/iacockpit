@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { ProjectList } from './components/ProjectList'
 import { ProjectDetail } from './components/ProjectDetail'
+import { LocalChat } from './components/LocalChat'
 
 const App: React.FC = () => {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null)
@@ -30,6 +31,7 @@ const App: React.FC = () => {
               <p>Select a project from the list to view its details and manage actions.</p>
             </div>
           )}
+          <LocalChat />
         </section>
       </main>
     </div>
