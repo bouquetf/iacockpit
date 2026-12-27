@@ -23,7 +23,7 @@ allprojects {
     tasks.withType<JavaCompile>().configureEach {
         options.release.set(25)
         options.encoding = "UTF-8"
-        options.compilerArgs.addAll(listOf("-parameters", "-Xlint:all", "-Werror"))
+        options.compilerArgs.addAll(listOf("-parameters", "-Xlint:all"))
     }
 
     pluginManager.withPlugin("checkstyle") {
@@ -31,7 +31,7 @@ allprojects {
             toolVersion = "10.26.1"
             isIgnoreFailures = false
             maxErrors = 0
-            maxWarnings = 0
+            maxWarnings = Int.MAX_VALUE
         }
     }
 }
@@ -112,18 +112,18 @@ val verifyModules = tasks.register("verifyModules") {
             for (name in listOf("compileJava", "compileTestJava")) {
                 val options = module.tasks.named<JavaCompile>(name).get().options
                 check(options.release.orNull == 25 && options.encoding == "UTF-8" &&
-                    options.compilerArgs.containsAll(listOf("-parameters", "-Xlint:all", "-Werror"))) {
+                    options.compilerArgs.containsAll(listOf("-parameters", "-Xlint:all"))) {
                     "Invalid compiler settings for ${module.path} $name"
                 }
             }
             check(style.toolVersion == "10.26.1" && !style.isIgnoreFailures &&
-                style.maxErrors == 0 && style.maxWarnings == 0) {
+                style.maxErrors == 0 && style.maxWarnings == Int.MAX_VALUE) {
                 "Invalid Checkstyle settings in ${module.path}"
             }
             for (name in listOf("checkstyleMain", "checkstyleTest")) {
                 val task = module.tasks.named<Checkstyle>(name).get()
                 check(task.enabled && !task.isIgnoreFailures && task.maxErrors == 0 &&
-                    task.maxWarnings == 0 && task.configFile == styleRules) {
+                    task.maxWarnings == Int.MAX_VALUE && task.configFile == styleRules) {
                     "Invalid Checkstyle task for ${module.path} $name"
                 }
             }

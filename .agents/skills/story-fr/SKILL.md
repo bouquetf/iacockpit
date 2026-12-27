@@ -37,7 +37,13 @@ docs/stories/
 
 Les **tâches** d'une story sont créées par la skill `tasks-fr` dans `docs/stories/<id>/story/` ; une tâche terminée est renommée `task-YYY-done.md` (voir skill `tasks-fr`).
 
+## Couverture non fonctionnelle
+
+Pour une création ou une reprise, lire les critères des spécifications générales et thématiques. Relier chaque exigence applicable à un ou plusieurs critères d’acceptation observables, avec lien vers la source, portée directe ou indirecte, résultat et preuve attendus. Conserver les seuils et conditions. Dans le plan, associer chaque identifiant du périmètre aux stories responsables et justifier les exclusions. Signaler toute exigence orpheline avant clôture. Une nouvelle exigence produit retourne à la spécification pour décision. Préserver les historiques.
+
 ## Workflow
+
+Lire les [décisions transversales](../../../docs/specification/exigences-non-fonctionnelles.md). Reporter uniquement les obligations O applicables dans la couverture NFR. Consigner R séparément, exclure N et soumettre toute nouvelle obligation à l’utilisateur.
 
 ### Cas 1 : Aucune story n'existe (début depuis zéro)
 
@@ -148,6 +154,9 @@ En tant que [rôle], je veux [action] afin de [bénéfice].
 - [ ] Critère 1
 - [ ] Critère 2
 - [ ] Critère 3
+
+- NFR: NFR-A11Y-001
+- [Remplacer par les identifiants applicables séparés par des espaces sur une seule ligne NFR, ou NONE avec justification sur la ligne suivante. Lier chaque critère à sa section source et à son test ou observation.]
 
 ## Tests automatisés
 - Test unitaire : [Description]

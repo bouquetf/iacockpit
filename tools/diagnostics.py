@@ -155,9 +155,15 @@ def classify(before, after):
     return result
 
 
+def blocks(findings, policy):
+    require(policy in ("regressions-v1", "errors-v1"))
+    return any(policy == "regressions-v1" or item["severity"] == "error" for item in findings)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True)
+    parser.add_argument("--policy", choices=("regressions-v1", "errors-v1"), default="regressions-v1")
     parser.add_argument("--combined", action="store_true")
     parser.add_argument("--snapshot", action="store_true")
     parser.add_argument("reports", nargs="*", type=Path)
@@ -178,7 +184,7 @@ def main():
         evidence["metadata"] = {key: hashlib.sha256(value.encode()).hexdigest()
                                 for key, value in zip(METADATA, metadata, strict=True)}
         result = classify(before, after)
-        blocked = bool(result["new"] or result["worsened"])
+        blocked = blocks(result["new"] + result["worsened"], args.policy)
         print(json.dumps(dict(evidence, status="regression" if blocked else "pass", **result)))
         return 1 if blocked else 0
     except (OSError, ValueError, KeyError, RecursionError, subprocess.SubprocessError):

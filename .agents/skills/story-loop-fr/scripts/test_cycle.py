@@ -137,7 +137,7 @@ class LoopTest(unittest.TestCase):
         self.cmd("debut")
         plan = self.root / "cycles/001/plan.json"
         data = json.loads(plan.read_bytes())
-        self.assertEqual(data.pop("diagnosticsPolicy"), "regressions-v1")
+        self.assertEqual(data.pop("diagnosticsPolicy"), "errors-v1")
         legacy = json.dumps(data).encode()
         plan.write_bytes(legacy)
         self.assertIn("REPRISE", self.cmd("debut"))
@@ -145,7 +145,7 @@ class LoopTest(unittest.TestCase):
         self.delivered()
         self.restart()
         self.assertEqual(plan.read_bytes(), legacy)
-        self.assertEqual(self.audit("new", "NO GO")["diagnosticsPolicy"], "regressions-v1")
+        self.assertEqual(self.audit("new", "NO GO")["diagnosticsPolicy"], "errors-v1")
 
     def test_unknown_policy_prevents_go_and_resume(self):
         self.cmd("debut")

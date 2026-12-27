@@ -44,6 +44,17 @@ class SummaryTest(unittest.TestCase):
                 self.assertNotIn(secret, Path(report).read_text())
         return output
 
+    def test_errors_policy_preserves_warnings_and_pending_controls(self):
+        self.old["findings"] = []
+        for severity, code in (("weak", 0), ("warning", 0), ("error", 1)):
+            self.new["findings"] = [test_diagnostics.DiagnosticTest.finding(self.destination, severity)]
+            self.write_pair(self.pair)
+            self.run_cli(1)
+            result = self.run_cli(code, "--policy", "errors-v1")
+            self.assertEqual(result["regressions"][0]["severity"], severity)
+            if code == 0:
+                self.run_cli(2, "--policy", "errors-v1", "--reports", "missing", "absent")
+
     def test_cache_write_failure_preserves_success_without_starting_a_wait(self):
         with patch.object(summary.validation_evidence.EvidenceStore, "save", side_effect=PermissionError) as save:
             first = summary.summarize(self.target, [self.pair])

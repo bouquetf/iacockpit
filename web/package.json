@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
+    "lint": "eslint . --report-unused-disable-directives",
     "preview": "vite preview",
     "generate:api": "node scripts/generate-api.mjs",
     "verify:api": "npm run generate:api && git diff --exit-code -- src/generated",

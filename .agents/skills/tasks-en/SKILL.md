@@ -43,7 +43,13 @@ docs/stories/
 
 **`-done` convention:** rename the prompt file and associated files (`task-YYY-examples.http` → `task-YYY-examples-done.http`) **only after** green tests are validated. Do not delete content.
 
+## Non-functional coverage
+
+Read the sources linked by the story. Assign every applicable ID to tasks implementing and checking the outcome. Include final verification for cross-cutting criteria where needed. Specify the scenario, command or manual steps, outcome and evidence in tests and completion criteria. Do not expand requirements. Before completing the breakdown, check mappings with `python -B tools/workflow.py --story 001` using the actual number, then review assertions. Record actual results by ID. Missing required evidence prevents the corresponding closure.
+
 ## Workflow
+
+Read the [shared decisions](../../../docs/specification/exigences-non-fonctionnelles.md). Map only applicable mandatory items (O) to NFR IDs. Track recommendations (R) separately, exclude declined items (N) and seek a user decision before adding obligations.
 
 ### Step 0 - Inspect & align with existing codebase
 - Normalize story id (`1` → `001`)
@@ -135,6 +141,8 @@ Include: **Stake**, **Context** (task/story/existing code excerpts), **Dependenc
 [What this task must deliver]
 
 ## Context
+- NFR: NFR-A11Y-001
+- [Replace with the space-separated requirement IDs covered here, or NONE if none apply and explain why on the next line.]
 - Story #XXX : `docs/stories/<id>/story.md`
 - Depends on : Task #ZZZ (if applicable)
 - Required for : Task #WWW (if applicable)

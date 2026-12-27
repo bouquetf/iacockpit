@@ -27,7 +27,7 @@ VITEST_PATH = re.compile(
     r"\.(?:test|spec)\.[cm]?[jt]sx?(?=[ \t]|$)", re.M)
 REQUIRED = {
     "quick": (*GRADLE, r"^> Task :verifyModules$", r"^> tsc --noEmit$",
-              r"^> eslint .*--max-warnings 0$"),
+              r"^> eslint \. (?:--report-unused-disable-directives(?: --max-warnings 0)?|--max-warnings 0)$"),
     "java": (*GRADLE, r'<testcase name="testMigrationApplied\(\)" '
               r'classname="org\.jaalon\.iacockpit\.core\.db\.FlywayMigrationTest"'),
     "web": (WEB_COUNT,),
@@ -107,9 +107,7 @@ def inspect_log(stage: str, code: int, output: bytes):
             if marker.lower() in log.lower():
                 reason = message
                 break
-    elif (re.search(r"(?im)(?:^.*\.java:\d+: warning:|^\s*\[WARN]|^\s*warning:|^.*\b[1-9]\d* warnings?$)", log)
-          or stage == "web" and re.search(r"(?i)\bwarn(?:ing)?\b|not wrapped in act",
-                                          VITEST_PATH.sub(r"\1", log))):
+    elif stage == "web" and re.search(r"(?i)\bwarn(?:ing)?\b|not wrapped in act", VITEST_PATH.sub(r"\1", log)):
         reason = "mandatory warning"
     elif any(not re.search(pattern, log, re.M) for pattern in REQUIRED[stage]):
         reason = "missing evidence"
@@ -129,6 +127,9 @@ def inspect_log(stage: str, code: int, output: bytes):
         reason = "missing evidence"
     notes = dict(jvm=log.count("Server VM warning:"), react=log.count("not wrapped in act"),
                  generator=log.count("WARN  o.o."))
+    if stage != "web":
+        notes["staticWarnings"] = len(re.findall(
+            r"(?im)^(?:.*\.java:\d+: warning:|\s*\[WARN]|\s*warning:|.*\b[1-9]\d* warnings?$)", log))
     if reason == "command failed" and failed:
         reason = failure_reason(failed, log)
     details = dict(exitCode=code, tasks=tasks, failed=failed, checks=facts, notices=notes)

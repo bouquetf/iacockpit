@@ -32,6 +32,8 @@ docs/specification/
 
 ## Processus
 
+Lire les [décisions transversales](../../../docs/specification/exigences-non-fonctionnelles.md). Reporter uniquement les obligations O applicables dans la couverture NFR. Consigner R séparément, exclure N et soumettre toute nouvelle obligation à l’utilisateur.
+
 ### Étape 0 - Brief & Contexte (TOP-DOWN)
 - **Créer** `docs/specification/` s'il n'existe pas
 - **Extraire le brief** : si l'utilisateur fournit un brief (objectifs, utilisateurs, périmètre/hors-périmètre, contraintes, stack), l'appliquer directement sans questions
@@ -44,11 +46,20 @@ docs/specification/
 - **Lister les hypothèses** dans `assumptions.md` avec `[INFÉRÉ]` ou `[PROPOSÉ]`, justification et impact
 - **Ne pas poser de questions** sur ce qui est clairement inférable ou déjà précisé dans le brief
 
+### Exigences non fonctionnelles dès le brouillon
+
+Lire les spécifications générales et thématiques, le brief et les politiques applicables. Examiner avec les acteurs concernés l’accessibilité, la performance, la sécurité, la confidentialité, la résilience, la compatibilité et l’exploitation. Retenir uniquement les exigences pertinentes. Si aucune ne s’applique, expliquer pourquoi. Rattacher les exigences transversales à leur source unique.
+
+Pour chaque exigence retenue, définir le résultat observable avant de découper les stories. Réserver un titre de niveau 3 au seul identifiant stable et unique dans docs/specification, au format NFR-DOMAINE-001. Conserver les identifiants lors des révisions. Une méthode particulière (lecteur d’écran, outil, version, etc.) n’est imposée que si la source l’exige. Ne pas déduire une norme ou un seuil du seul outillage disponible.
+
+Conserver les propositions séparément sans titre d’exigence. Si une décision indispensable empêche de définir la réussite, la soumettre avec les questions bloquantes. Avant de supprimer les fichiers temporaires, intégrer les exigences convenues et les points encore ouverts au document durable. Après deux tours, signaler le périmètre encore indécidable sans le déclarer prêt ni transformer une hypothèse en obligation.
+
 ### Étape 2 - Identifier uniquement les blocages
 - **Analyser** le brouillon pour ne détecter que les **blocages réels** pour passer à `story-fr` :
   - Problème résolu / premier livrable utile indéterminable
   - Acteurs principaux non identifiables
   - Contradiction directe entre éléments déjà écrits
+  - Exigence indispensable sans résultat vérifiable
   - Décision produit/technique rendant impossible de définir un périmètre MVP cohérent
 - **Si aucun blocage** : générer `assumptions.md` avec les hypothèses restantes, proposer à l'utilisateur d'accepter ou de donner des directives
 - **Si blocages détectés** : créer `questions.md` avec **maximum 3-5 questions globales** (format condensé par défaut)
@@ -63,14 +74,14 @@ docs/specification/
 - **Relire** : ne régénérer `questions.md` que s'il apparaît de **nouveaux blocages**. Maximum **2 rounds** au total
 
 ### Étape 4 - Clôture pragmatique
-- Quand il n'y a plus de blocages (ou après 2 rounds avec hypothèses appliquées) :
+- Pour le périmètre dont les blocages sont levés :
   - Supprimer `questions.md` et `assumptions.md`
   - Vérifier rapidement que la spec est **suffisante pour dériver des user stories testables** (périmètre MVP clair, acteurs identifiés, fonctionnalités principales définies)
   - Annoncer que la spécification est **prête pour `story-fr`/`story-en`**
 
 ## Règle : clarification ciblée (obligatoire)
 
-- **Uniquement bloquant** : poser des questions seulement si elles empêchent de définir le problème/périmètre MVP ou de résoudre une contradiction directe
+- **Uniquement bloquant** : poser des questions seulement si elles empêchent de définir le problème/périmètre MVP ou le résultat attendu d’une exigence indispensable, ou de résoudre une contradiction directe
 - **Assumer intelligemment** : tout le reste devient hypothèse dans `assumptions.md`, justifiée et applicable
 - **Critère d'arrêt** : *"Suffisamment claire pour permettre à `story-fr`/`story-en` de générer des user stories testables sans deviner le périmètre MVP"* — PAS "aucune ambiguïté possible"
 - **Max 2 rounds** : au-delà, formuler des hypothèses raisonnées et conclure
@@ -121,7 +132,15 @@ Inclure : **Enjeu**, **Contexte**, **Dépendances**, **Question**, **Proposition
 - [Fonctionnalités clés pour le MVP]
 
 ## Contraintes
-- [Techniques, non-fonctionnelles, légales si connues]
+- [Techniques et légales si connues]
+
+## Exigences non fonctionnelles
+### NFR-DOMAINE-001
+- Source et portée — [décision ou politique, acteurs, parcours, conditions et exclusions]
+- Résultat attendu — [comportement observable ou mesure, unité, seuil et conditions]
+- Vérification — [scénario, preuve suffisante et règle de réussite]
+
+[Exemple illustratif à remplacer, NFR-A11Y-001. Sur un formulaire modifié au clavier, après refus de sauvegarde, le brouillon est conservé et la commande de reprise reçoit un focus visible sans clic. Vérifier le refus puis la reprise avec une trace clavier. L’annonce vocale serait un critère distinct si demandée.]
 
 ## Architecture / Stack (proposé)
 [Stack cohérente avec le codebase existant + justification]

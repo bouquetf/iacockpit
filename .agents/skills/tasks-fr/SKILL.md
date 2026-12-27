@@ -45,7 +45,13 @@ docs/stories/
 
 **Convention `-done` :** renommer le fichier prompt et les fichiers associés (`task-YYY-examples.http` → `task-YYY-examples-done.http`) **uniquement après** validation des tests verts. Ne pas supprimer le contenu.
 
+## Couverture non fonctionnelle
+
+Lire les sources liées par la story. Répartir chaque identifiant applicable entre les tâches qui réalisent et vérifient le résultat. Prévoir une tâche de vérification finale pour les critères transversaux si nécessaire. Décrire le cas, la commande ou manipulation, le résultat et la preuve dans les tests et critères de fin. Ne pas élargir les exigences. Avant clôture du découpage, vérifier les correspondances avec `python -B tools/workflow.py --story 001` en adaptant le numéro, puis examiner les assertions. Dans le reçu, relier chaque ID aux résultats réels. Une preuve requise manquante empêche la clôture concernée.
+
 ## Workflow
+
+Lire les [décisions transversales](../../../docs/specification/exigences-non-fonctionnelles.md). Reporter uniquement les obligations O applicables dans la couverture NFR. Consigner R séparément, exclure N et soumettre toute nouvelle obligation à l’utilisateur.
 
 ### Étape 0 - Inspection & alignement sur l'existant
 - Normaliser l'id story (`1` → `001`)
@@ -137,6 +143,8 @@ Inclure : **Enjeu**, **Contexte** (extraits tâche/story/code), **Dépendances**
 [Ce que cette tâche doit livrer]
 
 ## Contexte
+- NFR: NFR-A11Y-001
+- [Remplacer par les identifiants de la story traités ici, séparés par des espaces, ou NONE si aucun avec justification à la ligne suivante.]
 - Story #XXX : `docs/stories/<id>/story.md`
 - Dépend de : Tâche #ZZZ (si applicable)
 - Nécessaire pour : Tâche #WWW (si applicable)
