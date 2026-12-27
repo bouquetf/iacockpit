@@ -32,4 +32,4 @@ Savoir ce qui avance, ce qui bloque et quelle décision prendre sans consulter p
 
 ## Dépendances
 
-- [Story #032](../032/story.md)
+- [Story #032](../032-done/story.md)
