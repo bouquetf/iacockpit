@@ -1,6 +1,5 @@
 package org.jaalon.iacockpit.gateway;
 
-import org.jaalon.iacockpit.ProjectActionsResource;
 import org.jaalon.iacockpit.action.ActionResource;
 import org.jaalon.iacockpit.action.ActionService;
 import org.jaalon.iacockpit.core.contract.ProjectReferences;
@@ -23,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class GatewayBoundaryTest {
     @Test
     void routesCannotUsePersistenceOrAuthorizationAdaptersDirectly() throws IOException {
-        for (var route : List.of(ProjectResource.class, ProjectActionsResource.class, ActionResource.class)) {
+        for (var route : List.of(ProjectResource.class, ActionResource.class)) {
             var references = references(route);
             for (String forbidden : List.of("Repository", "jakarta/persistence/EntityManager", "org/hibernate/",
                     "java/sql/", "javax/sql/", "AuthorizationService", "ActorProvider", "IdempotencyService")) {
