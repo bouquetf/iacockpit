@@ -1,0 +1,4 @@
+name = "iaflow_reviewer"
+description = "Review a scoped change independently"
+developer_instructions = "Follow the iaflow-review skill. Inspect the candidate without editing it. Report evidence, defects and a verdict."
+sandbox_mode = "read-only"
