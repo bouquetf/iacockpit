@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { generateIdempotencyKey, projectApi } from '../api'
 import type { ApiV1ProjectsIdPatchRequest, ProjectDTO, ProjectPatchRequest, ProjectStatus } from '@/generated'
@@ -18,6 +18,8 @@ interface Props {
 export function ProjectEditor({ project, onDraftChange }: Props) {
   const client = useQueryClient()
   const edit = useRef<HTMLButtonElement>(null)
+  const submit = useRef<HTMLButtonElement>(null)
+  const returnFocus = useRef<'edit' | 'submit'>()
   const [base, setBase] = useState<ProjectDTO>()
   const [draft, setDraft] = useState<ProjectPatchRequest>({})
   const [error, setError] = useState('')
@@ -31,9 +33,9 @@ export function ProjectEditor({ project, onDraftChange }: Props) {
   useEffect(() => onDraftChange(dirty), [dirty, onDraftChange])
 
   const close = (success: boolean) => {
+    returnFocus.current = 'edit'
     setBase(undefined)
     setSaved(success)
-    requestAnimationFrame(() => edit.current?.focus())
   }
   const save = useMutation({
     mutationFn: (request: ApiV1ProjectsIdPatchRequest) => projectApi.apiV1ProjectsIdPatch(request),
@@ -56,7 +58,20 @@ export function ProjectEditor({ project, onDraftChange }: Props) {
       } else {
         setError('Could not save this project. Check the name and status and try again.')
       }
+      returnFocus.current = 'submit'
     },
+  })
+
+  // Wait for React to mount Edit or re-enable Save, even after a fast response.
+  useLayoutEffect(() => {
+    if (!returnFocus.current) return
+    const target = returnFocus.current === 'edit' ? edit.current : submit.current
+    if (!target || target.disabled) return
+    returnFocus.current = undefined
+    const active = document.activeElement
+    if (active !== document.body && !target.form?.contains(active)) return
+    target.focus({ preventScroll: true })
+    target.scrollIntoView?.({ block: 'center', inline: 'nearest' })
   })
 
   const validName = !!draft.name?.trim() && Array.from(draft.name).length <= 255
@@ -97,8 +112,8 @@ export function ProjectEditor({ project, onDraftChange }: Props) {
         onChange={e => setDraft({ ...draft, status: e.target.value as ProjectStatus })}>
         {options.map(status => <option key={status}>{status}</option>)}
       </select>
-      {error && <div role="alert" className="error-message">{error}</div>}
-      <button disabled={save.isPending || !valid}>Save Project</button>
+      {error && !save.isPending && <div role="alert" className="error-message">{error}</div>}
+      <button ref={submit} className="save-project" disabled={save.isPending || !valid}>Save Project</button>
       <button type="button" className="secondary" disabled={save.isPending} onClick={() => close(false)}>Cancel Project Edit</button>
     </form>}
   </>

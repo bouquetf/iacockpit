@@ -1,0 +1,250 @@
+[
+    {
+        "id":  "a7",
+        "role":  "fix_outillage",
+        "scope":  "027-cycles/006",
+        "paths":  [
+                      "ci/qualification_metrics.py",
+                      "ci/test_broker.py"
+                  ],
+        "minutes":  20
+    },
+    {
+        "id":  "d6",
+        "role":  "fix_outillage",
+        "scope":  "027-cycles/006",
+        "paths":  [
+                      "docs/stories/027/cycles/006/preflight-004.md"
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "i7",
+        "role":  "qa_increment",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "a7"
+    },
+    {
+        "id":  "r7",
+        "role":  "qa_statique",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "a7"
+    },
+    {
+        "id":  "i46",
+        "role":  "qa_increment",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "d6"
+    },
+    {
+        "id":  "r46",
+        "role":  "qa_statique",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "d6"
+    },
+    {
+        "id":  "v6",
+        "role":  "story_validation",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  22
+    },
+    {
+        "id":  "v6perimetre",
+        "role":  "qa_perimetre",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6metier",
+        "role":  "qa_metier",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6navigation",
+        "role":  "qa_navigation",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6accessibilite",
+        "role":  "qa_accessibilite",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6regression",
+        "role":  "qa_regression",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6architecture",
+        "role":  "qa_architecture",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6robustesse",
+        "role":  "qa_robustesse",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6securite",
+        "role":  "qa_securite",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6performance",
+        "role":  "qa_performance",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6couverture",
+        "role":  "qa_couverture",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6statique",
+        "role":  "qa_statique",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6execution",
+        "role":  "qa_execution",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6navigation4",
+        "role":  "qa_navigation",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6accessibilite4",
+        "role":  "qa_accessibilite",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6nonfunctional",
+        "role":  "qa_nonfunctional",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6trace",
+        "role":  "qa_trace",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6governance",
+        "role":  "qa_governance",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6synthese",
+        "role":  "qa_synthese",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v6planification",
+        "role":  "qa_planification",
+        "scope":  "027-v6-prompts-003-004",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "b6",
+        "role":  "story_bilan",
+        "scope":  "027-cycles/006",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    }
+]

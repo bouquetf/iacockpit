@@ -103,6 +103,34 @@ Le rapprochement suit les renommages Git puis les déplacements uniques à conte
 
 Poursuivre les contrôles indépendants et exiger compilation, tests, sécurité, architecture et couverture. Le code de comparaison seul ne vaut jamais décision de livraison.
 
+### Préparer et vérifier une équivalence d’inspection JetBrains
+
+Utiliser cette voie uniquement si une revue indépendante peut établir la même couverture que **Project Default** sur les deux contenus. Les exports natifs complets restent utilisables directement. Depuis la racine de confiance avec Python 3.13 et JDK 25, choisir un dossier privé neuf hors dépôt, dont le parent existe. Dans les exemples PowerShell, `$target` désigne le SHA cible. Ajouter `--combined` à **tous** les appels pour un candidat combiné propre. Garder les instantanés avant et après collecte comme indiqué ci-dessus.
+
+```powershell
+python -B -m tools.inspection_equivalence prepare --target $target --directory ../inspection
+```
+
+Le code 0 de `prepare` signifie uniquement que le brouillon `decision.json` existe. Sans export, chaque chemin est manquant. Pour chaque côté (`reference`, `candidate`), consulter `sides` puis `expected` (inventaire CI), `missingDirect` (hors inspection directe) et `missing` (sans aucune pièce). Le champ `template` fournit le modèle JSON à copier pour chaque pièce. Déplacer le brouillon en lieu sûr hors de ce dossier avant de relancer la même commande avec les pièces. Aucun écrasement automatique.
+
+Le résumé de `prepare` compte séparément, pour chaque côté, les chemins sans pièce (`missing`) et les chemins dont la pièce déclare `complete: false` (`incomplete`). Les deux compteurs doivent être nuls avant vérification.
+
+1. Dans chacun des deux sous-dossiers créés, déposer `direct.json` pour la partie réellement inspectée et un `extra-<id>.json` par complément, avec un identifiant en lettres ASCII, chiffres, tirets ou soulignements. Utiliser les mêmes noms de pièces JSON des deux côtés et une valeur `command` identique pour chaque paire de même nom. Ne garder que ces fichiers et les preuves brutes qu’ils référencent. Renseigner `proof` avec un simple nom de fichier adjacent distinct des noms réservés, par exemple `run-1.zip`, et `proofSha256` avec le SHA-256 hexadécimal minuscule de ses octets. Conserver les originaux privés.
+2. Garder les champs préremplis, notamment côté, révision, empreinte, profil et périmètre. Renseigner `version` avec la même version IDE de référence, `command` avec la commande effective et la version de chaque outil utilisé, `durationMs` avec une durée entière positive. Lister les chemins Git exacts dans `covered`, une seule fois par côté sur l’ensemble des pièces. Copier chaque occurrence dans `findings` au format précédent, y compris les doublons. Conserver les niveaux natifs `GRAMMAR_ERROR` pour `GrazieInspection` et `STYLE_SUGGESTION` pour `GrazieStyle`. Attester `complete: true` uniquement pour une pièce complète sur ses chemins. Une simple vérification de syntaxe ne démontre pas l’équivalence.
+3. Relancer `prepare`. Faire confronter par le relecteur les deux inventaires, commandes, versions, règles attendues, tentatives et multiplicités aux preuves et aux occurrences exportées. Examiner les doublons signalés dans `duplicates`. Exiger `missing` vide des deux côtés. Dans le nouveau `decision.json`, justifier chaque pièce dans `reasons` sous son côté et son nom de fichier, en expliquant la couverture des chemins et tout doublon. Pour chaque entrée de `levels`, renseigner `severity` (`weak`, `warning` ou `error`) et motiver le classement dans `reason` pour les deux versions. Toute ambiguïté suspend l’approbation.
+4. Obtenir par un canal indépendant, hors candidat, le SHA-256 approuvé des octets du dossier de décision final `decision.json`, qui inclut les empreintes des pièces et des preuves. Utiliser cette valeur dans `$approved`. Choisir un répertoire de sortie neuf hors du dépôt et du dossier de décision.
+
+```powershell
+python -B -m tools.inspection_equivalence verify --target $target --directory ../inspection --approved $approved --output ../verified
+python -B tools/diagnostics.py --target $target ../verified/reference.json ../verified/candidate.json
+```
+
+Exécuter la seconde commande seulement après un code 0 ou 1 de `verify`. Les deux rapports conservent les occurrences et cumulent les durées des pièces. Archiver `receipt.json` qui relie leurs empreintes au dossier approuvé. Le code 1 signale une régression, même faible. Le code 2 laisse la comparaison en attente sans produire de rapports. Pour vérifier ce refus, omettre `--approved`. Les tests synthétiques `python -B -m unittest tools.test_inspection_equivalence` couvrent ces trois issues.
+
+La CI reconnaît uniquement les déplacements uniques à contenu identique. Git peut aussi reconnaître un renommage avec modification. Si la CI refuse le rapprochement ou si les deux méthodes classent différemment une occurrence, même à totaux égaux, `verify` retourne 2 sans produire de rapports.
+
+L’outil vérifie les empreintes et les déclarations. La personne indépendante atteste la fidélité des exports aux originaux, la couverture effective et le bien-fondé des correspondances. Un condensat fourni par le candidat ou le succès d’un test synthétique ne constitue aucune approbation. Pour la [revue CI](../../ci/README.md#revue-indépendante), ne reprendre les objets `jetbrains` que si les révisions et empreintes correspondent exactement aux inventaires de la tentative. La revue complète du paquet et son approbation restent obligatoires.
+
 ## Synthèse locale des comparaisons
 
 Sous `regressions-v1`, produire les rapports précédents hors de l’arbre analysé. Depuis la racine, fournir toutes les paires obligatoires dans un ordre stable, avec les mêmes emplacements pendant l’attente.
@@ -215,6 +243,26 @@ Pour chaque livraison par PR, y compris les clôtures, conserver une séparation
 
 1. Après le GO et l’autorisation de publication, créer les commits, pousser la branche et comparer le SHA complet de HEAD à celui de la branche distante avec `git ls-remote origin refs/heads/<branche>`. Relever le SHA cible de master. Préparer la PR sans fusion automatique.
 2. Déclencher ou retrouver la [construction Jenkins de confiance](../../ci/README.md) pour ce SHA publié. Utiliser une référence autorisée. Si le job dédié est `review`, récupérer la branche publiée dans un dépôt de validation isolé, contrôler le SHA et conserver la correspondance entre branche, référence et tentative. Ne jamais utiliser un pipeline fourni par le candidat. Un contrôle de métadonnées seul est insuffisant.
-3. Suivre la demande en file, son exécution et son statut terminal. Pour une installation locale, consulter `python -B -m ci --config "<configuration>" status` puis `python -B -m ci.evidence --config "<configuration>" --width 120 <tentative>` dans l’installation de confiance. Attendre SUCCESS, un manifeste vérifié PASS, toutes les étapes requises réussies et l’égalité des SHA demandé, testé et publié. En cas d’échec, d’annulation, d’expiration ou de preuve manquante, bloquer la fusion, expliquer le problème et conserver les preuves.
+3. Suivre la demande en file, son exécution et son statut terminal. Pour une installation locale, consulter `python -B -m ci --config "<configuration>" status` puis `python -B -m ci.evidence --config "<configuration>" --width 120 <tentative>` dans l’installation de confiance. Attendre SUCCESS et un manifeste vérifié PASS. Vérifier le SHA demandé contre le SHA publié. Si le test porte sur un commit synthétique, examiner son arbre et ses parents cible puis source. Une intégration linéaire exige ensuite un nouveau contrôle de la révision effectivement proposée. Obtenir aussi le verdict [Promotion PASS](../../ci/README.md#qualifier-le-paquet-et-décider-localement) sur le même build. En cas d’échec, d’annulation, d’expiration ou de preuve manquante, bloquer la fusion, expliquer le problème et conserver les preuves.
 4. Conserver les noms et SHA des branches sources avant tout rejeu, la branche publiée et la cible avant fusion. Présenter à l’utilisateur la PR, la cible et sa révision, le SHA publié, le job, le numéro du build, la tentative, le résultat, les réserves et le lien ou le rapport conservé. Demander explicitement l’autorisation de fusionner cette révision et l’accord distinct de retirer les branches distantes dédiées nommées après intégration, puis arrêter. Un GO local ou un accord antérieur à la validation Jenkins ne vaut pas accord de fusion.
 5. Seulement après accord, revérifier la tête de PR, la cible, la linéarité et les contrôles du candidat combiné. En cas de changement, suspendre, réactualiser, revalider le candidat et redemander l’accord. Utiliser la protection par SHA de la tête de PR lors de la fusion linéaire, puis vérifier le résultat sur master. Aucun déploiement implicite.
+
+### Distinguer consultation et décision
+
+Avant de migrer un registre v4, effectuer le [contrôle hors ligne des archives](../../ci/README.md#contrôler-les-archives-avant-migration). Une tentative 026 sans premier manifeste exige une intervention explicite et réversible.
+
+Depuis la copie de confiance, utiliser la [procédure du courtier](../../ci/README.md#qualifier-le-paquet-et-décider-localement) avec l’image navigateur approuvée. Le contrôle `package` sert les octets du paquet archivé sur un réseau neuf. Une reconstruction locale par le script UI ne qualifie pas cette archive. Vérifier le SHA-256 du paquet et le passage retenu, notamment `combined/` en divergence.
+
+```powershell
+python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --width 80 $attempt
+python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --requirements $attempt | Set-Content -Encoding utf8 "$env:CI_HOME/inspection-inputs.json"
+python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --promotion --review-sha256 $approvedDigest $attempt
+```
+
+Le premier appel lit la tentative, même après échec. Dans le `package.json` du passage retenu, ouvrir `browser.results.cases`. Pour chaque audit incomplet, relever la suite, l’identifiant du cas, l’état `state` et les règles `rules`. Reproduire cet état sur le même paquet et consigner la vérification manuelle selon [la procédure de revue](../../ci/README.md#revue-indépendante). Le deuxième prépare un inventaire privé incomplet. Pour javac, Checkstyle, TypeScript et ESLint, ainsi que pour JetBrains si disponible, recueillir les diagnostics du contenu testé et du parent cible selon la [politique de comparaison](#comparer-les-diagnostics-statiques). Faire contrôler les exports et les mesures par une personne ou un service de confiance indépendant du candidat. Obtenir séparément l’empreinte approuvée du dossier de revue JSON. Une validation locale, un hook ou un historique SonarQube ne remplacent aucun rapport.
+
+Sur l’installation jetable, utiliser [les sondes de qualification](../../ci/README.md#sondes-de-qualification) pour la concurrence avec navigateur. L’option [`--review-seconds`](../../ci/README.md#garder-les-preuves-disponibles-pour-la-revue) laisse le temps de relire le même build dans un second terminal privé. Examiner la trace expurgée et le rapport corrigé avant fermeture. La fenêtre ne fournit pas de bureau interactif. Seules les observations exigées par le plan et non démontrées restent bloquantes. La story 027 accepte les preuves automatiques du paquet pour le focus et le contraste. Le zoom natif est recommandé et le lecteur d’écran n’est pas requis.
+
+Les deux délais partent de l’accusé local d’admission. `queueMs` mesure l’attente jusqu’au démarrage du build Jenkins. `queueToAgentMs` inclut l’attente jusqu’à la prise en charge par l’agent. Si le démarrage précède l’accusé, la mesure correspondante est indisponible.
+
+Le dernier appel relit Jenkins, le registre, les références et les preuves. Seul le code 0 avec `Promotion PASS` permet de demander la revue de fusion. `FAIL` signale un contrôle en échec ou une limite dépassée. `BLOCKED` exige une nouvelle collecte ou une vérification des entrées. Après correction, conserver les deux tentatives et consulter chaque identifiant aux largeurs 80 et 120. Aucun de ces appels ne déploie ni ne fusionne.

@@ -1,0 +1,46 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/027-evidence",
+    "head": "97325e7bd8df14c89da8e64073d6458e58071605"
+  },
+  "audits": [
+    "2026-12-24-2228-97325e7",
+    "2026-12-25-0148-97325e7"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "002",
+  "objective": "Reprendre 003, corriger R01 R02 et B06, vérifier les preuves du paquet et détailler la validation manuelle. Docker et navigateur réservés au coordinateur.",
+  "ordre": [
+    "003",
+    "004"
+  ],
+  "disponibles": [
+    "003"
+  ],
+  "terminees": [
+    "001",
+    "002"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 0,
+      "dependances": [
+        "002"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_nonfunctional",
+      "empreinte": "345bd19ac02d2c3c308eedd785426e09817fa5d8d8b907ff48d958439c06423a"
+    },
+    "004": {
+      "priorite": 0,
+      "dependances": [
+        "003"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "c529c82084a6bf9109e9bb6d69d3c87c61992c599e03081ab6b7eb395206ce55"
+    }
+  }
+}

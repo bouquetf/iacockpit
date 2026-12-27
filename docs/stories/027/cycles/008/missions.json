@@ -1,0 +1,220 @@
+[
+    {
+        "id":  "d8",
+        "role":  "fix_outillage",
+        "scope":  "027-cycles/008",
+        "paths":  [
+                      "docs/stories/027/cycles/008/preflight.md"
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "i48",
+        "role":  "qa_increment",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "d8"
+    },
+    {
+        "id":  "r48",
+        "role":  "qa_statique",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "d8"
+    },
+    {
+        "id":  "v8",
+        "role":  "story_validation",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  22
+    },
+    {
+        "id":  "v8perimetre",
+        "role":  "qa_perimetre",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8metier",
+        "role":  "qa_metier",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8navigation",
+        "role":  "qa_navigation",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8accessibilite",
+        "role":  "qa_accessibilite",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8regression",
+        "role":  "qa_regression",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8architecture",
+        "role":  "qa_architecture",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8robustesse",
+        "role":  "qa_robustesse",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8securite",
+        "role":  "qa_securite",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8performance",
+        "role":  "qa_performance",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8couverture",
+        "role":  "qa_couverture",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8statique",
+        "role":  "qa_statique",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8execution",
+        "role":  "qa_execution",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8navigation2",
+        "role":  "qa_navigation",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8accessibilite2",
+        "role":  "qa_accessibilite",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8nonfunctional",
+        "role":  "qa_nonfunctional",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8trace",
+        "role":  "qa_trace",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8governance",
+        "role":  "qa_governance",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8synthese",
+        "role":  "qa_synthese",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "v8planification",
+        "role":  "qa_planification",
+        "scope":  "027-v8-prompts-003-004",
+        "paths":  [
+
+                  ],
+        "minutes":  5
+    },
+    {
+        "id":  "b8",
+        "role":  "story_bilan",
+        "scope":  "027-cycles/008",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    }
+]

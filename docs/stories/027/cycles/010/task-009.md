@@ -1,0 +1,21 @@
+# 009 – Préparatifs automatisés de 003
+
+26 décembre 2026 01 h 08 à 01 h 13, story/027-evidence, base 97325e7bd8df14c89da8e64073d6458e58071605. [Périmètre](../../story/task-009-done.md). a9 story_realisation, i9 qa_increment, r9 qa_nonfunctional, contextes vierges. Contrôles exécutés par le coordinateur. Aucune reprise. Seuls les tests changent. Anglais vérifié. Aucun effet fonctionnel publié.
+
+## Archives et décision
+
+ci/test_broker.py SHA-256 b2dcdbdff386c0a4df6cea27ae6d131b0eb8818d42e8b9dffad7c8737eb500bb. Le test antérieur des bilans en mémoire réussissait seul en 0,177 s avant modification. Désormais les deux enregistrements viennent du registre temporaire et les sorties passent par la CLI réelle en processus après retrait du dépôt jetable. Vérification des codes 1 et 0, identifiants, SHA, URL, verdicts FAIL et PASS, absence du marqueur privé et longueur de toutes les lignes à 80 et 120 colonnes. Nouveau témoin, remplacer le SHA combiné par le SHA source dans le rapport IDE candidat et recalculer le condensat. Lecture du document réussie, refus du comparateur et BLOCKED par la décision.
+
+Python 3.13.7, `python -B -m unittest ci.test_broker.PromotionTests ci.test_broker.AdmissionTests.test_sanitized_failure_and_corrected_build_remain_readable` code 0, 8 tests en 11,180 s. Jenkins simulé. `python -B tools/workflow.py` et `git diff --check` codes 0, notifications de fins de ligne préexistantes sur ci/evidence.py et ci/test_build.py. Aucune nouvelle inspection IDE.
+
+## Navigateur
+
+web/tests/e2e/project-errors.test.ts nouveau, SHA-256 93b688967735df338a82d3ef22c61c9b69e4a0dd60327a0ab35644ae862f1fcc identique sur la copie privée. Node 22.20.0 et npm 10.9.3. Depuis la copie de web, `npm.cmd ci --offline --no-audit --no-fund` 452 paquets, `npm.cmd run check`, `npm.cmd run lint`, `npm.cmd run build` codes 0. Serveur statique Python sur dist seul, boucle locale et port éphémère, arrêté en sortie. Configuration temporaire run010.cjs avec baseURL du serveur, testDir tests/e2e, testMatch du seul fichier, forbidOnly, Chromium, traces actives, aucune mise à jour des références. API interceptée, aucune base réelle. `node node_modules/@playwright/test/cli.js test --config=run010.cjs project-errors.test.ts --workers=1 --retries=0` Playwright 1.66.1, code 0. Avertissement de couleurs du terminal. Trois traces, run010.json SHA-256 453d9066b1d61f4dad29fde48901649bc2466ff2b1970907c9f71a616ee5e78a. Trois succès sans saut ni reprise, 3,281 s.
+
+À 320 × 800 au clavier, premier PATCH retenu sur révision 7, corps et If-Match, attente et verrouillage, puis 503, ou 412 avec GET 200 ou GET 503. Alerte, description et brouillon conservés, bouton Save Project actif et centré sur une zone atteignable, aucun débordement horizontal du document ou du formulaire. Annulation et réouverture sur les valeurs à jour ou en cache. Un seul PATCH pendant le parcours. Variante privée avec save.blur() avant contrôle, trois échecs attendus sur toBeFocused en 6,160 s, code 1.
+
+## Mesures supplémentaires et limites
+
+Sur variantes temporaires uniquement, axe-core 4.14.1 color-contrast. En attente, 21 éléments passent par scénario. Sur alerte, une violation sur button:nth-child(8) lors du 412 suivi du GET indisponible sur la première passe. Ne pas ignorer cette observation. Sur nouvelle mesure à la réactivation, Save Project blanc sur rgb(121,156,222) pendant la transition, puis blanc sur rgb(15,98,254) après stabilisation (web/src/index.css, 70 ms). La cause du premier signal reste probable. En attendant la fin des animations du bouton, neuf mesures de confirmation en 5,541 s, aucune violation signalée, 28 éléments réussis par alerte avant et après centrage du champ. Six observations indéterminées du même #edit-description partiellement masqué selon axe malgré texte noir et fond blanc calculés. Ne pas additionner aux 16 résultats historiques. Vérifier rendu réel et transition sur le paquet.
+
+i9 et r9 favorables, aucune alerte de conception bloquante. Les assertions ne prouvent pas la visibilité de chaque pixel ou la conformité globale. Le profil de qualification ci/runner/browser.config.cjs exclut ce fichier. Prévoir un passage complémentaire sur le paquet exact sans modifier ses seuils. Les mesures temporaires ne sont pas des assertions pérennes. Aucune qualification N1/N3 ou décision B05 déduite des doubles.

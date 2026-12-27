@@ -1,0 +1,1 @@
+Bilan 008 transmis. Accord du 26 décembre pour traiter le blocage par une nouvelle tâche technique 008 sur la voie d’équivalence prévue par la story. Aucun accord sur une preuve ou une livraison particulière.

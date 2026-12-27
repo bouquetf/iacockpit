@@ -1,0 +1,69 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/027-evidence",
+    "head": "97325e7bd8df14c89da8e64073d6458e58071605"
+  },
+  "audits": [
+    "2026-12-24-2228-97325e7",
+    "2026-12-25-0148-97325e7",
+    "2026-12-25-1034-97325e7",
+    "2026-12-25-1552-97325e7",
+    "2026-12-25-2134-97325e7",
+    "2026-12-25-2306-97325e7",
+    "2026-12-25-2344-97325e7",
+    "2026-12-26-0014-97325e7"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "008",
+  "objective": "Implémenter 008 pour préparer et vérifier les équivalences revues. Préparer les inventaires, aucune auto-approbation ni réexécution des campagnes sans preuve nouvelle.",
+  "ordre": [
+    "008",
+    "004",
+    "003"
+  ],
+  "disponibles": [
+    "008"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "005",
+    "006",
+    "007"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 0,
+      "dependances": [
+        "002",
+        "004"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_nonfunctional",
+      "empreinte": "527d0f8d3e90e3a7a7f34bfb168a701ef893a61316369d1ec8e8bfab7109ca2e"
+    },
+    "004": {
+      "priorite": 0,
+      "dependances": [
+        "005",
+        "006",
+        "007",
+        "008"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "65924de8451486a46f62a6fdc5f548b72f243a98751accd176a221a343a263c4"
+    },
+    "008": {
+      "priorite": 0,
+      "dependances": [
+        "007"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "6e132fa4721ffef5592d4d17a024c2baf224c3f153174cf3d1f378afd0c68d34"
+    }
+  }
+}

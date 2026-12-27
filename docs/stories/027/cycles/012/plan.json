@@ -1,0 +1,54 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/027-evidence",
+    "head": "97325e7bd8df14c89da8e64073d6458e58071605"
+  },
+  "audits": [
+    "2026-12-24-2228-97325e7",
+    "2026-12-25-0148-97325e7",
+    "2026-12-25-1034-97325e7",
+    "2026-12-25-1552-97325e7",
+    "2026-12-25-2134-97325e7",
+    "2026-12-25-2306-97325e7",
+    "2026-12-25-2344-97325e7",
+    "2026-12-26-0014-97325e7",
+    "2026-12-26-0100-97325e7",
+    "2026-12-26-0125-97325e7",
+    "2026-12-26-1041-97325e7"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "011",
+  "objective": "Reprendre la qualification B03 à B05 sous errors-v1 après arbitrage des exigences et sauvegarde du workflow",
+  "ordre": [
+    "003"
+  ],
+  "disponibles": [
+    "003"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "004",
+    "005",
+    "006",
+    "007",
+    "008",
+    "009",
+    "010"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 0,
+      "dependances": [
+        "002",
+        "004",
+        "009"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_nonfunctional",
+      "empreinte": "7a8cf9c0861cb769af7083bafe2e7b8ad3a8e7b15702683e4dddeecb091431a8"
+    }
+  }
+}

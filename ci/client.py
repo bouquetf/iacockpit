@@ -8,8 +8,11 @@ from urllib.parse import urlencode
 
 
 def parameters(row):
-    return dict(VERSION="1", REPOSITORY=row["repo"], REF=row["ref"], SHA=row["sha"],
-                ATTEMPT=row["id"], PARENT=row["parent"] or "")
+    fields = dict(VERSION="1", REPOSITORY=row["repo"], REF=row["ref"], SHA=row["sha"],
+                  ATTEMPT=row["id"], PARENT=row["parent"] or "")
+    if row["pipeline"] == "027":
+        fields.update(TARGET_REF=row["target_ref"], TARGET_SHA=row["target_sha"])
+    return fields
 
 
 def require_object(value) -> dict:

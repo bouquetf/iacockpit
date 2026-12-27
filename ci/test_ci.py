@@ -15,17 +15,29 @@ import unittest
 from unittest.mock import Mock, patch
 
 from ci import source
+from ci.broker import Broker
 from ci.__main__ import main
 from ci.client import Jenkins, parameters
 from ci.jenkins.credentials import export_credentials
 from ci.measure import fixture, git, peak
-from ci.registry import Registry
+from ci.registry import Registry, preflight
 from ci.service import background_watch, scan, watch
 from ci.source import Config, revisions
-from ci.test_cluster import Cluster
+from ci.test_cluster import Cluster, target_cases
 
 
 class MonitorTest(unittest.TestCase):
+    def test_target_ref_pattern(self):
+        script = Path(__file__).with_name("jenkins").joinpath("Jenkinsfile").read_text()
+        pattern = re.search(r"params\.TARGET_REF ==~ /(.+?)/\)", script)[1]
+        for branch in ("a..b", "a//b", "a/.b", "a.lock/b", "a.lock", "a.", "a/", "a/b-c_2.3", "a/-b"):
+            ref = "refs/heads/" + branch
+            with self.subTest(ref=ref):
+                self.assertEqual(bool(re.fullmatch(pattern, ref)), bool(source.valid_ref(ref)))
+        for target, tip, expected in target_cases():
+            with self.subTest(target=target, tip=tip):
+                self.assertEqual(source.valid_target(self.main, "b" * 40, target, tip), expected)
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -219,6 +231,114 @@ class MonitorTest(unittest.TestCase):
         with patch.object(self.client, "request", side_effect=[{"items": []}, {"allBuilds": []}]):
             self.registry.reconcile()
         self.assertEqual(self.registry.history()[0]["status"], "unknown")
+
+    @patch("ci.client.Jenkins.submit", return_value=("queued", None))
+    @patch("ci.registry.Registry.reconcile")
+    def test_targeted_scan_after_restart(self, _reconcile, submit):
+        config = replace(self.config, target="refs/heads/master")
+        target = self.commit("refs/heads/master")
+        first = self.commit(self.main)
+        second = self.commit(self.review)
+        started = time.monotonic()
+        self.assertEqual(scan(Registry(config)), 0)
+        third = self.commit(self.main)
+        self.assertEqual(scan(Registry(config)), 0)
+        self.assertEqual(scan(Registry(config)), 0)
+        self.assertLess(time.monotonic() - started, 60)
+        self.assertEqual(submit.call_count, 3)
+        self.assertEqual([(row["ref"], row["sha"], row["target_sha"]) for row in self.registry.history()],
+                         [(self.main, first, target), (self.review, second, target), (self.main, third, target)])
+
+    def restore_v4_schema(self):
+        with self.registry.transaction() as db:
+            db.execute("DROP INDEX automatic")
+            db.execute("CREATE UNIQUE INDEX automatic ON attempts(repo,ref,sha) WHERE parent IS NULL")
+            for name in ("target_ref", "target_sha", "pipeline"):
+                db.execute("ALTER TABLE attempts DROP COLUMN " + name)
+            db.execute("PRAGMA user_version=4")
+
+    def test_migration_requires_explicit_recovery_of_empty_legacy_directory(self):
+        self.check_legacy_recovery({})
+
+    def test_migration_requires_explicit_recovery_of_legacy_draft(self):
+        self.check_legacy_recovery({"manifest.json.pending": b'{"status":'})
+
+    def test_migration_rejects_unexpected_legacy_archive_content(self):
+        self.check_legacy_recovery({"unexpected": b"x"}, unexpected=True)
+
+    def check_legacy_recovery(self, contents, *, unexpected=False):
+        with patch("ci.client.Jenkins.submit", return_value=("queued", None)):
+            attempt, _ = self.registry.admit(self.main, "a" * 40)
+        self.registry.record(self.registry.history()[0], "finished", self.client.url + "/job/main/42/", "FAILURE")
+        self.restore_v4_schema()
+        original = self.config.state.read_bytes()
+        folder = self.config.state.parent / "builds" / attempt
+        folder.mkdir(parents=True)
+        for name, payload in contents.items():
+            (folder / name).write_bytes(payload)
+        error = "Unexpected incomplete archive" if unexpected else "incomplete 026 archive " + attempt
+        for operation in (preflight, Registry, Registry):
+            with self.assertRaisesRegex(ValueError, error):
+                operation(self.config)
+            self.assertEqual(self.config.state.read_bytes(), original)
+            self.assertEqual({p.name: p.read_bytes() for p in folder.iterdir()}, contents)
+        if unexpected:
+            return
+        retained = folder.rename(self.config.state.parent / attempt)
+        preflight(self.config)
+        self.assertEqual(self.config.state.read_bytes(), original)
+        with patch("ci.broker.cleanup"):
+            for _ in range(2):
+                upgraded = Registry(self.config)
+                Broker(upgraded, "ci027-test", "sha256:" + "a" * 64).recover()
+                self.assertFalse(folder.exists())
+                self.assertEqual({p.name: p.read_bytes() for p in retained.iterdir()}, contents)
+        with patch("ci.client.Jenkins.submit", return_value=("queued", None)):
+            self.assertEqual(upgraded.admit(self.main, "b" * 40)[1], "queued")
+        self.assertEqual([row["pipeline"] for row in upgraded.history()], ["026", "027"])
+
+    @patch("ci.client.Jenkins.submit", return_value=("queued", None))
+    def test_migration_and_concurrent_target_admissions(self, submit):
+        source = self.commit(self.main)
+        first, _ = self.registry.admit(self.main, source)
+        child, _ = self.registry.retry(first)
+        self.restore_v4_schema()
+        previous = [dict(row) for row in self.registry.history()]
+        upgraded = Registry(self.config)
+        self.assertIsNone(upgraded.admit(self.main, source))
+        old, retry = upgraded.history()
+        self.assertEqual((old["id"], retry["id"], retry["parent"]), (first, child, first))
+        for before, after in zip(previous, upgraded.history(), strict=True):
+            self.assertEqual(dict(after), dict(before, target_ref="", target_sha="", pipeline="026"))
+            self.assertNotIn("TARGET_SHA", parameters(after))
+
+        target = "refs/heads/master"
+        data = json.loads(self.path.read_bytes())
+        for invalid in ("HEAD", self.main, "refs/heads/../test", True):
+            self.path.write_text(json.dumps(dict(data, target=invalid)))
+            with self.assertRaises(ValueError):
+                Config.read(self.path)
+        self.path.write_text(json.dumps(dict(data, target=target)))
+        config = Config.read(self.path)
+        observer = Registry(config)
+        with self.assertRaisesRegex(ValueError, "target"):
+            observer.admit(self.main, source)
+        tip = self.commit(target)
+        git(self.repo, "pack-refs", "--all")
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            attempts = list(pool.map(lambda _: Registry(config).admit(self.main, source), range(8)))
+        self.assertEqual(sum(bool(attempt) for attempt in attempts), 1)
+        parent = observer.history()[-1]
+        moved = self.commit(target)
+        restarted = Registry(config)
+        restarted.admit(self.main, source)
+        restarted.retry(parent["id"])
+        current, replay = restarted.history()[-2:]
+        self.assertEqual(parameters(current)["TARGET_SHA"], moved)
+        self.assertEqual(parameters(replay)["TARGET_SHA"], tip)
+        self.assertEqual(parameters(replay)["TARGET_REF"], target)
+        self.assertEqual(replay["parent"], parent["id"])
+        self.assertEqual(submit.call_count, 5)
 
     def stop_cli(self):
         subprocess.run([sys.executable, "-m", "ci", "--config", str(self.path), "stop"],

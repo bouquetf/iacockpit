@@ -1,0 +1,5 @@
+# 004 — revue préalable achevée, comparaison bloquée
+
+La [revue automatique](revue-004.md) du coordinateur et de d6 complète les [mesures historiques](../005/task-004.md). Référence 07f634a7e0febd33c256e530b55715f00c21d3169fbc582b4814da41c9966347 et ancien candidat 61414e1304ca21aeb0c5e76d6cf48784a6fa2bd8cd6a8579c32120632d106f8c uniquement. Le code 2 et les compteurs du cycle précédent ne sont pas un résultat sur 007. Les 16 absences d’analyse de chaque côté et les deux niveaux Grazie restent inexpliqués au regard de regressions-v1. Aucun reclassement ni exclusion.
+
+Pas de nouvelle collecte sur les sources modifiées. La tâche 004 exige au préalable des éléments permettant de compléter la couverture, une revue humaine de l’isolement et un mandat distinct. La nouvelle source de preuves sur les fins d’indexation ne comble pas les 16 lacunes. Reprise ciblée déjà consommée. Établir le moyen de prouver la couverture avant de répéter les cinq comparaisons. Ne pas confondre cette future mesure locale avec la qualification du paquet combiné.

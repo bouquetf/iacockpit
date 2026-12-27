@@ -24,6 +24,7 @@ async function openEditor(current = project) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <ProjectEditor project={current} onDraftChange={vi.fn()} />
+      <button>Other task</button>
     </QueryClientProvider>,
   )
   await act(() => user.click(screen.getByRole('button', { name: 'Edit Project' })))
@@ -33,6 +34,58 @@ async function openEditor(current = project) {
     save: screen.getByRole('button', { name: 'Save Project' }),
   }
 }
+
+it('returns to Edit Project on cancel and keeps the original values on reopen', async () => {
+  const { user, name } = await openEditor()
+  await act(() => user.type(name, 'Temporary'))
+  await act(() => user.click(screen.getByRole('button', { name: 'Cancel Project Edit' })))
+  expect(screen.getByRole('button', { name: 'Edit Project' })).toHaveFocus()
+  await act(() => user.keyboard('{Enter}'))
+  expect(screen.getByLabelText('Name')).toHaveValue(project.name)
+  expect(patch).not.toHaveBeenCalled()
+})
+
+it('offers a keyboard retry as soon as the refusal appears and restores Edit Project on success', async () => {
+  let refuse!: (reason: Error) => void
+  patch.mockReturnValueOnce(new Promise<ProjectDTO>((_, reject) => { refuse = reject }))
+  const { user, name, save } = await openEditor()
+  await act(() => user.clear(name))
+  await act(() => user.type(name, 'Retry{Enter}'))
+  expect(await screen.findByText('Saving project...')).toBeVisible()
+  expect(save).toBeDisabled()
+  await act(async () => refuse(new Error('Unavailable')))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not save this project')
+  expect(save).toBeEnabled()
+  expect(save).toHaveFocus()
+  expect(name).toHaveValue('Retry')
+  patch.mockResolvedValueOnce({ ...project, name: 'Retry', revision: 8 })
+  await act(() => user.keyboard('{Enter}'))
+  expect(await screen.findByText('Project saved.')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Edit Project' })).toHaveFocus()
+  expect(patch).toHaveBeenCalledTimes(2)
+  expect(patch.mock.calls[1][0]).toEqual(patch.mock.calls[0][0])
+})
+
+it.each(['refusal', 'success'])('respects focus moved outside the pending form before %s', async outcome => {
+  let finish!: () => void
+  patch.mockReturnValueOnce(new Promise<ProjectDTO>((resolve, reject) => {
+    finish = () => outcome === 'success'
+      ? resolve({ ...project, name: 'Updated', revision: 8 })
+      : reject(new Error('Unavailable'))
+  }))
+  const { user, name, save } = await openEditor()
+  await act(() => user.clear(name))
+  await act(() => user.type(name, 'Updated'))
+  await act(() => user.click(save))
+  expect(await screen.findByText('Saving project...')).toBeVisible()
+  const other = screen.getByRole('button', { name: 'Other task' })
+  await act(() => user.click(other))
+  await act(async () => finish())
+  if (outcome === 'success') await screen.findByText('Project saved.')
+  else await screen.findByRole('alert')
+  await new Promise(requestAnimationFrame)
+  expect(other).toHaveFocus()
+})
 
 it.each(['\u00A0', ' '])('requires a rename and keeps the description draft for blank name %j', async value => {
   const current = { ...project, name: value }

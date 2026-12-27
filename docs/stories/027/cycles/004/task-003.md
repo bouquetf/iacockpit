@@ -1,0 +1,11 @@
+# Tâche 003 — vérifications automatiques
+
+Le 25 décembre, 13h49–15h28, sur story/027-evidence, base 97325e7bd8df14c89da8e64073d6458e58071605. Même périmètre produit que le cycle 003, aucune correction de produit ou de test pendant cette mission de vérification. Pilote seul sur Docker, navigateur et scripts. Aucun secret ou élément d’approbation généré.
+
+- [Échec intentionnel, correction, déplacements et rapports de build](combinaisons.md). Les trois paquets témoins réussissent séparément, les comparaisons sont encore partielles.
+- [Échec réel en concurrence, substitutions et 40 observations complémentaires](focus.md). Deux échecs de qualification. Régression fonctionnelle à traiter avant toute validation manuelle. L’observation sur réponse différée révèle la perte de focus dans 16 cas sur 16. Le contrôle complémentaire de contraste est incomplet. Les serveurs sont démontés. Aucun port de l’application publié.
+- [Diagnostics locaux anticipés](task-004.md). Quatre paires réussies, une en attente. Aucun rapport local utilisé comme revue d’un autre build.
+- Commande distincte `python -B -m unittest ci.test_broker ci.test_build` code 0, 83 tests en 2 303,732 s. Les 132 tests, 3 tests de cluster et les refus des trois combinaisons architecturales du [cycle 003](../003/task-003.md) demeurent des preuves antérieures sur la même empreinte produit et ne doivent pas être additionnés aux 83. Les mesures de ce cycle priment sur les succès antérieurs. Après les derniers essais, l’inventaire par préfixe ne trouve plus de conteneur, réseau ou volume de ces piles.
+- Reste à obtenir une session verte stable, les inspections intégrales et la revue indépendante sur le même paquet. Ne pas solliciter la [validation humaine](../003/validation-manuelle.md) avant les correctifs et les vérifications automatiques finales. Le refus authentifié sur alerte faible, ainsi que la promotion positive restent à démontrer. Voir le [complément après relecture](complement.md) pour les substitutions réelles et la dernière série N4. Les deux branches de la sonde de concurrence sont synthétiques. Aucun changement de référence partagée.
+
+Les deux tâches restent ouvertes. Un résultat Jenkins favorable ne suffit pas à autoriser la mise en production.

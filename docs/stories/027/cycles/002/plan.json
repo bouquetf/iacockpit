@@ -1,0 +1,54 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/027-evidence",
+    "head": "97325e7bd8df14c89da8e64073d6458e58071605"
+  },
+  "audits": [
+    "2026-12-24-2228-97325e7"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "001",
+  "objective": "Corriger B01 et B02 puis qualifier le paquet et comparer les exports isolés sur le candidat stabilisé",
+  "ordre": [
+    "002",
+    "003",
+    "004"
+  ],
+  "disponibles": [
+    "002"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 0,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_robustesse",
+      "empreinte": "306f9052c9f47ad3d8947b7f96de4801408552c8e8767e0c41d8cd068b465c50"
+    },
+    "003": {
+      "priorite": 0,
+      "dependances": [
+        "002"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_nonfunctional",
+      "empreinte": "063bd6370ea80ee7c0ab6a6d538a091bf88edd5d959bbe9b6211807512af648d"
+    },
+    "004": {
+      "priorite": 0,
+      "dependances": [
+        "003"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "e4caa0aa60be5822aec0d34ac0a9120b83ec08c1514977f63b9c9d9cb93671e1"
+    }
+  }
+}

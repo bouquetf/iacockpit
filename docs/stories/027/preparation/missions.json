@@ -1,0 +1,101 @@
+[
+    {
+        "id":  "p1",
+        "role":  "story_workspace",
+        "scope":  "027-preparation",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "p2",
+        "role":  "story_planning",
+        "scope":  "027-preparation",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "p3",
+        "role":  "qa_readiness",
+        "scope":  "027-preparation",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "p4",
+        "role":  "qa_strategy",
+        "scope":  "027-preparation",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "p5",
+        "role":  "design_architecture",
+        "scope":  "027-preparation",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "p6",
+        "role":  "design_contract",
+        "scope":  "027-preparation",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "p7",
+        "role":  "qa_securite",
+        "scope":  "027-preparation",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "p8",
+        "role":  "qa_nonfunctional",
+        "scope":  "027-preparation",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "p9",
+        "role":  "design_experience",
+        "scope":  "027-preparation",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "p10",
+        "role":  "qa_architecture",
+        "scope":  "027-preparation",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "g3",
+        "role":  "qa_governance",
+        "scope":  "027-preparation",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    }
+]

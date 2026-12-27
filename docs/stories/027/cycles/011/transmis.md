@@ -1,0 +1,1 @@
+Bilan communiqué le 27 décembre 2026. NO GO sur D01 et B03 à B05 malgré B09 corrigé sur copie. Reprise explicitement demandée après arbitrage des exigences et sauvegarde du workflow. D01 devient une recommandation pour le nouveau cycle.

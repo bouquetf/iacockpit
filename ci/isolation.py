@@ -9,9 +9,10 @@ import uuid
 
 from . import python_checks
 from .evidence import inspect_log, verify_package
+from .runner import browser
 from .runner.prepare import DATABASE
 from .runner.probe import LIMITS, NETWORK, RUNNER, POSTGRES, command, docker
-from .snapshot import MIB, snapshot
+from .snapshot import MIB, candidate
 
 
 def owned(owner):
@@ -80,6 +81,7 @@ def module_report(runner, guard, directory, remaining):
     suites = output.decode(errors="replace").splitlines()
     tests = 0
     flyway = False
+    gateway = 0
     for line in suites:
         match = re.match(r'^<testsuite name="([^"]+)" tests="(\d{1,6})" skipped="0" failures="0" errors="0"', line)
         if not match:
@@ -87,9 +89,11 @@ def module_report(runner, guard, directory, remaining):
         tests += int(match[2])
         if match[1] == "org.jaalon.iacockpit.core.db.FlywayMigrationTest" and int(match[2]):
             flyway = True
+        if match[1] == "org.jaalon.iacockpit.gateway.GatewayBoundaryTest":
+            gateway += int(match[2])
     if not tests:
         return None
-    return dict(suites=len(suites), tests=tests, skipped=0, failures=0, errors=0), flyway, len(output)
+    return dict(suites=len(suites), tests=tests, skipped=0, failures=0, errors=0), flyway, gateway, len(output)
 
 
 def java_reports(runner, guard, output, previous):
@@ -98,6 +102,7 @@ def java_reports(runner, guard, output, previous):
     remaining = MIB
     modules = {}
     directories = set()
+    gateway = 0
     for line in output.decode(errors="replace").splitlines():
         if not line.startswith("Runner JUnit "):
             continue
@@ -115,7 +120,9 @@ def java_reports(runner, guard, output, previous):
         report = module_report(runner, guard, directory, remaining)
         if not report:
             return None
-        counts, flyway, size = report
+        counts, flyway, boundary_tests, size = report
+        if module == ":":
+            gateway = boundary_tests
         if module == ":" and (not flyway or directory != "/tmp/src/build/test-results/test"):
             return None
         if expected == "cached":
@@ -128,6 +135,8 @@ def java_reports(runner, guard, output, previous):
     if ":" not in modules or (previous and modules.keys() != previous.keys()):
         return None
     totals = {key: sum(values[key] for values in modules.values()) for key in modules[":"]}
+    if gateway:
+        totals["gatewayBoundaryTests"] = gateway
     return dict(**totals, flyway=True, modules=modules)
 
 
@@ -154,20 +163,22 @@ class Sandbox:
         self.client = None
         self.python = None
         self.java_modules = {}
+        self.browser = None
 
     def close(self):
         cleanup(self.owner, self.data["attempt"])
 
     def prepare(self, config, guard):
-        sha = self.data["requestedSha"]
-        archive = snapshot(config.repository, sha)
+        archive, identity = candidate(config.repository, self.data["requestedSha"], self.data["targetSha"],
+                                      self.data["phase"] == "combined")
+        self.data.update(identity, sourceSha256=hashlib.sha256(archive).hexdigest())
         guard()
         name = "iacockpit026-" + uuid.uuid4().hex
         check_collision(name)
         labels = ["--label", owned(self.owner), "--label", "iacockpit.ci.attempt=" + self.data["attempt"]]
+        self.labels = labels
         self.python = run_python(name, labels, archive, guard)
         guard()
-        self.data.update(testedSha=sha, sourceSha256=hashlib.sha256(archive).hexdigest())
         if not python_checks.complete(self.python):
             self.evidence.save()
             return
@@ -199,6 +210,8 @@ class Sandbox:
             details["junit"] = java_reports(self.runner, guard, output, self.java_modules)
             if not details["junit"]:
                 reason = "incomplete Java suite"
+            elif self.browser and details["junit"].get("gatewayBoundaryTests", 0) < 4:
+                reason = "missing gateway boundary tests"
             else:
                 self.java_modules = details["junit"]["modules"]
         if stage == "package" and reason == "verified":
@@ -210,6 +223,14 @@ class Sandbox:
             code, data = bounded(self.runner, ["sh", "-ec", script], 128 * MIB, guard, binary=True)
             if code:
                 raise ValueError("Cannot read regular package")
-            verify_package(data, output)
+            digest = verify_package(data, output)
             package = data
+            if self.browser and (not self.data["targetSha"] or self.data["mode"] != "source"):
+                # Discard all build processes and the writable database before exercising the release.
+                self.close()
+                guard()
+                report = browser.qualify(package, self.data["tools"]["image"], self.browser, self.labels, guard, bounded)
+                details["browser"] = report
+                if not browser.complete(report, digest, self.browser):
+                    reason = "package browser checks failed"
         return reason, details, package

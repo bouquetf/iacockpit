@@ -1,0 +1,37 @@
+[
+  {
+    "id": "w12",
+    "role": "story_workspace",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "p12",
+    "role": "story_planning",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "n12",
+    "role": "qa_nonfunctional",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v12",
+    "role": "story_validation",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "b12",
+    "role": "story_bilan",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 8
+  }
+]

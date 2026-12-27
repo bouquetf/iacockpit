@@ -1,0 +1,36 @@
+{
+  "diagnosticsPolicy": "regressions-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "ci.broker.lost-agent-reason",
+    "ci.governance.docker-out-of-scope",
+    "ci.inspection.reports-unavailable",
+    "ci.package.acceptance-missing",
+    "ci.policy.combined-missing",
+    "ci.promotion.decision-missing"
+  ],
+  "reasons": [
+    "external-blocker"
+  ],
+  "audit": "2026-12-25-0148-97325e7",
+  "verdict": "NO GO",
+  "constats": [
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "D01",
+    "R01",
+    "R02"
+  ],
+  "cloturees": [
+    "002"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "003",
+    "004"
+  ],
+  "decision": "PAUSE"
+}

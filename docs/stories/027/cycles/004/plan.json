@@ -1,0 +1,47 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/027-evidence",
+    "head": "97325e7bd8df14c89da8e64073d6458e58071605"
+  },
+  "audits": [
+    "2026-12-24-2228-97325e7",
+    "2026-12-25-0148-97325e7",
+    "2026-12-25-1034-97325e7"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "003",
+  "objective": "Automatiser toutes les vérifications disponibles de 003 et anticiper la collecte locale de 004. Réserver toute revue humaine pour la fin. Coordinateur seul sur Docker et navigateur.",
+  "ordre": [
+    "003",
+    "004"
+  ],
+  "disponibles": [
+    "003"
+  ],
+  "terminees": [
+    "001",
+    "002"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 0,
+      "dependances": [
+        "002"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_nonfunctional",
+      "empreinte": "aff8b6081694bc7cb4ef1349b48afcdbb5d8fbf26167ea26412a23b44df3afba"
+    },
+    "004": {
+      "priorite": 0,
+      "dependances": [
+        "003"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "643dd7dfd559cbe1660b2ae6d8d83a711f3fe916833f0806eb46c48c1c4fd53a"
+    }
+  }
+}

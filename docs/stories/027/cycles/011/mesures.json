@@ -1,0 +1,710 @@
+{
+  "red": {
+    "project": "iac-ui-b28bfdb3bc48",
+    "digest": "c044927ab4ae220e9b07192de662a365c92ab3129cc5db60a641abd86fe48c38",
+    "stats": {
+      "startTime": "2026-12-26T09:13:47.124Z",
+      "duration": 41071.270000000004,
+      "expected": 41,
+      "skipped": 0,
+      "unexpected": 3,
+      "flaky": 0
+    },
+    "samples": {
+      "project keyboard recovery at 320px: first save refused": [
+        {
+          "elapsedMs": 0,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(198, 198, 198)",
+          "ratio": 1.7081183453625086
+        },
+        {
+          "elapsedMs": 16.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(198, 198, 198)",
+          "ratio": 1.7081183453625086
+        },
+        {
+          "elapsedMs": 33.39999999999998,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(121, 156, 222)",
+          "ratio": 2.75476252410958
+        },
+        {
+          "elapsedMs": 50,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(69, 127, 238)",
+          "ratio": 3.8020061038196022
+        },
+        {
+          "elapsedMs": 66.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(35, 109, 248)",
+          "ratio": 4.550987806108755
+        },
+        {
+          "elapsedMs": 83.39999999999998,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(17, 99, 253)",
+          "ratio": 4.968132977674083
+        },
+        {
+          "elapsedMs": 100,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 116.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 133.3,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        }
+      ],
+      "project keyboard recovery at 320px: conflict with current values": [
+        {
+          "elapsedMs": 0,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(198, 198, 198)",
+          "ratio": 1.7081183453625086
+        },
+        {
+          "elapsedMs": 16.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(121, 156, 222)",
+          "ratio": 2.75476252410958
+        },
+        {
+          "elapsedMs": 33.39999999999998,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(68, 127, 238)",
+          "ratio": 3.807005302445494
+        },
+        {
+          "elapsedMs": 50.10000000000002,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(34, 109, 248)",
+          "ratio": 4.554391691918463
+        },
+        {
+          "elapsedMs": 66.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(17, 99, 253)",
+          "ratio": 4.968132977674083
+        },
+        {
+          "elapsedMs": 83.30000000000001,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 100.10000000000002,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 116.60000000000002,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 133.3,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        }
+      ],
+      "project keyboard recovery at 320px: conflict with unavailable values": [
+        {
+          "elapsedMs": 0,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(198, 198, 198)",
+          "ratio": 1.7081183453625086
+        },
+        {
+          "elapsedMs": 16.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(121, 156, 222)",
+          "ratio": 2.75476252410958
+        },
+        {
+          "elapsedMs": 33.39999999999998,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(68, 127, 238)",
+          "ratio": 3.807005302445494
+        },
+        {
+          "elapsedMs": 50,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(35, 109, 248)",
+          "ratio": 4.550987806108755
+        },
+        {
+          "elapsedMs": 66.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(17, 99, 253)",
+          "ratio": 4.968132977674083
+        },
+        {
+          "elapsedMs": 83.39999999999998,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 100,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 116.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 133.29999999999995,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        }
+      ]
+    }
+  },
+  "green": {
+    "project": "iac-ui-eedf219fdf18",
+    "digest": "474f3143a86597bbbf9c535097b5fd3b383d86b2ccefea3885a0ee05c0cc32a1",
+    "stats": {
+      "startTime": "2026-12-26T09:19:20.269Z",
+      "duration": 42936.028,
+      "expected": 44,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "samples": {
+      "project keyboard recovery at 320px: first save refused": [
+        {
+          "elapsedMs": 0,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 16.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 33.30000000000001,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 49.900000000000034,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 66.60000000000002,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 83.30000000000001,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 99.90000000000003,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 116.59999999999997,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 133.3,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        }
+      ],
+      "project keyboard recovery at 320px: conflict with current values": [
+        {
+          "elapsedMs": 0,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 16.673999999999978,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 33.274,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 49.874000000000024,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 66.57400000000001,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 83.17399999999998,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 99.97399999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 116.57400000000001,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 133.274,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        }
+      ],
+      "project keyboard recovery at 320px: conflict with unavailable values": [
+        {
+          "elapsedMs": 0,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 16.574000000000012,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 33.274,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 49.874000000000024,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 66.67400000000004,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 83.274,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 99.87400000000002,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 116.57400000000001,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 133.17400000000004,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        }
+      ]
+    }
+  },
+  "counter": {
+    "project": "iac-ui-a776b7b5481e",
+    "digest": "c8559efbc3b8f8a6d92158c7baed9d120f52f51d46879ee6447131054195911e",
+    "stats": {
+      "startTime": "2026-12-26T09:23:15.373Z",
+      "duration": 43169.407,
+      "expected": 41,
+      "skipped": 0,
+      "unexpected": 3,
+      "flaky": 0
+    },
+    "samples": {
+      "project keyboard recovery at 320px: first save refused": [
+        {
+          "elapsedMs": 0,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(198, 198, 198)",
+          "ratio": 1.7081183453625086
+        },
+        {
+          "elapsedMs": 16.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(198, 198, 198)",
+          "ratio": 1.7081183453625086
+        },
+        {
+          "elapsedMs": 33.39999999999998,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(121, 156, 222)",
+          "ratio": 2.75476252410958
+        },
+        {
+          "elapsedMs": 50,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(69, 127, 238)",
+          "ratio": 3.8020061038196022
+        },
+        {
+          "elapsedMs": 66.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(34, 109, 248)",
+          "ratio": 4.554391691918463
+        },
+        {
+          "elapsedMs": 83.39999999999998,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(17, 99, 253)",
+          "ratio": 4.968132977674083
+        },
+        {
+          "elapsedMs": 100,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 116.69999999999993,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 133.39999999999998,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        }
+      ],
+      "project keyboard recovery at 320px: conflict with current values": [
+        {
+          "elapsedMs": 0,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(198, 198, 198)",
+          "ratio": 1.7081183453625086
+        },
+        {
+          "elapsedMs": 16.567999999999984,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(198, 198, 198)",
+          "ratio": 1.7081183453625086
+        },
+        {
+          "elapsedMs": 33.26799999999997,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(121, 156, 222)",
+          "ratio": 2.75476252410958
+        },
+        {
+          "elapsedMs": 49.96799999999996,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(69, 127, 238)",
+          "ratio": 3.8020061038196022
+        },
+        {
+          "elapsedMs": 66.56799999999998,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(35, 109, 248)",
+          "ratio": 4.550987806108755
+        },
+        {
+          "elapsedMs": 83.26799999999997,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(17, 99, 253)",
+          "ratio": 4.968132977674083
+        },
+        {
+          "elapsedMs": 99.868,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 116.56799999999993,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 133.26799999999997,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        }
+      ],
+      "project keyboard recovery at 320px: conflict with unavailable values": [
+        {
+          "elapsedMs": 0,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(198, 198, 198)",
+          "ratio": 1.7081183453625086
+        },
+        {
+          "elapsedMs": 16.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(198, 198, 198)",
+          "ratio": 1.7081183453625086
+        },
+        {
+          "elapsedMs": 33.30000000000001,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(121, 156, 222)",
+          "ratio": 2.75476252410958
+        },
+        {
+          "elapsedMs": 50,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(69, 127, 238)",
+          "ratio": 3.8020061038196022
+        },
+        {
+          "elapsedMs": 66.69999999999999,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(34, 109, 248)",
+          "ratio": 4.554391691918463
+        },
+        {
+          "elapsedMs": 83.39999999999998,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(17, 99, 253)",
+          "ratio": 4.968132977674083
+        },
+        {
+          "elapsedMs": 100,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 116.70000000000005,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        },
+        {
+          "elapsedMs": 133.39999999999998,
+          "enabled": true,
+          "focused": true,
+          "color": "rgb(255, 255, 255)",
+          "backgroundColor": "rgb(15, 98, 254)",
+          "ratio": 5.001743426261197
+        }
+      ]
+    }
+  }
+}

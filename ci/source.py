@@ -20,6 +20,12 @@ def valid_ref(value):
                     for part in value.split("/")))
 
 
+def valid_target(ref, sha, target, tip):
+    if target == "" and tip == "":
+        return True
+    return bool(target != ref and valid_ref(target) and valid_sha(tip) and len(sha) == len(tip))
+
+
 @dataclass(frozen=True)
 class Config:
     repository: Path
@@ -28,6 +34,16 @@ class Config:
     poll_seconds: int = 2
     alias: str = "iacockpit"
     port: int = 18080
+    target: str | None = None
+
+    def target_tip(self):
+        if self.target is None:
+            return "", ""
+        git = git_directory(self.repository)
+        sha = read_ref(git, self.target, packed_refs(git, (self.target,)))
+        if not sha or not valid_sha(sha):
+            raise ValueError("Missing or invalid target")
+        return self.target, sha
 
     @property
     def key(self):
@@ -51,6 +67,9 @@ class Config:
         for ref in config.refs:
             if not valid_ref(ref) or ref not in JOBS[config.alias]:
                 raise ValueError("Invalid job")
+        if config.target is not None and (not isinstance(config.target, str)
+                                          or not valid_ref(config.target) or config.target in config.refs):
+            raise ValueError("Invalid target ref")
         for jobs in JOBS.values():
             for name in jobs.values():
                 if not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", name):

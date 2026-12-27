@@ -1,0 +1,332 @@
+[
+    {
+        "id":  "a1",
+        "role":  "story_realisation",
+        "scope":  "027-cycles/001",
+        "paths":  [
+                      "ci/evidence.py",
+                      "ci/test_build.py",
+                      "ci/test_broker.py",
+                      "ci/README.md"
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "i1",
+        "role":  "qa_increment",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "a1"
+    },
+    {
+        "id":  "r1",
+        "role":  "story_relecture",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "a1"
+    },
+    {
+        "id":  "a1b",
+        "role":  "story_realisation",
+        "scope":  "027-cycles/001",
+        "paths":  [
+                      "ci/evidence.py",
+                      "ci/test_build.py",
+                      "ci/test_broker.py",
+                      "ci/README.md"
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "i1b",
+        "role":  "qa_increment",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "a1b"
+    },
+    {
+        "id":  "r1b",
+        "role":  "story_relecture",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "a1b"
+    },
+    {
+        "id":  "a2",
+        "role":  "story_realisation",
+        "scope":  "027-cycles/001",
+        "paths":  [
+                      "ci"
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "i2",
+        "role":  "qa_increment",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "a2"
+    },
+    {
+        "id":  "r2",
+        "role":  "story_relecture",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "a2"
+    },
+    {
+        "id":  "a2b",
+        "role":  "story_realisation",
+        "scope":  "027-cycles/001",
+        "paths":  [
+                      "ci"
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "i2b",
+        "role":  "qa_increment",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "r2b",
+        "role":  "story_relecture",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1",
+        "role":  "story_validation",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "v1perimetre",
+        "role":  "qa_perimetre",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1metier",
+        "role":  "qa_metier",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1regression",
+        "role":  "qa_regression",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1architecture",
+        "role":  "qa_architecture",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1robustesse",
+        "role":  "qa_robustesse",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1securite",
+        "role":  "qa_securite",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1performance",
+        "role":  "qa_performance",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1accessibilite",
+        "role":  "qa_accessibilite",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1navigation",
+        "role":  "qa_navigation",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1couverture",
+        "role":  "qa_couverture",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1statique",
+        "role":  "qa_statique",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1execution",
+        "role":  "qa_execution",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1nonfunctional",
+        "role":  "qa_nonfunctional",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1bnavigation",
+        "role":  "qa_navigation",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1baccessibilite",
+        "role":  "qa_accessibilite",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1trace",
+        "role":  "qa_trace",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1governance",
+        "role":  "qa_governance",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1synthese",
+        "role":  "qa_synthese",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "v1planification",
+        "role":  "qa_planification",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  3,
+        "reviews":  "a2b"
+    },
+    {
+        "id":  "b1",
+        "role":  "story_bilan",
+        "scope":  "027-cycles/001",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    }
+]

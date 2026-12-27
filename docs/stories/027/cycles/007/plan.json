@@ -1,0 +1,56 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/027-evidence",
+    "head": "97325e7bd8df14c89da8e64073d6458e58071605"
+  },
+  "audits": [
+    "2026-12-24-2228-97325e7",
+    "2026-12-25-0148-97325e7",
+    "2026-12-25-1034-97325e7",
+    "2026-12-25-1552-97325e7",
+    "2026-12-25-2134-97325e7",
+    "2026-12-25-2306-97325e7"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "006",
+  "objective": "Chercher des traces IntelliJ par fichier et règle, tester leur retrait sur copie privée et examiner les niveaux Grazie avant toute attestation. Ne pas répéter les collectes antérieures.",
+  "ordre": [
+    "004",
+    "003"
+  ],
+  "disponibles": [
+    "004"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "005",
+    "006",
+    "007"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 0,
+      "dependances": [
+        "002",
+        "004"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_nonfunctional",
+      "empreinte": "aa9c95394444a9c27902adc0f2bec3eaf1999f91351fb487c64d84595682e93f"
+    },
+    "004": {
+      "priorite": 0,
+      "dependances": [
+        "005",
+        "006",
+        "007"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "94d44b4e84a635c53ebf4f6587c80cf88731e6caf184fd3bdb4f07d05465344b"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/027-evidence",
+    "head": "97325e7bd8df14c89da8e64073d6458e58071605"
+  },
+  "audits": [
+    "2026-12-24-2228-97325e7",
+    "2026-12-25-0148-97325e7",
+    "2026-12-25-1034-97325e7",
+    "2026-12-25-1552-97325e7"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "004",
+  "objective": "Corriger 005 et 006 puis poursuivre les contrôles automatiques 004 et 003. Réserver toute revue humaine pour la fin. Coordinateur seul sur Docker et navigateur.",
+  "ordre": [
+    "005",
+    "006",
+    "004",
+    "003"
+  ],
+  "disponibles": [
+    "005",
+    "006"
+  ],
+  "terminees": [
+    "001",
+    "002"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 0,
+      "dependances": [
+        "002",
+        "004"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_nonfunctional",
+      "empreinte": "e64781a6b664fda15f1df5356c5602a18e46f338843b8f14d4f748e4c825a929"
+    },
+    "004": {
+      "priorite": 0,
+      "dependances": [
+        "005",
+        "006"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "77fd92914348e11e30a09f4c6cd7a20176628a89e37faf3e870daefdde501cff"
+    },
+    "005": {
+      "priorite": 0,
+      "dependances": [
+        "002"
+      ],
+      "responsable": "fix_accessibilite",
+      "relecture": "qa_accessibilite",
+      "empreinte": "69bc3f2ca32562bee3b5c5dc2c2f7ca5da86462583b0aeccdbd09448b8a7f8a3"
+    },
+    "006": {
+      "priorite": 0,
+      "dependances": [
+        "002"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "f75eb1e04ce155029350cc3e7e14af4093b52b6803a9cc8ecc370cd264731015"
+    }
+  }
+}

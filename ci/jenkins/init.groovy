@@ -71,7 +71,7 @@ jobs.each { repo, refs ->
         job.definition = new CpsFlowDefinition(script, true)
         job.quietPeriod = 0
         job.removeProperty(ParametersDefinitionProperty)
-        def fields = ['VERSION', 'REPOSITORY', 'REF', 'SHA', 'ATTEMPT', 'PARENT']
+        def fields = ['VERSION', 'REPOSITORY', 'REF', 'SHA', 'ATTEMPT', 'PARENT', 'TARGET_REF', 'TARGET_SHA']
         job.addProperty(new ParametersDefinitionProperty(fields.collect { new StringParameterDefinition(it, '') }))
         if (!job.getProperty(DisableConcurrentBuildsJobProperty)) {
             job.addProperty(new DisableConcurrentBuildsJobProperty())

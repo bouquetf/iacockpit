@@ -1,6 +1,7 @@
 """Regression tests for the trusted broker."""
 
 import hashlib
+from contextlib import redirect_stdout
 import io
 import json
 import os
@@ -12,29 +13,34 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
+from . import evidence as evidence_cli, promotion, review
 from .broker import Broker, Lane, Request
 from .client import parameters
 from .evidence import (REPLACE_TIMEOUT, Evidence, inspect_log, read_json, summary, verify_manifest,
-                       verify_package, verdict, write_json)
+                       record_stage, verify_package, verdict, write_json)
 from .measure import fixture, git
 from .registry import Registry
 from .runner.prepare import TRUST
-from .runner.probe import STAGES
-from .snapshot import snapshot, validate_path
+from .runner.probe import STAGES, command
+from .snapshot import candidate, snapshot, validate_path
 from .source import Config
 from .test_python_checks import proof
+from .test_runner import browser_proof
+
+CLIENT = "d" * 64
+SOURCE = dict(mode="source", tree="e" * 40, sourceSha256="f" * 64)
 
 
-def copy_fixture(repo):
-    entries = subprocess.check_output(["git", "ls-tree", "-r", "-t", TRUST], timeout=10)
-    root = subprocess.check_output(["git", "rev-parse", TRUST + "^{tree}"], timeout=10).strip()
+def copy_fixture(repo, revision=TRUST):
+    entries = subprocess.check_output(["git", "ls-tree", "-r", "-t", revision], timeout=10)
+    root = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], timeout=10).strip()
     ids = {line.split(b" ", 2)[2].split(b"\t")[0] for line in entries.splitlines()}
     pack = subprocess.check_output(["git", "pack-objects", "--stdout"], timeout=30,
-                                   input=b"\n".join([TRUST.encode(), root, *ids]) + b"\n")
+                                   input=b"\n".join([revision.encode(), root, *ids]) + b"\n")
     subprocess.run(["git", "index-pack", "--stdin"], cwd=repo, input=pack,
                    check=True, stdout=subprocess.DEVNULL, timeout=30)
-    (repo / ".git/shallow").write_text(TRUST + "\n", encoding="ascii")
-    git(repo, "update-ref", "refs/heads/main", TRUST)
+    (repo / ".git/shallow").write_text(revision + "\n", encoding="ascii")
+    git(repo, "update-ref", "refs/heads/main", revision)
 
 
 class SourceTests(unittest.TestCase):
@@ -387,10 +393,736 @@ class EvidenceTests(unittest.TestCase):
                     verify_package(data, invalid)
 
 
+class QualificationTests(unittest.TestCase):
+    def test_concurrent_probe_returns_the_combined_row_after_review(self):
+        from . import qualify_probe as probe
+
+        row = dict(id="a" * 32, result="SUCCESS")
+        config = Mock()
+        config.read_bytes.return_value = b"{}"
+        with (patch.object(probe, "Cluster"), patch.object(probe, "fixture", return_value=(Mock(), config)),
+              patch.object(probe, "copy_fixture"), patch.object(probe, "Config"),
+              patch.object(probe, "Registry") as registry, patch.object(probe, "Broker"),
+              patch.object(probe, "serving"), patch.object(probe, "git"),
+              patch.object(probe, "compatible_pair", return_value=("f" * 40, "a" * 40)),
+              patch.object(probe, "concurrency", return_value=row), patch.object(probe, "review_window") as review,
+              patch.dict(os.environ, CI_BROWSER_IMAGE="test"), redirect_stdout(io.StringIO())):
+            self.assertIs(probe.probe("1" * 40, 1, concurrent=True, review_seconds=12), row)
+            review.assert_called_once_with(registry.return_value, row, 12)
+
+    def test_review_is_explicit_bounded_and_never_approves(self):
+        from .qualify_probe import probe, review_window
+
+        with patch("ci.qualify_probe.Cluster") as cluster:
+            for value in (-1, 1801, True):
+                with self.assertRaisesRegex(ValueError, "Review"):
+                    probe("1" * 40, 1, review_seconds=value)
+            with self.assertRaisesRegex(ValueError, "Review"):
+                probe("1" * 40, 1, negative=True, review_seconds=30)
+            cluster.assert_not_called()
+        home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        registry = Mock()
+        registry.config.state = home / "admissions.sqlite3"
+        row = dict(id="a" * 32, result="SUCCESS")
+        with (patch("ci.qualify_probe.time") as clock, patch("ci.promotion.decision") as decision,
+              redirect_stdout(io.StringIO()) as output):
+            review_window(registry, row, 0)
+            clock.monotonic.assert_not_called()
+            self.assertEqual(output.getvalue(), "")
+            clock.monotonic.side_effect = [10, 10, 11, 12]
+            review_window(registry, row, 2)
+            self.assertEqual(clock.sleep.call_count, 2)
+            self.assertIn(str(home), output.getvalue())
+            self.assertIn(row["id"], output.getvalue())
+            self.assertEqual(list(home.iterdir()), [])
+            (home / "end-review").touch()
+            clock.monotonic.side_effect = [13]
+            review_window(registry, row, 1800)
+            self.assertEqual(clock.sleep.call_count, 2)
+            decision.assert_not_called()
+
+    def test_concurrency_sampling_stops_on_resource_saturation(self):
+        from . import qualification_metrics as metrics
+
+        attempt = "b" * 32
+        identifier = "a" * 64
+        samples = {}
+        for role, memory, temporary in (("runner", 8, 10), ("app", 5, 8), ("browser", 3, 2)):
+            listing = f"{identifier} iacockpit027-test-{role} {attempt}"
+            with (self.subTest(role=role), patch.object(metrics, "docker", return_value=listing),
+                  patch.object(metrics, "sample_runner") as sample):
+                sample.return_value = (1, 2, 3, 4)
+                self.assertEqual(metrics.sample_resources("owner", samples), {(attempt, role)})
+                for ram, disk in ((memory * 2 ** 30, 0), (0, temporary * 2 ** 20)):
+                    sample.return_value = (1, 2, ram, disk)
+                    with self.assertRaisesRegex(ValueError, "Resource saturation"):
+                        metrics.sample_resources("owner", samples)
+                self.assertEqual(samples[attempt, role, identifier], [(1, 2, 3, 4)])
+
+
+class QualificationBatchTests(unittest.TestCase):
+    target = "f" * 40
+    source = "a" * 40
+
+    def setUp(self):
+        from . import qualification_metrics as metrics
+        from .test_build import BuildTests
+
+        self.metrics = metrics
+        self.checks = BuildTests()
+        home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for item in ("admin.password", "adapter.token"):
+            (home / item).write_bytes(b"SYNTHETIC_MARKER")
+        self.cluster = Mock(home=home, url="http://127.0.0.1:18080")
+        self.broker = Mock(root=home, browser=browser_proof(b"x")["image"])
+        registry = self.broker.registry
+        registry.config = Config(home, ("refs/heads/main", "refs/heads/review"), home / "state")
+        registry.client.url = self.cluster.url
+        self.rows = []
+        self.builds = {}
+        self.logs = {}
+        self.cluster.request.side_effect = lambda path: (200, None, self.logs[path.split("consoleText")[0]])
+        registry.client.query.side_effect = lambda path: self.builds[path.split("api/json")[0]]
+        registry.history.return_value = self.rows
+
+    def add_build(self, index, fail=False, *, agent=None):
+        from .snapshot import merge_sha
+
+        job = "review" if index == 1 else "main"
+        if agent is None:
+            agent = "agent2" if index == 1 else "agent1"
+        number = 1 if index else 2
+        attempt = "abc"[index] * 32
+        path = f"/job/{job}/{number}/"
+        row = dict(id=attempt, sha=attempt[:1] * 40, repo="iacockpit", parent=None, job=job,
+                   ref="refs/heads/" + job, target_ref="refs/heads/master", target_sha=self.target,
+                   pipeline="027", detected=100.1, admitted=100.2, url=self.cluster.url + path,
+                   status="finished", result="FAILURE" if fail else "SUCCESS")
+        self.rows.append(row)
+        begin = 101000 if index else 110000
+        self.logs[path] = f"Started {attempt} on {agent} at {begin}\n"
+        if not fail:
+            self.logs[path] += f"Completed {attempt} at {begin + 8000}\n"
+        for combined in ([False] if index else [False, True]):
+            record = Evidence(self.broker.root / attempt, row, agent, number, "sha256:" + "d" * 64,
+                              combined=combined)
+            record.data.update(SOURCE, testedSha=row["sha"], clientSha256=CLIENT)
+            if combined:
+                record.data.update(mode="merge", parents=[self.target, self.source],
+                                   testedSha=merge_sha(SOURCE["tree"], self.target, self.source))
+            elif index:
+                record.data["mode"] = "fast-forward"
+            for name in STAGES:
+                payload = attempt.encode() if name == "package" else None
+                details = dict(exitCode=0, failed=[], notices=dict(react=0), checks=["Tests 1 passed"])
+                if name == "quick":
+                    details["python"] = proof()
+                if name == "java":
+                    details["junit"] = dict(flyway=True, tests=1, suites=1, skipped=0, errors=0, failures=0)
+                if payload and (combined or index):
+                    ui = details["browser"] = browser_proof(payload)
+                    if fail:
+                        ui.update(exitCode=1, private="PRIVATE_LOG")
+                        ui["results"].update(status="failed")
+                        ui["results"]["cases"][-1].update(status="failed", assertion="toBeFocused", saveFocus="body")
+                        record.record(name, "FAIL", 600, "package browser checks failed", details)
+                        continue
+                record.record(name, "PASS", 600, "verified", details, package=payload)
+        digest = evidence_cli.manifest_hash(record.path)
+        action = dict(parameters=[dict(name=k, value=v) for k, v in parameters(row).items()])
+        self.builds[path] = dict(number=number, building=False, result=row["result"], duration=10000,
+                                 timestamp=begin - 500,
+                                 actions=[action], description=f"027 qualified {attempt} {digest}" if not fail else "")
+
+    def run_batch(self, expected_error=None, sampling_error=None):
+        metrics = self.metrics
+        registry = self.broker.registry
+        registry.history.side_effect = iter(([row for row in self.rows if row["sha"] != self.source],
+                                             self.rows, self.rows))
+        with (patch.object(metrics, "Registry", return_value=registry), patch.object(metrics, "background_watch") as watch,
+              patch.object(metrics, "git", side_effect=["b" * 40, "c" * 40, None, None, None]),
+              patch.object(metrics, "time", time=Mock(return_value=100), monotonic=time.monotonic) as clock,
+              patch("ci.test_build.time", clock),
+              patch.object(metrics, "measured_batch", return_value=self.rows, side_effect=sampling_error),
+              redirect_stdout(io.StringIO()) as output):
+            def execute():
+                return metrics.concurrency(self.cluster, self.broker, self.checks, self.target, self.source)
+
+            if expected_error:
+                error = KeyboardInterrupt if isinstance(sampling_error, KeyboardInterrupt) else AssertionError
+                with self.assertRaisesRegex(error, expected_error):
+                    execute()
+            else:
+                source, = [row for row in self.rows if row["sha"] == self.source]
+                self.assertIs(execute(), source)
+            self.assertEqual(watch.call_count, 2)
+        text = output.getvalue()
+        self.assertNotIn("SYNTHETIC_MARKER", text)
+        self.assertNotIn("PRIVATE_LOG", text)
+        self.assertEqual(text.count("Qualification attempt"), 3)
+        return text
+
+    def test_browser_failure_keeps_all_three_receipts_in_either_order(self):
+        self.add_build(0, fail=True)
+        self.add_build(1)
+        self.add_build(2)
+        for reverse in (False, True):
+            with self.subTest(reverse=reverse):
+                if reverse:
+                    self.rows.reverse()
+                text = self.run_batch("package browser checks failed")
+                self.assertEqual(text.count("Attempt PASS"), 2)
+                self.assertEqual(text.count("Attempt REJECTED"), 1)
+                self.assertIn("combined package FAIL 600 ms package browser checks failed", text)
+                self.assertIn("toBeFocused body", text)
+                self.assertIn("traceSha256 " + "a" * 64, text)
+                self.assertIn("endMs unavailable", text)
+                self.assertEqual(text.count("jenkinsMs 10000"), 3)
+                self.assertNotIn("maxPerBranch 1 maxTotal 2", text)
+
+    def healthy(self):
+        for index in range(3):
+            self.add_build(index)
+
+    def test_late_acknowledgement_preserves_agent_occupancy(self):
+        self.healthy()
+        self.rows[1]["admitted"] = 101.2
+        with patch.object(self.metrics, "peak", wraps=self.metrics.peak) as peak:
+            text = self.run_batch()
+        peak.assert_called_once()
+        intervals, = peak.call_args.args
+        self.assertEqual(len(intervals), 3)
+        self.assertIn(dict(job="review", agent="agent2", start_ms=101000, end_ms=109000,
+                           duration_ms=10000), intervals)
+        self.assertEqual(text.count("Attempt PASS"), 3)
+        self.assertIn("maxPerBranch 1 maxTotal 2", text)
+        self.assertIn("jenkinsTimestampMs 100500 queueMs unavailable (build started before admission acknowledgement)",
+                      text)
+        self.assertIn("agent agent2 startMs 101000 queueToAgentMs unavailable "
+                      "(agent started before admission acknowledgement)", text)
+        self.assertNotRegex(text, r"queue(?:ToAgent)?Ms (-|0\b)")
+
+    def test_late_acknowledgement_does_not_excuse_invalid_markers(self):
+        self.healthy()
+        self.rows[1]["admitted"] = 101.2
+        path = "/job/review/1/"
+        log = self.logs[path]
+        for marker in log.splitlines():
+            with self.subTest(marker=marker), patch.dict(self.logs, {path: marker}):
+                self.run_batch("endMs unavailable")
+        for end in (100999, 101000, 1901000):
+            with self.subTest(end=end), patch.dict(self.logs, {path: log.replace("109000", str(end))}):
+                self.run_batch("invalid agent occupancy")
+
+    def test_distinct_branches_cannot_share_an_agent_concurrently(self):
+        self.add_build(0)
+        self.add_build(1, agent="agent1")
+        self.add_build(2)
+        self.run_batch("invalid agent occupancy")
+
+    def test_distinct_agents_cannot_share_a_branch_concurrently(self):
+        self.add_build(0, agent="agent2")
+        self.add_build(1)
+        self.add_build(2)
+        path = "/job/main/1/"
+        self.logs[path] = self.logs[path].replace("109000", "110001")
+        self.run_batch("invalid agent occupancy")
+
+    def test_healthy_receipts_and_budgets(self):
+        self.healthy()
+        build = self.builds["/job/main/2/"]
+        build["duration"] = promotion.BUDGET
+        text = self.run_batch()
+        self.assertIn("maxPerBranch 1 maxTotal 2", text)
+        self.assertEqual(text.count("Attempt PASS"), 3)
+        self.assertIn("cumulativeMs 7200", text)
+        self.assertIn("jenkinsMs 1800000", text)
+        self.assertEqual(text.count("detectionMs 100 admissionMs 200 detectionToAdmissionMs 100"), 3)
+        self.assertIn("queueToAgentMs 9800", text)
+        self.assertIn("queueMs 9300", text)
+        self.assertEqual(text.count("collectionMs"), 3)
+        with patch.dict(build, duration=promotion.BUDGET + 1):
+            self.assertEqual(self.run_batch().count("Attempt PASS"), 3)
+        with patch.dict(build, duration=7199):
+            self.run_batch("cumulative budget")
+        after_restart, = [row for row in self.rows if row["sha"] == self.source]
+        with patch.dict(after_restart, detected=160, admitted=161):
+            self.assertIn("detectionMs 60000", self.run_batch())
+        with patch.dict(after_restart, detected=160):
+            self.run_batch("inconsistent detection")
+
+    def test_missing_or_changed_archive_does_not_hide_other_receipts(self):
+        self.healthy()
+        selected = self.broker.root / self.rows[0]["id"] / "combined"
+        report = selected / "package.json"
+        original = report.read_bytes()
+        report.unlink()
+        self.assertEqual(self.run_batch("Archive details unavailable").count("Attempt PASS"), 2)
+        report.write_bytes(original)
+        data = read_json(report)
+        data["browser"]["results"]["cases"][0]["id"] = "PRIVATE_LOG"
+        write_json(report, data)
+        self.run_batch("Archive details unavailable")
+        report.write_bytes(original)
+        package = selected / "package.tar"
+        kept = package.read_bytes()
+        package.write_bytes((self.broker.root / self.rows[1]["id"] / "package.tar").read_bytes())
+        self.run_batch("Archive details unavailable")
+        package.write_bytes(kept)
+        self.run_batch()
+        for width in (80, 120):
+            status, display = summary(selected.parent, self.rows[0], width)
+            self.assertEqual(status, "PASS")
+            self.assertLessEqual(max(map(len, display.splitlines())), width)
+
+    def test_interrupted_sampling_and_replayed_receipt(self):
+        self.healthy()
+        text = self.run_batch("sampling", InterruptedError("PRIVATE_LOG"))
+        self.assertEqual(text.count("Attempt PASS"), 3)
+        self.assertNotIn("maxPerBranch 1 maxTotal 2", text)
+        self.run_batch("Qualification interrupted", KeyboardInterrupt())
+        first = self.builds["/job/main/1/"]
+        second = self.builds["/job/main/2/"]
+        with patch.dict(second, description=first["description"]):
+            self.run_batch("receipt")
+        with patch.dict(second, actions=first["actions"]):
+            self.run_batch("mismatched terminal build")
+        path = "/job/main/2/"
+        original = self.logs[path]
+        with patch.dict(self.logs, {path: original.replace("110000", "108999")}):
+            self.run_batch("invalid agent occupancy")
+        with patch.dict(self.logs, {path: original.splitlines()[0]}):
+            self.run_batch("endMs unavailable")
+        with patch.dict(self.logs, {path: original + "SYNTHETIC_MARKER"}):
+            self.run_batch("Disclosure check failed")
+
+
+class CombinedTests(unittest.TestCase):
+    def test_qualification_redacts_source_failure(self):
+        self.admit()
+        self.check_qualification_failure("source")
+
+    def test_qualification_redacts_combined_failure(self):
+        self.commit("right", "-1")
+        self.admit()
+        self.finish_source()
+        self.check_qualification_failure("combined")
+
+    def check_qualification_failure(self, phase):
+        from .qualify_probe import print_reports
+
+        result = ("SYNTHETIC_MARKER", dict(exitCode=1, log="SYNTHETIC_MARKER"), None)
+        with (patch("ci.isolation.Sandbox.run", return_value=result),
+              redirect_stdout(io.StringIO()) as console):
+            self.assertEqual(self.step("combined-quick" if phase == "combined" else "quick"), "FAIL")
+        self.assertNotIn("SYNTHETIC_MARKER", console.getvalue())
+        self.assertIn("unrecognized reason", console.getvalue())
+        manifest = verify_manifest(self.folder, self.row)
+        self.assertEqual(manifest["phase"], phase)
+        selected = self.folder / "combined" if phase == "combined" else self.folder
+        duration = manifest["stages"][0]["durationMs"]
+        with redirect_stdout(io.StringIO()) as output:
+            print_reports(selected, manifest)
+        self.assertEqual(output.getvalue(), f"{phase} quick FAIL {duration} ms unrecognized reason\n")
+        write_json(selected / "quick.json", dict(log="SYNTHETIC_MARKER"))
+        with redirect_stdout(io.StringIO()) as output, self.assertRaisesRegex(ValueError, "hash"):
+            print_reports(selected, manifest)
+        self.assertEqual(output.getvalue(), "")
+
+    def test_untrusted_reasons_are_not_displayed(self):
+        self.commit("right", "-1")
+        self.admit()
+        evidence = Evidence(self.folder, self.row, "agent1", 42, self.broker.image)
+
+        def verify(current):
+            current.stages[1]["reason"] = "SYNTHETIC_MARKER"
+            self.assertFalse(current.stages[-1]["report"])
+            current.stages[-1]["reason"] = "runner or admission unavailable: CalledProcessError SYNTHETIC_MARKER"
+            current.save()
+            for width in (80, 120):
+                status, display = summary(self.folder, self.row, width)
+                self.assertEqual(status, "BLOCKED")
+                self.assertNotIn("SYNTHETIC_MARKER", display)
+                self.assertNotIn("CalledProcessError", display)
+                self.assertIn("package BLOCKED 0 ms runner or admission unavailable", display.splitlines())
+                self.assertIn("unrecognized reason", display)
+
+        verify(evidence)
+        evidence.data.update(testedSha=self.source, clientSha256=CLIENT, **SOURCE)
+        for stage in STAGES:
+            facts = dict(python=proof(), exitCode=0, failed=[], notices=dict(react=0), checks=["Tests 1 passed"],
+                         junit=dict(flyway=True, tests=1, suites=1, skipped=0, failures=0, errors=0))
+            evidence.record(stage, "PASS", 1, "verified", facts, package=b"source" if stage == "package" else None)
+        combined = Evidence(self.folder, self.row, "agent1", 42, self.broker.image, combined=True)
+        verify(combined)
+        combined.record("quick", "BLOCKED", 25, "runner or admission unavailable: SYNTHETIC_MARKER", {})
+        for width in (80, 120):
+            status, display = summary(self.folder, self.row, width)
+            self.assertEqual(status, "BLOCKED")
+            self.assertNotIn("SYNTHETIC_MARKER", display)
+            self.assertIn("quick BLOCKED 25 ms runner or admission unavailable", display.splitlines())
+
+    def setUp(self):
+        root = self.enterContext(tempfile.TemporaryDirectory())
+        self.repo, path = fixture(Path(root))
+        self.target = "refs/heads/master"
+        path.write_text(json.dumps(dict(json.loads(path.read_bytes()), target=self.target)))
+        self.registry = Registry(Config.read(path))
+        self.registry.client.submit = Mock(return_value=("queued", None))
+        self.registry.reconcile = Mock()
+        self.enterContext(patch("ci.broker.cleanup"))
+        self.enterContext(patch("ci.isolation.cleanup"))
+        self.enterContext(patch("ci.isolation.check_collision"))
+        self.enterContext(patch("ci.isolation.docker", return_value=CLIENT))
+        self.broker = Broker(self.registry, "ci027-test", "sha256:" + "a" * 64)
+        self.broker.recover()
+        self.lane = Lane(self.broker, "agent1")
+        self.lane.mail.reply = Mock()
+        self.stop = Mock()
+        self.stop.is_set.return_value = False
+        self.commit("left", "0")
+        self.base = self.commit("right", "0")
+        self.source = self.commit("left", "2")
+        git(self.repo, "switch", "-c", "master", self.base)
+
+    def commit(self, name, value):
+        (self.repo / name).write_text(value)
+        git(self.repo, "add", name)
+        git(self.repo, "commit", "-m", "fixture")
+        return git(self.repo, "rev-parse", "HEAD")
+
+    @staticmethod
+    def compatible(archive):
+        with tarfile.open(fileobj=io.BytesIO(archive)) as files:
+            return sum(int(files.extractfile(name).read()) for name in ("left", "right")) <= 2
+
+    def admit(self):
+        registry = self.registry
+        attempt, _ = registry.admit("refs/heads/main", self.source)
+        registry.record(registry.history()[-1], "running", registry.client.url + "/job/main/42/")
+        self.row = registry.history()[-1]
+        self.folder = self.broker.root / attempt
+        self.action = dict(parameters=[dict(name=k, value=v) for k, v in parameters(self.row).items()])
+        self.archives = []
+
+        def capture(_name, _labels, archive, _guard):
+            self.archives.append(archive)
+            return proof()
+
+        def check(stage, _guard):
+            if not self.compatible(self.archives[-1]):
+                return "command failed", dict(exitCode=1), None
+            facts = dict(python=proof(), exitCode=0, failed=[], notices=dict(react=0), checks=["Tests 1 passed"],
+                         junit=dict(flyway=True, tests=1, suites=1, skipped=0, failures=0, errors=0))
+            return "verified", facts, b"package" if stage == "package" else None
+
+        self.enterContext(patch("ci.isolation.run_python", side_effect=capture))
+        self.enterContext(patch("ci.isolation.Sandbox.run", side_effect=check))
+
+    def step(self, step):
+        key = f"027 agent1 main 42 {self.row['id']} {step}"
+        message = f"{key} {int(time.time())}"
+        self.lane.mail.read = Mock(return_value=message)
+        self.registry.client.query = Mock(return_value=dict(building=True, result=None, number=42,
+                                          description=key + " " + self.source, timestamp=time.time() * 1000,
+                                          actions=[self.action]))
+        request = Request.parse("agent1", message)
+        self.lane.handle(request, self.stop)
+        return self.lane.mail.reply.call_args.args[1]
+
+    def finish_source(self):
+        with self.assertRaises((ValueError, FileNotFoundError)):
+            self.step("combined-quick")
+        for stage in STAGES:
+            self.assertEqual(self.step(stage), "PASS")
+        self.assertEqual(summary(self.folder, dict(self.row, result="SUCCESS"), 80)[0], "BLOCKED")
+
+    def test_fast_forward_reuses_source(self):
+        self.admit()
+        for stage in STAGES:
+            self.assertEqual(self.step(stage), "REUSED" if stage == "package" else "PASS")
+        manifest = verify_manifest(self.folder, self.row)
+        self.assertEqual((manifest["testedSha"], manifest["targetSha"]), (self.source, self.base))
+        self.assertEqual(manifest["mode"], "fast-forward")
+        self.assertEqual(manifest["status"], "PASS")
+        with self.assertRaises(ValueError):
+            self.step("combined-quick")
+        self.assertEqual(len(self.archives), 1)
+
+    def test_conflict_blocks_without_disclosing_content(self):
+        self.commit("left", "private marker")
+        self.admit()
+        self.finish_source()
+        self.assertEqual(self.step("combined-quick"), "BLOCKED")
+        self.broker.recover()
+        manifest = verify_manifest(self.folder, self.row)
+        self.assertEqual(manifest["status"], "BLOCKED")
+        self.assertEqual(manifest["stages"][0]["reason"], "merge conflict")
+        self.assertIsNone(manifest["testedSha"])
+        self.assertEqual(len(self.archives), 1)
+        for file in self.folder.rglob("*.json"):
+            self.assertNotIn(b"private marker", file.read_bytes())
+
+    def check_interrupted_combined_creation(self, *, pending):
+        self.commit("right", "-1")
+        self.admit()
+        self.finish_source()
+        original = {file: file.read_bytes() for file in self.folder.iterdir()}
+        combined = self.folder / "combined"
+        combined.mkdir()
+        temporary = combined / "manifest.json.pending"
+        if pending:
+            temporary.write_bytes(b'{"status":"PASS"')
+        self.broker.recover()
+        manifest = verify_manifest(self.folder, self.row)
+        self.assertEqual((manifest["phase"], manifest["status"]), ("combined", "BLOCKED"))
+        self.assertIsNone(manifest["testedSha"])
+        self.assertTrue(all("interrupted" in stage["reason"] for stage in manifest["stages"]))
+        self.assertFalse(temporary.exists())
+        self.assertEqual(summary(self.folder, dict(self.row, result="SUCCESS"), 80)[0], "BLOCKED")
+        self.broker.recover()
+        self.assertEqual(verify_manifest(self.folder, self.row), manifest)
+        self.assertEqual({file: file.read_bytes() for file in original}, original)
+
+    def test_interrupted_after_combined_directory_creation(self):
+        self.check_interrupted_combined_creation(pending=False)
+
+    def test_interrupted_during_initial_combined_manifest_write(self):
+        self.check_interrupted_combined_creation(pending=True)
+
+    def test_recovery_rejects_linked_pending_or_unexpected_combined_contents(self):
+        self.commit("right", "-1")
+        self.admit()
+        self.finish_source()
+        combined = self.folder / "combined"
+        combined.mkdir()
+        original = self.folder.parent / "outside"
+        content = b"private"
+        original.write_bytes(content)
+        temporary = combined / "manifest.json.pending"
+        temporary.hardlink_to(original)
+        with self.assertRaises(ValueError):
+            self.broker.recover()
+        self.assertTrue(temporary.samefile(original))
+        temporary.unlink()
+        (combined / "quick.json").touch()
+        with self.assertRaises(ValueError):
+            self.broker.recover()
+        self.assertEqual(original.read_bytes(), content)
+        self.assertFalse((combined / "manifest.json").exists())
+
+    def test_interrupted_initial_source(self):
+        self.admit()
+        self.folder.mkdir()
+        pending = self.folder / "manifest.json.pending"
+        pending.write_bytes(b'{"agent":"agent2","private marker"')
+        for _ in range(2):
+            self.broker.recover()
+            self.assertFalse(pending.exists())
+            data = verify_manifest(self.folder, self.row)
+            self.assertEqual((data["phase"], data["status"], data["build"]), ("source", "BLOCKED", 42))
+            self.assertIsNone(data["agent"])
+            self.assertIsNone(data["tools"]["image"])
+            self.assertIsNone(data["testedSha"])
+            self.assertNotIn("private marker", json.dumps(data))
+
+    def test_initial_source_requires_a_known_admission_and_no_other_content(self):
+        self.admit()
+        self.folder.mkdir()
+        manifest = self.folder / "manifest.json"
+        pending = self.folder / "manifest.json.pending"
+        outside = self.folder.parent / "outside"
+        outside.write_bytes(b"private marker")
+        pending.hardlink_to(outside)
+        with self.assertRaises(ValueError):
+            self.broker.recover()
+        self.assertTrue(pending.samefile(outside))
+        pending.unlink()
+        pending.write_bytes(b"{")
+        for field, value in (("id", "b" * 32), ("repo", "other"), ("ref", "refs/heads/review"),
+                             ("pipeline", "026"), ("status", "queued"), ("job", "review"),
+                             ("url", None), ("url", self.registry.client.url + "/job/main/0/"),
+                             ("url", "http://127.0.0.1:1/job/main/42/"), ("sha", "invalid"),
+                             ("parent", self.row["id"]), ("parent", "invalid"),
+                             ("target_ref", "refs/heads/a..b"), ("target_sha", "")):
+            with self.subTest(field=field), patch.object(self.registry, "history",
+                                                        return_value=[dict(self.row, **{field: value})]):
+                with self.assertRaises(ValueError):
+                    self.broker.recover()
+                self.assertEqual(pending.read_bytes(), b"{")
+                self.assertFalse(manifest.exists())
+        pending.unlink()
+        unknown = self.folder / "other.json"
+        unknown.write_bytes(b"private marker")
+        with self.assertRaises(ValueError):
+            self.broker.recover()
+        self.assertEqual(unknown.read_bytes(), outside.read_bytes())
+        unknown.unlink()
+        self.broker.recover()
+        original = manifest.read_bytes()
+        self.broker.recover()
+        self.assertEqual(manifest.read_bytes(), original)
+        for width in (80, 120):
+            status, display = summary(self.folder, dict(self.row, result="SUCCESS"), width)
+            self.assertEqual(status, "BLOCKED")
+            self.assertNotIn("private marker", display)
+            self.assertLessEqual(max(map(len, display.splitlines())), width)
+        for field, value in (("status", "PASS"), ("testedSha", self.source), ("build", 43),
+                             ("phase", "combined"), ("components", ["private marker"])):
+            write_json(manifest, {**json.loads(original), field: value})
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.broker.recover()
+        manifest.write_bytes(original)
+        self.registry.record(self.row, "finished", self.row["url"], "ABORTED")
+        retry, _ = self.registry.retry(self.row["id"])
+        replay = self.registry.history()[-1]
+        self.assertEqual((retry, replay["parent"]), (replay["id"], self.row["id"]))
+        self.assertEqual(replay["target_sha"], self.row["target_sha"])
+        self.assertFalse((self.broker.root / retry).exists())
+        self.assertEqual(manifest.read_bytes(), original)
+
+    def test_stage_links_refused_before_removing_drafts(self):
+        self.commit("right", "-1")
+        self.admit()
+        self.finish_source()
+        self.assertEqual(self.step("combined-quick"), "PASS")
+        self.lane.release()
+        folder = self.folder / "combined"
+        original = (folder / "manifest.json").read_bytes()
+        outside = self.folder.parent / "outside"
+        outside.write_bytes(b"private marker")
+        for name in ("manifest.json.pending", "java.json.pending", "java.json"):
+            with self.subTest(name=name):
+                link = folder / name
+                link.hardlink_to(outside)
+                draft = folder / ("java.json.pending" if name == "manifest.json.pending" else "manifest.json.pending")
+                draft.write_bytes(b"{")
+                with self.assertRaises(ValueError):
+                    self.broker.recover()
+                self.assertTrue(link.samefile(outside))
+                self.assertEqual(draft.read_bytes(), b"{")
+                self.assertEqual((folder / "manifest.json").read_bytes(), original)
+                link.unlink()
+                draft.unlink()
+
+    def check_interrupted_reports(self, combined):
+        self.commit("right", "-1")
+        self.admit()
+        if combined:
+            self.finish_source()
+        prefix = "combined-" if combined else ""
+        path = self.folder / "combined" if combined else self.folder
+        self.assertEqual(self.step(prefix + "quick"), "PASS")
+        session = self.lane.session
+        self.lane.release()
+        sentinel = path / "unknown.json.pending"
+        sentinel.write_bytes(b"private marker")
+        for stage in STAGES[1:-1]:
+            reason, details, _ = session.run(stage, None)
+            original = {file: file.read_bytes() for file in self.folder.rglob("*") if file.is_file()}
+            for suffix in (".json.pending", ".json"):
+                with self.subTest(stage=stage, suffix=suffix):
+                    orphan = path / (stage + suffix)
+                    if suffix == ".json.pending":
+                        orphan.write_bytes(b'{"status":"PASS","private marker"')
+                    else:
+                        record_stage(path, session.data, {"id": stage}, "PASS", 5, reason, details)
+                    self.broker.recover()
+                    self.assertFalse(orphan.exists())
+                    recovered = (path / "manifest.json").read_bytes()
+                    self.broker.recover()
+                    self.assertEqual((path / "manifest.json").read_bytes(), recovered)
+                    for width in (80, 120):
+                        status, display = summary(self.folder, dict(self.row, result="SUCCESS"), width)
+                        self.assertEqual(status, "BLOCKED")
+                        self.assertIn(stage + " BLOCKED 0 ms interrupted", display)
+                        self.assertNotIn("private marker", display)
+                        self.assertLessEqual(max(map(len, display.splitlines())), width)
+                    for file, content in original.items():
+                        if file != path / "manifest.json":
+                            self.assertEqual(file.read_bytes(), content)
+                (path / "manifest.json").write_bytes(original[path / "manifest.json"])
+            session.evidence.record(stage, "PASS", 5, reason, details)
+
+    def test_interrupted_source_reports(self):
+        self.check_interrupted_reports(False)
+
+    def test_interrupted_combined_reports(self):
+        self.check_interrupted_reports(True)
+
+    def test_interrupted_second_pass_when_target_includes_source(self):
+        git(self.repo, "merge", "--ff-only", self.source)
+        target = self.commit("right", "-1")
+        self.admit()
+        self.finish_source()
+        self.assertEqual(self.step("combined-quick"), "PASS")
+        original = (self.folder / "manifest.json").read_bytes()
+        self.lane.release()
+        self.broker.recover()
+        manifest = verify_manifest(self.folder, self.row)
+        self.assertEqual((manifest["mode"], manifest["testedSha"]), ("target", target))
+        self.assertEqual(manifest["status"], "BLOCKED")
+        self.assertIn("interrupted", manifest["stages"][1]["reason"])
+        self.assertEqual((self.folder / "manifest.json").read_bytes(), original)
+        self.assertEqual(summary(self.folder, dict(self.row, result="SUCCESS"), 80)[0], "BLOCKED")
+
+    def test_combined_regression_after_target_moves(self):
+        target = self.commit("right", "1")
+        self.admit()
+        self.commit("right", "-1")
+        git(self.repo, "config", "core.fsmonitor", "touch leaked")
+
+        def inventory():
+            return {file: file.read_bytes() for file in self.repo.rglob("*") if file.is_file()}
+
+        before = inventory()
+        self.assertTrue(self.compatible(snapshot(self.repo, self.source)))
+        self.assertTrue(self.compatible(snapshot(self.repo, target)))
+        self.finish_source()
+        self.assertEqual(self.step("combined-quick"), "FAIL")
+        data = verify_manifest(self.folder, self.row)
+        self.assertEqual(data["status"], "FAIL")
+        self.assertEqual(data["parents"], [target, self.source])
+        self.assertEqual(data["sourceSha256"], hashlib.sha256(self.archives[1]).hexdigest())
+        repeated, identity = candidate(self.repo, self.source, target, True)
+        self.assertEqual(repeated, self.archives[1])
+        self.assertEqual(data["testedSha"], identity["testedSha"])
+        self.assertEqual(inventory(), before)
+        self.assertEqual(read_json(self.folder / "manifest.json")["status"], "PASS")
+        for width in (80, 120):
+            status, display = summary(self.folder, self.row, width)
+            self.assertEqual(status, "FAIL")
+            self.assertIn(data["testedSha"], display)
+            self.assertLessEqual(max(map(len, display.splitlines())), width)
+
+    def test_combined_passes_and_integrity(self):
+        self.commit("right", "-1")
+        self.admit()
+        self.finish_source()
+        for stage in STAGES:
+            self.assertEqual(self.step("combined-" + stage), "PASS")
+        self.broker.recover()
+        data = verify_manifest(self.folder, self.row)
+        self.assertEqual((data["status"], data["phase"]), ("PASS", "combined"))
+        manifest = self.folder / "combined/manifest.json"
+        for field in ("targetRef", "targetSha", "previousSha256", "testedSha", "tree", "mode", "sourceSha256",
+                      "phase", "agent", "build", "parents"):
+            value = data["parents"][::-1] if field == "parents" else "a" * 40
+            write_json(manifest, {**data, field: value})
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                verify_manifest(self.folder, self.row)
+        write_json(manifest, data)
+        foreign = read_json(self.folder / "quick.json")
+        data["stages"][0]["sha256"] = write_json(manifest.parent / "quick.json", foreign)
+        write_json(manifest, data)
+        with self.assertRaisesRegex(ValueError, "context"):
+            verify_manifest(self.folder, self.row)
+
+
 class AdmissionTests(unittest.TestCase):
     def test_job_name_protocol(self):
         for job in ("j", "j" * 64, "master", "main", "review", "A_0-z", "j" * 65, "", "a.b"):
-            message = " ".join(("026", "agent1", job, "42", "a" * 32, "quick", "1798050000"))
+            message = " ".join(("027", "agent1", job, "42", "a" * 32, "quick", "1798050000"))
             with self.subTest(job=job):
                 if job in ("j" * 65, "", "a.b"):
                     with self.assertRaisesRegex(ValueError, "^Invalid request$"):
@@ -413,7 +1145,7 @@ class AdmissionTests(unittest.TestCase):
                 session = Mock(evidence=evidence, data=evidence.data)
                 session.run.return_value = (reason, details, None)
                 lane.session = session
-                message = f"026 agent1 main 42 {row['id']} quick 1234567890"
+                message = f"027 agent1 main 42 {row['id']} quick 1234567890"
                 request = Request.parse("agent1", message)
                 lane.mail.read = Mock(return_value=message)
                 lane.mail.reply = Mock()
@@ -446,7 +1178,7 @@ class AdmissionTests(unittest.TestCase):
             lane = Lane(broker, "agent1")
             lane.session = Mock(evidence=evidence, data=evidence.data)
             lane.session.run.return_value = ("verified", dict(details, exitCode=1), b"fixture")
-            message = f"026 agent1 main 42 {row['id']} package {int(time.time())}"
+            message = f"027 agent1 main 42 {row['id']} package {int(time.time())}"
             request = Request.parse("agent1", message)
             lane.mail.read = Mock(return_value=message)
 
@@ -489,6 +1221,11 @@ class AdmissionTests(unittest.TestCase):
                 ended = dict(building=case == "active", number=42, result=None if case == "active" else result,
                              actions=[] if case == "parameters" else [action])
                 if case == "agent":
+                    # A consistent archive from another lane must still fail the lane ownership check.
+                    path = session.evidence.path / "quick.json"
+                    report = read_json(path)
+                    report["context"]["agent"] = "agent2"
+                    session.data["stages"][0]["sha256"] = write_json(path, report)
                     write_json(session.evidence.path / "manifest.json", dict(session.data, agent="agent2"))
                 if case == "cleanup":
                     session.close.side_effect = OSError()
@@ -499,6 +1236,8 @@ class AdmissionTests(unittest.TestCase):
                 stop.is_set.return_value = False
 
                 with patch("ci.broker.time") as clock:
+                    # Keep the 60-second boundary exact regardless of the host's uptime.
+                    lane.last = 100.0
                     clock.monotonic.side_effect = [lane.last + 60, lane.last + 61]
 
                     def advance():
@@ -547,7 +1286,7 @@ class AdmissionTests(unittest.TestCase):
             registry.record(registry.history()[-1], "running", registry.client.url + "/job/main/43/")
             second = registry.history()[-1]
             sent = int(time.time())
-            key = f"026 agent1 main 43 {attempt} quick"
+            key = f"027 agent1 main 43 {attempt} quick"
             message = f"{key} {sent}"
             request = Request.parse("agent1", message)
             original = lane.session
@@ -597,7 +1336,7 @@ class AdmissionTests(unittest.TestCase):
             def allocate(owner, fresh):
                 original.close.assert_called_once()
                 self.assertEqual(owner, broker.owner)
-                fresh.data["testedSha"] = second["sha"]
+                fresh.data.update(testedSha=second["sha"], clientSha256=CLIENT, **SOURCE)
                 runner = Mock(data=fresh.data, evidence=fresh)
                 runner.run.return_value = ("verified", details, None)
                 return runner
@@ -634,13 +1373,17 @@ class AdmissionTests(unittest.TestCase):
             def admit(agent, number, sha):
                 attempt, _ = registry.admit(row["ref"], sha)
                 registry.record(registry.history()[-1], "running", registry.client.url + f"/job/main/{number}/")
-                return registry.history()[-1], f"026 {agent} main {number} {attempt} quick {sent}"
+                return registry.history()[-1], f"027 {agent} main {number} {attempt} quick {sent}"
 
             second, message = admit("agent2", 43, "b" * 40)
             other.mail.read = Mock(return_value=message)
             runner = sandbox.return_value
-            sandbox.side_effect = lambda owner, fresh: Mock(evidence=fresh, data=fresh.data, run=runner.run,
-                                                            close=runner.close)
+
+            def prepared_session(owner, fresh):
+                fresh.data.update(testedSha=fresh.data["requestedSha"], clientSha256=CLIENT, **SOURCE)
+                return Mock(evidence=fresh, data=fresh.data, run=runner.run, close=runner.close)
+
+            sandbox.side_effect = prepared_session
             runner.run.return_value = ("verified", details, None)
             with patch.object(Request, "active", return_value=second):
                 other.handle(Request.parse("agent2", message), stop)
@@ -666,7 +1409,7 @@ class AdmissionTests(unittest.TestCase):
         lane.last = time.monotonic()
         original = Mock()
         lane.session = original
-        message = "026 agent1 main 43 " + "c" * 32 + " quick 1234567890"
+        message = "027 agent1 main 43 " + "c" * 32 + " quick 1234567890"
         lane.mail.read = Mock(side_effect=["invalid", message, message])
         lane.mail.reply = Mock()
         stop = Mock()
@@ -693,7 +1436,7 @@ class AdmissionTests(unittest.TestCase):
         broker.recover()
         target = broker.root / attempt
         evidence = Evidence(target, row, "agent1", 42, broker.image)
-        evidence.data["testedSha"] = TRUST
+        evidence.data.update(testedSha=TRUST, clientSha256=CLIENT, **SOURCE)
         return broker, row, evidence
 
     @patch("ci.broker.cleanup")
@@ -722,7 +1465,7 @@ class AdmissionTests(unittest.TestCase):
                 broker.registry.reconcile = Mock()
                 lane = Lane(broker, "agent1")
                 lane.session = session
-                message = f"026 agent1 main 42 {row['id']} {stage} 1234567890"
+                message = f"027 agent1 main 42 {row['id']} {stage} 1234567890"
                 lane.mail.read = Mock(side_effect=[message, message, ""])
                 lane.mail.reply = Mock()
                 stop = Mock()
@@ -828,7 +1571,7 @@ class AdmissionTests(unittest.TestCase):
             registry.record(queued, "running", registry.client.url + "/job/main/43/")
             active = next(item for item in registry.history() if item["id"] == retry)
             fresh = Evidence(broker.root / retry, active, "agent2", 43, broker.image)
-            fresh.data["testedSha"] = TRUST
+            fresh.data.update(testedSha=TRUST, clientSha256=CLIENT, **SOURCE)
             for name in STAGES:
                 package = b"fixture" if name == "package" else None
                 fresh.record(name, "PASS", 5, "verified", web if name == "web" else details, package=package)
@@ -852,6 +1595,118 @@ class AdmissionTests(unittest.TestCase):
             self.assertEqual(manifest["components"], [])
             self.assertFalse((evidence.path / "package.tar").exists())
             cleanup.assert_called_with(broker.owner)
+
+    @patch("ci.broker.cleanup")
+    def test_interruption_before_client_snapshot(self, cleanup):
+        with tempfile.TemporaryDirectory() as folder:
+            broker, row, evidence = self.admitted_build(folder)
+            del evidence.data["clientSha256"]
+            evidence.data.update(testedSha=None, tree=None, mode=None, sourceSha256=None)
+            evidence.record("quick", "BLOCKED", 0, "runner or admission unavailable: InterruptedError", {})
+            broker.recover()
+            target = evidence.path
+            manifest = verify_manifest(target, row)
+            self.assertNotIn("clientSha256", manifest)
+            self.assertIsNone(read_json(target / "quick.json")["context"]["clientSha256"])
+            for width in (80, 120):
+                status, display = summary(target, row, width)
+                self.assertEqual(status, "BLOCKED")
+                self.assertLessEqual(max(map(len, display.splitlines())), width)
+            manifest["stages"][1]["durationMs"] = 0.0
+            write_json(target / "manifest.json", manifest)
+            with self.assertRaises(ValueError):
+                verify_manifest(target, row)
+
+    @patch("ci.broker.cleanup")
+    def test_contract_command_binds_client_snapshot(self, cleanup):
+        with tempfile.TemporaryDirectory() as folder:
+            _, row, evidence, details = self.ready_to_package(folder)
+            evidence.record("package", "PASS", 5, "verified", details, package=b"fixture")
+            target = evidence.path
+            manifest = verify_manifest(target, row)
+            self.assertEqual(manifest["status"], "PASS")
+            for replacement in (None, "e" * 64, "invalid"):
+                altered = dict(manifest, clientSha256=replacement)
+                if replacement is None:
+                    del altered["clientSha256"]
+                write_json(target / "manifest.json", altered)
+                with self.subTest(client=replacement), self.assertRaises(ValueError):
+                    verify_manifest(target, row)
+
+            stage = manifest["stages"][STAGES.index("contract")]
+            path = target / stage["report"]
+            report = read_json(path)
+            expected = " ".join(command("contract", CLIENT))
+            self.assertEqual(stage["command"], expected)
+            self.assertEqual(report["command"], expected)
+            report["command"] = " ".join(command("contract", "e" * 64))
+            stage["sha256"] = write_json(path, report)
+            for both in (False, True):
+                if both:
+                    stage["command"] = report["command"]
+                write_json(target / "manifest.json", manifest)
+                with self.subTest(both=both), self.assertRaises(ValueError):
+                    verify_manifest(target, row)
+
+    @patch("ci.broker.cleanup")
+    def test_foreign_green_report_with_recomputed_digest(self, cleanup):
+        with tempfile.TemporaryDirectory() as folder:
+            broker, row, evidence, details = self.ready_to_package(folder)
+            evidence.record("package", "PASS", 5, "verified", details, package=b"fixture")
+            target = evidence.path
+            manifest = verify_manifest(target, row)
+            self.assertEqual(manifest["status"], "PASS")
+            for change in (dict(build=43), dict(sha="b" * 40), dict(attempt="c" * 32)):
+                with self.subTest(change=change), tempfile.TemporaryDirectory() as other:
+                    source = dict(row, id=change.get("attempt", row["id"]), sha=change.get("sha", row["sha"]))
+                    foreign = Evidence(Path(other) / source["id"], source, "agent1", change.get("build", 42),
+                                       broker.image)
+                    foreign.data.update(testedSha=source["sha"], clientSha256=CLIENT, **SOURCE)
+                    foreign.record("quick", "PASS", 5, "verified", details)
+                    report = read_json(foreign.path / "quick.json")
+                    manifest["stages"][0]["sha256"] = write_json(target / "quick.json", report)
+                    write_json(target / "manifest.json", manifest)
+                    with self.assertRaises(ValueError):
+                        verify_manifest(target, row)
+
+    @patch("ci.broker.cleanup")
+    def test_sanitized_failure_and_corrected_build_remain_readable(self, cleanup):
+        with tempfile.TemporaryDirectory() as folder:
+            broker, row, evidence, details = self.ready_to_package(folder)
+            reason, failure = inspect_log("package", 1, b"private marker")
+            evidence.record("package", "FAIL", 9, reason, failure)
+            failed = read_json(evidence.path / "package.json")
+            self.assertEqual(failed["context"]["build"], 42)
+            self.assertNotIn("private marker", json.dumps(failed))
+            registry = broker.registry
+            registry.record(row, "finished", row["url"], "FAILURE")
+            attempt, _ = registry.admit(row["ref"], "b" * 40)
+            registry.record(registry.history()[-1], "finished", registry.client.url + "/job/main/43/", "SUCCESS")
+            original, corrected = registry.history()
+            self.assertEqual(corrected["id"], attempt)
+            fresh = Evidence(broker.root / corrected["id"], corrected, "agent2", 43, broker.image)
+            fresh.data.update(testedSha=corrected["sha"], clientSha256=CLIENT, **SOURCE)
+            for name in STAGES:
+                fresh.record(name, "PASS", 5, "verified", details, package=b"fixture" if name == "package" else None)
+            # Only the offline installation and its archives survive the disposable checkout.
+            with tempfile.TemporaryDirectory(dir=folder) as disposable:
+                (Path(folder) / "candidate").rename(Path(disposable) / "candidate")
+            self.assertFalse(registry.config.repository.exists())
+            config = Path(folder) / "monitor.json"
+            for width in (80, 120):
+                for entry, result, verdict, code in ((original, "FAILURE", "FAIL", 1),
+                                                     (corrected, "SUCCESS", "PASS", 0)):
+                    argv = ["ci.evidence", "--config", str(config), "--width", str(width), entry["id"]]
+                    output = io.StringIO()
+                    with self.subTest(width=width, attempt=entry["id"]), patch("sys.argv", argv), redirect_stdout(output):
+                        self.assertEqual(evidence_cli.main(), code)
+                        display = output.getvalue()
+                        lines = display.splitlines()
+                        self.assertEqual(lines[:4], [entry["id"], "SHA " + entry["sha"], "Jenkins " + result,
+                                                     entry["url"]])
+                        self.assertEqual(lines[-1], "Build " + verdict)
+                        self.assertLessEqual(max(map(len, lines)), width)
+                        self.assertNotIn("private marker", display)
 
     def ready_to_package(self, folder):
         broker, row, evidence = self.admitted_build(folder)
@@ -886,8 +1741,45 @@ class AdmissionTests(unittest.TestCase):
                 stage = record["stages"][-1]
                 self.assertIn("interrupted", stage["reason"])
                 self.assertEqual(stage["durationMs"], 0 if point == "pending report" else 123)
+                if stage["report"]:
+                    context = read_json(target / stage["report"])["context"]
+                    self.assertEqual(context["attempt"], row["id"])
+                    self.assertEqual(context["testedSha"], row["sha"])
                 self.assertFalse(archive.exists())
                 self.assertFalse(pending.exists())
+
+    def test_runner_exception_is_private_even_if_recording_fails(self):
+        attempt = "a" * 32
+        for phase, step in (("source", "quick"), ("combined", "combined-quick")):
+            for locked in (False, True):
+                with self.subTest(phase=phase, locked=locked):
+                    lane = Lane(Mock(), "agent1")
+                    data = dict(attempt=attempt, build=42, phase=phase)
+                    evidence = Mock(data=data, stages=[dict(status="BLOCKED")])
+                    lane.session = Mock(data=data, evidence=evidence)
+                    lane.session.run.side_effect = subprocess.CalledProcessError(1, "SYNTHETIC_MARKER")
+                    if locked:
+                        evidence.record.side_effect = PermissionError("SYNTHETIC_MARKER")
+                    lane.last = time.monotonic()
+                    message = f"027 agent1 main 42 {attempt} {step} {int(time.time())}"
+                    lane.mail.read = Mock(return_value=message)
+                    lane.mail.reply = Mock()
+                    stop = Mock()
+                    stop.wait.side_effect = [False, False, True]
+                    with patch.object(Request, "active"), redirect_stdout(io.StringIO()) as log:
+                        lane.serve(stop)
+                    duration = evidence.record.call_args.args[2]
+                    evidence.record.assert_called_once_with(
+                        "quick", "BLOCKED", duration, "runner or admission unavailable: CalledProcessError",
+                        {}, package=None)
+                    prefix = f"agent1 {attempt} {step}"
+                    self.assertEqual(log.getvalue().splitlines(), [
+                        f"{prefix} runner or admission unavailable",
+                        "agent1 request unavailable" if locked else
+                        f"{prefix} BLOCKED {duration} runner or admission unavailable",
+                    ])
+                    lane.mail.reply.assert_called_once_with(Request.parse("agent1", message), "BLOCKED",
+                                                            0 if locked else duration)
 
     @patch("ci.broker.cleanup")
     def test_prepare_and_blocked_publication_failures(self, _cleanup):
@@ -899,7 +1791,7 @@ class AdmissionTests(unittest.TestCase):
             session.prepare.side_effect = lambda *_: evidence.save()
             lane.session = session
             lane.last = time.monotonic()
-            message = f"026 agent1 main 42 {row['id']} quick {int(time.time())}"
+            message = f"027 agent1 main 42 {row['id']} quick {int(time.time())}"
             lane.mail.read = Mock(return_value=message)
             lane.mail.reply = Mock()
             stop = Mock()
@@ -918,7 +1810,10 @@ class AdmissionTests(unittest.TestCase):
                     patch("sys.stdout", new_callable=io.StringIO) as log:
                 lane.serve(stop)
             output = log.getvalue()
-            self.assertLess(output.index("PermissionError"), output.index("FileExistsError"))
+            self.assertEqual(output.splitlines(), [
+                f"agent1 {row['id']} quick runner or admission unavailable",
+                "agent1 request unavailable",
+            ])
             check_disclosure(output, ("private", folder))
             lane.mail.reply.assert_called_once_with(Request.parse("agent1", message), "BLOCKED", 0)
             session.run.assert_not_called()
@@ -972,9 +1867,11 @@ class AdmissionTests(unittest.TestCase):
             record = verify_manifest(target, row)
             self.assertEqual(record["components"], [])
             self.assertEqual([s["status"] for s in record["stages"]], ["PASS"] * 5 + ["BLOCKED"])
-            status, display = summary(target, row, 80)
-            self.assertEqual(status, "BLOCKED")
-            self.assertIn("package BLOCKED 123 ms interrupted", display)
+            for width in (80, 120):
+                status, display = summary(target, row, width)
+                self.assertEqual(status, "BLOCKED")
+                self.assertIn("package BLOCKED 123 ms interrupted", display)
+                self.assertLessEqual(max(map(len, display.splitlines())), width)
             self.assertFalse(archive.exists())
             self.assertFalse(pending.exists())
             self.assertEqual(sentinel.read_bytes(), b"keep")
@@ -1000,19 +1897,59 @@ class AdmissionTests(unittest.TestCase):
                 self.assertEqual(manifest.read_bytes(), before)
 
             legacy = json.loads(original)
-            legacy["version"] = 1
+            legacy["pipeline"] = "026"
+            previous = dict(row, pipeline="026")
+            for stage in legacy["stages"]:
+                del stage["criterion"], stage["command"]
             old = json.loads(content)
+            del old["context"], old["criterion"], old["command"]
+            legacy["version"] = 2
+            legacy["stages"][0]["sha256"] = write_json(report, old)
+            write_json(manifest, legacy)
+            self.assertEqual(verify_manifest(target, previous)["version"], 2)
+            legacy["version"] = 1
             del old["python"]
             legacy["stages"][0]["sha256"] = write_json(report, old)
             write_json(manifest, legacy)
-            self.assertEqual(verify_manifest(target, row)["version"], 1)
+            self.assertEqual(verify_manifest(target, previous)["version"], 1)
             write_json(manifest, dict(legacy, version=2))
+            with self.assertRaisesRegex(ValueError, "Unexpected diagnostic"):
+                verify_manifest(target, previous)
             reject("missing Python proof")
+            for field in ("version", "attempt", "job", "build", "pipeline", "agent", "requestedSha",
+                          "testedSha", "clientSha256", "tools", "criterion", "command", "context"):
+                for missing in (True, False):
+                    data = json.loads(original)
+                    altered = json.loads(content)
+                    fields = altered if field in altered else altered["context"]
+                    if missing:
+                        del fields[field]
+                    else:
+                        fields[field] = "unexpected"
+                    data["stages"][0]["sha256"] = write_json(report, altered)
+                    write_json(manifest, data)
+                    reject((field, missing))
+            for field in ("criterion", "command"):
+                data = json.loads(original)
+                altered = json.loads(content)
+                data["stages"][0][field] = altered[field] = "untrusted"
+                data["stages"][0]["sha256"] = write_json(report, altered)
+                write_json(manifest, data)
+                reject(field)
+            for field in json.loads(original)["tools"]:
+                data = json.loads(original)
+                altered = json.loads(content)
+                altered["context"]["tools"][field] = "unexpected"
+                data["stages"][0]["sha256"] = write_json(report, altered)
+                write_json(manifest, data)
+                reject(field)
             report.write_bytes(content)
+            write_json(manifest, dict(json.loads(original), version=2))
+            reject("downgraded manifest")
             for field, value in (("ref", "refs/heads/review"), ("parent", "b" * 32), ("build", 43)):
                 write_json(manifest, {**json.loads(original), field: value})
                 reject(field)
-            for field, value in (("stage", "web"), ("status", "FAIL"), ("durationMs", 6),
+            for field, value in (("stage", "web"), ("status", "FAIL"), ("durationMs", 6), ("durationMs", 5.0),
                                  ("reason", "error"), ("exitCode", 1), ("failed", [":test"]),
                                  ("notices", {"react": 1}), ("python", dict(proof(), version="3.12.0")),
                                  ("python", dict(proof(), tools=dict(proof()["tools"], durationMs=6))),
@@ -1033,10 +1970,11 @@ class AdmissionTests(unittest.TestCase):
             cleanup.assert_called_with(broker.owner)
 
     def test_closed_protocol(self):
-        key = "026 agent1 main 42 " + "a" * 32
+        key = "027 agent1 main 42 " + "a" * 32
         valid = key + " quick 1800000000"
         self.assertEqual(Request.parse("agent1", valid).stage, "quick")
-        for message in (valid.replace("agent1", "agent2"), valid + " extra", valid.replace("quick", "run"),
+        for message in (valid.replace("027", "026"), valid.replace("agent1", "agent2"),
+                        valid + " extra", valid.replace("quick", "run"),
                         valid.replace("main", "../job"), valid.replace("42", "0")):
             with self.assertRaises(ValueError):
                 Request.parse("agent1", message)
@@ -1048,7 +1986,7 @@ class AdmissionTests(unittest.TestCase):
             registry = Registry(Config.read(path))
             registry.client.submit = Mock(return_value=("queued", None))
             attempt, _ = registry.admit("refs/heads/main", TRUST)
-            key = "026 agent1 main 42 " + attempt + " quick"
+            key = "027 agent1 main 42 " + attempt + " quick"
             request = Request.parse("agent1", key + " 1800000000")
             with self.assertRaises(ValueError):
                 request.active(registry)
@@ -1075,3 +2013,330 @@ class AdmissionTests(unittest.TestCase):
             self.assertIn("interrupted", record["stages"][0]["reason"])
             with self.assertRaises(FileExistsError):
                 Evidence(target, row, "agent1", 42, broker.image)
+
+
+class PromotionTests(unittest.TestCase):
+    @staticmethod
+    def package(content):
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode="w") as archive:
+            entry = tarfile.TarInfo("quarkus-app/quarkus-run.jar")
+            entry.size = len(content)
+            archive.addfile(entry, io.BytesIO(content))
+        return stream.getvalue()
+
+    def create(self, target=True):
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.repo, config = fixture(self.home)
+        if target:
+            config.write_text(json.dumps(dict(json.loads(config.read_bytes()), target="refs/heads/master")))
+        self.registry = Registry(Config.read(config))
+        self.registry.client.submit = Mock(return_value=("queued", None))
+        for path in (promotion.GATEWAY, "build.gradle.kts"):
+            output = self.repo / path
+            output.parent.mkdir(exist_ok=True, parents=True)
+            output.write_bytes((promotion.CONTROL_ROOT / path).read_bytes())
+        web = self.repo / "web/src"
+        web.mkdir(parents=True)
+        (web / "old.ts").write_text("export const value = 1")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-m", "base")
+        base = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "mv", "web/src/old.ts", "web/src/new.ts")
+        git(self.repo, "commit", "-m", "move")
+        revision = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "update-ref", "refs/heads/main", revision)
+        if target:
+            git(self.repo, "switch", "-c", "master", base)
+            (self.repo / "target.txt").write_text("target")
+            git(self.repo, "add", "target.txt")
+            git(self.repo, "commit", "-m", "target")
+        attempt, _ = self.registry.admit("refs/heads/main", revision)
+        self.registry.record(self.registry.history()[0], "finished",
+                             self.registry.client.url + "/job/main/42/", "SUCCESS")
+        self.row, = self.registry.history()
+        self.folder = self.home / "builds" / attempt
+        self.folder.parent.mkdir()
+        self.file = self.home / "reviews" / (attempt + ".json")
+        self.file.parent.mkdir()
+        for combined in ([False, True] if target else [False]):
+            record = Evidence(self.folder, self.row, "agent1", 42, "sha256:" + "a" * 64, combined=combined)
+            archive, identity = candidate(self.repo, revision, self.row["target_sha"], combined)
+            record.data.update(identity, clientSha256=CLIENT, sourceSha256=hashlib.sha256(archive).hexdigest())
+            payload = self.package(b"combined" if combined else b"source")
+            for name in STAGES:
+                counts = dict(suites=2, tests=5, skipped=0, failures=0, errors=0)
+                data = dict(exitCode=0, commandMs=10, failed=[], notices=dict(react=0), tasks=[":verifyModules"],
+                            checks=["Tests 1 passed", "Matching client entries: 2",
+                                    "Matching web package: index.html and assets: 2"])
+                if name == "quick":
+                    data["python"] = proof()
+                if name in ("java", "build"):
+                    data["junit"] = dict(counts, flyway=True, gatewayBoundaryTests=4, modules={":": counts})
+                if name == "package" and (combined or not target):
+                    data["browser"] = browser_proof(payload)
+                record.record(name, "PASS", 600, "verified", data, package=payload if name == "package" else None)
+            self.selected = record.path
+        self.action = dict(parameters=[dict(name=k, value=v) for k, v in parameters(self.row).items()])
+        digest = hashlib.sha256((self.selected / "manifest.json").read_bytes()).hexdigest()
+        self.build = dict(number=42, building=False, result="SUCCESS", duration=10000, actions=[self.action],
+                          description=f"027 qualified {attempt} {digest}")
+        self.registry.client.query = Mock(return_value=self.build)
+        self.context, self.snapshots = promotion.inputs(self.registry, self.row)
+        self.document = review.requirements(self.context, self.snapshots)
+        self.assertTrue(all(value is None for value in self.document["manual"].values()))
+        self.document["manual"] = dict.fromkeys(review.MANUAL, "PASS")
+        self.document["measurements"].update(detectionMs=20, maxPerBranch=1, maxTotal=2, residualResources=0,
+                                             leakedMarkers=0, crossAccess=0, saturationEvents=0)
+        profile = (promotion.CONTROL_ROOT / review.PROFILE).read_bytes().replace(b"\r\n", b"\n")
+        for reports in self.document["reports"].values():
+            for item in reports.values():
+                item.update(command="synthetic", durationMs=8, complete=True, findings=[],
+                            version=item["version"] or "test", profile=hashlib.sha256(profile).hexdigest())
+        self.approved = self.save()
+
+    def save(self):
+        return write_json(self.file, self.document)
+
+    def test_decision_is_distinct_from_the_build(self):
+        self.create()
+        status, details = promotion.decision(self.registry, self.row, self.approved)
+        self.assertEqual(status, "PASS")
+        self.assertEqual(json.loads(details)["package"], hashlib.sha256(self.package(b"combined")).hexdigest())
+        self.assertEqual((self.folder / "package.tar").read_bytes(), self.package(b"source"))
+        self.assertEqual((self.selected / "package.tar").read_bytes(), self.package(b"combined"))
+        self.assertEqual(promotion.decision(self.registry, self.row, None)[0], "BLOCKED")
+        self.assertEqual(promotion.decision(self.registry, self.row, "a" * 64)[0], "BLOCKED")
+        for key, value in (("building", True), ("result", "FAILURE"), ("number", 43), ("actions", []),
+                           ("actions", [self.action, self.action]), ("description", "027 verified")):
+            with self.subTest(key=key), patch.dict(self.build, {key: value}):
+                with self.assertRaises(ValueError):
+                    promotion.terminal(self.registry, self.row, {"build": 42}, self.context["manifestSha256"])
+        with patch.dict(self.build, duration=1800001):
+            self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "BLOCKED")
+            context, _ = promotion.inputs(self.registry, self.row)
+            with patch.dict(self.document, context=context):
+                status, details = promotion.decision(self.registry, self.row, self.save())
+                self.assertEqual(status, "PASS")
+                self.assertTrue(json.loads(details)["recommendations"]["durationOverTarget"])
+            self.save()
+        for ref, sha in ((self.row["target_ref"], self.row["sha"]), (self.row["ref"], self.row["target_sha"])):
+            with self.subTest(ref=ref):
+                original = git(self.repo, "rev-parse", ref)
+                git(self.repo, "update-ref", ref, sha)
+                self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "BLOCKED")
+                git(self.repo, "update-ref", ref, original)
+        self.assertEqual(summary(self.folder, self.row, 80)[0], "PASS")
+        (self.selected / "package.tar").write_bytes(self.package(b"source"))
+        self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "BLOCKED")
+
+    def test_cli_separates_history_review_and_eligibility(self):
+        self.create()
+
+        def invoke(*args):
+            output = io.StringIO()
+            argv = ["ci.evidence", "--config", str(self.home / "monitor.json"), *args, self.row["id"]]
+            with patch("sys.argv", argv), redirect_stdout(output):
+                return evidence_cli.main(), output.getvalue()
+
+        with patch("ci.client.Jenkins.query", return_value=self.build) as query:
+            code, display = invoke("--width", "80")
+            self.assertEqual(code, 0)
+            self.assertIn("Build PASS", display)
+            self.assertNotIn("Promotion", display)
+            query.assert_not_called()
+            code, template = invoke("--requirements")
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(template), review.requirements(self.context, self.snapshots))
+            code, display = invoke("--promotion")
+            self.assertEqual(code, 2)
+            self.assertIn("Promotion BLOCKED", display)
+            for width in (80, 120):
+                code, display = invoke("--width", str(width), "--promotion", "--review-sha256", self.approved)
+                self.assertEqual(code, 0)
+                self.assertIn("Promotion PASS", display)
+                self.assertLessEqual(max(map(len, display.splitlines())), width)
+            self.document["manual"]["focusAndContrast"] = "FAIL"
+            code, display = invoke("--promotion", "--review-sha256", self.save())
+            self.assertEqual(code, 1)
+            self.assertIn("Promotion FAIL", display)
+
+    def test_stage_proofs_reject_missing_controls_before_jenkins_or_review(self):
+        # Exercise the stage checks independently of manifests, receipts and review digests.
+        folder = Path("combined")
+        stages = [dict(id=name, report=name + ".json", sha256="d" * 64, durationMs=100) for name in STAGES]
+        reports = {name: dict(exitCode=0, commandMs=10, notices=dict(react=0)) for name in STAGES}
+        for name in ("quick", "build"):
+            reports[name]["tasks"] = [":verifyModules"]
+        for name in ("java", "build"):
+            counts = dict(suites=2, tests=5, skipped=0, failures=0, errors=0)
+            reports[name]["junit"] = dict(counts, flyway=True, gatewayBoundaryTests=4, modules={":": counts})
+        reports["contract"]["checks"] = ["Matching client entries: 2"]
+        reports["package"]["checks"] = ["Matching web package: index.html and assets: 2"]
+
+        def read(path, digest):
+            self.assertEqual(path.parent, folder)
+            self.assertEqual(digest, "d" * 64)
+            return reports[path.stem]
+
+        def verify():
+            return promotion.stage_proofs(folder, dict(stages=stages))
+
+        with patch("ci.promotion.read_json", side_effect=read):
+            self.assertIs(verify(), reports["package"])
+            for name in ("quick", "build"):
+                with self.subTest(stage=name), patch.dict(reports[name], tasks=[]), self.assertRaises(ValueError):
+                    verify()
+            for name in ("contract", "package"):
+                with self.subTest(stage=name), patch.dict(reports[name], checks=[]), self.assertRaises(ValueError):
+                    verify()
+            # Mutate both suites together so equality cannot explain a rejection.
+            for change in (dict(gatewayBoundaryTests=3), dict(flyway=False), dict(tests=6)):
+                with (self.subTest(change=change), patch.dict(reports["java"]["junit"], change),
+                      patch.dict(reports["build"]["junit"], change), self.assertRaises(ValueError)):
+                    verify()
+            self.assertIs(verify(), reports["package"])
+
+    def test_reject_incomplete_architecture_or_browser_proof(self):
+        self.create()
+        manifest = read_json(self.selected / "manifest.json")
+        other = browser_proof(self.package(b"source"))
+        for index, key, value in ((0, "tasks", []), (1, "junit", {}), (5, "browser", other),
+                                  (5, "browser", None), (2, "checks", [])):
+            with self.subTest(key=key):
+                stage = manifest["stages"][index]
+                path = self.selected / stage["report"]
+                original = read_json(path)
+                stage["sha256"] = write_json(path, {**original, key: value})
+                digest = write_json(self.selected / "manifest.json", manifest)
+                # Rejection must occur while checking evidence, before the receipt or review hash.
+                description = f"027 qualified {self.row['id']} {digest}"
+                with patch.dict(self.build, description=description), patch("ci.promotion.terminal") as terminal:
+                    self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "BLOCKED")
+                    terminal.assert_not_called()
+                stage["sha256"] = write_json(path, original)
+                write_json(self.selected / "manifest.json", manifest)
+        self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "PASS")
+
+    def test_source_revision_cannot_replace_combined_inspection(self):
+        self.create()
+        report = self.document["reports"]["candidate"]["jetbrains"]
+        self.assertEqual(report["revision"], self.context["testedSha"])
+        self.assertNotEqual(report["revision"], self.row["sha"])
+        report["revision"] = self.row["sha"]
+        digest = self.save()
+        self.assertNotEqual(digest, self.approved)
+        document = review.read_review(self.home, self.row["id"], digest)
+        with self.assertRaises(ValueError):
+            review.compare(document, self.context, self.snapshots)
+        self.assertEqual(promotion.decision(self.registry, self.row, digest)[0], "BLOCKED")
+
+    def test_manual_scope_requires_explicit_independent_review(self):
+        self.create()
+        manual = self.document["manual"]
+        manual.update(nativeZoom200=review.NOT_REQUIRED, screenReader=review.NOT_REQUIRED)
+        self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "PASS")
+        scoped = self.save()
+        self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "BLOCKED")
+        self.assertEqual(promotion.decision(self.registry, self.row, scoped)[0], "PASS")
+        for key in review.OPTIONAL_CHECKS:
+            with self.subTest(key=key), patch.dict(manual, {key: None}), self.assertRaises(ValueError):
+                review.compare(self.document, self.context, self.snapshots)
+            with self.subTest(key=key), patch.dict(manual, {key: "FAIL"}):
+                expected = "FAIL" if key == "focusAndContrast" else "PASS"
+                self.assertEqual(review.compare(self.document, self.context, self.snapshots)[0], expected)
+        with patch.dict(manual, incompleteAxe=review.NOT_REQUIRED), self.assertRaises(ValueError):
+            review.compare(self.document, self.context, self.snapshots)
+
+    def test_review_coverage_and_regressions(self):
+        self.create()
+        before = self.document["reports"]["reference"]
+        after = self.document["reports"]["candidate"]
+        for tool, report in after.items():
+            for key, value in (("complete", False), ("covered", []), ("profile", "0" * 64),
+                               ("revision", self.row["target_sha"]), ("version", "stale"), ("fingerprint", "f" * 64)):
+                with self.subTest(tool=tool, key=key), patch.dict(report, {key: value}), self.assertRaises(ValueError):
+                    review.compare(self.document, self.context, self.snapshots)
+        for key in self.document["context"]:
+            with self.subTest(key=key), patch.dict(self.document["context"], {key: "SYNTHETIC_MARKER"}):
+                with self.assertRaises(ValueError):
+                    review.compare(self.document, self.context, self.snapshots)
+        clear = dict(self.context, incompleteAxe=0)
+        exemption = review.requirements(clear, self.snapshots)["manual"]["incompleteAxe"]
+        self.assertEqual(exemption, review.NO_INCOMPLETE)
+        with patch.dict(self.document["manual"], incompleteAxe=exemption):
+            with self.assertRaises(ValueError):
+                review.compare(self.document, self.context, self.snapshots)
+            with patch.dict(self.document, context=clear):
+                self.assertEqual(review.compare(self.document, clear, self.snapshots)[0], "PASS")
+        with patch.dict(self.document["manual"], screenReader="N/A"), self.assertRaises(ValueError):
+            review.compare(self.document, self.context, self.snapshots)
+        for key, value in (("maxTotal", 3), ("maxPerBranch", 2), ("residualResources", 1),
+                           ("leakedMarkers", 1), ("crossAccess", 1), ("saturationEvents", 1)):
+            with self.subTest(key=key), patch.dict(self.document["measurements"], {key: value}):
+                self.assertEqual(review.compare(self.document, self.context, self.snapshots)[0], "FAIL")
+        warning = dict(path="web/src/new.ts", severity="weak", rule="weak", symbol="value", context="SYNTHETIC_MARKER")
+        after["jetbrains"]["findings"] = [warning]
+        result, details = promotion.decision(self.registry, self.row, self.save())
+        self.assertEqual(result, "PASS")
+        self.assertNotIn("SYNTHETIC_MARKER", details)
+        self.assertEqual(json.loads(details)["counts"]["jetbrains"]["new"], 1)
+        alert, = json.loads(details)["counts"]["jetbrains"]["regressions"]
+        self.assertRegex(alert["id"], "^[a-f0-9]{64}$")
+        self.assertEqual(alert["severity"], "weak")
+        before["jetbrains"]["findings"] = [dict(warning, path="web/src/old.ts")]
+        result, details = promotion.decision(self.registry, self.row, self.save())
+        self.assertEqual(result, "PASS")
+        self.assertEqual(json.loads(details)["counts"]["jetbrains"]["unchanged"], 1)
+        warning["severity"] = "warning"
+        result, counts = review.compare(self.document, self.context, self.snapshots)
+        self.assertEqual((result, counts["jetbrains"]["worsened"]), ("PASS", 1))
+        warning["severity"] = "error"
+        self.assertEqual(review.compare(self.document, self.context, self.snapshots)[0], "FAIL")
+
+    def test_optional_inspection_and_detection_target(self):
+        self.create()
+        self.document["measurements"]["detectionMs"] = 60000
+        for reports in self.document["reports"].values():
+            del reports["jetbrains"]
+        status, details = promotion.decision(self.registry, self.row, self.save())
+        self.assertEqual(status, "PASS")
+        self.assertTrue(json.loads(details)["recommendations"]["detectionOverTarget"])
+        self.assertFalse(json.loads(details)["recommendations"]["ideReport"])
+        for reports in self.document["reports"].values():
+            del reports["javac"]
+        self.assertEqual(promotion.decision(self.registry, self.row, self.save())[0], "BLOCKED")
+
+    def test_source_only_exemption_never_waives_inspection(self):
+        self.create(target=False)
+        self.assertEqual(self.context["referenceExemption"], review.NO_TARGET)
+        self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "PASS")
+        del self.document["reports"]["candidate"]["jetbrains"]
+        self.assertEqual(promotion.decision(self.registry, self.row, self.save())[0], "PASS")
+        del self.document["reports"]["candidate"]["typescript"]
+        self.assertEqual(promotion.decision(self.registry, self.row, self.save())[0], "BLOCKED")
+        with self.registry.transaction() as db:
+            db.execute("DROP INDEX automatic")
+            db.execute("CREATE UNIQUE INDEX automatic ON attempts(repo,ref,sha) WHERE parent IS NULL")
+            for name in ("target_ref", "target_sha", "pipeline"):
+                db.execute("ALTER TABLE attempts DROP COLUMN " + name)
+            db.execute("PRAGMA user_version=4")
+        migrated = Registry(self.registry.config)
+        row, = migrated.history()
+        self.assertEqual(row["pipeline"], "026")
+        for version in (1, 2):
+            with self.subTest(version=version):
+                path = self.folder / "manifest.json"
+                data = read_json(path)
+                data.update(pipeline="026", version=version)
+                for stage in data["stages"]:
+                    stage.pop("criterion", None)
+                    stage.pop("command", None)
+                    report = read_json(self.folder / stage["report"])
+                    report.pop("context", None)
+                    stage["sha256"] = write_json(self.folder / stage["report"], report)
+                write_json(path, data)
+                original = path.read_bytes()
+                self.assertEqual(summary(self.folder, row, 80)[0], "PASS")
+                self.assertEqual(promotion.decision(migrated, row, self.approved)[0], "BLOCKED")
+                self.assertEqual(path.read_bytes(), original)

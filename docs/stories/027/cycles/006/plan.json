@@ -1,0 +1,64 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/027-evidence",
+    "head": "97325e7bd8df14c89da8e64073d6458e58071605"
+  },
+  "audits": [
+    "2026-12-24-2228-97325e7",
+    "2026-12-25-0148-97325e7",
+    "2026-12-25-1034-97325e7",
+    "2026-12-25-1552-97325e7",
+    "2026-12-25-2134-97325e7"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "005",
+  "objective": "Caractériser R03 et traiter 007 puis éclaircir les lacunes IDE de 004 avant toute nouvelle collecte et poursuivre les automatismes 003 si disponible. Manuel en dernier.",
+  "ordre": [
+    "007",
+    "004",
+    "003"
+  ],
+  "disponibles": [
+    "007"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "005",
+    "006"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 0,
+      "dependances": [
+        "002",
+        "004"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_nonfunctional",
+      "empreinte": "ba037cd03e5d2988b09a84f8d9fe095e5f3752b3b815b9cbda76c72e18c66884"
+    },
+    "004": {
+      "priorite": 0,
+      "dependances": [
+        "005",
+        "006",
+        "007"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "a28c5f2d6160578099055cd8145110abbf7a102c15434c5e2f6cf4b8b6e7a743"
+    },
+    "007": {
+      "priorite": 1,
+      "dependances": [
+        "006"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "40a9b0702c5a86d1bfb4d46d2e9d9fcca293c19ff09bb161252d364aab8bb5d6"
+    }
+  }
+}

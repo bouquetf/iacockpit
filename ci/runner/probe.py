@@ -15,6 +15,15 @@ LIMITS = ("--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
           "--dns=127.0.0.1", "--log-driver=none")
 RUNNER = (*LIMITS, "--user=1000:1000", "--cpus=4", "--memory=8g", "--memory-swap=8g",
           "--pids-limit=512", "--tmpfs=/tmp:rw,exec,nosuid,nodev,size=10g,mode=1777")
+# Split the runner budget between the fresh application and the browser after the build.
+RELEASE = (*LIMITS, "--user=1000:1000", "--cpus=2", "--memory=5g", "--memory-swap=5g",
+           "--pids-limit=256", "--tmpfs=/tmp:rw,exec,nosuid,nodev,size=8g,mode=1777")
+# The browser joins only the application's network namespace for secure-context localhost.
+# Docker disallows a separate DNS override in this mode.
+BROWSER = (*[option for option in LIMITS if not option.startswith("--dns=")],
+           "--user=1000:1000", "--cpus=2", "--memory=3g", "--memory-swap=3g", "--pids-limit=256",
+           "--tmpfs=/tmp:rw,exec,nosuid,nodev,size=2g,mode=1777", "--shm-size=512m",
+           "-e", "HOME=/tmp", "-e", "UI_CONTAINER=1", "-e", "CI=1", "-w", "/tmp")
 POSTGRES = (*LIMITS, "--user=999:999", "--network-alias=db", "--cpus=1", "--memory=1g",
             "--pids-limit=100", "--tmpfs=/var/lib/postgresql/data:uid=999,gid=999,mode=700,size=512m",
             "--tmpfs=/var/run/postgresql:uid=999,gid=999,size=4m", "--tmpfs=/tmp:size=64m",
