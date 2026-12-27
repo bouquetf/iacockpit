@@ -1,0 +1,76 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/027-evidence",
+    "head": "97325e7bd8df14c89da8e64073d6458e58071605"
+  },
+  "audits": [
+    "2026-12-24-2228-97325e7",
+    "2026-12-25-0148-97325e7",
+    "2026-12-25-1034-97325e7",
+    "2026-12-25-1552-97325e7",
+    "2026-12-25-2134-97325e7",
+    "2026-12-25-2306-97325e7",
+    "2026-12-25-2344-97325e7",
+    "2026-12-26-0014-97325e7",
+    "2026-12-26-0100-97325e7",
+    "2026-12-26-0125-97325e7"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "010",
+  "objective": "Corriger B09 sur Save Project, mesures et contre-épreuve avant gel",
+  "ordre": [
+    "010",
+    "004",
+    "003"
+  ],
+  "disponibles": [
+    "010"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "005",
+    "006",
+    "007",
+    "008",
+    "009"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 0,
+      "dependances": [
+        "002",
+        "004",
+        "009"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_nonfunctional",
+      "empreinte": "dd6c3db95592e9c9831e844a71dbc18b9ca31088ce8a5acd9a6517a64a3354e2"
+    },
+    "004": {
+      "priorite": 0,
+      "dependances": [
+        "005",
+        "006",
+        "007",
+        "008",
+        "010"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "511ba737374455766002fc76639877ae6b2b94631e743119a80d61a00297ea70"
+    },
+    "010": {
+      "priorite": 2,
+      "dependances": [
+        "005",
+        "009"
+      ],
+      "responsable": "fix_accessibilite",
+      "relecture": "qa_accessibilite",
+      "empreinte": "3233a5ee87cb30724c0e01b2a960875eedb9800e23e4e04351bbd24181bb15b3"
+    }
+  }
+}

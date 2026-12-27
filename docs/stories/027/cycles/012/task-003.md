@@ -1,0 +1,13 @@
+# Tâche 003 · vérification du cycle 012
+
+Le 27 décembre 2026, reprise explicite sur la base 97325e7bd8df14c89da8e64073d6458e58071605 avec diff local. Vérification seule. Aucune modification du produit, aucun déploiement. B03 et B04 avant B05. Voir le [plan](plan.json) et le [protocole](non-fonctionnel.md).
+
+## Résultats du coordinateur
+
+- `python -B tools/workflow.py --story 027` et IAFlow 76001ab check-nfr sur story.md, task-003.md et exigences-non-fonctionnelles.md, code 0, 40 références. Ce décompte ne prouve pas les résultats.
+- Python 3.13.7, `python -B -m unittest ci.test_build.ModuleReportTests ci.test_build.RunnerSamplingTests ci.test_build.QualificationSamplingTests ci.test_build.BatchTests ci.test_broker ci.test_ci.MonitorTest ci.test_runner ci.test_python_checks`, code 0, 137 tests en 43,129 s. Les erreurs injectées sur doubles sont attendues.
+- `python -B -m unittest tools.test_inspection_equivalence`, code 0, 17 tests en 29,888 s, aucun export réel.
+- `node --test ci/runner/reporter.test.cjs` sur poste, lancement interdit puis module axe-core absent du chemin local. Repris dans l’image navigateur historique 7a30fd4b12e9f2fd789cf9e5b4e18f2943cec1eeef0ac662f4348c8979e2523c sans réseau ni montage, copie des deux fichiers par flux vers tmpfs, dépendances de /tests/node_modules. Un test réussi, 102 ms, code 0. Aucun parcours navigateur.
+- Inspection en lecture seule du runner d8a2fb2886d44af48daeef20f29233fdc7f37db98d4bc71b7d41f91bc44a01a4 sans réseau ni montage. Empreinte de web/package.json dans /opt/controls.sha256 et sur bf0c614 identique, 56d308a4c96a819670fc073333f792abea84af62e4b3eaced450dd3d5f983063. Octets locaux normalisés LF, 2a3a23e7952fa3c99f30f2817e904386cceb269567f932f9069b814423d51fdb. Le retrait de --max-warnings 0 explique la différence. Le contrôle step.sh:5 précède quick. Reconstruire sans changer la référence de confiance reproduirait le refus.
+- Jenkins review 14 concerne seulement 9257246 et a échoué avant les tests par épuisement des sous-réseaux. Sur 37 réseaux observés, 21 sans conteneur dont bridge, none et 19 d’autres projets. Aucun nettoyage de ressources tierces. Aucune preuve de capacité rétablie ni d’image compatible approuvée. Aucun lancement du cluster jetable, des suites nécessitant le cluster, du navigateur ou des trois sondes sur un candidat non qualifiable.
+- L’image historique du navigateur est disponible. La qualification exige des références de confiance compatibles, un candidat complet stabilisé incluant les sources non suivies, les contrôles de build.gradle.kts approuvés hors candidat et des ressources isolées disponibles. Ne pas modifier le manifeste de l’image, ne pas conclure sur HEAD seul. Tâche ouverte.

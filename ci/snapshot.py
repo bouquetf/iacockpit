@@ -1,6 +1,7 @@
 """Read raw Git objects without loading candidate configuration or attributes."""
 
 import hashlib
+from contextlib import contextmanager
 import io
 import ntpath
 import os
@@ -75,7 +76,8 @@ class Archive:
                 raise ValueError("Unsupported Git mode")
 
 
-def snapshot(repo, sha):
+@contextmanager
+def isolated_git(repo, sha):
     objects = child(git_directory(repo), "objects")
     if not valid_sha(sha) or not objects or not objects.is_dir():
         raise ValueError("Invalid object source")
@@ -92,27 +94,96 @@ def snapshot(repo, sha):
                             or entry.name.lower().endswith("alternates")):
                         raise ValueError("Unsupported object source")
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
-    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_ALLOW_PROTOCOL="")
+    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_ALLOW_PROTOCOL="",
+               GIT_ATTR_NOSYSTEM="1", GIT_NO_REPLACE_OBJECTS="1")
     algorithm = "sha1" if len(sha) == 40 else "sha256"
-    buffer = io.BytesIO()
     with tempfile.TemporaryDirectory() as scratch:
         subprocess.run(["git", "init", "--quiet", "--bare", "--template=", "--object-format=" + algorithm],
                        cwd=scratch, env=env, check=True, timeout=10)
-        env.update(GIT_DIR=str(Path(scratch)), GIT_OBJECT_DIRECTORY=str(objects))
-        with subprocess.Popen(["git", "--no-replace-objects", "cat-file", "--batch"],
-                              cwd=scratch, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                              stderr=subprocess.DEVNULL) as git:
-            timer = Timer(60, git.kill)
-            timer.start()
-            try:
-                with tarfile.open(fileobj=buffer, mode="w") as archive:
-                    reader = Archive(git, archive)
-                    commit = reader.read(sha.encode(), b"commit")
-                    tree = commit.split(b"\n", 1)[0].removeprefix(b"tree ")
-                    if len(tree) != len(sha) or not valid_sha(tree.decode("ascii")):
-                        raise ValueError("Invalid root tree")
-                    reader.tree(tree)
-            finally:
-                git.kill()
-                timer.cancel()
-    return buffer.getvalue()
+        if os.pathsep in str(objects) or str(objects).startswith('"'):
+            raise ValueError("Ambiguous object source")
+        # All new objects belong to scratch. Disable untrusted commit-graph acceleration.
+        env.update(GIT_DIR=str(Path(scratch)), GIT_ALTERNATE_OBJECT_DIRECTORIES=str(objects))
+        yield scratch, env
+
+
+def extract(scratch, env, sha):
+    buffer = io.BytesIO()
+    with subprocess.Popen(["git", "cat-file", "--batch"], cwd=scratch, env=env,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as git:
+        timer = Timer(60, git.kill)
+        timer.start()
+        try:
+            with tarfile.open(fileobj=buffer, mode="w") as archive:
+                reader = Archive(git, archive)
+                commit = reader.read(sha.encode(), b"commit")
+                tree = commit.split(b"\n", 1)[0].removeprefix(b"tree ").decode("ascii")
+                if len(tree) != len(sha) or not valid_sha(tree):
+                    raise ValueError("Invalid root tree")
+                reader.tree(tree.encode())
+        finally:
+            git.kill()
+            timer.cancel()
+    return buffer.getvalue(), tree
+
+
+def snapshot(repo, sha):
+    with isolated_git(repo, sha) as (scratch, env):
+        return extract(scratch, env, sha)[0]
+
+
+class MergeConflict(ValueError):
+    """Git could not produce a clean combined tree."""
+
+
+def merge_commit(tree, target, source):
+    identity = "CI <ci@example.invalid> 1700000000 +0000"
+    return (f"tree {tree}\nparent {target}\nparent {source}\n"
+            f"author {identity}\ncommitter {identity}\n\nCI candidate\n").encode("ascii")
+
+
+def merge_sha(tree, target, source):
+    content = merge_commit(tree, target, source)
+    return hashlib.new("sha1" if len(source) == 40 else "sha256",
+                       f"commit {len(content)}\0".encode() + content).hexdigest()
+
+
+def candidate(repo, source, target, combined):
+    if not target and not combined:
+        with isolated_git(repo, source) as (scratch, env):
+            archive, tree = extract(scratch, env, source)
+            return archive, dict(testedSha=source, tree=tree, mode="source", parents=[])
+    if not valid_sha(target) or len(target) != len(source):
+        raise ValueError("Invalid target SHA")
+    with isolated_git(repo, source) as (scratch, env):
+        def run(*args, data=None):
+            return subprocess.run(["git", "-c", "core.commitGraph=false", "-c", "core.attributesFile=" + os.devnull,
+                                   *args], input=data, cwd=scratch, env=env, capture_output=True, timeout=60)
+
+        base = run("merge-base", target, source)
+        if combined or base.returncode != 1:
+            base.check_returncode()
+        ancestor = base.stdout.strip().decode("ascii")
+        if not combined:
+            archive, tree = extract(scratch, env, source)
+            mode = "fast-forward" if ancestor == target else "source"
+            return archive, dict(testedSha=source, tree=tree, mode=mode, parents=[])
+        if ancestor == target:
+            raise ValueError("Unexpected second pass")
+        if ancestor == source:
+            archive, tree = extract(scratch, env, target)
+            return archive, dict(testedSha=target, tree=tree, mode="target", parents=[])
+        result = run("merge-tree", "--write-tree", "--no-messages", target, source)
+        if result.returncode == 1:
+            raise MergeConflict()
+        result.check_returncode()
+        tree = result.stdout.strip().decode("ascii")
+        if len(tree) != len(source) or not valid_sha(tree):
+            raise ValueError("Invalid merged tree")
+        commit = run("hash-object", "-t", "commit", "-w", "--stdin", data=merge_commit(tree, target, source))
+        commit.check_returncode()
+        tested = merge_sha(tree, target, source)
+        if commit.stdout.strip() != tested.encode():
+            raise ValueError("Invalid merged commit")
+        archive, _ = extract(scratch, env, tested)
+        return archive, dict(testedSha=tested, tree=tree, mode="merge", parents=[target, source])

@@ -1,0 +1,172 @@
+[
+  {
+    "id": "w13",
+    "role": "story_workspace",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "p13",
+    "role": "story_planning",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "r13",
+    "role": "story_realisation",
+    "scope": "task-003",
+    "paths": [
+      "docs/stories/027/cycles/013/analyse.md"
+    ],
+    "minutes": 10
+  },
+  {
+    "id": "n13",
+    "role": "qa_nonfunctional",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v13",
+    "role": "story_validation",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "b13",
+    "role": "story_bilan",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "preuve13",
+    "role": "qa_nonfunctional",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "increment13",
+    "role": "qa_increment",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "perimetre13",
+    "role": "qa_perimetre",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "metier13",
+    "role": "qa_metier",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "regression13",
+    "role": "qa_regression",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "architecture13",
+    "role": "qa_architecture",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "robustesse13",
+    "role": "qa_robustesse",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "securite13",
+    "role": "qa_securite",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "performance13",
+    "role": "qa_performance",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "couverture13",
+    "role": "qa_couverture",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "statique13",
+    "role": "qa_statique",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "execution13",
+    "role": "qa_execution",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "accessibilite13",
+    "role": "qa_accessibilite",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "navigation13",
+    "role": "qa_navigation",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "trace13",
+    "role": "qa_trace",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "governance13",
+    "role": "qa_governance",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "synthese13",
+    "role": "qa_synthese",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "nonfunctional13",
+    "role": "qa_nonfunctional",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 10
+  }
+]

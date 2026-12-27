@@ -1,0 +1,46 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/027-evidence",
+    "head": "97325e7bd8df14c89da8e64073d6458e58071605"
+  },
+  "audits": [],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "ordre": [
+    "001",
+    "002",
+    "003"
+  ],
+  "disponibles": [
+    "001"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 99,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "fd9c606d9a902b621e642542f554e6ced6a77d2d08ab5cea2b65a7721760f68f"
+    },
+    "002": {
+      "priorite": 99,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "c7120da9af4bd546d95349bbdd75b34e223ec9557dc3aaf71ff3b7f971787756"
+    },
+    "003": {
+      "priorite": 99,
+      "dependances": [
+        "002"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "95267ebdddf556a998d3ca640ec443cc0ee0d38bb6af53d2ec32ad157ca309ad"
+    }
+  }
+}

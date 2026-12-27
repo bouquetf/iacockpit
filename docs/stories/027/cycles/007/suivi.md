@@ -1,0 +1,4 @@
+﻿25 décembre 23h12, base 97325e7 branche story/027-evidence, 28 fichiers et documents préexistants conservés, dernier audit 2026-12-25-2306-97325e7. 004 étude préalable sur copies privées, coordinateur seul pour exécutions. 003 dépendante. Pas de nouvelle comparaison complète ni revue manuelle.
+23h25 — Sur témoins privés, écoute de InspectListener.inspectionFinished. Premier essai incomplet sans modules écarté. Paires sur 30 objets après ajout des définitions Gradle, retrait détecté sur 1 puis 2 occurrences. Vérification avec plugins historiques et observateur temporaire. Pas de nouvelle comparaison du projet.
+23h33 — i47 et r47 confirment D01 bloquant. Chemin preflight.md réservé au registre mais d7 mandaté en lecture seule avec retour par message. Résultats centralisés par le coordinateur dans task-004.md. r47 a rapproché les originaux privés. Aucun reclassement. 003 suspendue, audit unique v7.
+Bilan transmis, accord ciblé reçu.

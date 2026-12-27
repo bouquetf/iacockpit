@@ -2,13 +2,15 @@
 
 import base64
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 import hashlib
 import http.client
+import io
 from itertools import batched
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import subprocess
 from threading import Event
@@ -19,10 +21,11 @@ from unittest.mock import Mock, call, patch
 from .broker import Broker, Mailbox
 from .evidence import inspect_log, summary, verify_manifest
 from .isolation import Sandbox, java_reports, owned
-from .measure import fixture, git
+from .measure import fixture, git, peak
 from .registry import Registry
 from .runner.prepare import TRUST
-from .runner.probe import STAGES, docker
+from .runner.probe import STAGES, command, docker
+from .service import background_watch
 from .source import Config
 from .test_broker import check_disclosure, copy_fixture
 from .test_cluster import Cluster
@@ -142,11 +145,30 @@ def serving(broker: Broker):
             service.result()
 
 
-def create_broker(cluster):
+def create_broker(cluster, *, target=None):
     repo, config = fixture(cluster.home, cluster.port)
+    if target:
+        config.write_text(json.dumps(dict(json.loads(config.read_bytes()), target=target)))
     copy_fixture(repo)
     (repo / "untracked").touch()
     return Broker(Registry(Config.read(config)), cluster.project, IMAGE)
+
+
+def targeted_revisions(repo):
+    # The bootstrap pack deliberately omits history. Give the fixture a complete local ancestry.
+    green = witness(repo, "module-green")
+    base = git(repo, "commit-tree", TRUST + "^{tree}", "-m", "root")
+    source = git(repo, "commit-tree", green + "^{tree}", "-p", base, "-m", "source")
+    (repo / "target.txt").write_text("target")
+    git(repo, "read-tree", base)
+    git(repo, "add", "target.txt")
+    target = git(repo, "commit-tree", git(repo, "write-tree"), "-p", base, "-m", "target")
+    git(repo, "read-tree", green)
+    git(repo, "add", "target.txt")
+    tree = git(repo, "write-tree")
+    review = git(repo, "commit-tree", tree, "-p", target, "-m", "review")
+    successor = git(repo, "commit-tree", tree, "-p", review, "-m", "successor")
+    return target, source, review, successor
 
 
 @contextmanager
@@ -158,6 +180,27 @@ def installation(timeout=1800):
 
 
 class ModuleReportTests(unittest.TestCase):
+    def test_gateway_boundary_must_be_counted_in_root(self):
+        root = b"Runner JUnit :test 5 /tmp/src/build/test-results/test\n"
+        child = b"Runner JUnit :gateway:test 4 /tmp/src/gateway/build/test-results/test\n"
+        success = b' skipped="0" failures="0" errors="0">'
+        migration = b'<testsuite name="org.jaalon.iacockpit.core.db.FlywayMigrationTest" tests="1"' + success
+        gateway = b'<testsuite name="org.jaalon.iacockpit.gateway.GatewayBoundaryTest" tests="4"' + success
+        with patch("ci.isolation.bounded", return_value=(0, migration + b"\n" + gateway)):
+            self.assertEqual(java_reports("runner", None, root, {})["gatewayBoundaryTests"], 4)
+        with patch("ci.isolation.bounded", side_effect=[(0, migration), (0, gateway)]):
+            output = root.replace(b" 5 ", b" 1 ") + child
+            self.assertNotIn("gatewayBoundaryTests", java_reports("runner", None, output, {}))
+
+    def test_boundary_diagnostics_are_independent(self):
+        for marker, reason in [(b"Project dependency cycle:", "module dependency cycle"),
+                               (b"Gateway must depend only on foundation", "forbidden module dependency"),
+                               (b"GatewayBoundaryTest > routesCannotUsePersistence", "gateway boundary violation")]:
+            with self.subTest(reason=reason):
+                actual, facts = inspect_log("quick", 1, marker + b" SYNTHETIC_MARKER")
+                self.assertEqual(actual, reason)
+                self.assertNotIn("SYNTHETIC_MARKER", json.dumps(facts))
+
     def test_gateway_collection(self):
         root = b"Runner JUnit :test 1 /tmp/src/build/test-results/test\n"
         gateway = b"Runner JUnit :gateway:test 1 /tmp/src/gateway/build/test-results/test\n"
@@ -227,6 +270,105 @@ def report_peaks(attempt, samples):
     print(attempt, len(samples), "samples at 2s plus polling overhead, max gap seconds", round(max(intervals), 2),
           "peak interval CPU cores", round(max(cores), 2), "sampled memory bytes", max(s[2] for s in samples),
           "sampled /tmp KiB", max(s[3] for s in samples), flush=True)
+
+
+class QualificationSamplingTests(unittest.TestCase):
+    def test_isolation_is_checked_for_each_simultaneous_role(self):
+        from . import qualification_metrics as metrics
+
+        checks = BuildTests()
+        checks.check_separation = Mock()
+        markers = [b"private1", b"private2"]
+        apps = {"a": "app1", "b": "app2"}
+        browsers = {"a": "browser1", "b": "browser2"}
+        nodes = {}
+        networks = {}
+        for attempt, app in apps.items():
+            labels = {"iacockpit.ci.attempt": attempt}
+            network = "network-" + attempt
+            networks[network] = dict(Internal=True, Labels=labels, Containers={app: {}, "db": {}},
+                                     Options={"com.docker.network.bridge.gateway_mode_ipv4": "isolated"})
+            for role, identifier in (("app", app), ("browser", browsers[attempt])):
+                memory, temporary = metrics.LIMITS[role]
+                host = dict(Privileged=False, PortBindings={}, Binds=[], ReadonlyRootfs=True, CapDrop=["ALL"],
+                            Memory=memory * 2 ** 30, NanoCpus=2_000_000_000, Tmpfs={"/tmp": f"rw,size={temporary}g"},
+                            NetworkMode=network if role == "app" else "container:" + app)
+                nodes[identifier] = dict(Id=identifier, State=dict(Running=True), Config=dict(Labels=labels),
+                                         Mounts=[], HostConfig=host,
+                                         NetworkSettings=dict(Networks={network: dict(NetworkID=network)}))
+
+        def inspect(*args, timeout):
+            self.assertEqual(timeout, 5)
+            if args[0] == "inspect":
+                return json.dumps([nodes[key] for key in args[1:]])
+            self.assertEqual(args[:2], ("network", "inspect"))
+            return json.dumps([networks[args[2]]])
+
+        observed = set()
+        samples = {("a", "app", "app1"): [], ("b", "app", "app2"): []}
+        active = {("a", "app"), ("b", "app")}
+        with patch.object(metrics, "docker", side_effect=inspect):
+            metrics.observe_separation("owner", samples, active, observed, checks, markers)
+            self.assertEqual(observed, {"app"})
+            samples.update({("a", "browser", "browser1"): [], ("b", "browser", "browser2"): []})
+            active.update({("a", "browser"), ("b", "browser")})
+            with patch.dict(nodes["browser2"]["HostConfig"], NetworkMode="container:app1"):
+                with self.assertRaises(AssertionError):
+                    metrics.observe_separation("owner", samples, active, observed, checks, markers)
+            self.assertEqual(observed, {"app"})
+            with patch.dict(networks["network-b"], Internal=False):
+                with self.assertRaises(AssertionError):
+                    metrics.check_release_pair(apps, browsers, checks)
+            metrics.observe_separation("owner", samples, active, observed, checks, markers)
+        self.assertEqual(observed, {"app", "browser"})
+        self.assertEqual(checks.check_separation.call_args_list,
+                         [call(["app1", "app2"], markers), call(["browser1", "browser2"], markers)])
+
+    def test_batch_requires_all_simultaneous_observations_and_individual_samples(self):
+        from . import qualification_metrics as metrics
+
+        checks = BuildTests()
+        checks.inspect_sandboxes = Mock(return_value={"a": "runner1", "b": "runner2"})
+        checks.check_separation = Mock()
+        checks.assert_clean = Mock()
+        broker = Mock(owner="owner")
+        rows = [dict(id=key, ref=ref, sha=key, result="SUCCESS") for key, ref in
+                (("a", "main"), ("b", "review"), ("c", "main"))]
+        broker.registry.history.return_value = rows
+        starts = {(row["ref"], row["sha"]): time.time() for row in rows}
+
+        def sample(owner, samples):
+            self.assertEqual(owner, "owner")
+            for index, row in enumerate(rows, 1):
+                for role in metrics.LIMITS:
+                    samples[row["id"], role, role + str(index)] = [(1, 2, 3, 4), (3, 4, 5, 6)]
+            if missing:
+                del samples["c", "browser", "browser3"]
+            return {("a", "runner"), ("b", "runner")}
+
+        with patch.object(metrics, "sample_resources", side_effect=sample), redirect_stdout(io.StringIO()) as output:
+            missing = False
+            with self.assertRaisesRegex(AssertionError, "Missing simultaneous isolation"):
+                metrics.measured_batch(broker, starts, checks, [b"1", b"2"])
+            self.assertIn("crossAccess unavailable", output.getvalue())
+            self.assertNotIn("crossAccess 0", output.getvalue())
+            checks.assert_clean.assert_called_once_with("owner")
+
+            def observe(owner, samples, active, observed, checks, markers):
+                observed.update(set(metrics.LIMITS) - {absent})
+
+            with patch.object(metrics, "observe_separation", side_effect=observe):
+                for absent in metrics.LIMITS:
+                    with self.subTest(absent=absent), self.assertRaisesRegex(AssertionError, "Missing simultaneous"):
+                        metrics.measured_batch(broker, starts, checks, [b"1", b"2"])
+                absent = None
+                missing = True
+                with self.assertRaisesRegex(AssertionError, "Missing samples for browser"):
+                    metrics.measured_batch(broker, starts, checks, [b"1", b"2"])
+                self.assertNotIn("crossAccess 0", output.getvalue())
+                missing = False
+                self.assertEqual(metrics.measured_batch(broker, starts, checks, [b"1", b"2"]), rows)
+                self.assertIn("crossAccess 0", output.getvalue())
 
 
 class BuildTests(unittest.TestCase):
@@ -444,7 +586,7 @@ class BuildTests(unittest.TestCase):
             self.assertIn("unavailable", package["reason"])
             self.assertTrue(failed.is_set())
             self.assertEqual(json.loads((folder / "package.json").read_bytes())["cleanup"], "recovered")
-            print("Lost agent at final guard", sha, package, flush=True)
+            print("Lost agent at final guard", sha, package["durationMs"], "ms", flush=True)
             cluster.compose("start", record["agent"])
             cluster.wait_ready()
             for _ in range(2):
@@ -453,7 +595,10 @@ class BuildTests(unittest.TestCase):
                 for width in (80, 120):
                     status, display = summary(folder, row, width)
                     self.assertEqual(status, "BLOCKED")
-                    self.assertIn(f"package BLOCKED {package['durationMs']} ms {package['reason']}", display)
+                    self.assertEqual([line for line in display.splitlines() if line.startswith("package ")],
+                                     [f"package BLOCKED {package['durationMs']} ms runner or admission unavailable"])
+                    self.assertNotIn("CalledProcessError", display)
+                    self.assertNotIn("SYNTHETIC_MARKER", display)
                 self.assertEqual(record["components"], [])
                 self.assertFalse((folder / "package.tar").exists())
                 self.assert_clean(broker.owner)
@@ -582,6 +727,13 @@ class BuildTests(unittest.TestCase):
                     self.assertEqual(record["testedSha"], row["sha"])
                     stages = record["stages"]
                     failed, = [stage for stage in stages if stage["status"] == "FAIL"]
+                    failure = json.loads((path / failed["report"]).read_bytes())
+                    self.assertEqual(failure["context"]["attempt"], row["id"])
+                    self.assertEqual(failure["context"]["testedSha"], sha)
+                    if defect == "drift":
+                        expected_command = " ".join(command("contract", record["clientSha256"]))
+                        self.assertEqual(failure["command"], expected_command)
+                        self.assertEqual(failed["command"], expected_command)
                     print(defect, row["sha"], failed, flush=True)
                     self.assertEqual(failed["id"], cases[defect])
                     if defect == "historical":
@@ -824,6 +976,16 @@ class BuildTests(unittest.TestCase):
             record = verify_manifest(folder, row)
             self.assertEqual(record["status"], "PASS")
             self.assertEqual(record["testedSha"], sha)
+            self.assertEqual(record["version"], 3)
+            for stage in record["stages"]:
+                report = json.loads((folder / stage["report"]).read_bytes())
+                self.assertEqual(report["context"]["build"], record["build"])
+                self.assertEqual(report["context"]["tools"], record["tools"])
+                self.assertEqual(report["context"]["clientSha256"], record["clientSha256"])
+                expected = " ".join(command(stage["id"], record["clientSha256"]))
+                self.assertEqual(report["command"], expected)
+                self.assertEqual(stage["command"], expected)
+                self.assertEqual(report["criterion"], stage["criterion"])
             self.assertLess(row["admitted"] - row["detected"], 60)
             self.assertEqual(len(record["components"]), 1)
             for entry in record["components"] + record["stages"]:
@@ -838,6 +1000,78 @@ class BuildTests(unittest.TestCase):
             records.append(record)
         self.assertEqual(records[0]["sourceSha256"], records[1]["sourceSha256"])
         self.assertEqual(records[0]["clientSha256"], records[1]["clientSha256"])
+
+    def wait_admissions(self, registry, starts):
+        while time.time() - max(starts.values()) < 1800:
+            rows = registry.history()
+            if len(rows) >= len(starts) and all(row["admitted"] for row in rows):
+                self.assertCountEqual([(row["ref"], row["sha"]) for row in rows], starts.keys())
+                for row in rows:
+                    delay = row["admitted"] - starts[row["ref"], row["sha"]]
+                    self.assertGreaterEqual(delay, 0)
+                    print(row["id"], "admission delay (ms)", round(delay * 1000), flush=True)
+                return rows
+            time.sleep(0.2)
+        self.fail("Missing admissions before the probe timeout")
+
+    def targeted_interval(self, cluster, broker, row, target, source):
+        self.assertEqual(row["result"], "SUCCESS")
+        self.assertEqual(row["target_sha"], target)
+        path = row["url"].removeprefix(cluster.url)
+        status, _, console = cluster.request(path + "consoleText")
+        self.assertEqual(status, 200)
+        folder = broker.root / row["id"]
+        start = time.monotonic()
+        manifest = verify_manifest(folder, row)
+        print(row["id"], "verification (ms)", round((time.monotonic() - start) * 1000), flush=True)
+        self.assertEqual(manifest["status"], "PASS")
+        self.assert_junit(folder, foundation=True)
+        expected = [(stage, "PASS") for stage in STAGES]
+        if row["sha"] == source:
+            expected += [("combined-" + stage, "PASS") for stage in STAGES]
+            self.assertEqual(manifest["mode"], "merge")
+            self.assertEqual(manifest["parents"], [target, source])
+            self.assert_junit(folder / "combined", foundation=True)
+            original = json.loads((folder / "manifest.json").read_bytes())
+            self.assertNotEqual(original["sourceSha256"], manifest["sourceSha256"])
+        else:
+            expected[-1] = ("package", "REUSED")
+            self.assertEqual(manifest["mode"], "fast-forward")
+            self.assertFalse((folder / "combined").exists())
+        self.assertEqual(re.findall(r"^([a-z-]+) ([A-Z]+) \d+ms\s*$", console, re.MULTILINE), expected)
+        agent = manifest["agent"]
+        begin, = re.findall(rf"Started {row['id']} on {agent} at (\d+)", console)
+        end, = re.findall(rf"Completed {row['id']} at (\d+)", console)
+        duration = cluster.get(path + "api/json?tree=duration")["duration"]
+        self.assertTrue(0 < duration <= 1800000)
+        return dict(job=row["job"], agent=agent, start_ms=int(begin), end_ms=int(end), duration_ms=duration)
+
+    def test_targeted_builds_after_observer_restart(self):
+        with Cluster(mode="build") as cluster:
+            broker = create_broker(cluster, target="refs/heads/master")
+            config = broker.registry.config
+            repo = config.repository
+            target, source, review, successor = targeted_revisions(repo)
+            git(repo, "update-ref", config.target, target)
+            main, branch = config.refs
+            starts = {}
+            with serving(broker):
+                self.addCleanup(lambda: self.assert_clean(broker.owner))
+                for ref, sha in ((main, source), (branch, review)):
+                    starts[ref, sha] = time.time()
+                    git(repo, "update-ref", ref, sha)
+                with background_watch(broker.registry):
+                    self.wait_admissions(broker.registry, starts)
+                registry = Registry(config)
+                with background_watch(registry):
+                    starts[branch, successor] = time.time()
+                    git(repo, "update-ref", branch, successor, review)
+                    rows = self.wait_admissions(registry, starts)
+                expected = {row["id"]: (row["job"], row["sha"]) for row in rows}
+                finished = self.wait_batch(registry, expected, 1800)
+            intervals = [self.targeted_interval(cluster, broker, row, target, source) for row in finished.values()]
+            print("Targeted Jenkins intervals", intervals, flush=True)
+            self.assertEqual(peak(intervals), 2)
 
     def test_isolated_builds(self):
         with installation() as (cluster, broker):

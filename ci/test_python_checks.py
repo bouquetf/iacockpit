@@ -33,12 +33,12 @@ class PythonTests(unittest.TestCase):
                     self.assertEqual(result.returncode, expected, result.stderr)
                     self.assertEqual(len(result.stdout.split()), 7)
 
-    @patch("ci.isolation.snapshot", return_value=b"archive")
+    @patch("ci.isolation.candidate", return_value=(b"archive", dict(testedSha="a" * 40)))
     @patch("ci.isolation.check_collision")
     @patch("ci.isolation.run_python")
     @patch("ci.isolation.docker")
-    def test_failure_prevents_network_creation(self, docker, run, collision, snapshot):
-        evidence = Mock(data=dict(requestedSha="a" * 40, attempt="test"))
+    def test_failure_prevents_network_creation(self, docker, run, collision, candidate):
+        evidence = Mock(data=dict(requestedSha="a" * 40, attempt="test", targetSha="", phase="source"))
         sandbox = Sandbox("owner", evidence)
         failed = proof()
         loop = failed["loop"]
@@ -46,6 +46,7 @@ class PythonTests(unittest.TestCase):
         loop.update(failures=1, exitCode=1)
         run.return_value = failed
         sandbox.prepare(Mock(), Mock())
+        candidate.assert_called_once_with(unittest.mock.ANY, "a" * 40, "", False)
         self.assertEqual(sandbox.run("quick", Mock()), ("incomplete Python suite", dict(python=failed), None))
         self.assertEqual(evidence.data["testedSha"], "a" * 40)
         self.assertEqual(evidence.data["sourceSha256"], hashlib.sha256(b"archive").hexdigest())

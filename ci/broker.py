@@ -15,10 +15,11 @@ from threading import Event
 import uuid
 
 from .client import build_result, matches, parameters, positive_id
-from .evidence import Evidence, recover_evidence, success_issue
+from .evidence import Evidence, check_archive_file, manifest_hash, public_reason, recover_evidence, success_issue
 from .isolation import Sandbox, cleanup
 from .registry import Registry
 from .runner.probe import STAGES, docker
+from .snapshot import MergeConflict
 from .source import Config
 
 INBOX = "/home/jenkins/mail/inbox"
@@ -33,14 +34,19 @@ class Request:
     attempt: str
     stage: str
     sent: int
+    combined: bool = False
+
+    @property
+    def step(self):
+        return ("combined-" if self.combined else "") + self.stage
 
     @classmethod
     def parse(cls, agent, message) -> "Request":
-        match = re.fullmatch(r"026 (agent[12]) ([a-zA-Z0-9_-]{1,64}) ([1-9]\d{0,9}) "
-                             r"([a-f0-9]{32}) ([a-z]+) (\d{10})", message)
-        if not match or match[1] != agent or match[5] not in STAGES:
+        match = re.fullmatch(r"027 (agent[12]) ([a-zA-Z0-9_-]{1,64}) ([1-9]\d{0,9}) "
+                             r"([a-f0-9]{32}) (combined-)?([a-z]+) (\d{10})", message)
+        if not match or match[1] != agent or match[6] not in STAGES:
             raise ValueError("Invalid request")
-        return cls(agent, match[2], int(match[3]), match[4], match[5], int(match[6]))
+        return cls(agent, match[2], int(match[3]), match[4], match[6], int(match[7]), bool(match[5]))
 
     def active(self, registry):
         with registry.transaction(False) as db:
@@ -48,12 +54,13 @@ class Request:
         client = registry.client
         path = f"/job/{self.job}/{self.build}/"
         if (not row or row["status"] != "running" or row["url"] != client.url + path
+                or row["pipeline"] != "027" or (self.combined and not row["target_sha"])
                 or row["job"] != self.job or row["repo"] != registry.config.alias
                 or registry.config.job(row["ref"]) != self.job):
             raise ValueError("No matching admission")
         build = client.query(path + "api/json?tree=building,number,result,timestamp,description,"
                                     "actions[parameters[name,value]]")
-        key = f"026 {self.agent} {self.job} {self.build} {self.attempt} {self.stage}"
+        key = f"027 {self.agent} {self.job} {self.build} {self.attempt} {self.step}"
         elapsed = time.time() - build["timestamp"] / 1000
         if (build["building"] is not True or build["result"] is not None or build["number"] != self.build
                 or build["description"] != key + " " + row["sha"] or not 0 <= elapsed < 1800 or not matches(build, parameters(row))):
@@ -85,9 +92,10 @@ class Mailbox:
         return docker("exec", "-w", INBOX, self.container, "sh", "-ec",
                       "if test -f request && test ! -L request; then head -c 257 request; fi", timeout=5)
 
-    def reply(self, request: Request, status, duration):
-        identity = f"{request.attempt}-{request.build}-{request.stage}"
-        data = f"{identity} {status} {duration}\n".encode()
+    def reply(self, request: Request, status, duration, digest=None):
+        identity = f"{request.attempt}-{request.build}-{request.step}"
+        suffix = " " + digest if digest else ""
+        data = f"{identity} {status} {duration}{suffix}\n".encode()
         docker("exec", "-i", "-w", INBOX, self.container, "sh", "-ec",
                "cat > answer && mv -f answer reply", data=data, timeout=5)
 
@@ -142,7 +150,7 @@ class Lane:
         if (positive_id(build["number"]) != data["build"] or build_result(build) != row["result"]
                 or not matches(build, parameters(row))):
             raise ValueError("Previous Jenkins build not confirmed finished")
-        recover_evidence(evidence.path, row, agent=self.mail.agent)
+        recover_evidence(self.broker.root / row["id"], row, agent=self.mail.agent)
 
     def expire_session(self):
         if self.session and time.monotonic() - self.last > 60:
@@ -187,11 +195,13 @@ class Lane:
                 cleanup(self.broker.owner, self.pending_cleanup)
                 self.pending_cleanup = None
             evidence = Evidence(self.broker.root / request.attempt, row, request.agent,
-                                request.build, self.broker.image)
+                                request.build, self.broker.image, combined=request.combined)
             self.session = Sandbox(self.broker.owner, evidence)
+            self.session.browser = self.broker.browser
         evidence = self.session.evidence
         index = STAGES.index(request.stage)
         if (request.attempt != evidence.data["attempt"] or request.build != evidence.data["build"]
+                or request.combined != (evidence.data["phase"] == "combined")
                 or evidence.stages[index]["status"] != "BLOCKED"
                 or any(step["status"] != "PASS" for step in evidence.stages[:index])):
             raise ValueError("Unexpected step")
@@ -213,11 +223,13 @@ class Lane:
             status = "PASS" if reason == "verified" else "FAIL"
             if status != "PASS":
                 package = None
+        except MergeConflict:
+            status, details, package, reason = "BLOCKED", {}, None, "merge conflict"
         except ERRORS as error:
             status, details, package = "BLOCKED", {}, None
             reason = "runner or admission unavailable: " + type(error).__name__
             # Recording the blocked stage can itself fail on the same locked manifest.
-            print(request.agent, request.attempt, request.stage, reason, flush=True)
+            print(request.agent, request.attempt, request.step, public_reason({"reason": reason}), flush=True)
         duration = int((time.monotonic() - start) * 1000)
         if status != "PASS" or request.stage == STAGES[-1]:
             outcome = self.release()
@@ -227,9 +239,16 @@ class Lane:
                     status, reason, package = "BLOCKED", "cleanup failed", None
         try:
             evidence.record(request.stage, status, duration, reason, details, package=package)
-            print(request.agent, request.attempt, request.stage, status, duration, reason, flush=True)
+            print(request.agent, request.attempt, request.step, status, duration, public_reason({"reason": reason}),
+                  flush=True)
             self.last = time.monotonic()
-            self.mail.reply(request, status, duration)
+            if status == "PASS" and request.stage == STAGES[-1] and evidence.data["mode"] == "fast-forward":
+                status = "REUSED"
+            if (self.broker.browser and status in ("PASS", "REUSED")
+                    and request.stage == "package" and "browser" in details):
+                self.mail.reply(request, status, duration, manifest_hash(evidence.path))
+            else:
+                self.mail.reply(request, status, duration)
         except ERRORS:
             self.release()
             raise
@@ -248,8 +267,8 @@ class Lane:
                         continue
                     self.previous = pending_reply = request
                     self.handle(request, stop)
-                except ERRORS as error:
-                    print(self.mail.agent, "request unavailable", type(error).__name__, flush=True)
+                except ERRORS:
+                    print(self.mail.agent, "request unavailable", flush=True)
                     if pending_reply is not None:
                         try:
                             self.mail.reply(pending_reply, "BLOCKED", 0)
@@ -262,9 +281,12 @@ class Lane:
 
 
 class Broker:
-    def __init__(self, registry, project, image):
+    def __init__(self, registry, project, image, *, browser=None):
         if not re.fullmatch("[a-z0-9][a-z0-9_-]{0,62}", project) or not re.fullmatch("sha256:[0-9a-f]{64}", image):
             raise ValueError("Expected project and immutable image")
+        if browser is not None and not re.fullmatch("sha256:[0-9a-f]{64}", browser):
+            raise ValueError("Expected immutable browser image")
+        self.browser = browser
         self.registry = registry
         self.project = project
         self.image = image
@@ -272,17 +294,33 @@ class Broker:
         self.owner = None
 
     def recover(self):
+        if self.root.is_symlink() or self.root.is_junction():
+            raise ValueError("Unexpected archive root")
         self.root.mkdir(exist_ok=True)
         marker = self.root / "owner"
-        if not marker.exists():
-            marker.write_text(uuid.uuid4().hex)
+        if not marker.exists(follow_symlinks=False):
+            with marker.open("x") as stream:
+                stream.write(uuid.uuid4().hex)
+        check_archive_file(marker, 32)
         self.owner = marker.read_text()
         if not re.fullmatch("[a-f0-9]{32}", self.owner):
             raise ValueError("Invalid owner")
         cleanup(self.owner)
         rows = {row["id"]: row for row in self.registry.history()}
-        for path in self.root.glob("*/manifest.json"):
-            recover_evidence(path.parent, rows[path.parent.name])
+        for path in self.root.iterdir():
+            if path.is_symlink() or path.is_junction():
+                raise ValueError("Unexpected archive link")
+            if path.name not in rows:
+                if (re.fullmatch("[a-f0-9]{32}", path.name)
+                        or path.is_dir() and (path / "manifest.json").exists(follow_symlinks=False)):
+                    raise ValueError("Unknown attempt archive")
+                continue
+            row = rows[path.name]
+            if not (path / "manifest.json").exists(follow_symlinks=False) and (
+                    row["repo"] != self.registry.config.alias or self.registry.config.job(row["ref"]) != row["job"]
+                    or not (row["url"] or "").startswith(self.registry.client.url + "/job/")):
+                raise ValueError("Unconfirmed interrupted admission")
+            recover_evidence(path, row)
 
     def serve(self, stop):
         with closing(sqlite3.connect(self.registry.config.state.with_suffix(".broker"), timeout=0)) as lock:
@@ -306,5 +344,8 @@ if __name__ == "__main__":
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--project", required=True)
     parser.add_argument("--image", required=True)
+    parser.add_argument("--browser", help="Approved browser image ID for package qualification")
     options = parser.parse_args()
-    Broker(Registry(Config.read(options.config)), options.project, options.image).serve(Event())
+    installation = Broker(Registry(Config.read(options.config)), options.project, options.image,
+                          browser=options.browser)
+    installation.serve(Event())

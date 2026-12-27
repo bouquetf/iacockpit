@@ -1,0 +1,73 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/027-evidence",
+    "head": "97325e7bd8df14c89da8e64073d6458e58071605"
+  },
+  "audits": [
+    "2026-12-24-2228-97325e7",
+    "2026-12-25-0148-97325e7",
+    "2026-12-25-1034-97325e7",
+    "2026-12-25-1552-97325e7",
+    "2026-12-25-2134-97325e7",
+    "2026-12-25-2306-97325e7",
+    "2026-12-25-2344-97325e7",
+    "2026-12-26-0014-97325e7",
+    "2026-12-26-0100-97325e7"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "009",
+  "objective": "Préparer les tests indépendants de 003 sur copies synthétiques, UI et refus CI, sans reprise de D01",
+  "ordre": [
+    "004",
+    "009",
+    "003"
+  ],
+  "disponibles": [
+    "004",
+    "009"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "005",
+    "006",
+    "007",
+    "008"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 0,
+      "dependances": [
+        "002",
+        "004",
+        "009"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_nonfunctional",
+      "empreinte": "095b77998008968d5548316c3e29ae1df4881492e876d438063479cae513209f"
+    },
+    "004": {
+      "priorite": 0,
+      "dependances": [
+        "005",
+        "006",
+        "007",
+        "008"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "0b8e101f187f022f5599512f240ec3e6cae5ed02bf51a2f1bc2c06e4ef1066fa"
+    },
+    "009": {
+      "priorite": 0,
+      "dependances": [
+        "007"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_nonfunctional",
+      "empreinte": "706fea69cc456058023c3d9f99b0d0a313f6291d8d15b4a47a308ce114dd2bcd"
+    }
+  }
+}

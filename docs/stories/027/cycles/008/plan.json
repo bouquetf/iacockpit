@@ -1,0 +1,57 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/027-evidence",
+    "head": "97325e7bd8df14c89da8e64073d6458e58071605"
+  },
+  "audits": [
+    "2026-12-24-2228-97325e7",
+    "2026-12-25-0148-97325e7",
+    "2026-12-25-1034-97325e7",
+    "2026-12-25-1552-97325e7",
+    "2026-12-25-2134-97325e7",
+    "2026-12-25-2306-97325e7",
+    "2026-12-25-2344-97325e7"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "regressions-v1",
+  "approvedAfter": "007",
+  "objective": "Chercher des attendus indépendants, examiner les doublons HTML et les extensions, contrôler la perte bilatérale et un excédent sur copies privées sans nouvelle inspection.",
+  "ordre": [
+    "004",
+    "003"
+  ],
+  "disponibles": [
+    "004"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "005",
+    "006",
+    "007"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 0,
+      "dependances": [
+        "002",
+        "004"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_nonfunctional",
+      "empreinte": "677fd47cc6a53276d4de6d19615d0d2298eccf4f761e4063cd07b1f133f52650"
+    },
+    "004": {
+      "priorite": 0,
+      "dependances": [
+        "005",
+        "006",
+        "007"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "65c651f29a8b9d5c133e58d72fa08264808d38ea2bd9e47098193a4ae1978346"
+    }
+  }
+}

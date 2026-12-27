@@ -1,0 +1,29 @@
+{
+  "diagnosticsPolicy": "regressions-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "ci.inspection.reports-unavailable",
+    "ci.package.acceptance-missing",
+    "ci.policy.combined-missing",
+    "ci.promotion.decision-missing"
+  ],
+  "reasons": [
+    "external-blocker"
+  ],
+  "audit": "2026-12-26-0014-97325e7",
+  "verdict": "NO GO",
+  "constats": [
+    "B03",
+    "B04",
+    "B05",
+    "D01"
+  ],
+  "cloturees": [],
+  "nouvelles": [],
+  "restantes": [
+    "004",
+    "003"
+  ],
+  "decision": "PAUSE"
+}

@@ -1,0 +1,229 @@
+[
+    {
+        "id":  "a4",
+        "role":  "story_realisation",
+        "scope":  "027-cycles/004",
+        "paths":  [
+                      "docs/stories/027/cycles/004/preflight-003.md"
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "d4",
+        "role":  "fix_outillage",
+        "scope":  "027-cycles/004",
+        "paths":  [
+                      "docs/stories/027/cycles/004/preflight-004.md"
+                  ],
+        "minutes":  15
+    },
+    {
+        "id":  "n4",
+        "role":  "qa_nonfunctional",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "a4"
+    },
+    {
+        "id":  "s4",
+        "role":  "qa_statique",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  15,
+        "reviews":  "d4"
+    },
+    {
+        "id":  "v4",
+        "role":  "story_validation",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  22
+    },
+    {
+        "id":  "v4-perimetre",
+        "role":  "qa_perimetre",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-metier",
+        "role":  "qa_metier",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-navigation",
+        "role":  "qa_navigation",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-accessibilite",
+        "role":  "qa_accessibilite",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-regression",
+        "role":  "qa_regression",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-architecture",
+        "role":  "qa_architecture",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-robustesse",
+        "role":  "qa_robustesse",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-securite",
+        "role":  "qa_securite",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-performance",
+        "role":  "qa_performance",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-couverture",
+        "role":  "qa_couverture",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-statique",
+        "role":  "qa_statique",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-execution",
+        "role":  "qa_execution",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-navigation4",
+        "role":  "qa_navigation",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-accessibilite4",
+        "role":  "qa_accessibilite",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-nonfunctional",
+        "role":  "qa_nonfunctional",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-trace",
+        "role":  "qa_trace",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-governance",
+        "role":  "qa_governance",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-synthese",
+        "role":  "qa_synthese",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "v4-planification",
+        "role":  "qa_planification",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "b4",
+        "role":  "story_bilan",
+        "scope":  "027-cycles/004",
+        "paths":  [
+
+                  ],
+        "minutes":  15
+    }
+]

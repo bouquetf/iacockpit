@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- [Story 027](docs/functional/027.md) — Vous pouvez vérifier quel paquet a été testé avec la branche cible et pourquoi il est admissible ou bloqué. Si l’enregistrement d’un projet échoue, votre brouillon reste disponible et le focus revient sur Save Project, sauf si vous l’avez déplacé.
 - [Story 066](docs/functional/066.md) — Vous pouvez voir quels contrôles relancer après une correction, quelles preuves restent valides et comment partager une seule exécution finale.
 - [Story 057](docs/functional/057.md) — Vous pouvez voir quelles comparaisons ont été réutilisées, retrouver leurs rapports et reprendre une validation une seule fois à réception de la preuve attendue.
 - [Story 031](docs/functional/031.md) — Si le contrôle d’accès est indisponible pendant la modification d’un projet, votre brouillon reste dans le formulaire. Vous pouvez réessayer après le rétablissement du service.

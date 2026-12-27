@@ -1,0 +1,25 @@
+# Story 027 — cycle 004 — NO GO, PAUSE
+
+**Ne pas promouvoir. Aucune validation manuelle à réaliser maintenant.** Deux défauts sont confirmés. Le focus peut disparaître en cours de sauvegarde et la sonde de concurrence peut supprimer le détail des autres résultats si l’un échoue. Ces corrections passent avant la revue humaine.
+
+Le 25 décembre, 13h49–15h56, 2 h 07 jusqu’à la décision, tentative 1 sur 2. La [décision](resultat.json) et l’[audit](../../validation/2026-12-25-1552-97325e7/index.md) concordent. Les quatre blocages du [cycle 003](../003/bilan.md) persistent. La pause enregistrée tient aux preuves externes manquantes. La reprise précédente de 003 est consommée, le budget global ne l’est pas.
+
+## Ce que les essais ont établi
+
+Sur `story/027-evidence`, HEAD `97325e7bd8df14c89da8e64073d6458e58071605`, l’empreinte des 26 fichiers de la CI et du guide reste inchangée. Aucun changement de produit, de tests ou du mécanisme de décision pendant ce cycle de vérification. Les branches et paquets témoins sont synthétiques. Le coordinateur a exécuté seul Docker, les navigateurs et l’IDE. Les relecteurs indépendants ont examiné les preuves. Aucun nouvel écart de mandat ni résidu Docker observé. Les originaux privés restent temporaires sur le poste.
+
+- **N1, intégrité partielle.** Les [83 tests](task-003.md) du courtier et des builds réussissent en 2 303,732 s. Ils recoupent la suite de 132 tests du cycle précédent. Les trois tests de cluster et les refus d’architecture antérieurs ne sont pas recomptés. Sur copies privées, refus des 46 substitutions de champs de manifeste, 12 rapports remplacés et du paquet altéré. Le [complément](complement.md) démontre le rejet du paquet et du rapport navigateur d’un autre build vert. Les contrôles de plan et du registre passent.
+- **N2, comparaison incomplète.** Trois refus d’architecture historiques. Les [témoins](combinaisons.md) distinguent déplacement, aggravation et nouvelle alerte faible sur combinaison. La décision intégrale du quatrième refus manque. La [collecte locale](task-004.md) vérifie javac, Checkstyle, TypeScript et ESLint sans régression. IntelliJ Project Default couvre explicitement 444/460 puis 464/480 chemins. Les niveaux grammaticaux et stylistiques ne sont pas tous classables. Le tri exploratoire relève 127 ajouts, dont 11 erreurs de résolution SQL. Ne pas les traiter comme des régressions confirmées. La collecte inclut les pièces de suivi à un instant donné, à renouveler sur la version stabilisée.
+- **N3, échec reproductible.** Les huit cas volontairement cassés ont réussi après rétablissement des octets. Trois builds témoins ont chacun validé 47 cas et 14 contrôles axe. Les [40 parcours complémentaires](focus.md) révèlent néanmoins une perte de focus dans 16/16 réponses 503 retardées de 300 ms et 1/24 sans délai imposé. Sous charge, à 320 px au pointeur, **Edit Project** ne récupère pas toujours le focus après **Project saved.** Le contrôle supplémentaire de contraste du champ de description reste incomplet sur les 40 états d’erreur, champ vide ou partiellement masqué.
+- **N4, instabilité.** Deux lots concurrents en échec, suivi d’un [troisième lot vert](complement.md) avec trois demandes détectées en 61 à 100 ms et exécutées en 188 à 324 s. Au plus une exécution par branche et deux au total dans ce lot. La sonde standard interrompt la collecte sur le premier échec. La limitation CPU est mesurée, son lien avec le défaut de focus n’est pas établi. L’absence de saturation entre relevés reste à confirmer.
+
+## Ordre de reprise
+
+Le plan figé portait sur 003 et 004. Les deux tâches restent ouvertes. Les deux nouvelles corrections P0 sont disponibles sans attendre la revue manuelle. Le contrôle strict confirme cet ordre.
+
+1. [005](../../story/task-005.md) — fix_accessibilite et qa_accessibilite. Préserver le focus visible après refus puis après réussite, sans le forcer dans les tests. Rejouer les réponses différées et les essais sous charge.
+2. [006](../../story/task-006.md) — fix_outillage et qa_statique. Conserver les trois résultats et mesures même en échec, préserver le refus et le nettoyage et vérifier l’isolation.
+3. [004](../../story/task-004.md) — fix_outillage et qa_statique. Refaire les cinq comparaisons complètes sur les fichiers stabilisés, qualifier les chemins et gravités en attente.
+4. [003](../../story/task-003.md) — story_realisation et qa_nonfunctional. Terminer les contrôles du paquet et de la combinaison. Seulement ensuite, appliquer la [fiche manuelle](../003/validation-manuelle.md) sur le paquet exact avec le relecteur indépendant. Vérifier notamment le focus avant toute nouvelle tabulation, le contraste de la description vide et remplie, le zoom natif et le lecteur d’écran. Authentifier la revue du même build en dernier.
+
+Aucune documentation fonctionnelle publiée sur ce NO GO. Aucun commit ni déploiement. La décision de reprise porte sur la correction en série de 005 et 006 puis la collecte de 004 avant 003. Aucune attestation humaine anticipée.

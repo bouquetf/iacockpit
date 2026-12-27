@@ -61,6 +61,10 @@ button:disabled {
   cursor: not-allowed;
 }
 
+button.save-project {
+  transition-property: none;
+}
+
 button.secondary {
   background-color: #393939;
 }

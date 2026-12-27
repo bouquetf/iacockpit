@@ -18,7 +18,18 @@ import uuid
 
 from ci.jenkins.credentials import COMPOSE, export_credentials
 from ci.registry import Registry
-from ci.source import Config, JOBS
+from ci.source import Config, JOBS, valid_target
+
+
+def target_cases():
+    target, tip = "refs/heads/topic/release-1.0", "a" * 40
+    yield "", "", True
+    yield target, tip, True
+    for branch in ("a..b", "a//b", "a/.b", "a.lock/b", "a.lock", "a.", "a/", "main"):
+        yield "refs/heads/" + branch, tip, False
+    yield "", tip, False
+    for invalid in ("", "0" * 40, "g" * 40, "a" * 64):
+        yield target, invalid, False
 
 
 class Cluster:
@@ -226,6 +237,31 @@ class ClusterTests(unittest.TestCase):
                     self.assertEqual(result, "FAILURE")
                     self.assertIn("quick BLOCKED", log)
                     self.assertNotIn("Running java", log)
+
+    def test_target_admission_before_allocation(self):
+        from ci.test_build import create_broker, serving
+
+        ref, sha = "refs/heads/main", "b" * 40
+        for mode in ("metadata", "build"):
+            with Cluster(mode=mode) as cluster, serving(create_broker(cluster)):
+                for number, (target, tip, expected) in enumerate(target_cases(), 1):
+                    with self.subTest(mode=mode, target=target, tip=tip):
+                        self.assertEqual(valid_target(ref, sha, target, tip), expected)
+                        cluster.submit("main", dict(VERSION="1", REPOSITORY="iacockpit", REF=ref, SHA=sha,
+                                                    ATTEMPT=uuid.uuid4().hex, PARENT="", TARGET_REF=target,
+                                                    TARGET_SHA=tip))
+                        result, log = self.result(cluster, number)
+                        if not expected:
+                            self.assertEqual(result, "FAILURE", log)
+                            self.assertIn("Invalid admission", log)
+                            self.assertNotIn("[Pipeline] node", log)
+                        elif mode == "metadata":
+                            self.assertEqual(result, "SUCCESS", log)
+                            self.assertIn("Accepted " + sha, log)
+                        else:
+                            # The broker has no admission for this synthetic attempt.
+                            self.assertEqual(result, "FAILURE", log)
+                            self.assertIn("quick BLOCKED", log)
 
     def test_real_cluster(self):
         with Cluster() as cluster:
