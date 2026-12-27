@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- [Story 034](docs/functional/034.md) — Ouvrez **Local chat** pour poser une question au modèle de votre poste, même sans projet sélectionné. Si le moteur est indisponible, votre brouillon reste dans le champ pour réessayer.
 - [Story 027](docs/functional/027.md) — Vous pouvez vérifier quel paquet a été testé avec la branche cible et pourquoi il est admissible ou bloqué. Archiver des documents identiques hors du périmètre analysé ne bloque plus cette vérification. Si l’enregistrement d’un projet échoue, votre brouillon reste disponible et le focus revient sur Save Project, sauf si vous l’avez déplacé.
 - [Story 066](docs/functional/066.md) — Vous pouvez voir quels contrôles relancer après une correction, quelles preuves restent valides et comment partager une seule exécution finale.
 - [Story 057](docs/functional/057.md) — Vous pouvez voir quelles comparaisons ont été réutilisées, retrouver leurs rapports et reprendre une validation une seule fois à réception de la preuve attendue.

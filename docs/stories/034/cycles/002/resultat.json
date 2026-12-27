@@ -1,0 +1,26 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 2,
+  "causes": [
+    "chat.ui.empty-list-snapshots"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding",
+    "external-blocker"
+  ],
+  "audit": "2026-12-27-1416-0745fbc",
+  "verdict": "NO GO",
+  "constats": [
+    "UI01"
+  ],
+  "cloturees": [
+    "002"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "003"
+  ],
+  "decision": "PAUSE"
+}

@@ -3,6 +3,7 @@
 ## API endpoints
 
 - [ActionResourceApi](docs/ActionResourceApi.md)
+- [LocalChatResourceApi](docs/LocalChatResourceApi.md)
 - [ProjectResourceApi](docs/ProjectResourceApi.md)
 
 ## Models
@@ -14,6 +15,8 @@
 - [ActionProjectLinkRequest](docs/ActionProjectLinkRequest.md)
 - [ActionState](docs/ActionState.md)
 - [InputProblem](docs/InputProblem.md)
+- [LocalChatReply](docs/LocalChatReply.md)
+- [LocalChatRequest](docs/LocalChatRequest.md)
 - [ProjectCreateRequest](docs/ProjectCreateRequest.md)
 - [ProjectDTO](docs/ProjectDTO.md)
 - [ProjectPatchRequest](docs/ProjectPatchRequest.md)

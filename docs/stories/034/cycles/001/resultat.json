@@ -1,0 +1,28 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "chat.test.required-port",
+    "chat.ui.empty-list-snapshots"
+  ],
+  "reasons": [],
+  "audit": "2026-12-27-1332-7fba426",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "UI01"
+  ],
+  "cloturees": [
+    "001"
+  ],
+  "nouvelles": [
+    "002",
+    "003"
+  ],
+  "restantes": [
+    "002",
+    "003"
+  ],
+  "decision": "CONTINUER"
+}
