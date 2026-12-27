@@ -28,4 +28,4 @@ Je peux suivre les effets des décisions techniques sur plusieurs versions.
 
 ## Dépendances
 
-- [Story #027](../027/story.md)
+- [Story #027](../027-done/story.md)

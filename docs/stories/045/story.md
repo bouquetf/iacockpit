@@ -29,5 +29,5 @@ Un type nouvellement publié est immédiatement utilisable.
 
 ## Dépendances
 
-- [Story #027](../027/story.md) — Décider sur des preuves complètes liées au candidat.
+- [Story #027](../027-done/story.md) — Décider sur des preuves complètes liées au candidat.
 - [Story #042](../042/story.md) — Manipuler des objets selon le modèle publié.

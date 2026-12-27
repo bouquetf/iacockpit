@@ -38,4 +38,4 @@ Je peux essayer le résultat sans perturber mon espace de travail.
 
 ## Dépendances
 
-- [Story #027](../027/story.md) — Décider sur des preuves complètes liées au candidat.
+- [Story #027](../027-done/story.md) — Décider sur des preuves complètes liées au candidat.
