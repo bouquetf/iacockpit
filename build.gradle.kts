@@ -40,7 +40,7 @@ val quarkusPlatformGroupId = providers.gradleProperty("quarkusPlatformGroupId").
 val quarkusPlatformArtifactId = providers.gradleProperty("quarkusPlatformArtifactId").get()
 val quarkusPlatformVersion = providers.gradleProperty("quarkusPlatformVersion").get()
 
-configure(listOf(rootProject, project(":infrastructure"), project(":workspace"))) {
+configure(listOf(rootProject, project(":infrastructure"), project(":workspace"), project(":legacy-actions"))) {
     pluginManager.withPlugin("java") {
         dependencies {
             implementation(enforcedPlatform("$quarkusPlatformGroupId:$quarkusPlatformArtifactId:$quarkusPlatformVersion"))
@@ -53,6 +53,7 @@ dependencies {
     implementation(project(":gateway"))
     implementation(project(":infrastructure"))
     implementation(project(":workspace"))
+    implementation(project(":legacy-actions"))
     implementation("io.quarkus:quarkus-rest")
     implementation("io.quarkus:quarkus-hibernate-orm-panache")
     implementation("io.quarkus:quarkus-hibernate-validator")
@@ -182,8 +183,11 @@ verifyModules.configure {
         check(graph.getValue(":workspace") == setOf(":foundation", ":infrastructure")) {
             "Workspace must depend only on foundation and infrastructure"
         }
-        check(graph.getValue(":").containsAll(listOf(":gateway", ":foundation", ":infrastructure", ":workspace"))) {
-            "The application must assemble gateway, foundation, infrastructure and workspace"
+        check(graph.getValue(":legacy-actions") == setOf(":foundation", ":infrastructure")) {
+            "Legacy actions must depend only on foundation and infrastructure"
+        }
+        check(graph.getValue(":").containsAll(listOf(":gateway", ":foundation", ":infrastructure", ":workspace", ":legacy-actions"))) {
+            "The application must assemble gateway, foundation, infrastructure, workspace and legacy actions"
         }
     }
 }

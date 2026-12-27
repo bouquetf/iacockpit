@@ -808,6 +808,59 @@ public class ActionResourceTest {
     }
 
     @Test
+    void sharedActionPreservesScheduleAndHistoryWhenPermissionsChange() throws Exception {
+        UUID primary = createProject("Primary");
+        UUID secondary = createProject("Secondary");
+        UUID id = UUID.randomUUID();
+        // Seed the historical layout independently of the current entity mapping.
+        QuarkusTransaction.requiringNew().run(() -> {
+            entityManager.createNativeQuery("""
+                insert into actions (id, title, state, revision, owner_id, primary_project_id)
+                values (?1, 'Private', 'OPEN', 17, ?2, ?3)
+                """).setParameter(1, id).setParameter(2, ADMIN_ID).setParameter(3, primary).executeUpdate();
+            entityManager.createNativeQuery("""
+                insert into action_planning (action_id, planned_date, timezone, precision, status)
+                values (?1, date '2026-03-29', 'Europe/Paris', 'DAY', 'PLANNED')
+                """).setParameter(1, id).executeUpdate();
+            entityManager.createNativeQuery("""
+                insert into action_project_links (action_id, project_id) values (?1, ?2)
+                """).setParameter(1, id).setParameter(2, secondary).executeUpdate();
+        });
+        String path = "/api/v1/actions/" + id;
+        var edit = new ActionPatchRequest("Revised", null, ActionState.IN_PROGRESS, null, null);
+        Supplier<Response> save = () -> patchAction(path, "17", "shared-save", edit);
+        var saved = save.get().then().statusCode(200).header("ETag", is("\"18\""))
+            .body("revision", is(18)).body("state", is("IN_PROGRESS"))
+            .body("schedule.localDate", is("2026-03-29")).body("schedule.timeZone", is("Europe/Paris"))
+            .body("schedule.precision", is("DAY")).body("schedule.state", is("PLANNED"))
+            .extract().asString();
+        assertEquals(saved, save.get().then().statusCode(200).extract().asString());
+        var direct = given().get(path).then().statusCode(200).extract().asString();
+        // PostgreSQL returns UTC timestamps rounded to microseconds.
+        var expected = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(saved);
+        var persisted = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.readTree(direct);
+        var sentAt = java.time.OffsetDateTime.parse(expected.remove("updatedAt").asText());
+        var readAt = java.time.OffsetDateTime.parse(persisted.remove("updatedAt").asText());
+        org.junit.jupiter.api.Assertions.assertTrue(java.time.Duration.between(sentAt, readAt).abs().toNanos() <= 1000);
+        assertEquals(expected, persisted);
+        for (var project : List.of(primary, secondary)) {
+            var list = given().queryParam("includeLinked", true).get("/api/v1/projects/{id}/actions", project)
+                .then().statusCode(200).extract().asString();
+            assertEquals(mapper.createArrayNode().add(mapper.readTree(direct)), mapper.readTree(list));
+        }
+
+        var target = Access.item("project", secondary, "read").orElseThrow();
+        Mockito.doReturn(false).when(authorization).isAuthorized(ADMIN_ACTOR, target, "read");
+        given().get("/api/v1/projects/{id}", secondary).then().statusCode(403);
+        given().queryParam("includeLinked", true).get("/api/v1/projects/{id}/actions", secondary)
+            .then().statusCode(403).body(not(containsString("Revised")));
+        save.get().then().statusCode(403).body(not(containsString("Revised")));
+        patchAction(path, "18", "new-save", edit).then().statusCode(403);
+        assertUpdates(id.toString(), 1);
+        assertEquals(List.of("UPDATE"), auditEvents(id.toString()));
+    }
+
+    @Test
     void retryAfterLostPatchResponseCommitsOneRevisionAndOneAuditEntry() {
         var created = given().header("Idempotency-Key", "create").contentType(ContentType.JSON)
             .body(new ActionCreateRequest("Initial", null, null, null)).post("/api/v1/actions")
