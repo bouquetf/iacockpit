@@ -195,6 +195,8 @@ class ModuleReportTests(unittest.TestCase):
     def test_boundary_diagnostics_are_independent(self):
         for marker, reason in [(b"Project dependency cycle:", "module dependency cycle"),
                                (b"Gateway must depend only on foundation", "forbidden module dependency"),
+                               (b"Infrastructure must depend only on foundation and gateway", "forbidden module dependency"),
+                               (b"Legacy actions must depend only on foundation and infrastructure", "forbidden module dependency"),
                                (b"GatewayBoundaryTest > routesCannotUsePersistence", "gateway boundary violation")]:
             with self.subTest(reason=reason):
                 actual, facts = inspect_log("quick", 1, marker + b" SYNTHETIC_MARKER")

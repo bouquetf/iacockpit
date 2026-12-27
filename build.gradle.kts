@@ -43,6 +43,8 @@ val quarkusPlatformVersion = providers.gradleProperty("quarkusPlatformVersion").
 dependencies {
     implementation(project(":foundation"))
     implementation(project(":gateway"))
+    implementation(project(":infrastructure"))
+    implementation(project(":legacy-actions"))
     implementation(enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}"))
     implementation("io.quarkus:quarkus-rest")
     implementation("io.quarkus:quarkus-hibernate-orm-panache")
@@ -147,8 +149,14 @@ val verifyModules = tasks.register("verifyModules") {
         check(graph.getValue(":gateway") == setOf(":foundation")) {
             "Gateway must depend only on foundation"
         }
-        check(graph.getValue(":").containsAll(listOf(":gateway", ":foundation"))) {
-            "The application must assemble gateway and foundation"
+        check(graph.getValue(":infrastructure") == setOf(":foundation", ":gateway")) {
+            "Infrastructure must depend only on foundation and gateway"
+        }
+        check(graph.getValue(":legacy-actions") == setOf(":foundation", ":infrastructure")) {
+            "Legacy actions must depend only on foundation and infrastructure"
+        }
+        check(graph.getValue(":").containsAll(listOf(":gateway", ":foundation", ":infrastructure", ":legacy-actions"))) {
+            "The application must assemble gateway and foundation with infrastructure and legacy actions"
         }
         check(graph.getValue(":foundation").isEmpty()) {
             "Foundation must not depend on other projects"

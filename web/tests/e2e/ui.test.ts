@@ -226,6 +226,57 @@ async function create(page: Page, path: string, data: object) {
   return response.json();
 }
 
+test('one shared action keeps its revision and schedule after a keyboard edit and replay', async ({ page }, info) => {
+  const primary = await create(page, 'projects', { name: 'Primary ' + randomUUID() });
+  const linked = await create(page, 'projects', { name: 'Linked ' + randomUUID() });
+  const schedule = { localDate: '2026-03-29', timeZone: 'Europe/Paris', precision: 'DAY', state: 'PLANNED' };
+  const action = await create(page, 'actions', { title: 'Initial', primaryProjectId: primary.id, schedule });
+  const path = '/api/v1/actions/' + action.id;
+  const link = await page.request.post(path + '/project-links', {
+    headers: { 'Idempotency-Key': randomUUID(), 'If-Match': '"' + action.revision + '"' },
+    data: { projectId: linked.id },
+  });
+  expect(link.status()).toBe(204);
+
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await page.goto('/');
+  await button(linked.name).press('Enter');
+  await button('Edit Initial').press('Enter');
+  await expect(page.getByRole('heading', { name: 'Edit Action' })).toBeFocused();
+  await page.getByLabel('Action Title').fill('Revised');
+  const pending = page.waitForResponse(r => r.request().method() === 'PATCH' && r.url().endsWith(path));
+  await button('Save Action').press('Enter');
+  const saved = await pending;
+  expect(saved.status()).toBe(200);
+  const updated = await saved.json();
+  expect(updated).toMatchObject({
+    id: action.id, title: 'Revised', primaryProjectId: primary.id, revision: action.revision + 2, schedule,
+  });
+  const headers = saved.request().headers();
+  expect(headers['if-match']).toBe(link.headers().etag);
+  const replay = await page.request.patch(path, {
+    headers: { 'Idempotency-Key': headers['idempotency-key'], 'If-Match': headers['if-match'] },
+    data: saved.request().postDataJSON(),
+  });
+  expect(replay.status()).toBe(200);
+  expect(replay.headers().etag).toBe(saved.headers().etag);
+  expect(await replay.json()).toEqual(updated);
+  const persisted = await (await page.request.get(path)).json();
+  expect(Math.abs(Date.parse(updated.updatedAt) - Date.parse(persisted.updatedAt))).toBeLessThanOrEqual(1);
+  expect(persisted).toEqual({ ...updated, updatedAt: persisted.updatedAt });
+
+  await page.reload();
+  for (const project of [primary, linked]) {
+    await button(project.name).press('Enter');
+    await expect(page.getByRole('heading', { name: project.name, exact: true })).toBeVisible();
+    await expect(page.getByTestId('action-' + action.id)).toHaveCount(1);
+    await expect(button('Edit Revised')).toBeVisible();
+    const list = await page.request.get('/api/v1/projects/' + project.id + '/actions?includeLinked=true');
+    expect(await list.json()).toEqual([persisted]);
+  }
+  await audit(page, info, 'shared-action');
+});
+
 for (const state of ['COMPLETED', 'CANCELLED']) {
   for (const path of ['direct', 'Tab']) {
     test(`rename a ${state} action with the keyboard without reopening it via ${path}`, async ({ page }) => {
