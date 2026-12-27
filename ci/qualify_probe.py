@@ -41,9 +41,12 @@ def compatible_pair(repo, revision):
 
 def boundary_pair(repo, revision, defect):
     """Create two independent parents whose intersection triggers the failing check."""
-    project = "src/main/java/org/jaalon/iacockpit/project/"
-    helper = project + "ProbeContext.java"
-    route = project + "ProjectResource.java"
+    legacy = "src/main/java/org/jaalon/iacockpit/project/ProjectResource.java"
+    routes = git(repo, "ls-tree", "--name-only", revision, "--", legacy, "workspace/" + legacy).splitlines()
+    if len(routes) != 1:
+        raise ValueError("Expected exactly one ProjectResource.java in the reviewed revision")
+    route = routes[0]
+    helper = route.removesuffix("ProjectResource.java") + "ProbeContext.java"
 
     def contents(name):
         return subprocess.check_output(["git", "show", revision + ":" + name], cwd=repo, timeout=10)

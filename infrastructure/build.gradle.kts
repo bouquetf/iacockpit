@@ -1,0 +1,12 @@
+plugins {
+    `java-library`
+    checkstyle
+}
+
+dependencies {
+    api(project(":foundation"))
+    implementation(project(":gateway"))
+    implementation("io.quarkus:quarkus-smallrye-openapi")
+    implementation("io.quarkus:quarkus-hibernate-orm")
+    implementation("io.quarkus:quarkus-rest-jackson")
+}

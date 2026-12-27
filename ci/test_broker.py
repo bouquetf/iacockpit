@@ -394,6 +394,26 @@ class EvidenceTests(unittest.TestCase):
 
 
 class QualificationTests(unittest.TestCase):
+    def test_boundary_pair_follows_revision_layout(self):
+        from .qualify_probe import boundary_pair
+
+        with tempfile.TemporaryDirectory() as folder:
+            repo, _ = fixture(Path(folder))
+            for prefix in ("", "workspace/"):
+                with self.subTest(prefix=prefix):
+                    project = prefix + "src/main/java/org/jaalon/iacockpit/project/"
+                    route = project + "ProjectResource.java"
+                    helper = project + "ProbeContext.java"
+                    (repo / project).mkdir(parents=True)
+                    (repo / route).write_bytes(b"public class ProjectResource {}\n")
+                    git(repo, "read-tree", "--empty")
+                    git(repo, "add", route)
+                    revision = git(repo, "commit-tree", git(repo, "write-tree"), "-m", "fixture")
+                    target, source = boundary_pair(repo, revision, "gateway")
+                    self.assertIn("javax.sql.DataSource lookup()", git(repo, "show", target + ":" + helper))
+                    self.assertIn("Object lookup()", git(repo, "show", source + ":" + helper))
+                    self.assertIn("return ProbeContext.lookup();", git(repo, "show", source + ":" + route))
+
     def test_concurrent_probe_returns_the_combined_row_after_review(self):
         from . import qualify_probe as probe
 

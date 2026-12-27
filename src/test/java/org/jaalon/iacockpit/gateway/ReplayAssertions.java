@@ -62,7 +62,7 @@ public record ReplayAssertions(EntityManager db, ActorProvider provider, Authori
         }
     }
 
-    private String snapshot() {
+    public String snapshot() {
         return (String) db.createNativeQuery("""
             select cast(jsonb_build_array(
                 (select jsonb_agg(to_jsonb(t) order by to_jsonb(t)) from projects t),

@@ -1,0 +1,26 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/032",
+    "head": "7fba4269527ac24a3320c2a5803f69e3cb930b2f"
+  },
+  "audits": [],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "ordre": [
+    "001"
+  ],
+  "disponibles": [
+    "001"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_architecture",
+      "empreinte": "39aa53cf4d6959de305a2d6a5b0fd47b0b74951c8cf3e01fae72b8a4981bbb61"
+    }
+  }
+}
