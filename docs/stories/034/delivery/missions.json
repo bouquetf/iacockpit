@@ -1,0 +1,16 @@
+[
+  {
+    "id": "d1",
+    "role": "story_release",
+    "scope": "story-034",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "d2",
+    "role": "qa_trace",
+    "scope": "story-034",
+    "paths": [],
+    "minutes": 10
+  }
+]

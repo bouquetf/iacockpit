@@ -5,6 +5,7 @@ import org.jaalon.iacockpit.gateway.policy.AuthorizationService;
 import org.jaalon.iacockpit.gateway.policy.GatewayPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
@@ -24,6 +25,14 @@ public class SecurityGateway {
 
     @Inject
     AuthorizationService authorizationService;
+
+    @ConfigProperty(name = "iacockpit.local-actor.id", defaultValue = "local-admin")
+    String chatActor;
+
+    public void requireLocalChat() {
+        Actor actor = collection("projects", "read");
+        if (!GatewayPolicy.owns(actor, chatActor)) throw denied();
+    }
 
     public Actor collection(String alias, String operation) {
         return enforce(Access.collection(alias, operation), operation);

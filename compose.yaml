@@ -21,6 +21,9 @@ services:
       QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://db:5432/iacockpit
       QUARKUS_DATASOURCE_USERNAME: iacockpit
       QUARKUS_DATASOURCE_PASSWORD: iacockpit
+      IACOCKPIT_CHAT_ENABLED: ${IACOCKPIT_CHAT_ENABLED:-true}
+      IACOCKPIT_CHAT_MODEL: ${IACOCKPIT_CHAT_MODEL:-ai/qwen3-coder:latest}
+      IACOCKPIT_CHAT_DOCKER: "true"
     depends_on:
       db:
         condition: service_healthy

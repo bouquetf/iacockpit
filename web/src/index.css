@@ -94,9 +94,35 @@ input, select, textarea {
   box-sizing: border-box;
 }
 
-input:focus, select:focus {
+input:focus, select:focus, .local-chat textarea:focus, .local-chat summary:focus {
   outline: 2px solid #0f62fe;
   outline-offset: -2px;
+}
+
+.local-chat summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.75rem;
+}
+
+.local-chat textarea {
+  min-height: 6rem;
+  padding: 0.75rem;
+  resize: vertical;
+  font: inherit;
+}
+
+.local-chat button[aria-disabled=true] {
+  background-color: #525252;
+  cursor: not-allowed;
+}
+
+.local-chat [role=status] {
+  white-space: pre-wrap;
+}
+
+.local-chat [role=alert] {
+  color: #a2191f;
 }
 
 label {
