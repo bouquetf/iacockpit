@@ -34,5 +34,5 @@ L’utilisateur peut ajouter une capacité distante sans perdre la maîtrise du 
 
 ## Dépendances
 
-- [Story #034](../034/story.md) — Dialoguer avec un modèle local sans sortie implicite.
+- [Story #034](../034-done/story.md) — Dialoguer avec un modèle local sans sortie implicite.
 - [Story #021](../021/story.md) — Gérer les secrets d’intégration dans un portefeuille local.
