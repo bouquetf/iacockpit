@@ -266,3 +266,15 @@ Sur l’installation jetable, utiliser [les sondes de qualification](../../ci/RE
 Les deux délais partent de l’accusé local d’admission. `queueMs` mesure l’attente jusqu’au démarrage du build Jenkins. `queueToAgentMs` inclut l’attente jusqu’à la prise en charge par l’agent. Si le démarrage précède l’accusé, la mesure correspondante est indisponible.
 
 Le dernier appel relit Jenkins, le registre, les références et les preuves. Seul le code 0 avec `Promotion PASS` permet de demander la revue de fusion. `FAIL` signale un contrôle en échec ou une limite dépassée. `BLOCKED` exige une nouvelle collecte ou une vérification des entrées. Après correction, conserver les deux tentatives et consulter chaque identifiant aux largeurs 80 et 120. Aucun de ces appels ne déploie ni ne fusionne.
+
+## Déploiement après intégration
+
+Après chaque fusion dans master, le coordinateur transmet le paquet promu et ses preuves à `iaflow_deployer`. Suivre le [guide de déploiement local](deploiement-local.md). Le bilan distingue fusion, clôture, nettoyage et état réellement servi.
+
+## Capacités propres au cockpit
+
+Les conventions et associations de skills sont définies dans [project.yaml](../../.iaflow/project.yaml).
+Consulter `iaflow capabilities`, puis `iaflow plan build`, `iaflow plan test` ou
+`iaflow plan deploy` selon le mandat. Les skills de construction, de déploiement
+et de reprise appartiennent à ce dépôt. Ne pas les remplacer lors d’une mise à jour
+du catalogue. Les commandes de planification ne lancent aucun service.

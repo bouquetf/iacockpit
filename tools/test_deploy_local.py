@@ -1,0 +1,153 @@
+"""Regression checks for the local post-integration deployment boundary."""
+import json
+import tempfile
+import unittest
+from contextlib import ExitStack, redirect_stdout
+from io import StringIO
+from pathlib import Path
+from unittest.mock import patch
+
+import deploy_local as deploy
+
+
+class DeploymentTests(unittest.TestCase):
+    def setUp(self):
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        self.root = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+        self.revision = "a" * 40
+        self.source = "b" * 40
+        self.base = "c" * 40
+        attempt = "1" * 32
+        self.directory = self.root / attempt
+        self.directory.mkdir()
+        self.digest = deploy.sha256(b"package")
+        (self.directory / "package.tar").write_bytes(b"package")
+        (self.root / "draft.json").write_bytes(b"review")
+        result = dict(id=attempt, sha=self.source, testedSha=self.source, target=self.base,
+                      result="SUCCESS", manifest="PASS", status="finished", job="review")
+        (self.root / "result.json").write_text(json.dumps(result))
+        manifest = dict(attempt=attempt, job="review", build=1, testedSha=self.source, targetSha=self.base,
+                        targetRef="refs/heads/master", components=[
+                            dict(name="quarkus-app", path="package.tar", sha256=self.digest)])
+        raw = json.dumps(manifest).encode()
+        (self.directory / "manifest.json").write_bytes(raw)
+        proof = dict(attempt=attempt, pipeline="027", job="review", build=1, tested=self.source,
+                     requestedSha=self.source, reference=self.base, review=deploy.sha256(b"review"),
+                     manifest=deploy.sha256(raw), package=self.digest)
+        (self.root / "promotion.txt").write_text(json.dumps(proof) + "\nPromotion PASS\n")
+        stack.enter_context(redirect_stdout(StringIO()))
+        stack.enter_context(patch.object(deploy, "STATE", self.root))
+        self.tip = stack.enter_context(patch.object(deploy, "tip", return_value=self.revision))
+        self.plan = stack.enter_context(patch.object(deploy, "deployment_plan",
+                                                    return_value=dict(environment="local", trigger="after-merge")))
+        self.run = stack.enter_context(patch.object(deploy, "run", side_effect=self.command))
+        self.prepare = stack.enter_context(patch.object(deploy, "prepare", return_value="image"))
+        self.backup = stack.enter_context(patch.object(deploy, "backup"))
+        self.health = stack.enter_context(patch.object(deploy, "check_app"))
+        stack.enter_context(patch.object(deploy, "inspect", return_value={}))
+        stack.enter_context(patch.object(deploy, "local_state", return_value=("db", None)))
+
+    def command(self, *args, **kwargs):
+        if args[0] == "git":
+            return self.base if "show" in args else "tree"
+        self.assertEqual(args[-len(deploy.ROLLOUT):], deploy.ROLLOUT)
+        self.assertTrue(self.backup.called)
+
+    def apply(self):
+        deploy.deploy(self.root, self.revision, self.digest)
+
+    def receipt(self):
+        return json.loads(next(self.root.glob("*/receipt.json")).read_bytes())
+
+    def test_explicit_approval_only(self):
+        deploy.deploy(self.root, self.revision, None)
+        with self.assertRaisesRegex(ValueError, "approved"):
+            deploy.deploy(self.root, self.revision, "wrong")
+        self.prepare.assert_not_called()
+        self.backup.assert_not_called()
+
+    def test_inconsistent_tree(self):
+        self.run.side_effect = [self.base, "master", "candidate"]
+        with self.assertRaisesRegex(ValueError, "tree"):
+            self.apply()
+        self.prepare.assert_not_called()
+
+    def test_changed_evidence(self):
+        for path in [self.root / "draft.json", self.root / "promotion.txt",
+                     self.directory / "package.tar", self.directory / "manifest.json"]:
+            with self.subTest(path=path):
+                data = path.read_bytes()
+                path.write_bytes(data + b"x")
+                with self.assertRaises(ValueError):
+                    self.apply()
+                path.write_bytes(data)
+        self.prepare.assert_not_called()
+
+    def test_concurrent_operator(self):
+        (self.root / "deploy.lock").mkdir()
+        with self.assertRaises(FileExistsError):
+            self.apply()
+        self.prepare.assert_not_called()
+
+    def test_disabled_or_unavailable_capability(self):
+        self.plan.side_effect = ValueError("disabled")
+        with self.assertRaisesRegex(ValueError, "disabled"):
+            self.apply()
+        self.run.assert_not_called()
+        self.prepare.assert_not_called()
+
+    def test_binding_changed_during_backup(self):
+        plan = self.plan.return_value
+        self.plan.side_effect = [plan, plan, dict(plan, trigger="manual")]
+        with self.assertRaisesRegex(ValueError, "Stale approval"):
+            self.apply()
+        self.backup.assert_called_once()
+        self.health.assert_not_called()
+        self.assertTrue(all(call.args[0] == "git" for call in self.run.call_args_list))
+
+    def test_master_changed_before_rollout(self):
+        self.tip.side_effect = [self.revision, "new"]
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            self.apply()
+        self.assertTrue(all(call.args[0] == "git" for call in self.run.call_args_list))
+        self.assertFalse((self.root / "deploy.lock").exists())
+        self.assertEqual(self.receipt()["status"], "failed")
+
+    def test_failed_backup_prevents_rollout(self):
+        self.backup.side_effect = RuntimeError("backup")
+        with self.assertRaisesRegex(RuntimeError, "backup"):
+            self.apply()
+        self.assertTrue(all(call.args[0] == "git" for call in self.run.call_args_list))
+
+    def test_unhealthy_app(self):
+        self.health.side_effect = ValueError("unhealthy")
+        with self.assertRaisesRegex(ValueError, "unhealthy"):
+            self.apply()
+        self.assertEqual(self.receipt()["status"], "failed")
+
+    def test_only_app_changes(self):
+        self.apply()
+        self.health.assert_called_once_with({}, "image", deploy.URL)
+        rollout = [call.args for call in self.run.call_args_list if call.args[0] == "docker"]
+        self.assertEqual(len(rollout), 1)
+        self.assertIn("--no-deps", rollout[0])
+        self.assertIn("--no-build", rollout[0])
+        self.assertEqual(rollout[0][-1], "app")
+        self.assertEqual(self.receipt()["status"], "healthy")
+
+
+class ProjectPlanTests(unittest.TestCase):
+    def test_adapter_accepts_only_the_declared_local_target_and_checks(self):
+        plan = dict(project="iacockpit", default_branch="master", capability="deploy",
+                    environment="local", skill="project-deploy", approval="required",
+                    trigger="after-merge", checks=["promotion", "database", "image",
+                                                   "readiness", "homepage", "functional"])
+        with patch.dict(deploy.os.environ, {"IAFLOW_CLI": str(Path.cwd() / "iaflow")}), \
+                patch.object(deploy, "run", return_value=json.dumps(plan)) as command:
+            self.assertEqual(deploy.deployment_plan(), plan)
+            for override in [dict(environment="prod"), dict(skill="other"), dict(checks=["homepage"]),
+                             dict(approval="automatic"), dict(default_branch="other")]:
+                command.return_value = json.dumps(dict(plan, **override))
+                with self.assertRaises(ValueError):
+                    deploy.deployment_plan()

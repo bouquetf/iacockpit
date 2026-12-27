@@ -12,7 +12,7 @@ SKILLS = ROOT / ".agents/skills"
 PROFILES = ROOT / ".codex/agents"
 WORKFLOW = """story-orchestrator-fr story-plan-fr story-prepare-fr story-design-fr
 story-quality-fr story-nfr-fr story-loop-fr story-task-fr validation-workflow-fr
-validation-tasks-fr story-bilan-fr story-docs story-delivery-fr story-cleanup-fr
+validation-tasks-fr story-bilan-fr story-docs story-delivery-fr story-cleanup-fr iaflow-deploy project-build project-deploy project-rollback
 tasks-en story-en specification-en
 tasks-fr story-fr specification-fr commit-message playwright-cli""".split()
 
@@ -98,6 +98,7 @@ def verify():
         spec = tomllib.loads(path.read_text(encoding="utf-8-sig"))
         require(spec["name"] == path.stem and spec["developer_instructions"].strip(), str(path))
         profiles.add(path.stem)
+    require("iaflow_deployer" in profiles, "Missing deployment agent")
     for name in WORKFLOW:
         path = SKILLS / name / "SKILL.md"
         text = path.read_text(encoding="utf-8-sig")

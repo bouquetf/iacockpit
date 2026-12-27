@@ -21,3 +21,8 @@ Add a regression test for each fix where practical. Reuse evidence only when
 inputs, environment and scope still match and delivery policy permits it.
 Check accessibility on affected journeys. A keyboard trace can show focus
 movement but cannot establish what a screen reader actually announced.
+
+If .iaflow/project.yaml exists, check iaflow doctor and iaflow capabilities.
+Read the declared conventions and use iaflow plan CAPABILITY for applicable
+build and test bindings. Apply the local procedures within the assigned scope.
+Do not recursively invoke this skill or treat configuration as permission.

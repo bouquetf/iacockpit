@@ -21,3 +21,11 @@ Open a separate pull request for each story. Include its target story number in 
 ## After each integration
 
 Record the source, replay and PR branches with their exact tips and the target SHA before merging. After every PR merged into master, including follow-ups and closures, run [story-cleanup-fr](.agents/skills/story-cleanup-fr/SKILL.md). Verify linear history on GitHub. Include dedicated local and remote branches and worktrees, even after rebase or squash. Verify the exact integrated changes before removing divergent branches. Obtain explicit remote deletion approval with the merge decision. Preserve active work, unique evidence and unrelated resources. Report any deferred cleanup.
+
+## Local capabilities
+
+Read [.iaflow/project.yaml](.iaflow/project.yaml) and run `iaflow doctor`, `iaflow capabilities` and `iaflow plan CAPABILITY` to resolve local procedures. Use a CLI built with project configuration support. Stop on invalid or disabled bindings. The project manifest never grants permission to publish, deploy or restore.
+
+## Deployment after integration
+
+After every confirmed master integration, invoke iaflow_deployer with the [deployment skill](.agents/skills/iaflow-deploy/SKILL.md) and [local runbook](docs/guides/deploiement-local.md). Preserve verified promotion evidence before cleanup. Report running state separately from Git integration. Require distinct explicit deployment approval for the local target, master SHA and package digest. Never block required closure or cleanup while awaiting a deployment decision.
