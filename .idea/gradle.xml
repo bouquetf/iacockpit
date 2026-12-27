@@ -10,6 +10,9 @@
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/foundation" />
             <option value="$PROJECT_DIR$/gateway" />
+            <option value="$PROJECT_DIR$/infrastructure" />
+            <option value="$PROJECT_DIR$/legacy-actions" />
+            <option value="$PROJECT_DIR$/workspace" />
           </set>
         </option>
       </GradleProjectSettings>
