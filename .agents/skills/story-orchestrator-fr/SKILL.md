@@ -5,6 +5,8 @@ description: Piloter une ou plusieurs stories du plan à la restitution, dans de
 
 # Orchestrer le développement
 
+Avant toute mission de sécurité et en cas de refus `cyber_policy`, appliquer la [procédure d’interruption](../../../docs/guides/workflow.md#interruption-pour-risque-cyber). Transmettre ces limites aux agents concernés.
+
 Lire [la gouvernance](../../../docs/architecture/gouvernance-agents.md). Le parent garde le contrôle des opérations Git et des ressources. Charger les profils depuis .codex/agents. Sans sous-agents, séparer les passes, expliciter la limite et demander une revue humaine si une indépendance stricte est requise.
 
 1. En mode plan exécuter seulement [story-plan-fr](../story-plan-fr/SKILL.md) et restituer les dépendances, conflits et prérequis. En exécution fixer les stories demandées, la base et la capacité effective. Ne jamais traiter les dépendances non demandées automatiquement.

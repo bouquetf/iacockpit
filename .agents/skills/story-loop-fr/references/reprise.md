@@ -1,5 +1,7 @@
 # Reprendre après interruption
 
+Avant toute relance, vérifier si le parent ou un agent a signalé `cyber_policy`. Dans ce cas, appliquer la [procédure d’interruption](../../../../docs/guides/workflow.md#interruption-pour-risque-cyber) avant de reprendre les travaux indépendants.
+
 Avant de relancer des travaux, consulter `python -B tools/validation_plan.py --status` puis recalculer le [plan local](../../../../docs/guides/validation-locale.md) avec `python -B tools/validation_plan.py demande.json`. Comparer les causes stables, preuves et actions de toutes les séries. En pause, expliquer la condition de reprise sans répéter l'audit. Vérifier accords et budgets, synchroniser toute correction et rejoindre une réservation active. Une nouvelle demande après interruption exige l'arrêt confirmé. Aucune réservation ne prouve un succès.
 
 - Conserver le plan initial, la base Git explicite, le mode UI et les contraintes de la session dans le dossier du cycle. Inscrire dans `suivi.md` la phase, les fichiers préexistants à préserver, la tâche active, les contrôles acquis, les changements apportés, le dernier index et l’action suivante. Mettre à jour à chaque transition, avant de lancer une commande longue ou un renommage. Masquer les données sensibles.

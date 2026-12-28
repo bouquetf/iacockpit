@@ -209,6 +209,22 @@ Sous Windows AMD64 avec Python 3.13.7, les séries 0 et 2 commencent par le cont
 
 Par exemple, si la spécification exige que le focus revienne sur la commande de sauvegarde après un refus, la story décrit ce comportement et la tâche teste le refus au clavier. Une trace montrant le focus peut couvrir ce critère. Si la spécification exige aussi une annonce audible, prévoir une vérification qui permette de l’entendre.
 
+## Interruption pour risque cyber
+
+Avant une vérification de sécurité, le parent précise dans le mandat le comportement attendu, la cible autorisée, les limites d’intervention et la preuve nécessaire. Privilégier les tests de régression locaux sur données fictives. Si une preuve établit déjà le défaut sur la même version et dans les mêmes conditions, la transmettre au relecteur sans rejouer le scénario. Elle ne valide pas le correctif. Un test simulé ne remplace pas une intégration obligatoire.
+
+Le tour peut s’interrompre sans message final. **Avant de déléguer ou de lancer le contrôle**, noter dans le `suivi.md` du cycle la tâche, le HEAD, l’empreinte du diff, la mission, les ressources réservées et les rapports attendus. Dès réception d’un résultat, consigner son état et le chemin de la preuve avant de poursuivre. Hors cycle, utiliser le dossier local de validation ou le reçu de tâche. En lecture seule, se limiter à la restitution. Exclure secrets, journaux bruts et données personnelles.
+
+Si Codex signale `cyber_policy` ou un refus équivalent, suspendre l’action et ses dépendances. Ne pas la réessayer automatiquement ni la confier à un autre agent. Si le tour s’est déjà arrêté, appliquer cette règle à la reprise. Distinguer une interruption inexpliquée d’un refus confirmé. Vérifier les missions, processus, réservations, modifications et rapports avant toute nouvelle exécution. Ne jamais déduire un succès ou un arrêt de l’absence de réponse.
+
+Consigner le blocage, les preuves acquises, les contrôles manquants et la prochaine action permise. Poursuivre les travaux indépendants autorisés, par exemple une correction fondée sur une preuve vérifiée. Pour un contrôle manuel, suivre les règles ci-dessous. Ne reprendre l’action suspendue qu’après résolution du blocage et selon les [règles de reprise](../../.agents/skills/story-loop-fr/references/reprise.md). Garder la tâche ouverte si un critère manque. En audit, un contrôle obligatoire indisponible impose **NO GO** et une fiche avec la ligne hors tableau `- Blocage externe : oui`.
+
+### Contrôles de sécurité manuels
+
+Dès la planification, réserver les tests d’intrusion à l’opérateur autorisé. Identifier les autres contrôles de sécurité confiés à cet opérateur et les critères qui acceptent une preuve manuelle. Laisser ces contrôles en attente sans les lancer ni les déléguer. Les tests de régression ordinaires restent automatisés.
+
+Pour chaque contrôle manuel, transmettre le critère, la cible autorisée, la révision exacte et le résultat attendu. Au retour, le relecteur vérifie la date, l’environnement, le SHA et l’empreinte des changements locaux éventuels, le résultat observé et la référence du rapport expurgé. Reporter la décision dans le suivi. Une preuve absente, périmée ou en échec bloque le critère obligatoire. Une preuve manuelle ne remplace ni Jenkins ni une autre automatisation imposée.
+
 ## Piloter le workflow
 
 - Pour cadrer une évolution utiliser $specification-fr puis $story-fr. Le [plan](../stories/plan-implementation.md) tient compte des priorités fonctionnelles en plus du graphe.
