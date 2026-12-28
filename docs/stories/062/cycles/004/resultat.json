@@ -1,0 +1,29 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 2,
+  "causes": [
+    "tracking.cycle.unbound-verdict-lost"
+  ],
+  "reasons": [
+    "cycle-budget"
+  ],
+  "audit": "2026-12-28-0202-0178e43",
+  "verdict": "NO GO",
+  "constats": [
+    "B06"
+  ],
+  "cloturees": [
+    "005",
+    "006",
+    "007"
+  ],
+  "nouvelles": [
+    "008"
+  ],
+  "restantes": [
+    "001",
+    "008"
+  ],
+  "decision": "PAUSE"
+}

@@ -20,7 +20,9 @@ import {
     type ProjectDTO,
     ProjectDTOFromJSON,
     type ProjectPatchRequest,
-    ProjectPatchRequestToJSON
+    ProjectPatchRequestToJSON,
+    type TrackingSnapshot,
+    TrackingSnapshotFromJSON
 } from '../models';
 import * as runtime from '../runtime';
 
@@ -70,6 +72,13 @@ export interface ApiV1ProjectsProjectIdActionsGetRequest {
      *
      */
     includeLinked?: boolean;
+}
+
+export interface ApiV1ProjectsProjectIdTrackingGetRequest {
+    /**
+     *
+     */
+    projectId: string;
 }
 
 /**
@@ -340,6 +349,51 @@ export class ProjectResourceApi extends runtime.BaseAPI {
      */
     async apiV1ProjectsProjectIdActionsGet(requestParameters: ApiV1ProjectsProjectIdActionsGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ActionDTO>> {
         const response = await this.apiV1ProjectsProjectIdActionsGetRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for apiV1ProjectsProjectIdTrackingGet without sending the request
+     */
+    async apiV1ProjectsProjectIdTrackingGetRequestOpts(requestParameters: ApiV1ProjectsProjectIdTrackingGetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['projectId'] == null) {
+            throw new runtime.RequiredError(
+                'projectId',
+                'Required parameter "projectId" was null or undefined when calling apiV1ProjectsProjectIdTrackingGet().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/api/v1/projects/{projectId}/tracking`;
+        urlPath = urlPath.replace('{projectId}', encodeURIComponent(String(requestParameters['projectId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Read
+     */
+    async apiV1ProjectsProjectIdTrackingGetRaw(requestParameters: ApiV1ProjectsProjectIdTrackingGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<TrackingSnapshot>> {
+        const requestOptions = await this.apiV1ProjectsProjectIdTrackingGetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => TrackingSnapshotFromJSON(jsonValue));
+    }
+
+    /**
+     * Read
+     */
+    async apiV1ProjectsProjectIdTrackingGet(requestParameters: ApiV1ProjectsProjectIdTrackingGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TrackingSnapshot> {
+        const response = await this.apiV1ProjectsProjectIdTrackingGetRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

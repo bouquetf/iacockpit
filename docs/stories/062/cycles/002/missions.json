@@ -1,0 +1,119 @@
+[
+  {
+    "id": "a622",
+    "role": "fix_backend",
+    "scope": "story-062-002",
+    "paths": [
+      "tools/tracking.py",
+      "tools/test_tracking.py"
+    ],
+    "minutes": 9
+  },
+  {
+    "id": "r622",
+    "role": "qa_robustesse",
+    "scope": "story-062-002",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a622"
+  },
+  {
+    "id": "inc622",
+    "role": "qa_increment",
+    "scope": "story-062-002",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a622"
+  },
+  {
+    "id": "a623",
+    "role": "fix_backend",
+    "scope": "story-062-003",
+    "paths": [
+      "tools/tracking.py",
+      "tools/test_tracking.py"
+    ],
+    "minutes": 14
+  },
+  {
+    "id": "r623",
+    "role": "qa_regression",
+    "scope": "story-062-003",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a623"
+  },
+  {
+    "id": "inc623",
+    "role": "qa_increment",
+    "scope": "story-062-003",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a623"
+  },
+  {
+    "id": "a624",
+    "role": "fix_backend",
+    "scope": "story-062-004",
+    "paths": [
+      "tools/tracking.py",
+      "tools/test_tracking.py"
+    ],
+    "minutes": 14
+  },
+  {
+    "id": "r624",
+    "role": "qa_robustesse",
+    "scope": "story-062-004",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a624"
+  },
+  {
+    "id": "inc624",
+    "role": "qa_increment",
+    "scope": "story-062-004",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a624"
+  },
+  {
+    "id": "a625",
+    "role": "fix_outillage",
+    "scope": "story-062-005",
+    "paths": [
+      "build/validation062"
+    ],
+    "minutes": 30
+  },
+  {
+    "id": "r625",
+    "role": "qa_statique",
+    "scope": "story-062-005",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a625"
+  },
+  {
+    "id": "inc625",
+    "role": "qa_increment",
+    "scope": "story-062-005",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a625"
+  },
+  {
+    "id": "audit062",
+    "role": "story_validation",
+    "scope": "story-062-audit",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "bilan062",
+    "role": "story_bilan",
+    "scope": "story-062-bilan",
+    "paths": [],
+    "minutes": 6
+  }
+]

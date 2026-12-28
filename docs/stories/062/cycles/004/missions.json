@@ -1,0 +1,82 @@
+[
+  {
+    "id": "fixaccessibilite624",
+    "role": "fix_accessibilite",
+    "scope": "task-007",
+    "paths": [
+      "web/tests/e2e/ui.test.ts"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "qaaccessibilite624",
+    "role": "qa_accessibilite",
+    "scope": "task-007",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "fixaccessibilite624"
+  },
+  {
+    "id": "qaincrement624",
+    "role": "qa_increment",
+    "scope": "task-007",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "qaexecution624",
+    "role": "qa_execution",
+    "scope": "story-062",
+    "paths": [],
+    "minutes": 35
+  },
+  {
+    "id": "qastatique624",
+    "role": "qa_statique",
+    "scope": "story-062",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "storyrelecture624",
+    "role": "story_relecture",
+    "scope": "story-062",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "storyvalidation624",
+    "role": "story_validation",
+    "scope": "story-062",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "storybilan624",
+    "role": "story_bilan",
+    "scope": "story-062",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "qanavigation624",
+    "role": "qa_navigation",
+    "scope": "task-006",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "qasynthese624",
+    "role": "qa_synthese",
+    "scope": "cycle-004-story-062",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "qagovernance624",
+    "role": "qa_governance",
+    "scope": "cycle-004-story-062",
+    "paths": [],
+    "minutes": 6
+  }
+]

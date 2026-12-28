@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { projectApi } from '../api'
 import { ActionDTO, ProjectDTO } from '@/generated'
 import { ActionForm } from './ActionForm'
+import { ProjectTracking } from './ProjectTracking'
 import { ProjectEditor } from './ProjectEditor'
 
 interface ProjectDetailProps {
@@ -94,6 +95,8 @@ const ProjectContent: React.FC<ProjectDetailProps & { project: ProjectDTO }> = (
         {project.description && <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{project.description}</p>}
         <ProjectEditor project={project} onDraftChange={setProjectDirty} />
       </div>
+
+      <ProjectTracking key={projectId} projectId={projectId} />
 
       <div style={{ margin: '2rem 0' }}>
         <h3>Actions</h3>

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "fix062",
+    "role": "fix_interface",
+    "scope": "story-062-006",
+    "paths": [
+      "web/tests/e2e/Tracking.test.ts"
+    ],
+    "minutes": 25
+  },
+  {
+    "id": "review062",
+    "role": "qa_navigation",
+    "scope": "story-062-006",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "fix062"
+  },
+  {
+    "id": "increment062",
+    "role": "qa_increment",
+    "scope": "story-062-006",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "fix062"
+  },
+  {
+    "id": "qaexecution062",
+    "role": "qa_execution",
+    "scope": "story-062-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qastatique062",
+    "role": "qa_statique",
+    "scope": "story-062-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qaincrement062",
+    "role": "qa_increment",
+    "scope": "story-062-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "storyvalidation062",
+    "role": "story_validation",
+    "scope": "story-062-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qagovernance062",
+    "role": "qa_governance",
+    "scope": "story-062-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qatrace062",
+    "role": "qa_trace",
+    "scope": "story-062-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qasynthese062",
+    "role": "qa_synthese",
+    "scope": "story-062-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "storybilan062",
+    "role": "story_bilan",
+    "scope": "story-062-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "storyrelecture062",
+    "role": "story_relecture",
+    "scope": "story-062-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qaaccessibilite062",
+    "role": "qa_accessibilite",
+    "scope": "story-062-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "stream062",
+    "scope": "story-062-005",
+    "role": "fix_outillage",
+    "minutes": 35,
+    "paths": [
+      "build/suite3/stream"
+    ]
+  }
+]

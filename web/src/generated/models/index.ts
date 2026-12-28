@@ -13,3 +13,7 @@ export * from './ProjectCreateRequest';
 export * from './ProjectDTO';
 export * from './ProjectPatchRequest';
 export * from './ProjectStatus';
+export * from './TrackingEvidence';
+export * from './TrackingPlan';
+export * from './TrackingSnapshot';
+export * from './TrackingStory';

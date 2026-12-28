@@ -1,0 +1,147 @@
+[
+  {
+    "id": "backend625",
+    "role": "fix_backend",
+    "scope": "task-008",
+    "minutes": 30,
+    "paths": [
+      "tools/tracking.py",
+      "tools/test_tracking.py"
+    ]
+  },
+  {
+    "id": "contract625",
+    "role": "fix_contrat",
+    "scope": "task-008",
+    "minutes": 30,
+    "paths": [
+      "src/main/java/org/jaalon/iacockpit/TrackingReader.java",
+      "src/main/java/org/jaalon/iacockpit/TrackingSnapshot.java",
+      "src/test/java/org/jaalon/iacockpit/TrackingReaderTest.java",
+      "web/src/generated"
+    ]
+  },
+  {
+    "id": "interface625",
+    "role": "fix_interface",
+    "scope": "task-008",
+    "minutes": 18,
+    "paths": [
+      "web/src/components/ProjectTracking.tsx",
+      "web/tests/Tracking.test.tsx",
+      "web/tests/e2e/Tracking.test.ts"
+    ]
+  },
+  {
+    "id": "robust625",
+    "role": "qa_robustesse",
+    "scope": "task-008",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "backend625"
+  },
+  {
+    "id": "inc625b",
+    "role": "qa_increment",
+    "scope": "task-008",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "interface625"
+  },
+  {
+    "id": "read625",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "minutes": 10,
+    "paths": []
+  },
+  {
+    "id": "static625",
+    "role": "qa_statique",
+    "scope": "story-062",
+    "minutes": 12,
+    "paths": []
+  },
+  {
+    "id": "exec625",
+    "role": "qa_execution",
+    "scope": "story-062",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "audit625",
+    "role": "story_validation",
+    "scope": "story-062",
+    "minutes": 20,
+    "paths": []
+  },
+  {
+    "id": "synth625",
+    "role": "qa_synthese",
+    "scope": "cycle-005-story-062",
+    "minutes": 10,
+    "paths": []
+  },
+  {
+    "id": "gov625",
+    "role": "qa_governance",
+    "scope": "cycle-005-story-062",
+    "minutes": 8,
+    "paths": []
+  },
+  {
+    "id": "bilan625",
+    "role": "story_bilan",
+    "scope": "cycle-005-story-062",
+    "minutes": 8,
+    "paths": []
+  },
+  {
+    "id": "atomic625",
+    "role": "fix_backend",
+    "scope": "task-008",
+    "minutes": 18,
+    "paths": [
+      "tools/tracking.py",
+      "tools/test_tracking.py"
+    ]
+  },
+  {
+    "id": "verify625",
+    "role": "qa_robustesse",
+    "scope": "task-008",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "atomic625"
+  },
+  {
+    "id": "trace625",
+    "role": "qa_trace",
+    "scope": "task-008",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "contract625"
+  },
+  {
+    "id": "access625",
+    "role": "qa_accessibilite",
+    "scope": "story-062",
+    "minutes": 12,
+    "paths": []
+  },
+  {
+    "id": "nav625",
+    "role": "qa_navigation",
+    "scope": "story-062",
+    "minutes": 10,
+    "paths": []
+  },
+  {
+    "id": "security625",
+    "role": "qa_securite",
+    "scope": "story-062",
+    "minutes": 10,
+    "paths": []
+  }
+]

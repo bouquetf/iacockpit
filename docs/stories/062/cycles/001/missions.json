@@ -1,0 +1,95 @@
+[
+  {
+    "id": "dev062",
+    "role": "story_realisation",
+    "scope": "story-062-001",
+    "paths": [
+      "workspace",
+      "gateway",
+      "src",
+      "web/src",
+      "web/tests",
+      "web/openapi",
+      "web/scripts",
+      "tools",
+      "build.gradle.kts",
+      "gradle",
+      "compose.yaml",
+      "infrastructure",
+      "compose.ui.yaml"
+    ],
+    "minutes": 30
+  },
+  {
+    "id": "review062",
+    "role": "story_relecture",
+    "scope": "story-062-001",
+    "paths": [],
+    "minutes": 12,
+    "reviews": "dev062"
+  },
+  {
+    "id": "fix062",
+    "role": "story_realisation",
+    "scope": "story-062-001",
+    "paths": [
+      "tools",
+      "src",
+      "web/src",
+      "web/tests",
+      "compose.ui.yaml"
+    ],
+    "minutes": 14
+  },
+  {
+    "id": "second062",
+    "role": "story_relecture",
+    "scope": "story-062-001",
+    "paths": [],
+    "minutes": 12,
+    "reviews": "fix062"
+  },
+  {
+    "id": "increment062",
+    "role": "qa_increment",
+    "scope": "story-062-001",
+    "paths": [],
+    "minutes": 12,
+    "reviews": "fix062"
+  },
+  {
+    "id": "audit062",
+    "role": "story_validation",
+    "scope": "story-062",
+    "paths": [],
+    "minutes": 25
+  },
+  {
+    "id": "govern0178",
+    "role": "qa_governance",
+    "scope": "audits-035-062-063",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "trace0178",
+    "role": "qa_trace",
+    "scope": "audits-035-062-063",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "synth0178",
+    "role": "qa_synthese",
+    "scope": "audits-035-062-063",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "bilan062",
+    "role": "story_bilan",
+    "scope": "story-062",
+    "paths": [],
+    "minutes": 12
+  }
+]

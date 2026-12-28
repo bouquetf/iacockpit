@@ -512,21 +512,31 @@ test('cancel or discard an action draft with the keyboard without saving it', as
   expect(writes).toEqual(['POST']);
 });
 
-async function tabToEditReview(page: Page) {
-  const edit = page.getByRole('button', { name: 'Edit Review', exact: true });
-  const tracking = page.getByRole('button', { name: 'Story tracking', exact: true });
-  await expect(edit).toBeVisible();
-  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
-  if (await tracking.count()) {
-    await expect(tracking).toBeFocused();
+function actionKeyboard(page: Page) {
+  const keys = async (...sequence: string[]) => {
+    for (const key of sequence) await page.keyboard.press(key);
+  };
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const visibleFocus = async (target: Locator) => {
+    await expect(target).toBeFocused();
+    await expect(target).toBeInViewport();
+    await expect(target).not.toHaveCSS('outline-style', 'none');
+  };
+  const navigateToReview = async () => {
+    const tracking = button('Story tracking');
+    const edit = button('Edit Review');
+    await expect(edit).toBeVisible();
+    await keys('Tab', 'Tab', 'Tab', 'Tab');
+    await visibleFocus(tracking);
     await expect(tracking).toHaveAttribute('aria-expanded', 'false');
-    await page.keyboard.press('Tab');
-    await expect(edit).toBeFocused();
-    await page.keyboard.press('Shift+Tab');
-    await expect(tracking).toBeFocused();
-    await page.keyboard.press('Tab');
-  }
-  await expect(edit).toBeFocused();
+    await keys('Tab');
+    await visibleFocus(edit);
+    await keys('Shift+Tab');
+    await visibleFocus(tracking);
+    await keys('Tab');
+    await visibleFocus(edit);
+  };
+  return { keys, button, visibleFocus, navigateToReview };
 }
 
 test('link an action at 320px with the keyboard', async ({ page }, info) => {
@@ -536,24 +546,16 @@ test('link an action at 320px with the keyboard', async ({ page }, info) => {
   await page.route('**/api/v1/projects', route => route.fulfill({ json: [alpha, beta] }));
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/');
-  const keys = async (...sequence: string[]) => {
-    for (const key of sequence) await page.keyboard.press(key);
-  };
-  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const { keys, button, visibleFocus, navigateToReview } = actionKeyboard(page);
   await expect(button('Alpha')).toBeVisible();
   await keys('Tab');
   await expect(button('Alpha')).toBeFocused();
   await keys('Enter');
-  await tabToEditReview(page);
+  await navigateToReview();
   await keys('Enter');
   await expect(page.getByRole('heading', { name: 'Edit Action' })).toBeFocused();
   await keys('Tab', 'Tab', 'Tab', 'Tab');
   const trigger = button('Link to another project');
-  const visibleFocus = async (target: Locator) => {
-    await expect(target).toBeFocused();
-    await expect(target).toBeInViewport();
-    await expect(target).not.toHaveCSS('outline-style', 'none');
-  };
   await expect(page.getByRole('region', { name: 'Edit Action' })).toBeVisible();
   await expect(trigger).toBeFocused();
   await keys('Enter');
@@ -829,10 +831,7 @@ test('choose a new link after a concurrent transfer at 320px by keyboard', async
   await page.route('**/api/v1/projects', route => route.fulfill({ json: [a, b, c] }));
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/');
-  const keys = async (...sequence: string[]) => {
-    for (const key of sequence) await page.keyboard.press(key);
-  };
-  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const { keys, button, navigateToReview } = actionKeyboard(page);
   const title = page.getByLabel('Action Title');
   const trigger = button('Link to another project');
   const panel = page.getByRole('region', { name: 'Link to Another Project' });
@@ -842,7 +841,7 @@ test('choose a new link after a concurrent transfer at 320px by keyboard', async
   await keys('Tab', 'Tab');
   await expect(button('B')).toBeFocused();
   await keys('Enter');
-  await tabToEditReview(page);
+  await navigateToReview();
   await keys('Enter', 'Tab');
   await expect(title).toBeFocused();
   await keys('Control+a');

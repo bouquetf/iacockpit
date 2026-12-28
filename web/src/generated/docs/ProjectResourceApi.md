@@ -9,6 +9,7 @@ All URIs are relative to *http://localhost:8080*
 | [**apiV1ProjectsIdPatch**](ProjectResourceApi.md#apiv1projectsidpatch) | **PATCH** /api/v1/projects/{id} | Patch |
 | [**apiV1ProjectsPost**](ProjectResourceApi.md#apiv1projectspost) | **POST** /api/v1/projects | Create |
 | [**apiV1ProjectsProjectIdActionsGet**](ProjectResourceApi.md#apiv1projectsprojectidactionsget) | **GET** /api/v1/projects/{projectId}/actions | List Actions |
+| [**apiV1ProjectsProjectIdTrackingGet**](ProjectResourceApi.md#apiv1projectsprojectidtrackingget) | **GET** /api/v1/projects/{projectId}/tracking | Read |
 
 
 
@@ -355,5 +356,73 @@ No authorization required
 | **200** | OK |  -  |
 | **403** | Project or action read permission denied |  -  |
 | **404** | Project not found or owned by another actor |  -  |
+
+[[Back to top]](#projectresourceapi) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## apiV1ProjectsProjectIdTrackingGet
+
+> TrackingSnapshot apiV1ProjectsProjectIdTrackingGet(projectId)
+
+Read
+
+### Example
+
+```ts
+import {
+  Configuration,
+  ProjectResourceApi,
+} from '';
+import type { ApiV1ProjectsProjectIdTrackingGetRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new ProjectResourceApi();
+
+  const body = {
+    // string
+    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+  } satisfies ApiV1ProjectsProjectIdTrackingGetRequest;
+
+  try {
+    const data = await api.apiV1ProjectsProjectIdTrackingGet(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**TrackingSnapshot**](TrackingSnapshot.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Project snapshot |  -  |
+| **403** | Project read permission denied |  -  |
+| **404** | Project or tracking unavailable |  -  |
+| **503** | Tracking temporarily unavailable |  -  |
 
 [[Back to top]](#projectresourceapi) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "plan",
+    "role": "story_planning",
+    "scope": "035-062-063-028-058",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "work",
+    "role": "story_workspace",
+    "scope": "035-062-063-028-058",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "ready",
+    "role": "qa_readiness",
+    "scope": "035-062-063",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "strategy",
+    "role": "qa_strategy",
+    "scope": "035-062-063",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "nfr",
+    "role": "qa_nonfunctional",
+    "scope": "035-062-063",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "architecture",
+    "role": "design_architecture",
+    "scope": "035-062-063",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "contract",
+    "role": "design_contract",
+    "scope": "035-062-063",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "ux",
+    "role": "design_experience",
+    "scope": "035-062-063",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "secure",
+    "role": "qa_securite",
+    "scope": "035-062-063",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "feasible",
+    "role": "qa_architecture",
+    "scope": "035-062-063",
+    "paths": [],
+    "minutes": 12
+  }
+]

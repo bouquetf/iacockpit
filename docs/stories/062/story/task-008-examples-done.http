@@ -1,0 +1,7 @@
+# Use only the isolated test network and a synthetic project with a tracking snapshot.
+# Supply baseUrl from the isolated runner environment.
+@projectId = 00000000-0000-4000-8000-000000000062
+
+### Read the snapshot before and after the CI event
+GET {{baseUrl}}/api/v1/projects/{{projectId}}/tracking
+Accept: application/json
