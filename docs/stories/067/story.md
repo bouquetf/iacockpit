@@ -9,7 +9,7 @@ En tant que mainteneur principal, je veux déclarer mes dépôts locaux une seul
 ## Critères d'acceptation
 
 - [ ] Attribuer à chaque dépôt un alias stable, un clone local privé, des références admises, une cible éventuelle et un profil de confiance. Afficher les jobs prévus avant application. Refuser les doublons, collisions et chemins invalides sans modifier la configuration active.
-- [ ] Conserver les jobs, historiques et tentatives existants d’IA Cockpit. Créer des noms distincts pour deux branches main. Réappliquer la configuration et redémarrer sans dupliquer les jobs ni désactiver ceux hors gestion. Signaler une modification concurrente.
+- [ ] Conserver les jobs, historiques et tentatives existants d’IA Cockpit. Distinguer deux branches main par alias de dépôt et référence. Conserver les deux pipelines d'IA Cockpit sans recréer un job par branche. Réappliquer la configuration et redémarrer sans dupliquer les jobs ni désactiver ceux hors gestion. Signaler une modification concurrente.
 - [ ] Garder un opérateur local et le compte technique de l’adaptateur. Refuser les déclenchements anonymes ou hors catalogue côté serveur. Journaliser opération, alias et résultat sans secret.
 - [ ] Observer deux clones en lecture seule. Dédupliquer par dépôt, référence, SHA et cible éventuelle. Suspendre un dépôt sans perdre son historique ni interrompre l’autre. Avant #068, limiter un nouveau dépôt sans profil exécutable à la vérification des métadonnées, sans verdict de build.
 - [ ] Vérifier les [exigences transversales](../plan-implementation.md#couverture-de-la-ci-multi-projets) sur le périmètre modifié et joindre les résultats au bilan.
@@ -32,3 +32,4 @@ Ajouter un projet sans installer un deuxième serveur Jenkins.
 ## Dépendances
 
 - [Story #027](../027-done/story.md)
+- [Story #070](../070/story.md) pour le routage des branches dans les deux pipelines.

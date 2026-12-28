@@ -15,6 +15,12 @@ Le développeur veut un retour automatique sur chaque révision soumise. Le rele
 5. Conserver le livrable testé par empreinte. Déployer automatiquement ce même livrable après succès dans un espace de test par branche. Utiliser une base jetable, des données synthétiques, des volumes et ports dédiés et une adresse locale uniquement. Vérifier santé, parcours minimal et identité de version avant bascule. En échec conserver la dernière version saine et signaler la tentative en échec. Une exécution ancienne ne peut supplanter une révision plus récente. Le déploiement utilise un mécanisme dédié hors des agents de compilation et du cluster CI.
 6. Rendre accessibles état, lien local, durée, commit, rapports expurgés, empreinte et historique. Libérer les environnements expirés sans perdre la synthèse. Une relance et un nettoyage ciblé doivent être possibles sans IDE.
 
+## Convergence du Jenkins permanent
+
+Pour IA Cockpit, [#070](../stories/070/story.md) regroupe les références autorisées dans deux pipelines de confiance. `iacockpit-branches` valide les branches et les PR avec leur cible. `iacockpit-master` valide la révision intégrée et conserve son paquet par empreinte. Les étapes sont visibles dans Jenkins. Une sonde de métadonnées ne qualifie aucune révision.
+
+[#071](../stories/071/story.md) met à niveau le seul cluster permanent et organise le retrait contrôlé des installations historiques après recette et sauvegarde. Les qualifications du service lui-même peuvent créer des clusters jetables. [#029](../stories/029/story.md) automatise leur nettoyage et celui des ressources temporaires des builds. Les instances TEST suivent leur propre expiration. Le déploiement personnel reste distinct.
+
 ## Contraintes vérifiables
 
 Les [décisions transversales](exigences-non-fonctionnelles.md) font foi. Les contrôles C2, C3, C6 à C8, C10 et C11 sont obligatoires pour la qualification. C1, C4, C5 et C9 sont des objectifs recommandés. C12 et C13 ne sont pas exigés. Un rapport de confiance peut être produit automatiquement. L’accord humain avant fusion reste distinct de la promotion en test.
