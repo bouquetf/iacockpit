@@ -22,7 +22,19 @@ inputs, environment and scope still match and delivery policy permits it.
 Check accessibility on affected journeys. A keyboard trace can show focus
 movement but cannot establish what a screen reader actually announced.
 
+Before a security check, record the candidate, scope, active work and
+expected evidence in the local handoff. Save results as they arrive.
+Leave human-only checks to the authorized operator. On a policy refusal,
+suspend the check and dependent work. Do not retry or delegate the refused
+action. On resumption, reconcile running jobs and existing evidence first.
+Continue independent work and report missing checks without sensitive data.
+
 If .iaflow/project.yaml exists, check iaflow doctor and iaflow capabilities.
 Read the declared conventions and use iaflow plan CAPABILITY for applicable
 build and test bindings. Apply the local procedures within the assigned scope.
 Do not recursively invoke this skill or treat configuration as permission.
+
+For affected UI journeys, use the project's validation.viewports policy.
+Check required CSS pixel widths in order and record results per width.
+Report recommended checks separately. Leave optional widths out of routine
+runs. Without a policy, follow existing project requirements.
