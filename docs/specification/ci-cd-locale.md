@@ -24,6 +24,12 @@ Les [décisions transversales](exigences-non-fonctionnelles.md) font foi. Les co
 - Jenkins limite les exécutions actives à une par branche et deux au total. Viser une détection en moins de 60 secondes hors arrêt et 30 minutes cumulées par tentative, reprises incluses. Un dépassement mesuré seul ne disqualifie pas un succès. Conserver les protections contre la saturation et les délais techniques d’arrêt. En #029, expiration des instances inactives après 24 h et rétention des synthèses 14 jours. Paramètres ajustables avec trace des changements.
 - Recette finale sur deux branches différentes, avec redémarrage, livraison simultanée, révision obsolète, test rouge, échec de santé, reprise et nettoyage. Aucun changement de la base développeur ni bascule vers une version invalide. Arrêter et recréer le seul projet Compose CI et vérifier que les autres projets restent intacts. Rejouer perte de réponse, perte d’agent, dépassement du délai et arrêt concurrent au démarrage.
 
+## CI locale multi-projets
+
+Après le MVP, le mainteneur peut utiliser le même Jenkins pour les projets qu’il crée ou maintient à titre principal. Un seul opérateur local gère tous les projets avec le compte technique existant pour l’admission. L’interface reste sur la boucle locale. Aucun annuaire, rôle par dépôt ou service du cockpit n’est nécessaire.
+
+- [#067](../stories/067/story.md) associe chaque clone et ses branches à un alias stable. Deux dépôts peuvent avoir la même branche et le même SHA. Chaque admission reste propre à son dépôt.
+
 ## Découpage
 
 Voir le [plan commun](../stories/plan-implementation.md) et les stories 025 à 029. Le premier incrément observable est une tentative automatique liée à un SHA. Le MVP demandé inclut le déploiement en test de #028 et les contrôles d’exploitation du service de #029. La livraison du produit aux utilisateurs reste distincte.
