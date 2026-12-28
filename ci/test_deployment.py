@@ -58,6 +58,18 @@ class DeploymentTests(PromotionFixture, unittest.TestCase):
         image = "sha256:" + "a" * 64
         (self.home / "test-runtime.json").write_text('{"image":"' + image + '"}')
 
+    def test_promotion_only_never_queues_or_approves_configured_test(self):
+        self.create()
+        self.configure_test()
+        with patch.object(deployment, "configured") as configured:
+            self.assertEqual(self.promote(self.approved, "--promotion-only"), 0)
+            configured.assert_not_called()
+        self.assertEqual(service.scan(self.registry, self.runtime), 0)
+        self.assertEqual(deployment.history(self.registry), [])
+        self.assertFalse(self.runtime.starts)
+        self.assertEqual(self.promote(self.approved), 0)
+        self.assertEqual(len(deployment.history(self.registry)), 1)
+
     def test_watcher_requires_independent_digest_and_recovers_after_interruption(self):
         self.create()
         self.assertEqual(self.promote(self.approved, "--approve-test"), 2)

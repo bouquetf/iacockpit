@@ -236,11 +236,19 @@ La troisième commande vérifie l’identité Git et Jenkins et génère un cane
 
 Un service de confiance indépendant du candidat peut vérifier les preuves et fournir le condensat sans revue humaine systématique. Vérifier l'identité, les observations, la couverture et les rapports originaux avant d’approuver le SHA-256 exact de ce fichier. Saisir dans `$approvedDigest` la valeur approuvée reçue séparément. Le stockage hôte et ce canal de revue font partie de la frontière de confiance. La somme protège des substitutions après revue, elle ne garantit pas la véracité d’une déclaration.
 
+Pour la revue avant fusion, utiliser `--promotion-only` pendant que Jenkins, le registre et les références testées sont encore disponibles. Cette option vérifie les mêmes preuves que `--promotion`, sans enregistrer d’approbation TEST ni mettre de déploiement en file. Définir `$archive` avec le chemin absolu du dossier privé existant de cette tentative, hors du worktree et de l’installation jetable.
+
 ```powershell
-python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --promotion --review-sha256 $approvedDigest $attempt
+$report = @(python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --promotion-only --review-sha256 $approvedDigest $attempt)
+$status = $LASTEXITCODE
+$report
+if ($status -ne 0 -or $report[-1] -ne 'Promotion PASS') {
+    throw 'Promotion check failed or blocked'
+}
+[IO.File]::WriteAllLines((Join-Path $archive 'promotion.txt'), [string[]]$report)
 ```
 
-La commande reconstitue les deux passages attendus, vérifie les pointes locales actuelles, le résultat terminal, la durée Jenkins et les durées cumulées (objectif de 1 800 000 ms), les contrôles de modules et de passerelle, les rapports et le paquet du bon dossier. La comparaison `errors-v1` classe les occurrences par outil, y compris les alertes faibles, et accepte un déplacement exact unique. Chaque outil compare les déplacements dans son périmètre de fichiers recalculé à partir de Git. Les empreintes couvrent toujours le dépôt entier. Un déplacement ambigu dans ce périmètre exige une revue. Une erreur nouvelle ou aggravée ou un dépassement de concurrence donne `FAIL` (1). Les délais C1 et C4, le zoom et les avertissements sont indicatifs. Aucune attestation vocale requise. Une preuve obligatoire absente, périmée ou incomparable donne `BLOCKED` (2 pour une tentative identifiée). Les archives historiques restent consultables et sont exclues de la promotion. Uniquement `Promotion PASS` (0) valide l’éligibilité locale à cet instant. Avec TEST configuré, la décision enregistre la demande ci-dessous. Elle n’autorise aucune fusion. Recontrôler les pointes avant toute décision humaine.
+La commande reconstitue les deux passages attendus, vérifie les pointes locales actuelles, le résultat terminal, la durée Jenkins et les durées cumulées (objectif de 1 800 000 ms), les contrôles de modules et de passerelle, les rapports et le paquet du bon dossier. La comparaison `errors-v1` classe les occurrences par outil, y compris les alertes faibles, et accepte un déplacement exact unique. Chaque outil compare les déplacements dans son périmètre de fichiers recalculé à partir de Git. Les empreintes couvrent toujours le dépôt entier. Un déplacement ambigu dans ce périmètre exige une revue. Une erreur nouvelle ou aggravée ou un dépassement de concurrence donne `FAIL` (1). Les délais C1 et C4, le zoom et les avertissements sont indicatifs. Aucune attestation vocale requise. Une preuve obligatoire absente, périmée ou incomparable donne `BLOCKED` (2 pour une tentative identifiée). Les archives historiques restent consultables et sont exclues de la promotion. Uniquement `Promotion PASS` (0) valide l’éligibilité locale à cet instant. Seule la variante `--promotion` peut aussi mettre en file une demande lorsque TEST est configuré. Aucune des deux commandes n’autorise la fusion. Recontrôler les pointes avant toute décision humaine.
 
 ### Sondes de qualification
 

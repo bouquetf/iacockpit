@@ -2182,18 +2182,27 @@ class PromotionTests(PromotionFixture, unittest.TestCase):
             code, template = invoke("--requirements")
             self.assertEqual(code, 0)
             self.assertEqual(json.loads(template), review.requirements(self.context, self.snapshots))
-            code, display = invoke("--promotion")
-            self.assertEqual(code, 2)
-            self.assertIn("Promotion BLOCKED", display)
+            for mode in ("--promotion", "--promotion-only"):
+                code, display = invoke(mode)
+                self.assertEqual(code, 2)
+                self.assertIn("Promotion BLOCKED", display)
             for width in (80, 120):
                 code, display = invoke("--width", str(width), "--promotion", "--review-sha256", self.approved)
                 self.assertEqual(code, 0)
-                self.assertIn("Promotion PASS", display)
+                self.assertEqual(invoke("--width", str(width), "--promotion-only", "--review-sha256", self.approved),
+                                 (code, display))
+                lines = display.splitlines()
+                self.assertEqual(lines[-1], "Promotion PASS")
+                proof = json.loads(" ".join(lines[:-1]))
+                self.assertEqual(proof["attempt"], self.row["id"])
+                self.assertEqual(proof["review"], self.approved)
                 self.assertLessEqual(max(map(len, display.splitlines())), width)
             self.document["manual"]["focusAndContrast"] = "FAIL"
-            code, display = invoke("--promotion", "--review-sha256", self.save())
-            self.assertEqual(code, 1)
-            self.assertIn("Promotion FAIL", display)
+            digest = self.save()
+            for mode in ("--promotion", "--promotion-only"):
+                code, display = invoke(mode, "--review-sha256", digest)
+                self.assertEqual(code, 1)
+                self.assertIn("Promotion FAIL", display)
 
     def test_stage_proofs_reject_missing_controls_before_jenkins_or_review(self):
         # Exercise the stage checks independently of manifests, receipts and review digests.
