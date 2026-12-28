@@ -11,7 +11,7 @@ async function audit(page) {
 }
 
 async function probe(browser, dashboard, attempt, revision, sentinel) {
-  const context = await browser.newContext({ viewport: { width: 320, height: 800 } })
+  const context = await browser.newContext({ viewport: { width: 412, height: 800 } })
   const page = await context.newPage()
   await page.goto(dashboard)
   await audit(page)

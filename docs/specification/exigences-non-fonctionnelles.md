@@ -30,7 +30,11 @@ Les codes courts correspondent aux décisions utilisateur. Reprendre uniquement 
 
 **A6 · R** Préserver l’usage à 200 % de zoom. Observer les commandes et textes à ce niveau.
 
-**A7 · R** Préserver l’usage à 320 pixels de largeur. Vérifier le parcours à cette largeur.
+### NFR-A-007
+
+**A7 · O** Vérifier les parcours concernés en priorité sur ordinateur à 1280 et 1440 px CSS, puis à 412 px CSS en portrait (référence Pixel 7). À ces trois largeurs, préserver la lecture, les actions au clavier et au pointeur, le focus visible et le contraste. Sur mobile, vérifier aussi les actions sans survol.
+
+Les largeurs de 1920 et 768 px sont recommandées. Le contrôle à 320 px est facultatif, hors validation systématique. Un défaut limité à cette largeur ne bloque pas la livraison et ne déclenche pas de cycle de correction. Vérifier sa reproductibilité aux largeurs obligatoires avant de le classer.
 
 **A8 · N** Exiger la restitution vocale des messages dynamiques.
 

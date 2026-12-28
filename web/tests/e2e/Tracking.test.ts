@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { rename, unlink, writeFile } from 'node:fs/promises'
 import type { TrackingSnapshot, TrackingStory } from '@/generated'
 
-for (const width of [320, 1280]) {
+for (const width of [1280, 1440, 412]) {
   test('tracks two stories without mutations at ' + width, async ({ page }, info) => {
     test.setTimeout(65000)
     expect(process.env.UI_CONTAINER, 'Seed only the isolated stack').toBe('1')

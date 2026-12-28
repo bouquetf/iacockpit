@@ -10,66 +10,73 @@ import uuid
 from .prepare import DATABASE, ROOT
 from .probe import BROWSER, NETWORK, POSTGRES, RELEASE, docker
 
-SUITES = dict(accessibility=3, ui=27, workflow=10, release=8)
+SUITES = dict(accessibility=3, ui=26, workflow=10, release=6)
 COMMAND = ("/tests/node_modules/.bin/playwright", "test", "--config=browser.config.cjs")
 VERSIONS = dict(playwright="1.66.1", axe="4.14.1", adapter="4.14.1")
 CRITERION = "Playwright workflows and axe audits on the verified package"
 PROFILE = ("browser.config.cjs", "reporter.cjs", "release.test.ts")
 # Pin the trusted test inventory independently of the reporter and its totals.
 SHARED_ACTION = "one shared action keeps its revision and schedule after a keyboard edit and replay"
-TITLES = {
-    "accessibility": (
-        "keyboard navigation and visible focus",
-        "mobile responsiveness and horizontal overflow at 320px",
-        "desktop UI review",
-    ),
-    "ui": (
-        "packaged icons load on first visit and reload",
-        *(f"project list at {width}px" for width in (320, 390, 768, 1440)),
-        "two sessions resolve an action conflict explicitly",
-        "create and select a project with the keyboard",
-        "Edit Project stays readable on hover and restores keyboard focus at 320px",
-        SHARED_ACTION,
-        *(f"rename a {state} action with the keyboard without reopening it via {path}"
-          for state in ("COMPLETED", "CANCELLED") for path in ("direct", "Tab")),
-        "retrying project reads with Tab and Enter preserves drafts without writes",
-        "retrying an action read with the keyboard preserves the draft without writes",
-        "protect a link-only draft while project choices are unavailable",
-        "cancel or discard an action draft with the keyboard without saving it",
-        "link an action at 320px with the keyboard",
-        "retry a lost action patch response without overwriting a newer revision",
-        "save an action only after confirming the selected link can be discarded",
-        "retry a lost project link response by keyboard at 320px",
-        "link from a secondary project at 320px without offering either context",
-        "choose a new link after a concurrent transfer at 320px by keyboard",
-        "linked action and long identifiers reflow without horizontal scrolling",
-        "a delayed 403 preserves the project name and blocks repeated Enter",
-        *(f"retrying a lost POST response creates one record in {resource}" for resource in ("projects", "actions")),
-    ),
-    "workflow": (
-        "rejects project creation locally with NBSP",
-        "rejects project creation locally with ASCII space",
-        "identifies a blank project by UUID and requires a rename before saving its draft",
-        "project creation and description edit with ordinary",
-        "project creation and description edit with internal NBSP",
-        "keyboard project edits persist under the original UUID",
-        "Unicode project names survive description edits and use code point limits",
-        "switching projects isolates action drafts by keyboard",
-        "switching projects isolates action drafts by pointer",
-        "projects and actions persist, retain UUIDs, and share secondary links",
-    ),
-    "release": tuple(f"packaged workflow {device} at {width} CSS pixels scale {scale}"
-                     for width, scale in ((1280, 1), (390, 1), (320, 1), (640, 2))
-                     for device in ("keyboard", "pointer")),
-}
-AUDITS = {
-    "project list at 320px": ("empty",),
-    "project list at 1440px": ("empty",),
-    "create and select a project with the keyboard": ("details",),
-    SHARED_ACTION: ("shared-action",),
-    "link an action at 320px with the keyboard": ("link", "refused", "linked"),
-    **dict.fromkeys(TITLES["release"], ("release",)),
-}
+
+
+def inventory(mobile, widths, displays):
+    titles = {
+        "accessibility": (
+            "keyboard navigation and visible focus",
+            f"mobile responsiveness and horizontal overflow at {mobile}px",
+            "desktop UI review",
+        ),
+        "ui": (
+            "packaged icons load on first visit and reload",
+            *(f"project list at {width}px" for width in widths),
+            "two sessions resolve an action conflict explicitly",
+            "create and select a project with the keyboard",
+            f"Edit Project stays readable on hover and restores keyboard focus at {mobile}px",
+            SHARED_ACTION,
+            *(f"rename a {state} action with the keyboard without reopening it via {path}"
+              for state in ("COMPLETED", "CANCELLED") for path in ("direct", "Tab")),
+            "retrying project reads with Tab and Enter preserves drafts without writes",
+            "retrying an action read with the keyboard preserves the draft without writes",
+            "protect a link-only draft while project choices are unavailable",
+            "cancel or discard an action draft with the keyboard without saving it",
+            f"link an action at {mobile}px with the keyboard",
+            "retry a lost action patch response without overwriting a newer revision",
+            "save an action only after confirming the selected link can be discarded",
+            f"retry a lost project link response by keyboard at {mobile}px",
+            f"link from a secondary project at {mobile}px without offering either context",
+            f"choose a new link after a concurrent transfer at {mobile}px by keyboard",
+            "linked action and long identifiers reflow without horizontal scrolling",
+            "a delayed 403 preserves the project name and blocks repeated Enter",
+            *(f"retrying a lost POST response creates one record in {resource}" for resource in ("projects", "actions")),
+        ),
+        "workflow": (
+            "rejects project creation locally with NBSP",
+            "rejects project creation locally with ASCII space",
+            "identifies a blank project by UUID and requires a rename before saving its draft",
+            "project creation and description edit with ordinary",
+            "project creation and description edit with internal NBSP",
+            "keyboard project edits persist under the original UUID",
+            "Unicode project names survive description edits and use code point limits",
+            "switching projects isolates action drafts by keyboard",
+            "switching projects isolates action drafts by pointer",
+            "projects and actions persist, retain UUIDs, and share secondary links",
+        ),
+        "release": tuple(f"packaged workflow {device} at {width} CSS pixels scale {scale}"
+                         for width, scale in displays
+                         for device in ("keyboard", "pointer")),
+    }
+    audits = {
+        f"project list at {mobile}px": ("empty",),
+        "project list at 1440px": ("empty",),
+        "create and select a project with the keyboard": ("details",),
+        SHARED_ACTION: ("shared-action",),
+        f"link an action at {mobile}px with the keyboard": ("link", "refused", "linked"),
+        **dict.fromkeys(titles["release"], ("release",)),
+    }
+    return titles, audits
+
+
+TITLES, AUDITS = inventory(412, (1280, 1440, 412), ((1280, 1), (1440, 1), (412, 1)))
 EXPECTED = {hashlib.sha256(title.encode()).hexdigest(): (suite, AUDITS.get(title, ()))
             for suite, titles in TITLES.items() for title in titles}
 

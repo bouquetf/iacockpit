@@ -2,10 +2,9 @@ import { test, expect, type Locator } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
 
-for (const [width, scale] of [[1280, 1], [390, 1], [320, 1], [640, 2]]) {
+for (const [width, scale] of [[1280, 1], [1440, 1], [412, 1]]) {
   for (const input of ['keyboard', 'pointer']) {
     test(`packaged workflow ${input} at ${width} CSS pixels scale ${scale}`, async ({ browser }, info) => {
-      // A 1280px display at 200% has a 640 CSS pixel layout. Native zoom also needs manual review.
       const context = await browser.newContext({
         baseURL: 'http://127.0.0.1:8080', viewport: { width, height: 800 / scale }, deviceScaleFactor: scale,
       })

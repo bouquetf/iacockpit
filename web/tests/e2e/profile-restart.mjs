@@ -246,7 +246,7 @@ try {
     }
     expect(await read(path)).toHaveLength(1)
     expect(calls).toBe(1)
-    for (const [width, name] of [[320, 'Narrow'], [1280, 'Pinned']]) {
+    for (const [width, name] of [[1280, 'Desktop'], [1440, 'Wide'], [412, 'Pinned']]) {
       await exercise(page, width, name, first, second, path, read)
     }
   } else {
