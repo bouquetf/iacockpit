@@ -5,6 +5,9 @@ services:
     tmpfs:
       - /var/lib/postgresql/data
   app:
+    environment:
+      TRACKING_DIRECTORY: /faults
+      TRACKING_PREVIEW_ORIGIN: https://preview.example.org
     build:
       context: .
       dockerfile: ${UI_REPORT_DIR:?Missing report directory}/Dockerfile

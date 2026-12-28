@@ -19,6 +19,10 @@ docs/ProjectDTO.md
 docs/ProjectPatchRequest.md
 docs/ProjectResourceApi.md
 docs/ProjectStatus.md
+docs/TrackingEvidence.md
+docs/TrackingPlan.md
+docs/TrackingSnapshot.md
+docs/TrackingStory.md
 index.ts
 models/ActionCreateRequest.ts
 models/ActionDTO.ts
@@ -33,5 +37,9 @@ models/ProjectCreateRequest.ts
 models/ProjectDTO.ts
 models/ProjectPatchRequest.ts
 models/ProjectStatus.ts
+models/TrackingEvidence.ts
+models/TrackingPlan.ts
+models/TrackingSnapshot.ts
+models/TrackingStory.ts
 models/index.ts
 runtime.ts

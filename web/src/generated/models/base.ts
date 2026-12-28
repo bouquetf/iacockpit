@@ -7,3 +7,5 @@ export * from './LocalChatReply';
 export * from './LocalChatRequest';
 export * from './ProjectCreateRequest';
 export * from './ProjectStatus';
+export * from './TrackingEvidence';
+export * from './TrackingPlan';

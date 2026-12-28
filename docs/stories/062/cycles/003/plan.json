@@ -1,0 +1,57 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/062",
+    "head": "0178e4379410b3e75679900dbd180ee581db6d3c"
+  },
+  "audits": [
+    "2026-12-27-2149-0178e43",
+    "2026-12-27-2313-0178e43"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "002",
+  "objective": "Isoler les refus et verifier les deux largeurs ensemble puis requalifier 005 et 001 sans livraison",
+  "ordre": [
+    "006",
+    "001",
+    "005"
+  ],
+  "disponibles": [
+    "006",
+    "001",
+    "005"
+  ],
+  "terminees": [
+    "002",
+    "003",
+    "004"
+  ],
+  "taches": {
+    "001": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "fdecdd68165441afed55681f9a55db7800c8821b84b179df475e2ed231936b19"
+    },
+    "005": {
+      "priorite": 1,
+      "dependances": [
+        "002",
+        "003",
+        "004"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "d2f05e094df64c1d9cfc8599f276171ea3ec1e51c16b1b44b54005f96c6eaf06"
+    },
+    "006": {
+      "priorite": 0,
+      "dependances": [],
+      "responsable": "fix_interface",
+      "relecture": "qa_navigation",
+      "empreinte": "24f7eeda744013462ac16d6eb5c9257e3c52671c2a24839412121aa0b850e9cf"
+    }
+  }
+}

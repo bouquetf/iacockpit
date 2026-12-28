@@ -1,0 +1,33 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 2,
+  "causes": [
+    "tracking.qualification.missing-evidence",
+    "tracking.ui.revocation-leak"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding"
+  ],
+  "audit": "2026-12-27-2313-0178e43",
+  "verdict": "NO GO",
+  "constats": [
+    "B04",
+    "V01"
+  ],
+  "cloturees": [
+    "002",
+    "003",
+    "004"
+  ],
+  "nouvelles": [
+    "006"
+  ],
+  "restantes": [
+    "006",
+    "001",
+    "005"
+  ],
+  "decision": "PAUSE"
+}

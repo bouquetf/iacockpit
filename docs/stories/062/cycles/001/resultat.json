@@ -1,0 +1,34 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "tracking.attempt.conflicting-revision",
+    "tracking.history.grouped-closures",
+    "tracking.qualification.missing-evidence"
+  ],
+  "reasons": [],
+  "audit": "2026-12-27-2149-0178e43",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B02",
+    "B03",
+    "V01"
+  ],
+  "cloturees": [],
+  "nouvelles": [
+    "002",
+    "003",
+    "004",
+    "005"
+  ],
+  "restantes": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005"
+  ],
+  "decision": "CONTINUER"
+}

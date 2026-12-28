@@ -1,0 +1,27 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "tracking.qualification.missing-evidence",
+    "tracking.ui.action-tab-order"
+  ],
+  "reasons": [],
+  "audit": "2026-12-28-0025-0178e43",
+  "verdict": "NO GO",
+  "constats": [
+    "B05",
+    "V01"
+  ],
+  "cloturees": [],
+  "nouvelles": [
+    "007"
+  ],
+  "restantes": [
+    "006",
+    "007",
+    "001",
+    "005"
+  ],
+  "decision": "CONTINUER"
+}
