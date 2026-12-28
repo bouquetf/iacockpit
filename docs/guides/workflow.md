@@ -272,7 +272,6 @@ Depuis la copie de confiance, utiliser la [procédure du courtier](../../ci/READ
 ```powershell
 python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --width 80 $attempt
 python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --requirements $attempt | Set-Content -Encoding utf8 "$env:CI_HOME/inspection-inputs.json"
-python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --promotion --review-sha256 $approvedDigest $attempt
 ```
 
 Le premier appel lit la tentative, même après échec. Dans le `package.json` du passage retenu, ouvrir `browser.results.cases`. Pour chaque audit incomplet, relever la suite, l’identifiant du cas, l’état `state` et les règles `rules`. Reproduire cet état sur le même paquet et consigner la vérification manuelle selon [la procédure de revue](../../ci/README.md#revue-indépendante). Le deuxième prépare un inventaire privé incomplet. Pour javac, Checkstyle, TypeScript et ESLint, ainsi que pour JetBrains si disponible, recueillir les diagnostics du contenu testé et du parent cible selon la [politique de comparaison](#comparer-les-diagnostics-statiques). Faire contrôler les exports et les mesures par une personne ou un service de confiance indépendant du candidat. Obtenir séparément l’empreinte approuvée du dossier de revue JSON. Une validation locale, un hook ou un historique SonarQube ne remplacent aucun rapport.
@@ -281,7 +280,7 @@ Sur l’installation jetable, utiliser [les sondes de qualification](../../ci/RE
 
 Les deux délais partent de l’accusé local d’admission. `queueMs` mesure l’attente jusqu’au démarrage du build Jenkins. `queueToAgentMs` inclut l’attente jusqu’à la prise en charge par l’agent. Si le démarrage précède l’accusé, la mesure correspondante est indisponible.
 
-Le dernier appel relit Jenkins, le registre, les références et les preuves. Seul le code 0 avec `Promotion PASS` permet de demander la revue de fusion. `FAIL` signale un contrôle en échec ou une limite dépassée. `BLOCKED` exige une nouvelle collecte ou une vérification des entrées. Après correction, conserver les deux tentatives et consulter chaque identifiant aux largeurs 80 et 120. Aucun de ces appels ne déploie ni ne fusionne.
+Après revue indépendante et avant fermeture de Jenkins, exécuter [`--promotion-only` et archiver la sortie complète dans `promotion.txt`](../../ci/README.md#revue-indépendante). Cette commande relit Jenkins, le registre, les références et les preuves sans mettre de déploiement TEST en file. Seul le code 0 avec `Promotion PASS` permet de demander la revue de fusion. `FAIL` signale un contrôle en échec ou une limite dépassée. `BLOCKED` exige une nouvelle collecte ou une vérification des entrées. Après correction, conserver les deux tentatives et consulter chaque identifiant aux largeurs 80 et 120.
 
 ## Déploiement après intégration
 
