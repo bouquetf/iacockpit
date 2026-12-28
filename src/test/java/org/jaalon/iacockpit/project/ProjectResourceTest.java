@@ -46,6 +46,70 @@ public class ProjectResourceTest {
     @InjectSpy
     AuditService audit;
 
+    @InjectMock
+    ProfileCatalog catalog;
+
+    @Test
+    void workflowSelectionUsesProjectPermissionsAndAtomicReplay() throws Exception {
+        String collection = "/api/v1/projects";
+        var access = new ReplayAssertions(entityManager, actorProvider, authorization, ADMIN_ACTOR, USER_ACTOR);
+        var created = given().contentType(ContentType.JSON).header("Idempotency-Key", "old-project")
+            .body(new ProjectCreateRequest("Existing", null)).post(collection).then().statusCode(201)
+            .body("profile", nullValue()).extract();
+        UUID id = UUID.fromString(created.path("id"));
+        String path = collection + "/" + id;
+        given().get(path).then().statusCode(200).header("ETag", "\"0\"")
+            .body("profile", nullValue()).body("createdAt", instanceOf(String.class));
+        String invalid = "3".repeat(40);
+        Mockito.when(catalog.require(invalid, id)).thenThrow(new jakarta.ws.rs.BadRequestException());
+        var before = access.snapshot();
+        given().header("Idempotency-Key", "bad").header("If-Match", created.header("ETag"))
+            .contentType(ContentType.JSON).body(new ProjectPatchRequest("Rejected", null, null, invalid))
+            .patch(path).then().statusCode(400);
+        assertEquals(before, access.snapshot());
+        access.checkProjectAccess(() -> given().queryParam("projectId", id).get(collection + "/profiles"));
+        Mockito.verify(catalog, Mockito.never()).list(id);
+
+        ProjectProfile.Manifest definition;
+        try (var stream = getClass().getResourceAsStream("/profile.yaml")) {
+            definition = ProfileManifest.parse(stream.readAllBytes());
+        }
+        String first = "1".repeat(40);
+        String second = "2".repeat(40);
+        Mockito.when(catalog.require(first, id)).thenReturn(new ProjectProfile(first, definition));
+        Mockito.when(catalog.require(second, id)).thenReturn(new ProjectProfile(second, definition));
+        var winner = ConcurrentPatchAssertions.race(audit, "project/" + id,
+            () -> selectWorkflow(path, first), () -> selectWorkflow(path, second));
+        String selected = winner.firstWon() ? first : second;
+        winner.response().then().body("profile.revision", is(selected)).body("revision", is(1));
+        var stored = given().get(path).then().statusCode(200).header("ETag", "\"1\"")
+            .body("revision", is(1)).body("profile.revision", is(selected))
+            .body("profile.manifest.proposer.id", is("model-designer"))
+            .body("profile.manifest.verifier.id", is("model-reviewer")).extract();
+        assertEquals(new ProjectProfile(selected, definition), stored.jsonPath().getObject("profile", ProjectProfile.class));
+        Mockito.reset(catalog);
+        var snapshot = access.snapshot();
+        selectWorkflow(path, selected).then().statusCode(200).header("ETag", "\"1\"")
+            .body(is(winner.response().asString()));
+        Mockito.verifyNoInteractions(catalog);
+        // PostgreSQL records the writing transaction in xmin for each new row version.
+        assertEquals(1L, entityManager.createNativeQuery("""
+            select count(*) from projects p
+            join audit_log a on a.xmin = p.xmin and a.resource = ?2 and a.action = 'UPDATE'
+            join mutation_events e on e.xmin = p.xmin and e.resource_id = p.id and e.revision = p.revision
+            join idempotency_keys k on k.xmin = p.xmin and k.key = ?3
+            where p.id = ?1 and e.resource_kind = 'PROJECT' and e.operation = 'UPDATE'
+            """).setParameter(1, id).setParameter(2, "project/" + id).setParameter(3, selected).getSingleResult());
+        assertEquals(snapshot, access.snapshot());
+        assertEquals(1L, entityManager.createQuery("select count(a) from AuditLog a where a.action = 'UPDATE'")
+            .getSingleResult());
+    }
+
+    private Response selectWorkflow(String path, String revision) {
+        return given().header("Idempotency-Key", revision).header("If-Match", "\"0\"")
+            .contentType(ContentType.JSON).body(new ProjectPatchRequest(null, null, null, revision)).patch(path);
+    }
+
     @Test
     void concurrentPatchesCommitOnlyOneUpdate() throws Exception {
         ConcurrentPatchAssertions.check(audit, entityManager, "project", "name");

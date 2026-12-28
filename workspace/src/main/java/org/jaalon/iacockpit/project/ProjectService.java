@@ -35,6 +35,15 @@ public class ProjectService implements ProjectReferences {
     @Inject
     IdempotencyService idempotencyService;
 
+    @Inject
+    ProfileCatalog catalog;
+
+    public ProfileCatalog.Result profiles(UUID projectId) {
+        securityGateway.collection("projects", "read");
+        if (projectId != null) getProject(projectId);
+        return catalog.list(projectId);
+    }
+
     public List<Project> listProjects() {
         var actor = securityGateway.collection("projects", "read");
         var projects = projectRepository.findByOwnerId(actor.id());
@@ -71,10 +80,14 @@ public class ProjectService implements ProjectReferences {
 
         UUID id = UUID.randomUUID();
         Project project = new Project(id, request.name(), request.description(), actor.id());
+        if (request.profileRevision() != null) {
+            project.profile = catalog.require(request.profileRevision(), null);
+        }
 
         projectRepository.persist(project);
 
-        auditService.log("CREATE", "project/" + id, "Created project");
+        auditService.log("CREATE", "project/" + id, "Created project"
+            + (project.profile == null ? "" : " with profile " + project.profile.revision()));
 
         projectRepository.flush();
         auditService.recordEvent(new ResourceId(ResourceId.Kind.PROJECT, id), project.revision, "CREATE");
@@ -95,6 +108,13 @@ public class ProjectService implements ProjectReferences {
 
         StringBuilder auditDetails = new StringBuilder("Updated project " + id + ":");
         boolean changed = false;
+
+        if (request.profileRevision() != null
+                && (project.profile == null || !request.profileRevision().equals(project.profile.revision()))) {
+            project.profile = catalog.require(request.profileRevision(), id);
+            auditDetails.append(" profile updated to ").append(project.profile.revision());
+            changed = true;
+        }
 
         if (request.name() != null && !request.name().equals(project.name)) {
             auditDetails.append(" name updated");

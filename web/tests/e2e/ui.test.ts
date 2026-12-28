@@ -44,6 +44,7 @@ for (const [width, height] of [[320, 800], [390, 844], [768, 1024], [1440, 900]]
     await page.setViewportSize({ width, height });
     // Keep visual fixtures independent of the database and parallel tests.
     await page.route('**/api/v1/projects*', route => route.fulfill({ json: [] }));
+    await page.route('**/api/v1/projects/profiles', route => route.fulfill({ json: { profiles: [], rejected: false } }));
     await page.goto('/');
     await expect(page.getByText('No projects found.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Create Project' })).toBeDisabled();

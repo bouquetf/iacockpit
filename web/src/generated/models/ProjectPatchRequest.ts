@@ -36,6 +36,10 @@ export interface ProjectPatchRequest {
      *
      */
     status?: ProjectStatus;
+    /**
+     *
+     */
+    profileRevision?: string;
 }
 
 
@@ -60,6 +64,7 @@ export function ProjectPatchRequestFromJSONTyped(json: any, ignoreDiscriminator:
         'name': json['name'] == null ? undefined : json['name'],
         'description': json['description'] == null ? undefined : json['description'],
         'status': json['status'] == null ? undefined : ProjectStatusFromJSON(json['status']),
+        'profileRevision': json['profileRevision'] == null ? undefined : json['profileRevision'],
     };
 }
 
@@ -77,5 +82,6 @@ export function ProjectPatchRequestToJSONTyped(value?: ProjectPatchRequest | nul
         'name': value['name'],
         'description': value['description'],
         'status': ProjectStatusToJSON(value['status']),
+        'profileRevision': value['profileRevision'],
     };
 }

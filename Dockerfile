@@ -7,7 +7,7 @@ COPY . .
 RUN chmod +x ./gradlew && ./gradlew build -x test
 
 FROM eclipse-temurin:25-jre
-RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends curl git && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=app-build /app/build/quarkus-app/ /app/
 

@@ -8,6 +8,7 @@
 | ------------ | ------------- |
 | `name` | string |
 | `description` | string |
+| `profileRevision` | string |
 
 ## Example
 
@@ -18,6 +19,7 @@ import type { ProjectCreateRequest } from ''
 const example = {
   "name": null,
   "description": null,
+  "profileRevision": null,
 } satisfies ProjectCreateRequest
 
 console.log(example)

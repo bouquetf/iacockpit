@@ -1,0 +1,22 @@
+name: Local modeling
+steps: [proposal, verification, publication]
+review: required
+decision: human-approval
+proposer:
+  id: model-designer
+  capability: propose
+  input: brief
+  output: proposal
+  resource: project
+  skill: modeling
+  model: local-chat
+  harness: local
+verifier:
+  id: model-reviewer
+  capability: verify
+  input: proposal
+  output: review
+  resource: project
+  skill: verification
+  model: local-chat
+  harness: local

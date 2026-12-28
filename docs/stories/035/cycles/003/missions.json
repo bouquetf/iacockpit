@@ -1,0 +1,97 @@
+[
+  {
+    "id": "fix035",
+    "role": "fix_backend",
+    "scope": "story-035-006",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/gateway/UpgradedMutationTest.java"
+    ],
+    "minutes": 25
+  },
+  {
+    "id": "review035",
+    "role": "qa_robustesse",
+    "scope": "story-035-006",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "fix035"
+  },
+  {
+    "id": "increment035",
+    "role": "qa_increment",
+    "scope": "story-035-006",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "fix035"
+  },
+  {
+    "id": "qaexecution035",
+    "role": "qa_execution",
+    "scope": "story-035-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qastatique035",
+    "role": "qa_statique",
+    "scope": "story-035-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qaincrement035",
+    "role": "qa_increment",
+    "scope": "story-035-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "storyvalidation035",
+    "role": "story_validation",
+    "scope": "story-035-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qagovernance035",
+    "role": "qa_governance",
+    "scope": "story-035-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qatrace035",
+    "role": "qa_trace",
+    "scope": "story-035-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qasynthese035",
+    "role": "qa_synthese",
+    "scope": "story-035-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "storybilan035",
+    "role": "story_bilan",
+    "scope": "story-035-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "storyrelecture035",
+    "role": "story_relecture",
+    "scope": "story-035-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qaaccessibilite035",
+    "role": "qa_accessibilite",
+    "scope": "story-035-005",
+    "minutes": 40,
+    "paths": []
+  }
+]

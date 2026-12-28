@@ -14,9 +14,13 @@ docs/InputProblem.md
 docs/LocalChatReply.md
 docs/LocalChatRequest.md
 docs/LocalChatResourceApi.md
+docs/ProfileAgent.md
+docs/ProfileChoices.md
+docs/ProfileDefinition.md
 docs/ProjectCreateRequest.md
 docs/ProjectDTO.md
 docs/ProjectPatchRequest.md
+docs/ProjectProfile.md
 docs/ProjectResourceApi.md
 docs/ProjectStatus.md
 docs/TrackingEvidence.md
@@ -33,9 +37,13 @@ models/ActionState.ts
 models/InputProblem.ts
 models/LocalChatReply.ts
 models/LocalChatRequest.ts
+models/ProfileAgent.ts
+models/ProfileChoices.ts
+models/ProfileDefinition.ts
 models/ProjectCreateRequest.ts
 models/ProjectDTO.ts
 models/ProjectPatchRequest.ts
+models/ProjectProfile.ts
 models/ProjectStatus.ts
 models/TrackingEvidence.ts
 models/TrackingPlan.ts

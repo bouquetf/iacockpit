@@ -78,8 +78,8 @@ public class UpgradedMutationTest extends MutationAssertions {
                 """);
         }
         var migrated = Flyway.configure().dataSource(dataSource).schemas(schema).load().migrate();
-        assertEquals(1, migrated.migrationsExecuted);
-        assertEquals("1.4.0", migrated.targetSchemaVersion);
+        assertEquals(2, migrated.migrationsExecuted);
+        assertEquals("1.5.0", migrated.targetSchemaVersion);
         QuarkusTransaction.requiringNew().run(() -> {
             assertEquals(schema, db.createNativeQuery("select current_schema()").getSingleResult());
             assertEquals("{\"revision\":7}", db.createNativeQuery(

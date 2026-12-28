@@ -1,3 +1,4 @@
+import { ProfileChoice } from './ProfileChoice'
 import React, { useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { projectApi, generateIdempotencyKey } from '../api'
@@ -11,9 +12,13 @@ interface ProjectListProps {
 export const ProjectList: React.FC<ProjectListProps> = ({ onSelectProject, selectedProjectId }) => {
   const queryClient = useQueryClient()
   const [newProjectName, setNewProjectName] = useState('')
+  const [profileRevision, setProfileRevision] = useState<string>()
   const hasName = newProjectName.trim().length > 0
   const showNameError = newProjectName.length > 0 && !hasName
-  const lastCreation = useRef<{ name: string, key: string }>()
+  const nameInput = useRef<HTMLInputElement>(null)
+  const submit = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef(false)
+  const lastCreation = useRef<{ command: string, key: string }>()
   const [error, setError] = useState<string | null>(null)
 
   const { data: projects, isLoading, isError, refetch } = useQuery({
@@ -23,23 +28,40 @@ export const ProjectList: React.FC<ProjectListProps> = ({ onSelectProject, selec
 
   const createProjectMutation = useMutation({
     mutationFn: (name: string) => {
-      if (lastCreation.current?.name !== name) {
-        lastCreation.current = { name, key: generateIdempotencyKey() }
+      const projectCreateRequest = profileRevision ? { name, profileRevision } : { name }
+      const command = JSON.stringify(projectCreateRequest)
+      if (lastCreation.current?.command !== command) {
+        lastCreation.current = { command, key: generateIdempotencyKey() }
       }
       return projectApi.apiV1ProjectsPost({
         idempotencyKey: lastCreation.current.key,
-        projectCreateRequest: { name },
+        projectCreateRequest,
       })
     },
     onSuccess: () => {
       lastCreation.current = undefined
       setNewProjectName('')
+      setProfileRevision(undefined)
       setError(null)
       return queryClient.invalidateQueries({ queryKey: ['projects'] })
     },
     onError: (err) => {
+      if (profileRevision) {
+        setError('Could not create project. Check the name and choose an available profile.')
+        return
+      }
       setError('Failed to create project. Please check if the name is unique and try again. ' + (err.message || ''))
     },
+    onSettled: () => {
+      restoreFocus.current = true
+    },
+  })
+
+  React.useLayoutEffect(() => {
+    if (!restoreFocus.current || createProjectMutation.isPending) return
+    restoreFocus.current = false
+    const target = createProjectMutation.isSuccess ? nameInput.current : submit.current
+    if (document.activeElement === document.body) target?.focus()
   })
 
   if (isLoading) return <div aria-live="polite">Loading projects...</div>
@@ -84,6 +106,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({ onSelectProject, selec
           <div style={{ marginBottom: '1rem' }}>
             <label htmlFor="new-project-name">Project Name</label>
             <input
+              ref={nameInput}
               id="new-project-name"
               disabled={createProjectMutation.isPending}
               value={newProjectName}
@@ -96,7 +119,9 @@ export const ProjectList: React.FC<ProjectListProps> = ({ onSelectProject, selec
             />
             {showNameError && <div id="new-project-name-error" role="alert">Enter a non-blank project name.</div>}
           </div>
+          <ProfileChoice revision={profileRevision} onChange={setProfileRevision} disabled={createProjectMutation.isPending} />
           <button
+            ref={submit}
             type="submit"
             disabled={createProjectMutation.isPending || !hasName}
             style={{ width: '100%' }}

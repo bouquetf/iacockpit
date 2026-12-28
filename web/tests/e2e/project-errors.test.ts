@@ -84,6 +84,7 @@ for (const scenario of [
       const url = new URL(request.url());
       const method = request.method();
       if (url.origin === origin && method === 'GET') {
+        if (url.pathname === projects + '/profiles') return route.fulfill({ json: { profiles: [], rejected: false } });
         if (url.pathname === projects) return route.fulfill({ json: [original] });
         if (url.pathname === detail + '/actions') return route.fulfill({ json: [] });
         if (url.pathname === detail) {

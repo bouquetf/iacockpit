@@ -24,6 +24,10 @@ services:
       IACOCKPIT_CHAT_ENABLED: ${IACOCKPIT_CHAT_ENABLED:-true}
       IACOCKPIT_CHAT_MODEL: ${IACOCKPIT_CHAT_MODEL:-ai/qwen3-coder:latest}
       IACOCKPIT_CHAT_DOCKER: "true"
+      IACOCKPIT_PROFILES_REPOSITORY: /catalog
+      IACOCKPIT_PROFILES_REVISIONS: ${IACOCKPIT_PROFILES_REVISIONS:-}
+    volumes:
+      - ${IACOCKPIT_PROFILES_SOURCE:-profile-catalog}:/catalog:ro
     depends_on:
       db:
         condition: service_healthy
@@ -35,3 +39,4 @@ services:
 
 volumes:
   db-data:
+  profile-catalog:
