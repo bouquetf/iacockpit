@@ -24,6 +24,8 @@ Lire AGENTS.md et CONTRIBUTING.md dans la cible. Transmettre à chaque agent la 
 
 ## Avant de lancer les agents
 
+Pour un contrôle de sécurité, consigner le point de reprise avant la délégation selon la [procédure d’interruption](../../../docs/guides/workflow.md#interruption-pour-risque-cyber).
+
 Appliquer [la gouvernance](../../../docs/architecture/gouvernance-agents.md). Hors mode plan, vérifier les décisions de [story-quality-fr](../story-quality-fr/SKILL.md) et [story-design-fr](../story-design-fr/SKILL.md). Si les tâches existent déjà, compléter le cadrage manquant et vérifier leur cohérence sans les réécrire. En reprise conserver les décisions et ne revoir que les changements de périmètre. Sur une story déjà entièrement réalisée en audit seul, reconstruire le contexte dans l’audit sans imposer rétroactivement des objectifs non approuvés.
 
 ## Isolation du contexte

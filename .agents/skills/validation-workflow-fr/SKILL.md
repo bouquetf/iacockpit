@@ -5,6 +5,8 @@ description: Orchestre des agents spécialisés pour valider une implémentation
 
 # Validation avant intégration
 
+Pour les contrôles de sécurité, suivre la [procédure d’interruption](../../../docs/guides/workflow.md#interruption-pour-risque-cyber). Un refus `cyber_policy` ne déclenche ni nouvelle délégation du contrôle ni validation implicite.
+
 - `$validation-workflow-fr` examine les changements locaux par rapport à HEAD.
 - `$validation-workflow-fr story 001 base main` inclut les commits depuis la base commune et les changements locaux.
 - Ajouter `avec tests manquants` pour écrire uniquement les tests ou `avec corrections` pour autoriser aussi les correctifs ciblés. Par défaut, auditer sans modifier les sources ni les tests. Les sorties de build ordinaires sont permises.
