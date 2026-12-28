@@ -15,6 +15,8 @@
 import {
     type ActionDTO,
     ActionDTOFromJSON,
+    type ProfileChoices,
+    ProfileChoicesFromJSON,
     type ProjectCreateRequest,
     ProjectCreateRequestToJSON,
     type ProjectDTO,
@@ -61,6 +63,13 @@ export interface ApiV1ProjectsPostRequest {
      *
      */
     projectCreateRequest: ProjectCreateRequest;
+}
+
+export interface ApiV1ProjectsProfilesGetRequest {
+    /**
+     *
+     */
+    projectId?: string;
 }
 
 export interface ApiV1ProjectsProjectIdActionsGetRequest {
@@ -300,6 +309,47 @@ export class ProjectResourceApi extends runtime.BaseAPI {
      */
     async apiV1ProjectsPost(requestParameters: ApiV1ProjectsPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProjectDTO> {
         const response = await this.apiV1ProjectsPostRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for apiV1ProjectsProfilesGet without sending the request
+     */
+    async apiV1ProjectsProfilesGetRequestOpts(requestParameters: ApiV1ProjectsProfilesGetRequest): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        if (requestParameters['projectId'] != null) {
+            queryParameters['projectId'] = requestParameters['projectId'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/api/v1/projects/profiles`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Profiles
+     */
+    async apiV1ProjectsProfilesGetRaw(requestParameters: ApiV1ProjectsProfilesGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProfileChoices>> {
+        const requestOptions = await this.apiV1ProjectsProfilesGetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ProfileChoicesFromJSON(jsonValue));
+    }
+
+    /**
+     * Profiles
+     */
+    async apiV1ProjectsProfilesGet(requestParameters: ApiV1ProjectsProfilesGetRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProfileChoices> {
+        const response = await this.apiV1ProjectsProfilesGetRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

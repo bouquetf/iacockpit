@@ -1,3 +1,4 @@
+import { ProfileChoice, ProfileDetails } from './ProfileChoice'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { generateIdempotencyKey, projectApi } from '../api'
@@ -22,6 +23,7 @@ export function ProjectEditor({ project, onDraftChange }: Props) {
   const returnFocus = useRef<'edit' | 'submit'>()
   const [base, setBase] = useState<ProjectDTO>()
   const [draft, setDraft] = useState<ProjectPatchRequest>({})
+  const [confirmed, setConfirmed] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
   const last = useRef<{ command: string, key: string }>()
@@ -29,6 +31,7 @@ export function ProjectEditor({ project, onDraftChange }: Props) {
   if (draft.name !== base?.name) patch.name = draft.name
   if (draft.description !== (base?.description ?? '') && draft.description !== undefined) patch.description = draft.description
   if (draft.status !== base?.status) patch.status = draft.status
+  if (draft.profileRevision) patch.profileRevision = draft.profileRevision
   const dirty = !!base && Object.keys(patch).length > 0
   useEffect(() => onDraftChange(dirty), [dirty, onDraftChange])
 
@@ -55,6 +58,8 @@ export function ProjectEditor({ project, onDraftChange }: Props) {
         } catch {
           setError('Project changed. Could not load current values. Keep a copy of your draft before reloading.')
         }
+      } else if (patch.profileRevision) {
+        setError('Could not save this project. Check the profile revision and try again.')
       } else {
         setError('Could not save this project. Check the name and status and try again.')
       }
@@ -76,13 +81,16 @@ export function ProjectEditor({ project, onDraftChange }: Props) {
 
   const validName = !!draft.name?.trim() && Array.from(draft.name).length <= 255
   const options = base?.status ? [base.status, ...transitions[base.status]] : []
-  const valid = dirty && validName && draft.status && options.includes(draft.status)
+  const changingRevision = !!base?.profile && !!patch.profileRevision
+  const valid = (!changingRevision || confirmed) && dirty && validName && draft.status && options.includes(draft.status)
   return <>
+    {project.profile && <ProfileDetails profile={project.profile} />}
     {!base && <button ref={edit} className="ghost"
       disabled={!project.status || project.revision == null}
       onClick={() => {
         setError('')
         setSaved(false)
+        setConfirmed(false)
         setBase(project)
         setDraft({ name: project.name, description: project.description ?? '', status: project.status })
       }}>Edit Project</button>}
@@ -112,6 +120,16 @@ export function ProjectEditor({ project, onDraftChange }: Props) {
         onChange={e => setDraft({ ...draft, status: e.target.value as ProjectStatus })}>
         {options.map(status => <option key={status}>{status}</option>)}
       </select>
+      <ProfileChoice projectId={base.id} current={base.profile} revision={draft.profileRevision}
+        disabled={save.isPending} onChange={profileRevision => {
+          setConfirmed(false)
+          setDraft({ ...draft, profileRevision })
+        }} />
+      {changingRevision && <label>
+        <input type="checkbox" style={{ width: 20, height: 20, verticalAlign: 'middle' }} checked={confirmed} disabled={save.isPending}
+          onChange={event => setConfirmed(event.target.checked)} />
+        Confirm profile revision change
+      </label>}
       {error && !save.isPending && <div role="alert" className="error-message">{error}</div>}
       <button ref={submit} className="save-project" disabled={save.isPending || !valid}>Save Project</button>
       <button type="button" className="secondary" disabled={save.isPending} onClick={() => close(false)}>Cancel Project Edit</button>

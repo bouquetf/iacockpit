@@ -1,0 +1,55 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/035",
+    "head": "0178e4379410b3e75679900dbd180ee581db6d3c"
+  },
+  "audits": [
+    "2026-12-27-2149-0178e43",
+    "2026-12-27-2328-0178e43"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "002",
+  "objective": "Verifier les deux migrations et les mutations historiques puis requalifier 005 et 001 sans livraison",
+  "ordre": [
+    "001",
+    "005",
+    "006"
+  ],
+  "disponibles": [
+    "001",
+    "005",
+    "006"
+  ],
+  "terminees": [
+    "002",
+    "003",
+    "004"
+  ],
+  "taches": {
+    "001": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "65060139d68a65f32c3d321ac13da4b59fb6da27edd315daa3f95d9db97f5bd8"
+    },
+    "005": {
+      "priorite": 1,
+      "dependances": [
+        "004"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "8cbd0e44e0dbb91fa2f69fb6ae0a02b6cae7accd4fdbba5113f1680bd8fb48a9"
+    },
+    "006": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_robustesse",
+      "empreinte": "8f4ccb8f7febe6b627bf62758374f954f0e1f1e3e7b9c3447fc4320999e0de8c"
+    }
+  }
+}

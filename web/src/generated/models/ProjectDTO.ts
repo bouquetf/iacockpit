@@ -13,6 +13,11 @@
  */
 
 import { parseDateTime, serializeDateTime } from '../runtime';
+import type { ProjectProfile } from './ProjectProfile';
+import {
+    ProjectProfileFromJSON,
+    ProjectProfileToJSON
+} from './ProjectProfile';
 import type { ProjectStatus } from './base';
 import {
     ProjectStatusFromJSON,
@@ -57,6 +62,10 @@ export interface ProjectDTO {
      *
      */
     updatedAt?: Date;
+    /**
+     *
+     */
+    profile?: ProjectProfile;
 }
 
 
@@ -86,6 +95,7 @@ export function ProjectDTOFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         'ownerId': json['ownerId'] == null ? undefined : json['ownerId'],
         'createdAt': json['createdAt'] == null ? undefined : (parseDateTime(json['createdAt'])),
         'updatedAt': json['updatedAt'] == null ? undefined : (parseDateTime(json['updatedAt'])),
+        'profile': json['profile'] == null ? undefined : ProjectProfileFromJSON(json['profile']),
     };
 }
 
@@ -108,5 +118,6 @@ export function ProjectDTOToJSONTyped(value?: ProjectDTO | null, ignoreDiscrimin
         'ownerId': value['ownerId'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'updatedAt': value['updatedAt'] == null ? value['updatedAt'] : serializeDateTime(value['updatedAt']),
+        'profile': ProjectProfileToJSON(value['profile']),
     };
 }

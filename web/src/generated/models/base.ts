@@ -5,6 +5,7 @@ export * from './ActionState';
 export * from './InputProblem';
 export * from './LocalChatReply';
 export * from './LocalChatRequest';
+export * from './ProfileAgent';
 export * from './ProjectCreateRequest';
 export * from './ProjectStatus';
 export * from './TrackingEvidence';

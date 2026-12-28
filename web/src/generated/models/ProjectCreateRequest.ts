@@ -26,6 +26,10 @@ export interface ProjectCreateRequest {
      *
      */
     description?: string;
+    /**
+     *
+     */
+    profileRevision?: string;
 }
 
 /**
@@ -47,6 +51,7 @@ export function ProjectCreateRequestFromJSONTyped(json: any, ignoreDiscriminator
 
         'name': json['name'],
         'description': json['description'] == null ? undefined : json['description'],
+        'profileRevision': json['profileRevision'] == null ? undefined : json['profileRevision'],
     };
 }
 
@@ -63,5 +68,6 @@ export function ProjectCreateRequestToJSONTyped(value?: ProjectCreateRequest | n
 
         'name': value['name'],
         'description': value['description'],
+        'profileRevision': value['profileRevision'],
     };
 }

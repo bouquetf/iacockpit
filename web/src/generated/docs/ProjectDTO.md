@@ -14,6 +14,7 @@
 | `ownerId` | string |
 | `createdAt` | Date |
 | `updatedAt` | Date |
+| `profile` | [ProjectProfile](ProjectProfile.md) |
 
 ## Example
 
@@ -30,6 +31,7 @@ const example = {
   "ownerId": null,
   "createdAt": null,
   "updatedAt": null,
+  "profile": null,
 } satisfies ProjectDTO
 
 console.log(example)

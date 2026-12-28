@@ -1,0 +1,154 @@
+[
+  {
+    "id": "a352",
+    "role": "fix_backend",
+    "scope": "story-035-002",
+    "paths": [
+      "workspace/src/main/java/org/jaalon/iacockpit/project",
+      "src/main/resources/application.properties",
+      "src/test/java/org/jaalon/iacockpit/project/ProjectResourceTest.java"
+    ],
+    "minutes": 16
+  },
+  {
+    "id": "r352",
+    "role": "qa_robustesse",
+    "scope": "story-035-002",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a352"
+  },
+  {
+    "id": "inc352",
+    "role": "qa_increment",
+    "scope": "story-035-002",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a352"
+  },
+  {
+    "id": "a353",
+    "role": "fix_outillage",
+    "scope": "story-035-003",
+    "paths": [
+      "tools/verify_project_profiles.py"
+    ],
+    "minutes": 14
+  },
+  {
+    "id": "r353",
+    "role": "qa_statique",
+    "scope": "story-035-003",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a353"
+  },
+  {
+    "id": "inc353",
+    "role": "qa_increment",
+    "scope": "story-035-003",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a353"
+  },
+  {
+    "id": "a354",
+    "role": "fix_accessibilite",
+    "scope": "story-035-004",
+    "paths": [
+      "web/tests/e2e/profile-restart.mjs"
+    ],
+    "minutes": 14
+  },
+  {
+    "id": "r354",
+    "role": "qa_accessibilite",
+    "scope": "story-035-004",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a354"
+  },
+  {
+    "id": "inc354",
+    "role": "qa_increment",
+    "scope": "story-035-004",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a354"
+  },
+  {
+    "id": "a355",
+    "role": "fix_outillage",
+    "scope": "story-035-005",
+    "paths": [
+      "build/validation/035-final"
+    ],
+    "minutes": 30
+  },
+  {
+    "id": "r355",
+    "role": "qa_statique",
+    "scope": "story-035-005",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a355"
+  },
+  {
+    "id": "inc355",
+    "role": "qa_increment",
+    "scope": "story-035-005",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a355"
+  },
+  {
+    "id": "audit035",
+    "role": "story_validation",
+    "scope": "story-035-audit",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "bilan035",
+    "role": "story_bilan",
+    "scope": "story-035-bilan",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "retry354",
+    "role": "fix_accessibilite",
+    "scope": "story-035-004",
+    "paths": [
+      "web/tests/e2e/profile-restart.mjs",
+      "web/src/components/ProjectList.tsx",
+      "web/src/components/ProjectDetail.tsx",
+      "web/src/index.css",
+      "web/src/components/ProfileChoice.tsx"
+    ],
+    "minutes": 14
+  },
+  {
+    "id": "check354",
+    "role": "qa_accessibilite",
+    "scope": "story-035-004",
+    "paths": [],
+    "minutes": 7,
+    "reviews": "retry354"
+  },
+  {
+    "id": "verify354",
+    "role": "qa_increment",
+    "scope": "story-035-004",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "retry354"
+  },
+  {
+    "id": "exec355",
+    "role": "qa_execution",
+    "scope": "story-035-005",
+    "paths": [],
+    "minutes": 30
+  }
+]

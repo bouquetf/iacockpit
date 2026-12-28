@@ -1,0 +1,30 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 2,
+  "causes": [
+    "gateway.upgraded-mutation.outdated-flyway-expectations"
+  ],
+  "reasons": [
+    "cycle-budget"
+  ],
+  "audit": "2026-12-27-2328-0178e43",
+  "verdict": "NO GO",
+  "constats": [
+    "B03"
+  ],
+  "cloturees": [
+    "002",
+    "003",
+    "004"
+  ],
+  "nouvelles": [
+    "006"
+  ],
+  "restantes": [
+    "001",
+    "005",
+    "006"
+  ],
+  "decision": "PAUSE"
+}

@@ -8,6 +8,7 @@ All URIs are relative to *http://localhost:8080*
 | [**apiV1ProjectsIdGet**](ProjectResourceApi.md#apiv1projectsidget) | **GET** /api/v1/projects/{id} | Get |
 | [**apiV1ProjectsIdPatch**](ProjectResourceApi.md#apiv1projectsidpatch) | **PATCH** /api/v1/projects/{id} | Patch |
 | [**apiV1ProjectsPost**](ProjectResourceApi.md#apiv1projectspost) | **POST** /api/v1/projects | Create |
+| [**apiV1ProjectsProfilesGet**](ProjectResourceApi.md#apiv1projectsprofilesget) | **GET** /api/v1/projects/profiles | Profiles |
 | [**apiV1ProjectsProjectIdActionsGet**](ProjectResourceApi.md#apiv1projectsprojectidactionsget) | **GET** /api/v1/projects/{projectId}/actions | List Actions |
 | [**apiV1ProjectsProjectIdTrackingGet**](ProjectResourceApi.md#apiv1projectsprojectidtrackingget) | **GET** /api/v1/projects/{projectId}/tracking | Read |
 
@@ -286,6 +287,73 @@ No authorization required
 | **403** | Permission denied |  -  |
 | **409** | Idempotency key conflict |  -  |
 | **404** | Replay outside the current actor\&#39;s scope |  -  |
+
+[[Back to top]](#projectresourceapi) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## apiV1ProjectsProfilesGet
+
+> ProfileChoices apiV1ProjectsProfilesGet(projectId)
+
+Profiles
+
+### Example
+
+```ts
+import {
+  Configuration,
+  ProjectResourceApi,
+} from '';
+import type { ApiV1ProjectsProfilesGetRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const api = new ProjectResourceApi();
+
+  const body = {
+    // string (optional)
+    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+  } satisfies ApiV1ProjectsProfilesGetRequest;
+
+  try {
+    const data = await api.apiV1ProjectsProfilesGet(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | `string` |  | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**ProfileChoices**](ProfileChoices.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Compatible profiles |  -  |
+| **403** | Project read permission denied |  -  |
+| **404** | Project not found or owned by another actor |  -  |
 
 [[Back to top]](#projectresourceapi) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

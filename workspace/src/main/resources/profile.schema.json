@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "steps",
+    "review",
+    "decision",
+    "proposer",
+    "verifier"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,79}$"
+    },
+    "projectId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "steps": {
+      "const": [
+        "proposal",
+        "verification",
+        "publication"
+      ]
+    },
+    "review": {
+      "enum": [
+        "required",
+        "advisory"
+      ]
+    },
+    "decision": {
+      "const": "human-approval"
+    },
+    "proposer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "capability",
+        "input",
+        "output",
+        "resource",
+        "skill",
+        "model",
+        "harness"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$"
+        },
+        "capability": {
+          "const": "propose"
+        },
+        "input": {
+          "const": "brief"
+        },
+        "output": {
+          "const": "proposal"
+        },
+        "resource": {
+          "const": "project"
+        },
+        "skill": {
+          "const": "modeling"
+        },
+        "model": {
+          "const": "local-chat"
+        },
+        "harness": {
+          "const": "local"
+        }
+      }
+    },
+    "verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "capability",
+        "input",
+        "output",
+        "resource",
+        "skill",
+        "model",
+        "harness"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$"
+        },
+        "capability": {
+          "const": "verify"
+        },
+        "input": {
+          "const": "proposal"
+        },
+        "output": {
+          "const": "review"
+        },
+        "resource": {
+          "const": "project"
+        },
+        "skill": {
+          "const": "verification"
+        },
+        "model": {
+          "const": "local-chat"
+        },
+        "harness": {
+          "const": "local"
+        }
+      }
+    }
+  }
+}

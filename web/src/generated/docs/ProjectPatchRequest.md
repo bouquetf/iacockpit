@@ -9,6 +9,7 @@
 | `name` | string |
 | `description` | string |
 | `status` | [ProjectStatus](ProjectStatus.md) |
+| `profileRevision` | string |
 
 ## Example
 
@@ -20,6 +21,7 @@ const example = {
   "name": null,
   "description": null,
   "status": null,
+  "profileRevision": null,
 } satisfies ProjectPatchRequest
 
 console.log(example)

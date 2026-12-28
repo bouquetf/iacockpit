@@ -12,7 +12,8 @@ public record ProjectDTO(
     Long revision,
     String ownerId,
     OffsetDateTime createdAt,
-    OffsetDateTime updatedAt
+    OffsetDateTime updatedAt,
+    ProjectProfile profile
 ) {
     public static ProjectDTO from(Project project) {
         return new ProjectDTO(
@@ -23,7 +24,8 @@ public record ProjectDTO(
             project.revision,
             project.ownerId,
             project.createdAt,
-            project.updatedAt
+            project.updatedAt,
+            project.profile
         );
     }
 }

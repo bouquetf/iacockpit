@@ -16,6 +16,9 @@ public class Project {
 
     public String description;
 
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    public ProjectProfile profile;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     public ProjectStatus status;

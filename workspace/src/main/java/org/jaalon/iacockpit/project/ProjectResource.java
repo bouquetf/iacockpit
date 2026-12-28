@@ -42,6 +42,17 @@ public class ProjectResource {
     }
 
     @GET
+    @Path("/profiles")
+    @Operation(operationId = "apiV1ProjectsProfilesGet")
+    @APIResponse(responseCode = "200", description = "Compatible profiles", content = @Content(
+        mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ProfileCatalog.Result.class)))
+    @APIResponse(responseCode = "403", description = "Project read permission denied")
+    @APIResponse(responseCode = "404", description = "Project not found or owned by another actor")
+    public ProfileCatalog.Result profiles(@QueryParam("projectId") UUID projectId) {
+        return projectService.profiles(projectId);
+    }
+
+    @GET
     @Operation(operationId = "apiV1ProjectsIdGet")
     @Path("/{id}")
     @APIResponse(responseCode = "200", description = "OK", content = @Content(
