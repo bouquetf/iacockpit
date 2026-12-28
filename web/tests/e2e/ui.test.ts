@@ -512,6 +512,23 @@ test('cancel or discard an action draft with the keyboard without saving it', as
   expect(writes).toEqual(['POST']);
 });
 
+async function tabToEditReview(page: Page) {
+  const edit = page.getByRole('button', { name: 'Edit Review', exact: true });
+  const tracking = page.getByRole('button', { name: 'Story tracking', exact: true });
+  await expect(edit).toBeVisible();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+  if (await tracking.count()) {
+    await expect(tracking).toBeFocused();
+    await expect(tracking).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Tab');
+    await expect(edit).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(tracking).toBeFocused();
+    await page.keyboard.press('Tab');
+  }
+  await expect(edit).toBeFocused();
+}
+
 test('link an action at 320px with the keyboard', async ({ page }, info) => {
   const alpha = await create(page, 'projects', { name: 'Alpha' });
   const beta = await create(page, 'projects', { name: 'Beta' });
@@ -527,9 +544,7 @@ test('link an action at 320px with the keyboard', async ({ page }, info) => {
   await keys('Tab');
   await expect(button('Alpha')).toBeFocused();
   await keys('Enter');
-  await expect(button('Edit Review')).toBeVisible();
-  await keys('Tab', 'Tab', 'Tab', 'Tab');
-  await expect(button('Edit Review')).toBeFocused();
+  await tabToEditReview(page);
   await keys('Enter');
   await expect(page.getByRole('heading', { name: 'Edit Action' })).toBeFocused();
   await keys('Tab', 'Tab', 'Tab', 'Tab');
@@ -827,9 +842,7 @@ test('choose a new link after a concurrent transfer at 320px by keyboard', async
   await keys('Tab', 'Tab');
   await expect(button('B')).toBeFocused();
   await keys('Enter');
-  await expect(button('Edit Review')).toBeVisible();
-  await keys('Tab', 'Tab', 'Tab', 'Tab');
-  await expect(button('Edit Review')).toBeFocused();
+  await tabToEditReview(page);
   await keys('Enter', 'Tab');
   await expect(title).toBeFocused();
   await keys('Control+a');

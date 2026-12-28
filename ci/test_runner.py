@@ -137,7 +137,7 @@ class BrowserTests(unittest.TestCase):
         proof["private"] = "SYNTHETIC_MARKER"
         with redirect_stdout(io.StringIO()) as output:
             print_browser(proof)
-        self.assertIn("47 cases 14 axe checks 14 incomplete 0 violations 0 missing traces", output.getvalue())
+        self.assertIn("48 cases 15 axe checks 15 incomplete 0 violations 0 missing traces", output.getvalue())
         self.assertNotIn("SYNTHETIC_MARKER", output.getvalue())
         for field in ("durationMs", "exitCode", "packageSha256"):
             with (patch.dict(proof, {field: "SYNTHETIC_MARKER"}), redirect_stdout(io.StringIO()) as output,
@@ -179,8 +179,14 @@ class BrowserTests(unittest.TestCase):
             with self.subTest(suite=suite), patch.dict(case, id="f" * 64):
                 self.assertFalse(complete())
         ui = [case for case in cases if case["suite"] == "ui" and case["audits"]]
-        self.assertEqual([len(case["audits"]) for case in ui], [1, 1, 1, 3])
-        first, second, details, links = ui
+        self.assertEqual([len(case["audits"]) for case in ui], [1, 1, 1, 1, 3])
+        first, second, details, shared, links = ui
+        self.assertEqual(shared["audits"][0]["state"], "shared-action")
+        with patch.dict(shared, audits=[]):
+            self.assertFalse(complete())
+        shared_audits = shared["audits"]
+        with patch.dict(shared, audits=details["audits"]), patch.dict(details, audits=shared_audits):
+            self.assertFalse(complete())
         with patch.dict(first, audits=details["audits"]), patch.dict(details, audits=second["audits"]):
             self.assertFalse(complete())
         with patch.dict(links, audits=list(reversed(links["audits"]))):
@@ -189,8 +195,39 @@ class BrowserTests(unittest.TestCase):
         for case in ui:
             case["audits"] = []
         first["audits"] = audits
-        self.assertEqual(len(audits), 6)
+        self.assertEqual(len(audits), 7)
         self.assertFalse(complete())
+
+    def test_legacy_inventory_is_read_only_and_bound_to_its_profile(self):
+        from ci import evidence
+
+        proof = browser_proof(b"package")
+        digest, image = proof["packageSha256"], proof["image"]
+        legacy = "9b7b9a4ffa3cd225d72e18b5a24344d54a03681d54961e37012b8e50a3e28b20"
+        self.assertTrue(evidence.valid_browser_archive(proof, digest))
+        with patch.dict(proof, profileSha256=legacy):
+            self.assertFalse(evidence.valid_browser_archive(proof, digest))
+        data = proof["results"]
+        cases = data["cases"]
+        shared = next(case for case in cases if any(a["state"] == "shared-action" for a in case["audits"]))
+        cases.remove(shared)
+        for index, case in enumerate(cases):
+            case["index"] = index
+        data["expected"] = len(cases)
+        self.assertEqual(len(cases), 47)
+        self.assertEqual(sum(len(case["audits"]) for case in cases), 14)
+        self.assertFalse(evidence.valid_browser_archive(proof, digest))
+        self.assertFalse(browser.complete(proof, digest, image))
+        with patch.dict(proof, profileSha256="a" * 64):
+            self.assertFalse(evidence.valid_browser_archive(proof, digest))
+        with patch.dict(proof, profileSha256=legacy):
+            self.assertTrue(evidence.valid_browser_archive(proof, digest))
+            self.assertFalse(browser.complete(proof, digest, image))
+            self.assertFalse(evidence.valid_browser_archive(proof, "b" * 64))
+            with patch.dict(cases[-1], audits=[]):
+                self.assertFalse(evidence.valid_browser_archive(proof, digest))
+            with patch.dict(cases[0], id=shared["id"]):
+                self.assertFalse(evidence.valid_browser_archive(proof, digest))
 
     def test_only_bounded_axe_and_focus_details_are_public(self):
         proof = browser_proof(b"package")

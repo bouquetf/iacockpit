@@ -10,12 +10,13 @@ import uuid
 from .prepare import DATABASE, ROOT
 from .probe import BROWSER, NETWORK, POSTGRES, RELEASE, docker
 
-SUITES = dict(accessibility=3, ui=26, workflow=10, release=8)
+SUITES = dict(accessibility=3, ui=27, workflow=10, release=8)
 COMMAND = ("/tests/node_modules/.bin/playwright", "test", "--config=browser.config.cjs")
 VERSIONS = dict(playwright="1.66.1", axe="4.14.1", adapter="4.14.1")
 CRITERION = "Playwright workflows and axe audits on the verified package"
 PROFILE = ("browser.config.cjs", "reporter.cjs", "release.test.ts")
 # Pin the trusted test inventory independently of the reporter and its totals.
+SHARED_ACTION = "one shared action keeps its revision and schedule after a keyboard edit and replay"
 TITLES = {
     "accessibility": (
         "keyboard navigation and visible focus",
@@ -28,6 +29,7 @@ TITLES = {
         "two sessions resolve an action conflict explicitly",
         "create and select a project with the keyboard",
         "Edit Project stays readable on hover and restores keyboard focus at 320px",
+        SHARED_ACTION,
         *(f"rename a {state} action with the keyboard without reopening it via {path}"
           for state in ("COMPLETED", "CANCELLED") for path in ("direct", "Tab")),
         "retrying project reads with Tab and Enter preserves drafts without writes",
@@ -64,6 +66,7 @@ AUDITS = {
     "project list at 320px": ("empty",),
     "project list at 1440px": ("empty",),
     "create and select a project with the keyboard": ("details",),
+    SHARED_ACTION: ("shared-action",),
     "link an action at 320px with the keyboard": ("link", "refused", "linked"),
     **dict.fromkeys(TITLES["release"], ("release",)),
 }
@@ -107,7 +110,7 @@ def validate_report(data):
             raise ValueError("Invalid browser case")
         for audit in item["audits"]:
             if (not isinstance(audit, dict) or set(audit) != {"state", "violations", "incomplete", "rules"}
-                    or audit["state"] not in ("empty", "details", "link", "refused", "linked", "release")
+                    or audit["state"] not in ("empty", "details", "shared-action", "link", "refused", "linked", "release")
                     or not counter(audit["violations"]) or not counter(audit["incomplete"])
                     or not isinstance(audit["rules"], list) or len(audit["rules"]) != audit["incomplete"]
                     or not all(isinstance(rule, str) and re.fullmatch("[a-z][a-z0-9-]{0,63}", rule)
@@ -117,6 +120,10 @@ def validate_report(data):
 
 
 def complete(report, digest, image):
+    return matches_inventory(report, digest, image, SUITES, EXPECTED)
+
+
+def matches_inventory(report, digest, image, suites, expected):
     data = report["results"]
     validate_report(data)
     cases = data["cases"]
@@ -125,15 +132,15 @@ def complete(report, digest, image):
             and re.fullmatch("[a-f0-9]{64}", report["profileSha256"])
             and counter(report["durationMs"]) and report["durationMs"] > 0
             and counter(report["exitCode"]) and report["exitCode"] == 0
-            and data["status"] == "passed" and data["expected"] == sum(SUITES.values())
-            and Counter(case["suite"] for case in cases) == SUITES
+            and data["status"] == "passed" and data["expected"] == sum(suites.values())
+            and Counter(case["suite"] for case in cases) == suites
             and sorted(case["index"] for case in cases) == list(range(data["expected"]))
             and len({case["id"] for case in cases}) == len(cases)
             and all(case["status"] == "passed" and case["traceBytes"] > 0 and case["steps"] > 0
                     and case["traceSha256"] and len(case["trace"]) == min(256, case["steps"])
                     and case["durationMs"] > 0 and case["line"] > 0 for case in cases)
             and {case["id"]: (case["suite"], tuple(a["state"] for a in case["audits"]))
-                 for case in cases} == EXPECTED
+                 for case in cases} == expected
             and not any(a["violations"] for case in cases for a in case["audits"]))
 
 

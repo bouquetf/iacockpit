@@ -20,6 +20,7 @@ from .runner.probe import STAGES, command
 from .snapshot import merge_sha, validate_path
 from .source import Config, valid_ref, valid_sha, valid_target
 
+LEGACY_BROWSER_PROFILE = "9b7b9a4ffa3cd225d72e18b5a24344d54a03681d54961e37012b8e50a3e28b20"
 JSON_LIMIT = 64 * 1024
 INTERRUPTED = "interrupted, retry required"
 REPLACE_TIMEOUT = 0.5
@@ -363,6 +364,16 @@ def success_issue(name: str, report, version=2):
     return None
 
 
+def valid_browser_archive(proof, digest):
+    if proof["profileSha256"] != LEGACY_BROWSER_PROFILE:
+        return browser.complete(proof, digest, proof["image"])
+    # The archived browser image predates the shared action test. Never use this inventory for promotion.
+    shared = hashlib.sha256(browser.SHARED_ACTION.encode()).hexdigest()
+    expected = {key: value for key, value in browser.EXPECTED.items() if key != shared}
+    suites = dict(accessibility=3, ui=26, workflow=10, release=8)
+    return browser.matches_inventory(proof, digest, proof["image"], suites, expected)
+
+
 def check_report(folder, stage, manifest):
     name = stage["id"]
     status = stage["status"]
@@ -409,7 +420,7 @@ def check_report(folder, stage, manifest):
         if "browser" in report:
             proof = report["browser"]
             if (not isinstance(proof, dict) or not re.fullmatch("sha256:[a-f0-9]{64}", proof["image"])
-                    or not browser.complete(proof, component["sha256"], proof["image"])
+                    or not valid_browser_archive(proof, component["sha256"])
                     or proof["durationMs"] > stage["durationMs"]):
                 raise ValueError("Invalid browser evidence")
 
