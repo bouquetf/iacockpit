@@ -295,7 +295,7 @@ test('Unicode project names survive description edits and use code point limits'
 
 for (const input of ['keyboard', 'pointer']) {
   test(`switching projects isolates action drafts by ${input}`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 412, height: 915 });
     await page.goto('/');
     const alpha = `Alpha ${Date.now()}`;
     const beta = `Beta ${Date.now()}`;

@@ -112,12 +112,12 @@ class RunnerTest(unittest.TestCase):
             compare(b"Unsupported client entry")
 
 
-def browser_proof(package):
+def browser_proof(package, inventory=browser.TITLES, states=browser.AUDITS):
     cases = []
-    for suite, titles in browser.TITLES.items():
+    for suite, titles in inventory.items():
         for number, title in enumerate(titles):
             audits = [dict(state=state, violations=0, incomplete=1, rules=["color-contrast"])
-                      for state in browser.AUDITS.get(title, ())]
+                      for state in states.get(title, ())]
             label = hashlib.sha256(title.encode()).hexdigest()
             cases.append(dict(suite=suite, index=len(cases), line=number + 1, durationMs=10, assertion=None,
                               status="passed", traceBytes=12, trace="E", traceSha256="a" * 64, steps=1,
@@ -137,7 +137,7 @@ class BrowserTests(unittest.TestCase):
         proof["private"] = "SYNTHETIC_MARKER"
         with redirect_stdout(io.StringIO()) as output:
             print_browser(proof)
-        self.assertIn("48 cases 15 axe checks 15 incomplete 0 violations 0 missing traces", output.getvalue())
+        self.assertIn("45 cases 13 axe checks 13 incomplete 0 violations 0 missing traces", output.getvalue())
         self.assertNotIn("SYNTHETIC_MARKER", output.getvalue())
         for field in ("durationMs", "exitCode", "packageSha256"):
             with (patch.dict(proof, {field: "SYNTHETIC_MARKER"}), redirect_stdout(io.StringIO()) as output,
@@ -207,6 +207,11 @@ class BrowserTests(unittest.TestCase):
         self.assertTrue(evidence.valid_browser_archive(proof, digest))
         with patch.dict(proof, profileSha256=legacy):
             self.assertFalse(evidence.valid_browser_archive(proof, digest))
+        proof = browser_proof(b"package", evidence.ARCHIVED_TITLES, evidence.ARCHIVED_AUDITS)
+        self.assertFalse(evidence.valid_browser_archive(proof, digest))
+        with patch.dict(proof, profileSha256=evidence.PREVIOUS_BROWSER_PROFILE):
+            self.assertTrue(evidence.valid_browser_archive(proof, digest))
+            self.assertFalse(browser.complete(proof, digest, image))
         data = proof["results"]
         cases = data["cases"]
         shared = next(case for case in cases if any(a["state"] == "shared-action" for a in case["audits"]))

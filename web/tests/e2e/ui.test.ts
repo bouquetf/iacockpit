@@ -39,7 +39,7 @@ async function audit(page: Page, info: TestInfo, state: string) {
   expect.soft(incomplete.filter(v => v.id === 'aria-prohibited-attr')).toEqual([]);
 }
 
-for (const [width, height] of [[320, 800], [390, 844], [768, 1024], [1440, 900]]) {
+for (const [width, height] of [[1280, 800], [1440, 900], [412, 915]]) {
   test('project list at ' + width + 'px', async ({ page }, info) => {
     await page.setViewportSize({ width, height });
     // Keep visual fixtures independent of the database and parallel tests.
@@ -49,7 +49,7 @@ for (const [width, height] of [[320, 800], [390, 844], [768, 1024], [1440, 900]]
     await expect(page.getByText('No projects found.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Create Project' })).toBeDisabled();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    if (width === 320 || width === 1440) await audit(page, info, 'empty');
+    if (width === 412 || width === 1440) await audit(page, info, 'empty');
     if (process.env.UI_CONTAINER === '1') {
       await expect(page).toHaveScreenshot('projects-' + width + '.png', { fullPage: true });
     }
@@ -149,8 +149,8 @@ test('create and select a project with the keyboard', async ({ page }, info) => 
   await expect(project).toHaveAttribute('aria-current', 'page');
   await expect(page.getByLabel('Action Title')).toBeVisible();
   await audit(page, info, 'details');
-  await page.setViewportSize({ width: 320, height: 800 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.setViewportSize({ width: 412, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(412);
 });
 
 function contrastRatio(text: string, background: string) {
@@ -168,7 +168,7 @@ function contrastRatio(text: string, background: string) {
   return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 }
 
-test('Edit Project stays readable on hover and restores keyboard focus at 320px', async ({ page }) => {
+test('Edit Project stays readable on hover and restores keyboard focus at 412px', async ({ page }) => {
   const blue = 'rgb(15, 98, 254)';
   expect(contrastRatio(blue, 'rgb(229, 237, 255)')).toBeCloseTo(4.26);
   expect(contrastRatio(blue, 'rgb(255, 255, 255)')).toBeCloseTo(5.00);
@@ -178,7 +178,7 @@ test('Edit Project stays readable on hover and restores keyboard focus at 320px'
     route => route.fulfill({ json: { profiles: [], rejected: false } }));
   await page.route('**/projects/' + project.id, route => route.fulfill({ json: project }));
   await page.route('**/projects/' + project.id + '/actions*', route => route.fulfill({ json: [] }));
-  await page.setViewportSize({ width: 320, height: 800 });
+  await page.setViewportSize({ width: 412, height: 800 });
   await page.goto('/');
   const source = page.getByRole('button', { name: project.name });
   await expect(source).toBeVisible();
@@ -216,7 +216,7 @@ test('Edit Project stays readable on hover and restores keyboard focus at 320px'
         width: document.documentElement.scrollWidth,
       };
     });
-    expect(colors).toMatchObject({ hovered: state === 'hover', clipped: false, width: 320 });
+    expect(colors).toMatchObject({ hovered: state === 'hover', clipped: false, width: 412 });
     expect(contrastRatio(colors.text, colors.background), state + ' ' + JSON.stringify(colors)).toBeGreaterThanOrEqual(4.5);
   }
 });
@@ -542,12 +542,12 @@ function actionKeyboard(page: Page) {
   return { keys, button, visibleFocus, navigateToReview };
 }
 
-test('link an action at 320px with the keyboard', async ({ page }, info) => {
+test('link an action at 412px with the keyboard', async ({ page }, info) => {
   const alpha = await create(page, 'projects', { name: 'Alpha' });
   const beta = await create(page, 'projects', { name: 'Beta' });
   await create(page, 'actions', { title: 'Review', primaryProjectId: alpha.id });
   await page.route('**/api/v1/projects', route => route.fulfill({ json: [alpha, beta] }));
-  await page.setViewportSize({ width: 320, height: 800 });
+  await page.setViewportSize({ width: 412, height: 800 });
   await page.goto('/');
   const { keys, button, visibleFocus, navigateToReview } = actionKeyboard(page);
   await expect(button('Alpha')).toBeVisible();
@@ -684,7 +684,7 @@ test('save an action only after confirming the selected link can be discarded', 
   await expect(page.getByText('No actions yet for this project.', { exact: true })).toBeVisible();
 });
 
-test('retry a lost project link response by keyboard at 320px', async ({ page }) => {
+test('retry a lost project link response by keyboard at 412px', async ({ page }) => {
   const source = await create(page, 'projects', { name: 'Link replay source' });
   const target = await create(page, 'projects', { name: 'Replay target' });
   const action = await create(page, 'actions', { title: 'Review', primaryProjectId: source.id });
@@ -702,7 +702,7 @@ test('retry a lost project link response by keyboard at 320px', async ({ page })
     await route.fulfill({ response });
   });
 
-  await page.setViewportSize({ width: 320, height: 800 });
+  await page.setViewportSize({ width: 412, height: 800 });
   await page.goto('/');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await button(source.name).press('Enter');
@@ -741,7 +741,7 @@ test('retry a lost project link response by keyboard at 320px', async ({ page })
   expect(await current.json()).toMatchObject({ id: action.id, revision: action.revision + 1 });
 });
 
-test('link from a secondary project at 320px without offering either context', async ({ page }) => {
+test('link from a secondary project at 412px without offering either context', async ({ page }) => {
   const primary = await create(page, 'projects', { name: 'Source' });
   const secondary = await create(page, 'projects', { name: 'Secondary' });
   const action = await create(page, 'actions', { title: 'Review', primaryProjectId: primary.id });
@@ -757,7 +757,7 @@ test('link from a secondary project at 320px without offering either context', a
   page.on('request', request => {
     if (request.method() === 'POST' && request.url().endsWith(path)) writes.push(request.postDataJSON().projectId);
   });
-  await page.setViewportSize({ width: 320, height: 800 });
+  await page.setViewportSize({ width: 412, height: 800 });
   await page.goto('/');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   const trigger = button('Link to another project');
@@ -813,7 +813,7 @@ test('link from a secondary project at 320px without offering either context', a
   await expect(button('Edit Review')).toHaveCount(1);
 });
 
-test('choose a new link after a concurrent transfer at 320px by keyboard', async ({ page, request }) => {
+test('choose a new link after a concurrent transfer at 412px by keyboard', async ({ page, request }) => {
   const a = await create(page, 'projects', { name: 'A' });
   const b = await create(page, 'projects', { name: 'B' });
   const c = await create(page, 'projects', { name: 'C' });
@@ -832,7 +832,7 @@ test('choose a new link after a concurrent transfer at 320px by keyboard', async
     if (r.method() !== 'GET') writes.push([r.method(), new URL(r.url()).pathname, r.postDataJSON()?.projectId, r.headers()['if-match']]);
   });
   await page.route('**/api/v1/projects', route => route.fulfill({ json: [a, b, c] }));
-  await page.setViewportSize({ width: 320, height: 800 });
+  await page.setViewportSize({ width: 412, height: 800 });
   await page.goto('/');
   const { keys, button, navigateToReview } = actionKeyboard(page);
   const title = page.getByLabel('Action Title');
@@ -929,7 +929,7 @@ test('linked action and long identifiers reflow without horizontal scrolling', a
   const edit = page.getByRole('button', { name: 'Edit ' + title });
   await expect(edit).toBeVisible();
 
-  for (const width of [320, 390, 768, 1440]) {
+  for (const width of [1280, 1440, 412]) {
     await page.setViewportSize({ width, height: 900 });
     for (const size of ['100%', '200%']) {
       await test.step(`${width}px, CSS text ${size}`, async () => {

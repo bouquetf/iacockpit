@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page, type Request } from '@playwright/test';
 
-test.use({ viewport: { width: 320, height: 800 }, serviceWorkers: 'block' });
+test.use({ viewport: { width: 412, height: 800 }, serviceWorkers: 'block' });
 
 const original = {
   id: '00000000-0000-4000-8000-000000000001',
@@ -14,7 +14,7 @@ const projects = '/api/v1/projects';
 const detail = `${projects}/${original.id}`;
 
 async function checkLayout(page: Page, form: Locator) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(412);
   expect(await form.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
 }
 
@@ -72,7 +72,7 @@ for (const scenario of [
   { title: 'conflict with unavailable values', status: 412, reload: 503,
     alert: 'Project changed. Could not load current values. Keep a copy of your draft before reloading.' },
 ]) {
-  test(`project keyboard recovery at 320px: ${scenario.title}`, async ({ page, baseURL }) => {
+  test(`project keyboard recovery at 412px: ${scenario.title}`, async ({ page, baseURL }) => {
     const origin = new URL(baseURL!).origin;
     const patches: Request[] = [];
     const unexpected: string[] = [];

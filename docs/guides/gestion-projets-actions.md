@@ -135,11 +135,11 @@ Une demande d’enregistrement déjà envoyée continue dans le projet d’origi
 
 Quand la place manque, les noms, titres et UUID se répartissent sur plusieurs lignes. Le bouton « Edit » peut passer sous le titre et l’identifiant de l’action.
 
-Le parcours automatisé ouvre un projet avec une action liée à 320, 390, 768 et 1440 px. À chaque largeur, il vérifie la lecture sans défilement horizontal et l’accès à « Edit » avec la police racine à 100 % puis à 200 %. Pour contrôler séparément le zoom du navigateur, rétablissez la police à 100 %, passez le zoom à 200 % et ouvrez l’action avec « Edit ».
+Le parcours automatisé ouvre un projet avec une action liée à 1280, 1440 et 412 px. À chaque largeur, il vérifie la lecture sans défilement horizontal et l’accès à « Edit » avec la police racine à 100 % puis à 200 %. Pour contrôler séparément le zoom du navigateur, rétablissez la police à 100 %, passez le zoom à 200 % et ouvrez l’action avec « Edit ».
 
 ### Lier une action au clavier
 
-Avec deux projets Alpha et Beta, ouvrez Alpha avec Tab puis Entrée. Rejoignez le bouton d’édition de l’action et appuyez sur Entrée. Depuis le titre « Edit Action », parcourez le titre, le statut et « Save Action » avec Tab, puis activez « Link to another project ». Vérifiez que le contour du focus reste visible à 320 px.
+Avec deux projets Alpha et Beta, ouvrez Alpha avec Tab puis Entrée. Rejoignez le bouton d’édition de l’action et appuyez sur Entrée. Depuis le titre « Edit Action », parcourez le titre, le statut et « Save Action » avec Tab, puis activez « Link to another project ». Vérifiez que le contour du focus reste visible à 412 px.
 
 - Depuis « Link to Another Project », Tab rejoint « Select Target Project ». Choisissez Beta avec la flèche bas. Tab rejoint « Confirm Link », puis « Cancel ». Maj+Tab revient à la confirmation.
 - Activez « Cancel » dans la sélection pour revenir au bouton de liaison. Maj+Tab rejoint alors « Save Action ».

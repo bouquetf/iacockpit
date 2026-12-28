@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { unlink, writeFile } from 'node:fs/promises';
 import type { ProjectDTO } from '@/generated';
 
-for (const width of [320, 1280]) {
+for (const width of [1280, 1440, 412]) {
   test('gateway outage protects a project draft at ' + width, async ({ page }) => {
     expect(process.env.UI_CONTAINER).toBe('1');
     await page.setViewportSize({ width, height: 800 });

@@ -20,6 +20,7 @@ from .runner.probe import STAGES, command
 from .snapshot import merge_sha, validate_path
 from .source import Config, valid_ref, valid_sha, valid_target
 
+PREVIOUS_BROWSER_PROFILE = "b43f66fc7cfc85a30e1b8883f4965aa85e6ef007a48d5d0593c62c4744c81acb"
 LEGACY_BROWSER_PROFILE = "9b7b9a4ffa3cd225d72e18b5a24344d54a03681d54961e37012b8e50a3e28b20"
 JSON_LIMIT = 64 * 1024
 INTERRUPTED = "interrupted, retry required"
@@ -364,13 +365,20 @@ def success_issue(name: str, report, version=2):
     return None
 
 
+# Retain the two archived inventories for inspection only.
+ARCHIVED_TITLES, ARCHIVED_AUDITS = browser.inventory(
+    320, (320, 390, 768, 1440), ((1280, 1), (390, 1), (320, 1), (640, 2)))
+
+
 def valid_browser_archive(proof, digest):
-    if proof["profileSha256"] != LEGACY_BROWSER_PROFILE:
+    profile = proof["profileSha256"]
+    if profile not in (LEGACY_BROWSER_PROFILE, PREVIOUS_BROWSER_PROFILE):
         return browser.complete(proof, digest, proof["image"])
-    # The archived browser image predates the shared action test. Never use this inventory for promotion.
-    shared = hashlib.sha256(browser.SHARED_ACTION.encode()).hexdigest()
-    expected = {key: value for key, value in browser.EXPECTED.items() if key != shared}
-    suites = dict(accessibility=3, ui=26, workflow=10, release=8)
+    legacy = profile == LEGACY_BROWSER_PROFILE
+    expected = {hashlib.sha256(title.encode()).hexdigest(): (suite, ARCHIVED_AUDITS.get(title, ()))
+                for suite, titles in ARCHIVED_TITLES.items() for title in titles
+                if not legacy or title != browser.SHARED_ACTION}
+    suites = dict(accessibility=3, ui=26 if legacy else 27, workflow=10, release=8)
     return browser.matches_inventory(proof, digest, proof["image"], suites, expected)
 
 

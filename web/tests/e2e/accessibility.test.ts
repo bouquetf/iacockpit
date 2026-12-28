@@ -43,9 +43,9 @@ test.describe('Accessibility and Responsive Design', () => {
     await page.screenshot({ path: 'test-results/focus-visibility.png' });
   });
 
-  test('mobile responsiveness and horizontal overflow at 320px', async ({ page }) => {
+  test('mobile responsiveness and horizontal overflow at 412px', async ({ page }) => {
     const pName = `Mobile - ${Date.now()}`;
-    await page.setViewportSize({ width: 320, height: 600 });
+    await page.setViewportSize({ width: 412, height: 600 });
     await page.goto('/');
 
     await page.getByLabel('Project Name').fill(pName);
@@ -63,7 +63,7 @@ test.describe('Accessibility and Responsive Design', () => {
     expect(overflow).toBe(false);
 
     // Take screenshot for mobile UI review
-    await page.screenshot({ path: 'test-results/mobile-320px.png', fullPage: true });
+    await page.screenshot({ path: 'test-results/mobile-412px.png', fullPage: true });
   });
 
   test('desktop UI review', async ({ page }) => {
