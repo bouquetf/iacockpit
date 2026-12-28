@@ -1,0 +1,18 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [],
+  "reasons": [],
+  "audit": "2026-12-27-2231-0745fbc",
+  "verdict": "GO avec réserves",
+  "constats": [],
+  "cloturees": [
+    "005"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "002"
+  ],
+  "decision": "INCOHERENCE"
+}

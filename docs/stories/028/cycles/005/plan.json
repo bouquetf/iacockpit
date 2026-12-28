@@ -1,0 +1,41 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/028",
+    "head": "0745fbc9305d2218b3541423e60d4cad73174a65"
+  },
+  "audits": [
+    "2026-12-27-1333-7fba426",
+    "2026-12-27-1418-0745fbc",
+    "2026-12-27-1635-0745fbc",
+    "2026-12-27-2231-0745fbc"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "004",
+  "objective": "Reprendre les corrections validées ou la revue de clôture de 002 pour 028, sans livraison",
+  "ordre": [
+    "002"
+  ],
+  "disponibles": [
+    "002"
+  ],
+  "terminees": [
+    "001",
+    "003",
+    "004",
+    "005",
+    "006"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 1,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_securite",
+      "empreinte": "b1b358ba562aeaca3f08b7034c52dc7997f6b3e27497fdfe75acb32d1f0397cc"
+    }
+  }
+}

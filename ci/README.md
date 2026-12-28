@@ -236,7 +236,7 @@ Un service de confiance indépendant du candidat peut vérifier les preuves et f
 python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --promotion --review-sha256 $approvedDigest $attempt
 ```
 
-La commande reconstitue les deux passages attendus, vérifie les pointes locales actuelles, le résultat terminal, la durée Jenkins et les durées cumulées (objectif de 1 800 000 ms), les contrôles de modules et de passerelle, les rapports et le paquet du bon dossier. La comparaison `errors-v1` classe les occurrences par outil, y compris les alertes faibles, et accepte un déplacement exact unique. Chaque outil compare les déplacements dans son périmètre de fichiers recalculé à partir de Git. Les empreintes couvrent toujours le dépôt entier. Un déplacement ambigu dans ce périmètre exige une revue. Une erreur nouvelle ou aggravée ou un dépassement de concurrence donne `FAIL` (1). Les délais C1 et C4, le zoom et les avertissements sont indicatifs. Aucune attestation vocale requise. Une preuve obligatoire absente, périmée ou incomparable donne `BLOCKED` (2 pour une tentative identifiée). Les archives historiques restent consultables et sont exclues de la promotion. Uniquement `Promotion PASS` (0) valide l’éligibilité locale à cet instant. Aucune fusion ni aucun déploiement. Recontrôler les pointes avant toute décision humaine.
+La commande reconstitue les deux passages attendus, vérifie les pointes locales actuelles, le résultat terminal, la durée Jenkins et les durées cumulées (objectif de 1 800 000 ms), les contrôles de modules et de passerelle, les rapports et le paquet du bon dossier. La comparaison `errors-v1` classe les occurrences par outil, y compris les alertes faibles, et accepte un déplacement exact unique. Chaque outil compare les déplacements dans son périmètre de fichiers recalculé à partir de Git. Les empreintes couvrent toujours le dépôt entier. Un déplacement ambigu dans ce périmètre exige une revue. Une erreur nouvelle ou aggravée ou un dépassement de concurrence donne `FAIL` (1). Les délais C1 et C4, le zoom et les avertissements sont indicatifs. Aucune attestation vocale requise. Une preuve obligatoire absente, périmée ou incomparable donne `BLOCKED` (2 pour une tentative identifiée). Les archives historiques restent consultables et sont exclues de la promotion. Uniquement `Promotion PASS` (0) valide l’éligibilité locale à cet instant. Avec TEST configuré, la décision enregistre la demande ci-dessous. Elle n’autorise aucune fusion. Recontrôler les pointes avant toute décision humaine.
 
 ### Sondes de qualification
 
@@ -288,7 +288,7 @@ python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --width 120 <id>
 
 Le JSON de `status` conserve le résultat Jenkins et le lien. La seconde commande lit le dernier état connu hors ligne, vérifie les empreintes des fichiers présents dans le manifeste et rend le verdict sans couleur. Code 0 uniquement pour les six étapes réussies et le paquet contrôlé à chaque passage requis avec le succès Jenkins correspondant. Code 1 pour un échec, un blocage, un dossier absent ou une preuve altérée. Un succès de métadonnées 025 seul n’autorise aucune livraison.
 
-Chaque dossier privé `builds/<id>` contient `manifest.json` v3, les rapports JSON des étapes effectuées, et en fin de parcours `package.tar`. Le SHA annoncé, le SHA extrait et l’empreinte de l’inventaire sérialisé permettent de comparer deux copies. Les dates internes des paquets peuvent différer. Utiliser uniquement les octets vérifiés de la tentative concernée. Ne jamais extraire le paquet sur le poste. Protéger ces archives au même niveau que le clone et le registre. Aucun déploiement ni purge automatique.
+Chaque dossier privé `builds/<id>` contient `manifest.json` v3, les rapports JSON des étapes effectuées, et en fin de parcours `package.tar`. Le SHA annoncé, le SHA extrait et l’empreinte de l’inventaire sérialisé permettent de comparer deux copies. Les dates internes des paquets peuvent différer. Utiliser uniquement les octets vérifiés de la tentative concernée. Ne jamais extraire le paquet sur le poste. Protéger ces archives au même niveau que le clone et le registre. Aucune purge automatique des archives.
 
 Pour les pipelines `026` et `027`, chaque étape du manifeste v3 précise le critère (`criterion`) et la commande prévue (`command`). Les suites Python précèdent le script `quick`. Tant que la préparation n'a pas relevé l'empreinte initiale du client, la commande de l'étape `contract` affiche `<clientSha256>`. Une étape bloquée peut ne jamais avoir démarré.
 
@@ -303,6 +303,37 @@ La consultation et la reprise exigent un manifeste et des rapports JSON régulie
 Suspendre les admissions avec `stop` avant tout arrêt planifié, puis drainer la file et les agents. Arrêter le courtier par Ctrl+C. Après interruption, rétablir le moteur et la pile, puis relancer le même courtier avec le même dossier privé. Il réconcilie les ressources par étiquette de propriétaire sous verrou exclusif, retire les conteneurs et ponts de ses tentatives interrompues et marque les étapes restantes bloquées. Ne pas effacer `builds/owner` ni copier un même propriétaire sur deux installations actives. En cas de panne moteur, la remise en route du courtier est indispensable au nettoyage. Vérifier `status`, les rapports et la console Jenkins avant toute relance explicite avec `retry <id>`. Une étape ambiguë ne repart jamais automatiquement.
 
 Pour revenir aux métadonnées, suspendre et drainer, arrêter le courtier, définir `$env:CI_MODE = "metadata"`, puis recréer les services avec `docker compose -f ci/compose.yaml up -d --build` sans supprimer de volumes. Les nouvelles descriptions portent alors `METADATA ONLY`. Préserver les preuves, interdire toute promotion. Pour réactiver les constructions, procéder de même avec `CI_MODE=build` et relancer le courtier avant les admissions.
+
+### Déployer en TEST local
+
+Sur l’hôte de confiance, utiliser un moteur Docker Linux local et une installation privée distincte du clone. Préparer les images du runner JDK 25 approuvé, de PostgreSQL 17 et de Node 22.20.0 indiquées dans `ci/runner/prepare.py` et `ci/deployment_runtime.py`. Aucun téléchargement au lancement. Avant la décision de promotion, enregistrer l’identifiant immuable du runner dans `$env:CI_HOME/test-runtime.json` en UTF-8 sans BOM. Exemple de forme, en remplaçant la valeur par celle obtenue avec `docker image inspect --format '{{.Id}}' "$env:CI_RUNNER_IMAGE"`.
+
+```json
+{"image":"sha256:<64 chiffres hexadécimaux>"}
+```
+
+Sans fichier, la promotion reste une simple décision. Si les plages Docker automatiques sont épuisées, réserver un /16 libre dans 10.0.0.0/8, puis ajouter par exemple `"pool":"10.238.0.0/16"` à cet objet. Chaque tentative utilise deux /28. Un chevauchement bloque le démarrage sans toucher au réseau existant. Une nouvelle tentative change les sous-réseaux. Lancer dans deux terminaux distincts depuis la racine de confiance, sans doubler un observateur en cours.
+
+```powershell
+python -B -m ci --config "$env:CI_HOME/monitor.json" watch
+python -B -m ci --config "$env:CI_HOME/monitor.json" dashboard
+```
+
+Pour alimenter automatiquement le watcher, configurer le responsable de la [revue indépendante](#revue-indépendante) sur cet hôte privé. Réserver au service de confiance et à l’opérateur les droits d’écriture dans `CI_HOME`. Ne jamais monter ce dossier dans Jenkins, un agent ou le candidat. Depuis la racine de confiance, une fois `reviews/<tentative>.json` déposé, le responsable transmet séparément son SHA-256 approuvé de 64 caractères hexadécimaux minuscules. Ne jamais le déduire du contenu disponible, du manifeste ou d’un succès Jenkins.
+
+```powershell
+python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --approve-test --review-sha256 $approvedDigest $attempt
+```
+
+Le code 0 confirme le dépôt du condensat dans le registre privé `admissions.sqlite3`. Le code 2 signale un refus. Le dépôt ne valide aucune promotion. Il exige une configuration TEST valide et la revue correspondante. Le même condensat est rejouable. Un condensat différent pour la même tentative est refusé, y compris via `--promotion`. Créer une nouvelle tentative si la revue doit changer. L’installation ne fournit ni service d’attestation ni authentification du responsable. Protéger le canal indépendant et le registre comme les archives.
+
+À chaque cycle, le watcher examine au plus la dernière tentative de chaque branche configurée. Après `SUCCESS` et dépôt, il vérifie les preuves #027, la revue, le manifeste et le paquet. Seul `PASS` met en file le paquet vérifié. Le watcher reprend les vérifications temporairement bloquées au cycle suivant. Un échec de revue `FAIL` clôt la demande. La commande manuelle `--promotion` reste disponible pour diagnostiquer la décision et relancer explicitement un démarrage échoué. En l’absence du responsable indépendant, aucun déploiement automatique ne découle du seul résultat Jenkins.
+
+Ouvrir l’adresse locale affichée par `dashboard`. Le port est dynamique, ou fixé avec `dashboard --port 18028` après vérification de sa disponibilité. Le suivi reste lisible hors ligne. Ouvrir **Reports for attempt**, puis **Open TEST** pour la ligne **ACTIVE**. Comparer les SHA demandés et testés, l’identifiant et l’empreinte au bandeau **TEST**. Les rapports résumés sont relus dans les archives privées.
+
+Le réseau interne isolé contient l’application et sa base temporaire en mémoire. Seul le proxy publie un port sur 127.0.0.1. Utiliser uniquement des données synthétiques et un profil de navigateur jetable sans secrets. L’arrêt de Jenkins ou du suivi ne supprime pas l’instance. Les données sont perdues au remplacement ou à l’arrêt de la base. En cas de **FAILED**, lire la cause et les rapports, vérifier les images, les réseaux et les pointes, puis rejouer la décision si les preuves restent valides. Une archive endommagée impose une nouvelle tentative. La dernière version saine reste active. Une bascule réussie retire les ressources précédentes sans effacer les rapports. Aucun accord de livraison ou de fusion ne résulte de TEST.
+
+Pour reproduire le contrôle isolé, vérifier que la plage 10.238.0.0/16 est libre et que les images locales `iacockpit027-runner:workflow-9257246`, `jenkins/jenkins:lts-jdk21`, PostgreSQL et Node sont disponibles. Installer Chromium Playwright pour la version verrouillée dans web. Sous JDK 25, exécuter `.\gradlew.bat quarkusBuild` puis `python -B -m ci.probe_deployment`. La sonde réutilise un paquet réel pour deux branches synthétiques. Le registre, le dépôt et le contrôleur sont jetables. Les reçus de qualification sont simulés et ne qualifient aucun SHA réel. La sonde contrôle l’arrêt de son seul Jenkins et retire ses propres ressources.
 
 ### Sondes jetables
 

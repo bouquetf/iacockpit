@@ -1,0 +1,83 @@
+[
+  {
+    "id": "a6",
+    "role": "story_realisation",
+    "scope": "task-006",
+    "paths": [
+      "ci/service.py",
+      "ci/deployment.py",
+      "ci/evidence.py",
+      "ci/test_deployment.py",
+      "ci/test_broker.py",
+      "ci/README.md"
+    ],
+    "minutes": 25
+  },
+  {
+    "id": "r6",
+    "role": "qa_securite",
+    "scope": "task-006",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a6"
+  },
+  {
+    "id": "a5",
+    "role": "story_realisation",
+    "scope": "task-005",
+    "paths": [
+      "ci/probe_deployment.py"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r5",
+    "role": "qa_robustesse",
+    "scope": "task-005",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a5"
+  },
+  {
+    "id": "v",
+    "role": "story_validation",
+    "scope": "story-028",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "g",
+    "role": "qa_governance",
+    "scope": "story-028",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "t",
+    "role": "qa_trace",
+    "scope": "story-028",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "s",
+    "role": "qa_synthese",
+    "scope": "story-028",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "p",
+    "role": "qa_planification",
+    "scope": "story-028",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "b",
+    "role": "story_bilan",
+    "scope": "story-028",
+    "paths": [],
+    "minutes": 15
+  }
+]

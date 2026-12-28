@@ -2035,7 +2035,7 @@ class AdmissionTests(unittest.TestCase):
                 Evidence(target, row, "agent1", 42, broker.image)
 
 
-class PromotionTests(unittest.TestCase):
+class PromotionFixture:
     @staticmethod
     def package(content):
         stream = io.BytesIO()
@@ -2078,16 +2078,21 @@ class PromotionTests(unittest.TestCase):
             (self.repo / "target.txt").write_text("target")
             git(self.repo, "add", "target.txt")
             git(self.repo, "commit", "-m", "target")
-        attempt, _ = self.registry.admit("refs/heads/main", revision)
-        self.registry.record(self.registry.history()[0], "finished",
-                             self.registry.client.url + "/job/main/42/", "SUCCESS")
-        self.row, = self.registry.history()
+        self.qualify("refs/heads/main", revision)
+
+    def qualify(self, ref, revision, parent=None, number=42):
+        target = self.registry.config.target
+        attempt, _ = self.registry.admit(ref, revision, parent)
+        job = self.registry.config.job(ref)
+        self.registry.record(self.registry.history()[-1], "finished",
+                             self.registry.client.url + f"/job/{job}/{number}/", "SUCCESS")
+        self.row = self.registry.history()[-1]
         self.folder = self.home / "builds" / attempt
-        self.folder.parent.mkdir()
+        self.folder.parent.mkdir(exist_ok=True)
         self.file = self.home / "reviews" / (attempt + ".json")
-        self.file.parent.mkdir()
+        self.file.parent.mkdir(exist_ok=True)
         for combined in ([False, True] if target else [False]):
-            record = Evidence(self.folder, self.row, "agent1", 42, "sha256:" + "a" * 64, combined=combined)
+            record = Evidence(self.folder, self.row, "agent1", number, "sha256:" + "a" * 64, combined=combined)
             archive, identity = candidate(self.repo, revision, self.row["target_sha"], combined)
             record.data.update(identity, clientSha256=CLIENT, sourceSha256=hashlib.sha256(archive).hexdigest())
             payload = self.package(b"combined" if combined else b"source")
@@ -2106,7 +2111,7 @@ class PromotionTests(unittest.TestCase):
             self.selected = record.path
         self.action = dict(parameters=[dict(name=k, value=v) for k, v in parameters(self.row).items()])
         digest = hashlib.sha256((self.selected / "manifest.json").read_bytes()).hexdigest()
-        self.build = dict(number=42, building=False, result="SUCCESS", duration=10000, actions=[self.action],
+        self.build = dict(number=number, building=False, result="SUCCESS", duration=10000, actions=[self.action],
                           description=f"027 qualified {attempt} {digest}")
         self.registry.client.query = Mock(return_value=self.build)
         self.context, self.snapshots = promotion.inputs(self.registry, self.row)
@@ -2125,6 +2130,8 @@ class PromotionTests(unittest.TestCase):
     def save(self):
         return write_json(self.file, self.document)
 
+
+class PromotionTests(PromotionFixture, unittest.TestCase):
     def test_decision_is_distinct_from_the_build(self):
         self.create()
         status, details = promotion.decision(self.registry, self.row, self.approved)
