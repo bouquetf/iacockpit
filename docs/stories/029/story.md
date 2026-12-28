@@ -38,4 +38,4 @@ Je peux laisser fonctionner la CI locale sans accumuler de ressources orphelines
 
 ## Dépendances
 
-- [Story #028](../028/story.md) — Déployer automatiquement le livrable validé en test.
+- [Story #028](../028-done/story.md) — Déployer automatiquement le livrable validé en test.

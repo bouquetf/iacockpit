@@ -10,4 +10,4 @@ La [006](task-006.md) relie le dépôt privé du reçu #027 au contrôle de prom
 
 ## Reprise
 
-Maintenir la pause. La [005](../../story/task-005.md) P1 reste ouverte après 003, 004 et 006. Dès disponibilité d’une revue indépendante et après accord, story_realisation puis qa_robustesse doivent vérifier sur la même installation jetable avec navigateur et deux branches une seule bascule par tentative, le paquet exact sans recompilation, le rejeu, les refus et la continuité après arrêt du producteur. Conserver la [002](../../story/task-002.md) pour le runtime et les liens TEST. Aucun doublon.
+Maintenir la pause. La [005](../../story/task-005-done.md) P1 reste ouverte après 003, 004 et 006. Dès disponibilité d’une revue indépendante et après accord, story_realisation puis qa_robustesse doivent vérifier sur la même installation jetable avec navigateur et deux branches une seule bascule par tentative, le paquet exact sans recompilation, le rejeu, les refus et la continuité après arrêt du producteur. Conserver la [002](../../story/task-002-done.md) pour le runtime et les liens TEST. Aucun doublon.

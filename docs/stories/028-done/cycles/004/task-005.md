@@ -12,4 +12,4 @@ Le [suivi](suivi.md) relie les tentatives, les approbations et les empreintes ex
 - NFR-C-002, 003, 006, 007 et 008. Trois succès sur deux branches, maximum deux actifs et un par branche. Rejeu sans duplication. Mesures et seuils dans jenkins.log et capacity.jsonl. Aucun dépassement observé entre les bornes mesurées.
 - NFR-C-010, 011, R-002, 003 et S-006. Les archives réellement validées avec Chromium et axe ont été déployées sans reconstruction. Les pièces invalides ont été refusées. Identité, maintien après arrêt, isolation des données et inventaire vide dans history.json et handoff.log. Les scans concurrents portent sur le rejeu après activation.
 
-La tâche [005](../../story/task-005-done.md) est terminée localement. Le contrôle supplémentaire d’une interruption pendant le démarrage reste une piste. La tâche [002](../../story/task-002.md) est hors du mandat de reprise.
+La tâche [005](../../story/task-005-done.md) est terminée localement. Le contrôle supplémentaire d’une interruption pendant le démarrage reste une piste. La tâche [002](../../story/task-002-done.md) est hors du mandat de reprise.

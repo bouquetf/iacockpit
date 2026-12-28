@@ -30,4 +30,4 @@ Je peux vérifier la récupération de mes premiers engagements avant la livrais
 
 ## Dépendances
 
-- [Story #028](../028/story.md) — Vérifier l’isolation avec les instances de test déployées par branche.
+- [Story #028](../028-done/story.md) — Vérifier l’isolation avec les instances de test déployées par branche.

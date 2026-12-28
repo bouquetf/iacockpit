@@ -2,7 +2,7 @@
 
 Les stories #001, #025, #030, #056, [#057](057-done/story.md) et [#066](066-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
-La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). La [PR nº 27](https://github.com/bouquetf/iacockpit/pull/27) a intégré [#027](027-done/story.md). La [PR nº 31](https://github.com/bouquetf/iacockpit/pull/31) a intégré [#032](032-done/story.md). La [PR nº 37](https://github.com/bouquetf/iacockpit/pull/37) a intégré [#033](033-done/story.md). La [PR nº 40](https://github.com/bouquetf/iacockpit/pull/40) a intégré [#034](034-done/story.md). **Poursuivre avec #028 et #058** dès que leurs prérequis sont disponibles. La #062 peut avancer en parallèle.
+La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). La [PR nº 27](https://github.com/bouquetf/iacockpit/pull/27) a intégré [#027](027-done/story.md). La [PR nº 31](https://github.com/bouquetf/iacockpit/pull/31) a intégré [#032](032-done/story.md). La [PR nº 37](https://github.com/bouquetf/iacockpit/pull/37) a intégré [#033](033-done/story.md). La [PR nº 40](https://github.com/bouquetf/iacockpit/pull/40) a intégré [#034](034-done/story.md). La [PR nº 49](https://github.com/bouquetf/iacockpit/pull/49) a intégré [#028](028-done/story.md). **Poursuivre avec #058**. La #062 peut avancer en parallèle.
 
 ## Ordre d’implémentation recommandé
 
@@ -10,7 +10,7 @@ Les 69 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 
 | Vague | Livraison et qualité | Agents IA | Plateforme et métier | Résultat à essayer |
 | --- | --- | --- | --- | --- |
-| 1 | #028, #058 | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
+| 1 | #058 | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
 | 2 | #063 | #035 | #062, #039 | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
 | 3 | #029, #059, #064 | #036 | #040 | Achever la CI/CD locale avec #029. Vérifier la récupération des premières données et définir les relations métier. |
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
@@ -39,8 +39,8 @@ Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-je
 
 - **Validation locale** — La [PR nº 25](https://github.com/bouquetf/iacockpit/pull/25) a intégré le [planificateur local de #066](066-done/story.md). Après #058, intégrer ses décisions aux inspections dans #060.
 
-- **CI/CD** — Faire avancer #028 avec #058, puis privilégier #029. Coordonner #063 (rapports Jenkins) et #059 (historique SonarQube) sans bloquer le déploiement par le suivi historique. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
-- **Usage personnel** — Après #028, mener #064 en parallèle de #029. Réunir leurs résultats pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
+- **CI/CD** — Faire avancer #058, puis privilégier #029. Coordonner #063 (rapports Jenkins) et #059 (historique SonarQube) sans bloquer le déploiement par le suivi historique. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
+- **Usage personnel** — Mener #064 en parallèle de #029. Réunir leurs résultats pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
 - **Projets et agents** — #062 peut avancer avec #035 → #036 et #039 → #040. #037 attend #036.
 - **Premier outil métier** — #043 réunit #038 et #041. #045 peut avancer dès #042 sur un modèle publié d’essai, puis #046 et #047 en parallèle. Valider ensemble #043, #045 et #046 avant de présenter le parcours conversationnel complet. #044 attend #042 et #043.
 - **Intégration** — Isoler les worktrees, ports, bases et volumes. Réserver les numéros de migrations et coordonner OpenAPI et le client généré. Rejouer les contrôles sur la base actualisée. Après le MVP, les connaissances et la délégation peuvent avancer séparément.
@@ -113,7 +113,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#025](025-done/story.md) | Déclencher une vérification locale par révision | #001 | Critères de la fiche |
 | [#026](026-done/story.md) | Vérifier le code et les contrats sur une copie propre | #025, #030 | Critères de la fiche |
 | [#027](027-done/story.md) | Décider sur des preuves complètes liées au candidat | #026, #031 | Critères de la fiche |
-| [#028](028/story.md) | Déployer automatiquement le livrable validé en test | #027 | Critères de la fiche |
+| [#028](028-done/story.md) | Déployer automatiquement le livrable validé en test | #027 | Critères de la fiche |
 | [#029](029/story.md) | Reprendre et nettoyer les essais de CI/CD locale | #028 | Critères de la fiche |
 | [#030](030-done/story.md) | Construire le serveur depuis un projet Gradle multi-modules | #001 | Critères de la fiche |
 | [#031](031-done/story.md) | Partager les contrôles d’accès et de révision | #030 | GW-01, GW-02, CONC-01 |
@@ -183,7 +183,6 @@ flowchart LR
     S022["022 · Utiliser un modèle distant sur autorisation explicite"]
     S023["023 · Gérer calendrier, rappels et récurrences locaux"]
     S024["024 · Choisir une prochaine action pour reprendre un projet"]
-    S028["028 · Déployer automatiquement le livrable validé en test"]
     S029["029 · Reprendre et nettoyer les essais de CI/CD locale"]
     S035["035 · Choisir des profils de projet et d’agents versionnés"]
     S036["036 · Retrouver les consignes réellement utilisées"]
@@ -220,7 +219,6 @@ flowchart LR
     S067 --> S068
     S068 --> S069
     S029 --> S069
-    S028 --> S064
     S029 --> S065
     S064 --> S065
     S064 --> S003
@@ -275,7 +273,6 @@ flowchart LR
     S003 --> S023
     S053 --> S024
     S002 --> S024
-    S028 --> S029
     S035 --> S036
     S036 --> S037
     S037 --> S038

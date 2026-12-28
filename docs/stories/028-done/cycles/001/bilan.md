@@ -10,7 +10,7 @@ L’audit a validé 141 tests Java, 80 web, 44 Chromium et 58 Python complément
 
 ## Décision proposée
 
-Autoriser un cycle correctif P1 confié à story_realisation ou suspendre. Les marqueurs fictifs confirment deux fuites possibles, sans secret réel observé. [003](../../story/task-003-done.md) doit filtrer les erreurs Docker et [004](../../story/task-004-done.md) empêcher l’héritage du proxy. Ensuite [005](../../story/task-005.md) doit prouver une seule bascule automatique depuis Jenkins vers le paquet qualifié. Ne pas répéter 002 à l’identique.
+Autoriser un cycle correctif P1 confié à story_realisation ou suspendre. Les marqueurs fictifs confirment deux fuites possibles, sans secret réel observé. [003](../../story/task-003-done.md) doit filtrer les erreurs Docker et [004](../../story/task-004-done.md) empêcher l’héritage du proxy. Ensuite [005](../../story/task-005-done.md) doit prouver une seule bascule automatique depuis Jenkins vers le paquet qualifié. Ne pas répéter 002 à l’identique.
 
 ## Portée
 

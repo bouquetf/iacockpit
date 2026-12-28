@@ -1,6 +1,6 @@
 # Story 028 · Cycle 004 · GO avec réserves
 
-Sur story/028 à 0745fbc, l’[audit indépendant](../../validation/2026-12-27-2231-0745fbc/index.md) lève B03 du [cycle 003](../003/bilan.md). Le [résultat](resultat.json) indique INCOHERENCE. La [005](../../story/task-005-done.md) est terminée. La [002](../../story/task-002.md) reste ouverte et obligatoire. Aucun nouveau constat à corriger. Voir le [suivi détaillé](suivi.md), les [missions](missions.json) et le [reçu](task-005.md).
+Sur story/028 à 0745fbc, l’[audit indépendant](../../validation/2026-12-27-2231-0745fbc/index.md) lève B03 du [cycle 003](../003/bilan.md). Le [résultat](resultat.json) indique INCOHERENCE. La [005](../../story/task-005-done.md) est terminée. La [002](../../story/task-002-done.md) reste ouverte et obligatoire. Aucun nouveau constat à corriger. Voir le [suivi détaillé](suivi.md), les [missions](missions.json) et le [reçu](task-005.md).
 
 ## Comportement observé
 
