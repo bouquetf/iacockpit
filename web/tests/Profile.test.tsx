@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -33,16 +33,16 @@ it('keeps the selection after a failed creation and changes the key for a new re
   const create = vi.spyOn(projectApi, 'apiV1ProjectsPost').mockRejectedValueOnce(new Error()).mockResolvedValue({ name: 'A' })
   const user = show()
   const select = await screen.findByLabelText('Workflow profile')
-  await user.type(screen.getByLabelText('Project Name'), 'A')
-  await user.selectOptions(select, first.revision)
+  await act(() => user.type(screen.getByLabelText('Project Name'), 'A'))
+  await act(() => user.selectOptions(select, first.revision))
   const button = screen.getByRole('button', { name: 'Create Project' })
-  await user.click(button)
+  await act(() => user.click(button))
   expect(await screen.findByRole('alert')).toHaveTextContent('available profile')
   expect(select).toHaveValue(first.revision)
-  await user.selectOptions(select, second.revision)
+  await act(() => user.selectOptions(select, second.revision))
   expect(screen.getByText('designer')).toBeVisible()
   expect(screen.getByText('reader')).toBeVisible()
-  await user.click(button)
+  await act(() => user.click(button))
   await waitFor(() => expect(select).toHaveValue(''))
   expect(create.mock.calls.map(([request]) => request.projectCreateRequest)).toEqual([
     { name: 'A', profileRevision: first.revision }, { name: 'A', profileRevision: second.revision },
@@ -56,15 +56,15 @@ it('requires confirmation and keeps the selected revision after a conflict', asy
   vi.spyOn(projectApi, 'apiV1ProjectsIdGet').mockResolvedValue({ ...project, revision: 4 })
   const user = show(project)
   expect(screen.getByText(first.revision)).toBeVisible()
-  await user.click(screen.getByRole('button', { name: 'Edit Project' }))
+  await act(() => user.click(screen.getByRole('button', { name: 'Edit Project' })))
   const select = await screen.findByLabelText('Workflow profile')
   expect(projectApi.apiV1ProjectsProfilesGet).toHaveBeenCalledWith({ projectId: 'item' })
   expect(screen.getByText(/invalid or unavailable/)).toBeVisible()
-  await user.selectOptions(select, second.revision)
+  await act(() => user.selectOptions(select, second.revision))
   const submit = screen.getByRole('button', { name: 'Save Project' })
   expect(submit).toBeDisabled()
-  await user.click(screen.getByLabelText('Confirm profile revision change'))
-  await user.click(submit)
+  await act(() => user.click(screen.getByLabelText('Confirm profile revision change')))
+  await act(() => user.click(submit))
   expect(await screen.findByRole('alert')).toHaveTextContent('Project changed')
   expect(select).toHaveValue(second.revision)
   expect(save).toHaveBeenCalledWith({
