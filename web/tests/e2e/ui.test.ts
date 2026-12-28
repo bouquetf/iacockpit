@@ -173,6 +173,8 @@ test('Edit Project stays readable on hover and restores keyboard focus at 320px'
   expect(contrastRatio(blue, 'rgb(255, 255, 255)')).toBeCloseTo(5.00);
   const project = { id: randomUUID(), name: 'Contrast', status: 'ACTIVE', revision: 1 };
   await page.route('**/api/v1/projects', route => route.fulfill({ json: [project] }));
+  await page.route('**/api/v1/projects/profiles?projectId=' + project.id,
+    route => route.fulfill({ json: { profiles: [], rejected: false } }));
   await page.route('**/projects/' + project.id, route => route.fulfill({ json: project }));
   await page.route('**/projects/' + project.id + '/actions*', route => route.fulfill({ json: [] }));
   await page.setViewportSize({ width: 320, height: 800 });
