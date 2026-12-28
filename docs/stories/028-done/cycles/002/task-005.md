@@ -8,4 +8,4 @@ B03, relecture défavorable. Aucune modification de la sonde. python -B -m build
 Le test du redémarrage BuildTests.test_targeted_builds_after_observer_restart est lancé sur pile jetable par python -B build/wave2/lanes.py BuildTests.test_targeted_builds_after_observer_restart avec sous-réseaux explicites. Le contrôle a5-intervals.py retourne initialement 1 faute de fin du journal. Consulter le suivi pour le résultat final.
 C2 C3 C6 C7 C8, NFR-C-002 C-003 C-006 C-007 C-008 C-010 C-011 R-002 R-003 S-006. L’isolation et les refus sont vérifiés séparément. La chaîne complète depuis le reçu indépendant, le rejeu simultané et la survie à l’arrêt du producteur ne sont pas démontrés.
 
-[Prompt](../../story/task-005.md)
+[Prompt](../../story/task-005-done.md)

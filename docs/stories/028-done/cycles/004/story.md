@@ -30,7 +30,7 @@ En tant que développeur, je veux retrouver automatiquement une version consulta
 
 ## Documentation
 
-Accès aux instances de test, vérification de version et reprise sur incident. Voir la [spécification CI/CD](../../specification/ci-cd-locale.md).
+Accès aux instances de test, vérification de version et reprise sur incident. Voir la [spécification CI/CD](../../../../specification/ci-cd-locale.md).
 
 ## Valeur utilisateur
 
@@ -38,4 +38,4 @@ Je peux essayer le résultat sans perturber mon espace de travail.
 
 ## Dépendances
 
-- [Story #027](../027-done/story.md) — Décider sur des preuves complètes liées au candidat.
+- [Story #027](../../../027-done/story.md) — Décider sur des preuves complètes liées au candidat.

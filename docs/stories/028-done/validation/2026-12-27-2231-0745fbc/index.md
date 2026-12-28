@@ -90,7 +90,7 @@ La mesure J couvre les jobs Jenkins. « No approval inferred » décrit la ferme
 
 V1 périmètre et métier. V2 régression, architecture, robustesse, sécurité, performance, navigation et accessibilité. V3 couverture. V4 statique, exécution, non fonctionnel et reprise des deux profils UI. V5 exclue en audit. Les profils V6 trace, gouvernance et synthèse rapprochent les preuves. Les identifiants locaux sont préfixés par v dans l’ordre du registre. Le mandat de 15 minutes réduit le plafond déclaré de 20 minutes. Les créneaux sont des plafonds, sans mesure de coût ni chronométrage individuel certifié.
 
-[B01](../2026-12-27-1333-7fba426/B01.md) → 003 et [B02](../2026-12-27-1333-7fba426/B02.md) → 004 restent résolus selon leurs essais avant/après, S et le runtime inchangé. B03 → 005 terminée après 003, 004 et 006. Les empreintes des tâches 002 et 005 correspondent au plan 004. Première tâche de story disponible [002](../../story/task-002.md), P1 après 001, hors mandat de réalisation. Sa clôture exige une décision distincte du coordinateur après revue. Aucun renommage ni reprise, aucune nouvelle tâche pour ces trois causes.
+[B01](../2026-12-27-1333-7fba426/B01.md) → 003 et [B02](../2026-12-27-1333-7fba426/B02.md) → 004 restent résolus selon leurs essais avant/après, S et le runtime inchangé. B03 → 005 terminée après 003, 004 et 006. Les empreintes des tâches 002 et 005 correspondent au plan 004. Première tâche de story disponible [002](../../story/task-002-done.md), P1 après 001, hors mandat de réalisation. Sa clôture exige une décision distincte du coordinateur après revue. Aucun renommage ni reprise, aucune nouvelle tâche pour ces trois causes.
 
 ### Avis indépendants
 
