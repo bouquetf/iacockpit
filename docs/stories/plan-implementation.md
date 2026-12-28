@@ -6,7 +6,7 @@ La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](0
 
 ## Ordre d’implémentation recommandé
 
-Les 68 fiches conservent leurs identifiants. Les vagues indiquent des priorités, les flèches un ordre de réalisation dans une même vague. Seuls les prérequis du catalogue conditionnent le démarrage. Les jalons sont des objectifs d’usage, sans date de livraison ni publication automatique.
+Les 69 fiches conservent leurs identifiants. Les vagues indiquent des priorités, les flèches un ordre de réalisation dans une même vague. Seuls les prérequis du catalogue conditionnent le démarrage. Les jalons sont des objectifs d’usage, sans date de livraison ni publication automatique.
 
 | Vague | Livraison et qualité | Agents IA | Plateforme et métier | Résultat à essayer |
 | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Les 68 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
 | 5 | #067 et vérifier les parcours sur le paquet testé | #038 | #045 | **V0.4** — Faire relire une proposition par un second agent et, séparément, saisir des données dans un formulaire généré. |
 | 6 | #068 et vérifier le parcours complet en TEST | #043 | #046, #047 | **V0.5** — Décrire des candidatures et leurs entretiens, corriger la proposition, publier, saisir et filtrer les fiches. |
-| 7 | Éprouver les migrations sur copie | #044 | #002, #048 | Faire évoluer les données, reprendre la revue et appliquer des décisions groupées. |
+| 7 | #069 et éprouver les migrations sur copie | #044 | #002, #048 | Faire évoluer les données, reprendre la revue et appliquer des décisions groupées. |
 | 8 | #003 après #049 | | #049 | Reprendre les engagements existants et restaurer l’ensemble du modèle personnel sur une installation vierge. |
 | 9 | Recette intégrée | | #050 | **V1.0** — Vérifier un domaine inédit et une revue personnelle complète, y compris hors ligne. |
 | 10 | Suivi continu | #051 → #052 → #053 → #054 | #005 → #006 | **V1.1** — Exploiter les documents avec leurs sources et déléguer une comparaison suivie depuis sa notification. |
@@ -47,7 +47,7 @@ Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-je
 
 ## Couverture de la CI multi-projets
 
-Après le MVP, prévoir #067 en vague 5 puis #068 en vague 6. Ce lot peut avancer en parallèle des parcours métier. Coordonner les changements Jenkins avec #061 et #063 sans imposer leur livraison. Conserver le socle dans ce dépôt pour ce premier usage partagé.
+Après le MVP, prévoir #067 en vague 5, #068 en vague 6 puis #069 en vague 7. Le catalogue précède les profils, puis la recette croisée s’appuie sur la reprise de #029. Ce lot peut avancer en parallèle des parcours métier. Coordonner les changements Jenkins avec #061 et #063 sans imposer leur livraison. Conserver le socle dans ce dépôt pour ce premier usage partagé.
 
 Les [obligations](../specification/exigences-non-fonctionnelles.md) sont vérifiées par les essais des fiches et les contrôles communs suivants.
 
@@ -55,7 +55,8 @@ Les [obligations](../specification/exigences-non-fonctionnelles.md) sont vérifi
 |---|---|
 | #067 | S1, S2, S4, S6 et R1 à R5. Comparer catalogue, admissions et traces avant et après refus, conflit et redémarrage sur clones synthétiques. |
 | #068 | S2, S6, C6 à C8 et C10. Comparer les manifestes, les verdicts et les rapports des deux profils isolés. Q7 impose de vérifier les dépendances interdites et les cycles entre socle et profils. |
-| #067 à #068 | Q1, Q6 et Q9. Comparer compilation, typage et lint sans nouvelle erreur, consigner la revue SOLID, DRY, KISS et YAGNI et reproduire chaque défaut corrigé par un test ou justifier la limite. |
+| #069 | S1 à S4, S6, R1, R2, R4, R5, C2, C3, C6, C8, C10 et C11. Vérifier les refus et traces de relance, les identités des preuves, les intervalles et les inventaires après reprise. |
+| #067 à #069 | Q1, Q6 et Q9. Comparer compilation, typage et lint sans nouvelle erreur, consigner la revue SOLID, DRY, KISS et YAGNI et reproduire chaque défaut corrigé par un test ou justifier la limite. |
 
 Portée indirecte — Les règles W du [workflow de validation](../specification/exigences-non-fonctionnelles.md#workflow-de-validation) continuent de régir les cycles. Le lot ne modifie ni ce workflow, ni l’interface produit (A, E), ni la passerelle du cockpit (S7). Les profils externes ne changent pas les obligations de validation d’IA Cockpit.
 
@@ -153,6 +154,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#066](066-done/story.md) | Choisir les contrôles avant de relancer un cycle | #057 | Ordonnancement local et mesures |
 | [#067](067/story.md) | Enregistrer plusieurs dépôts sur le même Jenkins | #027 | [CI multi-projets](#couverture-de-la-ci-multi-projets) |
 | [#068](068/story.md) | Construire un dépôt avec son propre profil de CI | #067 | [CI multi-projets](#couverture-de-la-ci-multi-projets) |
+| [#069](069/story.md) | Relancer et nettoyer les builds sans affecter les autres projets | #029, #068 | [CI multi-projets](#couverture-de-la-ci-multi-projets) |
 
 ## Diagramme de dépendances
 
@@ -214,7 +216,10 @@ flowchart LR
     S065["065 · Promouvoir une version stable vers mon instance personnelle"]
     S067["067 · Enregistrer les dépôts"]
     S068["068 · Construire par profil"]
+    S069["069 · Exploiter les builds simultanés"]
     S067 --> S068
+    S068 --> S069
+    S029 --> S069
     S028 --> S064
     S029 --> S065
     S064 --> S065
