@@ -1,0 +1,33 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "test.docker.proxy-inheritance",
+    "test.docker.raw-stderr",
+    "test.jenkins.automatic-handoff-unverified"
+  ],
+  "reasons": [],
+  "audit": "2026-12-27-1333-7fba426",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B02",
+    "B03"
+  ],
+  "cloturees": [
+    "001"
+  ],
+  "nouvelles": [
+    "003",
+    "004",
+    "005"
+  ],
+  "restantes": [
+    "002",
+    "003",
+    "004",
+    "005"
+  ],
+  "decision": "CONTINUER"
+}

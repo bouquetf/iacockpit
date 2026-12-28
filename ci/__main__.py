@@ -17,14 +17,18 @@ def main():
     for name in ("watch", "scan", "stop", "status", "measure"):
         commands.add_parser(name)
     commands.add_parser("retry").add_argument("attempt")
+    commands.add_parser("dashboard").add_argument("--port", type=int, default=0)
     args = parser.parse_args()
     if args.command == "measure":
         from .measure import measure
         return measure()
     if not args.config:
         parser.error("--config is required")
-    registry = Registry(Config.read(args.config, offline=args.command in ("status", "stop")))
+    registry = Registry(Config.read(args.config, offline=args.command in ("status", "stop", "dashboard")))
     match args.command:
+        case "dashboard":
+            from .dashboard import serve
+            serve(registry, args.port)
         case "watch":
             with registry.exclusive():
                 watch(registry, Event())

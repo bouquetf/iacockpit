@@ -676,20 +676,29 @@ def main():
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--width", type=int, choices=(80, 120), default=80)
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--promotion", action="store_true", help="Check eligibility without deploying")
+    modes.add_argument("--approve-test", action="store_true", help="Record an independent review for the TEST watcher")
+    modes.add_argument("--promotion", action="store_true", help="Check eligibility and queue TEST if configured")
     modes.add_argument("--requirements", action="store_true", help="List private inspection inputs, without approval")
     parser.add_argument("--review-sha256", help="Digest of the independently approved private review")
     parser.add_argument("attempt")
     options = parser.parse_args()
-    if options.review_sha256 and not options.promotion:
-        parser.error("--review-sha256 requires --promotion")
+    if options.review_sha256 and not (options.promotion or options.approve_test):
+        parser.error("--review-sha256 requires --promotion or --approve-test")
     try:
-        registry = Registry(Config.read(options.config, offline=not (options.promotion or options.requirements)))
-        row, = [item for item in registry.history() if item["id"] == options.attempt]
-    except (OSError, KeyError, TypeError, ValueError, sqlite3.Error):
-        if not options.promotion:
+        offline = not (options.promotion or options.requirements or options.approve_test)
+        registry = Registry(Config.read(options.config, offline=offline))
+        with registry.transaction(False) as db:
+            row, = db.execute("SELECT * FROM attempts WHERE id=?", (options.attempt,))
+        if options.approve_test:
+            from . import deployment
+
+            deployment.approve_test(registry, row, options.review_sha256)
+            print("TEST review recorded. Promotion requires verification by the watcher.")
+            return 0
+    except (OSError, KeyError, TypeError, ValueError, sqlite3.Error, IndexError, AttributeError, RecursionError):
+        if not (options.promotion or options.approve_test):
             raise
-        print("Promotion BLOCKED")
+        print("TEST review BLOCKED" if options.approve_test else "Promotion BLOCKED")
         return 2
     if options.promotion or options.requirements:
         from . import promotion, review
@@ -698,6 +707,16 @@ def main():
             print(json.dumps(review.requirements(*promotion.inputs(registry, row)), indent=2))
             return 0
         result, details = promotion.decision(registry, row, options.review_sha256)
+        if result == "PASS":
+            from . import deployment
+
+            try:
+                if deployment.configured(registry.config):
+                    deployment.enqueue_pass(registry, row, details)
+                    print("TEST deployment recorded")
+            except (sqlite3.Error, *deployment.ERRORS):
+                print("Promotion BLOCKED")
+                return 2
         print(textwrap.fill(details, options.width))
         print("Promotion " + result)
         return {"PASS": 0, "FAIL": 1, "BLOCKED": 2}[result]

@@ -1,0 +1,1 @@
+﻿Bilan présenté le 27 décembre 2026. La tâche 005 reste bloquée sur la correspondance des archives avec TEST. Accord reçu pour un essai ciblé sur pile jetable, avec revue et approbation séparée de chaque empreinte. La tâche 002 reste ouverte.

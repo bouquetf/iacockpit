@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+import sqlite3
 import sys
 from threading import Event
 
@@ -25,13 +26,35 @@ def reconcile(registry):
         return 1
 
 
-def scan(registry):
+def deploy_pending(registry, runtime=None):
+    from . import deployment
+
+    try:
+        if not deployment.configured(registry.config) or registry.stopping():
+            return 0
+        if runtime is None:
+            from .deployment_runtime import Runtime
+
+            runtime = Runtime(registry.config)
+        reviewed = deployment.reconcile_reviews(registry)
+        if not reviewed:
+            print("TEST review rejected or blocked. Check the independent review and build evidence.", file=sys.stderr)
+        if deployment.process(registry, runtime):
+            return int(not reviewed)
+    except (ImportError, sqlite3.Error, *deployment.ERRORS):
+        pass
+    print("TEST deployment unavailable or rejected. Check local deployment history.", file=sys.stderr)
+    return 1
+
+
+def scan(registry, runtime=None):
     rejected = []
     code = reconcile(registry)
     for ref, sha in revisions(registry.config, rejected.append):
         code |= report(registry.admit(ref, sha))
     for ref in rejected:
         report_rejection(ref)
+    code |= deploy_pending(registry, runtime)
     return code or int(bool(rejected))
 
 

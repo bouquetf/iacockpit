@@ -1,0 +1,155 @@
+[
+    {
+        "id":  "vperimetre",
+        "role":  "qa_perimetre",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vmetier",
+        "role":  "qa_metier",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vregression",
+        "role":  "qa_regression",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "varchitecture",
+        "role":  "qa_architecture",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vrobustesse",
+        "role":  "qa_robustesse",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vsecurite",
+        "role":  "qa_securite",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vperformance",
+        "role":  "qa_performance",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vnavigation",
+        "role":  "qa_navigation",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vaccessibilite",
+        "role":  "qa_accessibilite",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vcouverture",
+        "role":  "qa_couverture",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vstatique",
+        "role":  "qa_statique",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vexecution",
+        "role":  "qa_execution",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vnonfunctional",
+        "role":  "qa_nonfunctional",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vtrace",
+        "role":  "qa_trace",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vgovernance",
+        "role":  "qa_governance",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vsynthese",
+        "role":  "qa_synthese",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    },
+    {
+        "id":  "vplanification",
+        "role":  "qa_planification",
+        "scope":  "story-028",
+        "paths":  [
+
+                  ],
+        "minutes":  4
+    }
+]

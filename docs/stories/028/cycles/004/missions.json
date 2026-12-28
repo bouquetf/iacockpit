@@ -1,0 +1,79 @@
+[
+  {
+    "id": "review028",
+    "role": "qa_robustesse",
+    "scope": "story-028-005",
+    "minutes": 15,
+    "paths": []
+  },
+  {
+    "id": "audit028",
+    "role": "story_validation",
+    "scope": "story-028",
+    "minutes": 20,
+    "paths": []
+  },
+  {
+    "id": "main028proof",
+    "role": "qa_trace",
+    "scope": "story-028-005-main",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "review028proof",
+    "role": "qa_trace",
+    "scope": "story-028-005-review",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "increment028",
+    "role": "qa_increment",
+    "scope": "story-028-005",
+    "minutes": 8,
+    "paths": []
+  },
+  {
+    "id": "bilan028",
+    "role": "story_bilan",
+    "scope": "story-028",
+    "minutes": 8,
+    "paths": []
+  },
+  {
+    "id": "monmain",
+    "role": "qa_trace",
+    "scope": "story-028-005-main",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "monreview",
+    "role": "qa_trace",
+    "scope": "story-028-005-review",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "prewatch028",
+    "role": "qa_robustesse",
+    "scope": "story-028-005-test",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "livemain",
+    "role": "qa_trace",
+    "scope": "story-028-005-banner-main",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "livereview",
+    "role": "qa_trace",
+    "scope": "story-028-005-banner-review",
+    "paths": [],
+    "minutes": 8
+  }
+]

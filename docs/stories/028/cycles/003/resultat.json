@@ -1,0 +1,25 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "test.jenkins.automatic-handoff-unverified"
+  ],
+  "reasons": [
+    "external-blocker"
+  ],
+  "audit": "2026-12-27-1635-0745fbc",
+  "verdict": "NO GO",
+  "constats": [
+    "B03"
+  ],
+  "cloturees": [
+    "006"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "002",
+    "005"
+  ],
+  "decision": "PAUSE"
+}

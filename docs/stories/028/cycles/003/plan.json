@@ -1,0 +1,61 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/028",
+    "head": "0745fbc9305d2218b3541423e60d4cad73174a65"
+  },
+  "audits": [
+    "2026-12-27-1333-7fba426",
+    "2026-12-27-1418-0745fbc"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "002",
+  "objective": "Raccorder le reçu indépendant 027 et qualifier la bascule TEST",
+  "ordre": [
+    "002",
+    "005",
+    "006"
+  ],
+  "disponibles": [
+    "002",
+    "005",
+    "006"
+  ],
+  "terminees": [
+    "001",
+    "003",
+    "004"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 1,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_securite",
+      "empreinte": "b1b358ba562aeaca3f08b7034c52dc7997f6b3e27497fdfe75acb32d1f0397cc"
+    },
+    "005": {
+      "priorite": 1,
+      "dependances": [
+        "003",
+        "004"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_robustesse",
+      "empreinte": "71c0911292c1e00627a1137a345b0517213bc7b44f9c88eb62d786764c0e1560"
+    },
+    "006": {
+      "priorite": 1,
+      "dependances": [
+        "003",
+        "004"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_securite",
+      "empreinte": "cc94d56eed479f7515d9458c41a285477c7987a4efcc4b8099d7b71a4da28182"
+    }
+  }
+}

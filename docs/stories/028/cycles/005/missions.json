@@ -1,0 +1,30 @@
+[
+  {
+    "id": "r282",
+    "role": "qa_securite",
+    "scope": "story-028-002",
+    "paths": [],
+    "minutes": 9
+  },
+  {
+    "id": "inc282",
+    "role": "qa_increment",
+    "scope": "story-028-002",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "audit028",
+    "role": "story_validation",
+    "scope": "story-028-audit",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "bilan028",
+    "role": "story_bilan",
+    "scope": "story-028-bilan",
+    "paths": [],
+    "minutes": 6
+  }
+]

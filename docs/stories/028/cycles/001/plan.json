@@ -1,0 +1,36 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/028",
+    "head": "7fba4269527ac24a3320c2a5803f69e3cb930b2f"
+  },
+  "audits": [],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "ordre": [
+    "001",
+    "002"
+  ],
+  "disponibles": [
+    "001"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_robustesse",
+      "empreinte": "0bf736f9d7b25e50da4757bc19c08ebddab1fe9353909d5b9277161120174c9d"
+    },
+    "002": {
+      "priorite": 1,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_securite",
+      "empreinte": "b1b358ba562aeaca3f08b7034c52dc7997f6b3e27497fdfe75acb32d1f0397cc"
+    }
+  }
+}
