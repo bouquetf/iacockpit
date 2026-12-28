@@ -29,6 +29,7 @@ Les [décisions transversales](exigences-non-fonctionnelles.md) font foi. Les co
 Après le MVP, le mainteneur peut utiliser le même Jenkins pour les projets qu’il crée ou maintient à titre principal. Un seul opérateur local gère tous les projets avec le compte technique existant pour l’admission. L’interface reste sur la boucle locale. Aucun annuaire, rôle par dépôt ou service du cockpit n’est nécessaire.
 
 - [#067](../stories/067/story.md) associe chaque clone et ses branches à un alias stable. Deux dépôts peuvent avoir la même branche et le même SHA. Chaque admission reste propre à son dépôt.
+- [#068](../stories/068/story.md) applique un profil de construction et de vérification approuvé par le mainteneur. Les étapes applicatives du parcours initial et le déploiement automatique en test restent propres à IA Cockpit. Un autre projet peut se limiter à ses tests.
 
 ## Découpage
 
