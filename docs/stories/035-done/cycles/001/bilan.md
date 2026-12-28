@@ -12,6 +12,6 @@ Les auteurs et les relecteurs ont travaillé dans des contextes séparés. Les p
 
 ## Choix de reprise
 
-La tâche 001 reste ouverte après sa reprise unique. Quatre fiches ont été converties en tâches 002 à 005. Priorité P1 dès la [tâche 002](../../story/task-002.md). fix_backend doit rétablir le démarrage et le test des droits. Vérifier ensuite les migrations et le redémarrage en 003, le clavier et axe en 004, les diagnostics comparatifs en 005.
+La tâche 001 reste ouverte après sa reprise unique. Quatre fiches ont été converties en tâches 002 à 005. Priorité P1 dès la [tâche 002](../../story/task-002-done.md). fix_backend doit rétablir le démarrage et le test des droits. Vérifier ensuite les migrations et le redémarrage en 003, le clavier et axe en 004, les diagnostics comparatifs en 005.
 
 Recommandation CONTINUER sous réserve d’une décision explicite pour le second cycle. Sinon maintenir la pause. Aucun lancement automatique.

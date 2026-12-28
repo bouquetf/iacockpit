@@ -29,4 +29,4 @@ Je peux expliquer une décision avec les consignes de son exécution.
 
 ## Dépendances
 
-- [Story #035](../035/story.md) — Choisir des profils de projet et d’agents versionnés.
+- [Story #035](../035-done/story.md) — Choisir des profils de projet et d’agents versionnés.

@@ -1,6 +1,6 @@
 # Tâche 005 · Ouverte
 
-[Critères et commandes](../../story/task-005.md) · [Missions](missions.json)
+[Critères et commandes](../../story/task-005-done.md) · [Missions](missions.json)
 
 a355 fix_outillage et r355 qa_statique favorables sur les paires de diagnostics. exec355 qa_execution et inc355 qa_increment confirment l’échec du build. Réservation start révision 9, preuves build/reprise/full035/{reservation.json,gradle.log,web.log,results.csv,exit.txt} et XML UpgradedMutationTest. Les commandes de la tâche avec --no-build-cache --rerun-tasks pour Gradle renvoient 1 pour le build (4 min 1 s) et 0 pour Vitest (92/92 en 9,86 s).
 

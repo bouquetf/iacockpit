@@ -2,7 +2,7 @@
 
 Les stories #001, #025, #030, #056, [#057](057-done/story.md) et [#066](066-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
-La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). La [PR nº 27](https://github.com/bouquetf/iacockpit/pull/27) a intégré [#027](027-done/story.md). La [PR nº 31](https://github.com/bouquetf/iacockpit/pull/31) a intégré [#032](032-done/story.md). La [PR nº 37](https://github.com/bouquetf/iacockpit/pull/37) a intégré [#033](033-done/story.md). La [PR nº 40](https://github.com/bouquetf/iacockpit/pull/40) a intégré [#034](034-done/story.md). La [PR nº 49](https://github.com/bouquetf/iacockpit/pull/49) a intégré [#028](028-done/story.md). La [PR nº 54](https://github.com/bouquetf/iacockpit/pull/54) a intégré [#062](062-done/story.md). **Priorité à [#070](070/story.md) puis [#071](071/story.md)**. #058 peut avancer en parallèle.
+La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). La [PR nº 27](https://github.com/bouquetf/iacockpit/pull/27) a intégré [#027](027-done/story.md). La [PR nº 31](https://github.com/bouquetf/iacockpit/pull/31) a intégré [#032](032-done/story.md). La [PR nº 37](https://github.com/bouquetf/iacockpit/pull/37) a intégré [#033](033-done/story.md). La [PR nº 40](https://github.com/bouquetf/iacockpit/pull/40) a intégré [#034](034-done/story.md). La [PR nº 49](https://github.com/bouquetf/iacockpit/pull/49) a intégré [#028](028-done/story.md). La [PR nº 54](https://github.com/bouquetf/iacockpit/pull/54) a intégré [#062](062-done/story.md). La [PR nº 57](https://github.com/bouquetf/iacockpit/pull/57) a intégré [#035](035-done/story.md). **Priorité à [#070](070/story.md) puis [#071](071/story.md)**. #058 peut avancer en parallèle.
 
 ## Ordre d’implémentation recommandé
 
@@ -11,7 +11,7 @@ Les 71 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 | Vague | Livraison et qualité | Agents IA | Plateforme et métier | Résultat à essayer |
 | --- | --- | --- | --- | --- |
 | 1 | #070 → #071, #058 | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
-| 2 | #063 | #035 | #039 | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
+| 2 | #063 | | #039 | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
 | 3 | #029, #059, #064 | #036 | #040 | Achever la CI/CD locale avec #029. Vérifier la récupération des premières données et définir les relations métier. |
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
 | 5 | #067 et vérifier les parcours sur le paquet testé | #038 | #045 | **V0.4** — Faire relire une proposition par un second agent et, séparément, saisir des données dans un formulaire généré. |
@@ -41,7 +41,7 @@ Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-je
 
 - **CI/CD** — Installer les pipelines de #070 avec #071. Préparer en parallèle le nettoyage récurrent de #029. Coordonner #063 (rapports Jenkins) et #059 (historique SonarQube) sans bloquer le déploiement par le suivi historique. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
 - **Usage personnel** — Mener #064 en parallèle de #029. Réunir leurs résultats pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
-- **Projets et agents** — Mener #035 → #036 et #039 → #040 en parallèle. #037 attend #036.
+- **Projets et agents** — Mener #036 et #039 → #040 en parallèle. #037 attend #036.
 - **Premier outil métier** — #043 réunit #038 et #041. #045 peut avancer dès #042 sur un modèle publié d’essai, puis #046 et #047 en parallèle. Valider ensemble #043, #045 et #046 avant de présenter le parcours conversationnel complet. #044 attend #042 et #043.
 - **Intégration** — Isoler les worktrees, ports, bases et volumes. Réserver les numéros de migrations et coordonner OpenAPI et le client généré. Rejouer les contrôles sur la base actualisée. Après le MVP, les connaissances et la délégation peuvent avancer séparément.
 
@@ -134,7 +134,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#032](032-done/story.md) | Retrouver ses espaces de travail indépendamment des actions | #031 | UC-06 |
 | [#033](033-done/story.md) | Préserver les actions existantes pendant la transition | #031 | Critères de la fiche |
 | [#034](034-done/story.md) | Dialoguer avec un modèle local sans sortie implicite | #031 | GPU-01, LOCAL-02 |
-| [#035](035/story.md) | Choisir des profils de projet et d’agents versionnés | #032 | Critères de la fiche |
+| [#035](035-done/story.md) | Choisir des profils de projet et d’agents versionnés | #032 | Critères de la fiche |
 | [#036](036/story.md) | Retrouver les consignes réellement utilisées | #035 | SKL-01 |
 | [#037](037/story.md) | Suivre une session interactive isolée | #034, #036 | Critères de la fiche |
 | [#038](038/story.md) | Faire coopérer deux agents avant ma décision | #037 | Critères de la fiche |
@@ -200,7 +200,6 @@ flowchart LR
     S023["023 · Gérer calendrier, rappels et récurrences locaux"]
     S024["024 · Choisir une prochaine action pour reprendre un projet"]
     S029["029 · Reprendre et nettoyer les essais de CI/CD locale"]
-    S035["035 · Choisir des profils de projet et d’agents versionnés"]
     S036["036 · Retrouver les consignes réellement utilisées"]
     S037["037 · Suivre une session interactive isolée"]
     S038["038 · Faire coopérer deux agents avant ma décision"]
@@ -293,7 +292,6 @@ flowchart LR
     S003 --> S023
     S053 --> S024
     S002 --> S024
-    S035 --> S036
     S036 --> S037
     S037 --> S038
     S039 --> S040

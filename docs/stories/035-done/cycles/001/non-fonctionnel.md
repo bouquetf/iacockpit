@@ -1,6 +1,6 @@
 # Protocole #035
 
-Appliquer les [exigences](../../specification/exigences-non-fonctionnelles.md) de sécurité, fiabilité, ergonomie et qualité à la tâche 001. Sur données synthétiques, tester deux périmètres et un lecteur interdit. Zéro accès indu ou secret témoin dans les réponses et journaux. Parcours clavier, focus visible, erreurs annoncées, contraste de 4,5 pour 1 et aucune nouvelle violation axe sur les vues ajoutées. Vérifier à 320 et 1280 px.
+Appliquer les [exigences](../../../../specification/exigences-non-fonctionnelles.md) de sécurité, fiabilité, ergonomie et qualité à la tâche 001. Sur données synthétiques, tester deux périmètres et un lecteur interdit. Zéro accès indu ou secret témoin dans les réponses et journaux. Parcours clavier, focus visible, erreurs annoncées, contraste de 4,5 pour 1 et aucune nouvelle violation axe sur les vues ajoutées. Vérifier à 320 et 1280 px.
 
 Deux révisions Git et deux projets, profil incomplet ou incompatible, concurrence, rejeu unique, aucun lancement et persistance après redémarrage. Vérifier Flyway sur base neuve et existante.
 

@@ -21,7 +21,7 @@ En tant qu’utilisateur, je veux identifier les rôles qui interviennent afin d
 ## Documentation
 
 - Documenter publication des manifestes et choix des profils dans le guide de la story.
-- Voir la [spécification](../../specification/specification.md) et la [référence](../../reference/specification-cockpit-local.md).
+- Voir la [spécification](../../../../specification/specification.md) et la [référence](../../../../reference/specification-cockpit-local.md).
 
 ## Valeur utilisateur
 
@@ -29,4 +29,4 @@ Les responsabilités restent vérifiables quand les configurations changent.
 
 ## Dépendances
 
-- [Story #032](../032-done/story.md) — Retrouver ses espaces de travail indépendamment des actions.
+- [Story #032](../../../032-done/story.md) — Retrouver ses espaces de travail indépendamment des actions.

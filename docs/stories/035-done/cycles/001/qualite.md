@@ -1,6 +1,6 @@
 # Qualification #035 sur 0178e43
 
-Les critères suivent l’ordre de [la story](story.md) et sont tous obligatoires pour la tâche 001.
+Les critères suivent l’ordre de [la story](../../story.md) et sont tous obligatoires pour la tâche 001.
 
 | Moment | Contrôle | Résultat requis |
 |---|---|---|
