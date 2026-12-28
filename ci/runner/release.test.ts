@@ -160,7 +160,15 @@ for (const [width, scale] of [[1280, 1], [390, 1], [320, 1], [640, 2]]) {
             await expect(description).toHaveValue(text)
             expect(await readProject()).toMatchObject({ name: current.name, revision: current.revision })
             if (mode === 'move' && key) {
+              await expect(title).toBeFocused()
+              const tracking = button('Story tracking')
               await page.keyboard.press('Shift+Tab')
+              if (await tracking.count()) {
+                await expect(tracking).toBeFocused()
+                await expect(tracking).toHaveAttribute('aria-expanded', 'false')
+                await page.keyboard.press('Shift+Tab')
+              }
+              await expect(button('Cancel Project Edit')).toBeFocused()
               await page.keyboard.press('Shift+Tab')
               await expect(save).toBeFocused()
             }
