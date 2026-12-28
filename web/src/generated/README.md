@@ -21,3 +21,7 @@
 - [ProjectDTO](docs/ProjectDTO.md)
 - [ProjectPatchRequest](docs/ProjectPatchRequest.md)
 - [ProjectStatus](docs/ProjectStatus.md)
+- [TrackingEvidence](docs/TrackingEvidence.md)
+- [TrackingPlan](docs/TrackingPlan.md)
+- [TrackingSnapshot](docs/TrackingSnapshot.md)
+- [TrackingStory](docs/TrackingStory.md)

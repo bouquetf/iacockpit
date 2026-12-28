@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- [Story 062](docs/functional/062.md) — Dans Story tracking, comparez le plan au travail réalisé et distinguez le verdict du cycle de la validation de la révision avant de décider de la suite.
 - [Story 034](docs/functional/034.md) — Ouvrez **Local chat** pour poser une question au modèle de votre poste, même sans projet sélectionné. Si le moteur est indisponible, votre brouillon reste dans le champ pour réessayer.
 - [Story 033](docs/functional/033.md) — Vos actions existantes conservent leur état, leur planification et leurs liens. Une action partagée reste modifiable depuis les deux projets sans créer de copie.
 - [Story 032](docs/functional/032.md) — Vous pouvez ouvrir et renommer un projet vide, puis le mettre en pause ou le reprendre sans perdre ses liens. Aucune ressaisie n’est nécessaire.

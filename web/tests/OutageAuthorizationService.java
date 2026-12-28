@@ -18,6 +18,9 @@ public class OutageAuthorizationService extends DenyAllAuthorizationService {
         if (Files.exists(Path.of("/faults/gateway-down"))) {
             throw new IllegalStateException("Authorization unavailable");
         }
+        if (target instanceof Access.Item item && Files.exists(Path.of("/faults/deny-" + item.resource().id()))) {
+            return false;
+        }
         return super.isAuthorized(actor, target, operation);
     }
 }

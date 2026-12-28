@@ -1,0 +1,49 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/062",
+    "head": "0178e4379410b3e75679900dbd180ee581db6d3c"
+  },
+  "audits": [
+    "2026-12-27-2149-0178e43",
+    "2026-12-27-2313-0178e43",
+    "2026-12-28-0025-0178e43",
+    "2026-12-28-0202-0178e43"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "004",
+  "objective": "Corriger B06 en 008 et requalifier 001 sur la suite complète UI",
+  "ordre": [
+    "001",
+    "008"
+  ],
+  "disponibles": [
+    "001",
+    "008"
+  ],
+  "terminees": [
+    "002",
+    "003",
+    "004",
+    "005",
+    "006",
+    "007"
+  ],
+  "taches": {
+    "001": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "fdecdd68165441afed55681f9a55db7800c8821b84b179df475e2ed231936b19"
+    },
+    "008": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_robustesse",
+      "empreinte": "bafad9ac19548558e75989de24ed7e92020ac129b7278ba87f0e39f4ff6e0075"
+    }
+  }
+}
