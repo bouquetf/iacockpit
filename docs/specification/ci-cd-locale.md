@@ -30,6 +30,7 @@ Après le MVP, le mainteneur peut utiliser le même Jenkins pour les projets qu�
 
 - [#067](../stories/067/story.md) associe chaque clone et ses branches à un alias stable. Deux dépôts peuvent avoir la même branche et le même SHA. Chaque admission reste propre à son dépôt.
 - [#068](../stories/068/story.md) applique un profil de construction et de vérification approuvé par le mainteneur. Les étapes applicatives du parcours initial et le déploiement automatique en test restent propres à IA Cockpit. Un autre projet peut se limiter à ses tests.
+- [#069](../stories/069/story.md) partage les deux places du cluster. La limite par branche s’applique dans chaque dépôt. Les travaux, preuves, relances et nettoyages restent séparés même si l’opérateur est commun.
 
 ## Découpage
 
