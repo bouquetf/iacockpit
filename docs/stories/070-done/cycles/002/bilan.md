@@ -40,10 +40,10 @@ Quatre obligations P1, dans l’ordre retenu par l’audit.
 
 | Tâche | Responsable | Critère de sortie |
 |---|---|---|
-| [005](../../story/task-005.md), nouvelle, disponible | story_realisation | B08. À source fixe, A → B → B → A doit produire 1, 2, 2, 3 admissions cumulées au lieu de 1, 2, 2, 2, sans réactiver un ancien accord. |
-| [006](../../story/task-006.md), nouvelle | story_realisation | B09 à confirmer. Tester retrait et expiration du ticket pendant l’attente et démontrer le refus avant attribution. Coordonner les tests de cluster avec 005. |
-| [007](../../story/task-007.md), nouvelle | fix_accessibilite | B10. Après perte de réponse, placer le focus sur l’alerte, conserver la cible et permettre la reprise sans double modification. |
-| [004](../../story/task-004.md), réutilisée après 003 et 005 à 007 | story_realisation | B06. Rapprocher les octets web corrigés et les tests avec le candidat synthétique et son manifeste, puis qualifier les deux jobs et les trois paquets concurrents avec toutes les fins observées. |
+| [005](../../story/task-005-done.md), nouvelle, disponible | story_realisation | B08. À source fixe, A → B → B → A doit produire 1, 2, 2, 3 admissions cumulées au lieu de 1, 2, 2, 2, sans réactiver un ancien accord. |
+| [006](../../story/task-006-done.md), nouvelle | story_realisation | B09 à confirmer. Tester retrait et expiration du ticket pendant l’attente et démontrer le refus avant attribution. Coordonner les tests de cluster avec 005. |
+| [007](../../story/task-007-done.md), nouvelle | fix_accessibilite | B10. Après perte de réponse, placer le focus sur l’alerte, conserver la cible et permettre la reprise sans double modification. |
+| [004](../../story/task-004-done.md), réutilisée après 003 et 005 à 007 | story_realisation | B06. Rapprocher les octets web corrigés et les tests avec le candidat synthétique et son manifeste, puis qualifier les deux jobs et les trois paquets concurrents avec toutes les fins observées. |
 
 **Conditions de reprise.** La qualification actuelle part de HEAD. Après 007, elle devra intégrer les modifications web locales et leur comparaison statique ciblée. Un simple rejeu sur HEAD ne prouverait pas la correction. Une revue humaine et des preuves indépendantes restent nécessaires avant toute promotion réelle.
 
@@ -51,4 +51,4 @@ Le suivi du coût des scans et des attentes Jenkins peut être différé. Au-del
 
 ## Choix demandé
 
-Maintenir la pause ou autoriser une nouvelle série sur story/070 à partir de la [tâche 005](../../story/task-005.md), avec revalidation complète après les corrections et sans livraison automatique ?
+Maintenir la pause ou autoriser une nouvelle série sur story/070 à partir de la [tâche 005](../../story/task-005-done.md), avec revalidation complète après les corrections et sans livraison automatique ?

@@ -1,6 +1,6 @@
 # Stratégie non fonctionnelle
 
-[Référentiel CI/CD](../../specification/exigences-non-fonctionnelles.md#infrastructure-cicd) et [parcours de confiance](../../specification/ci-cd-locale.md). Les six critères sont obligatoires. Les observations sont à fournir au cycle.
+[Référentiel CI/CD](../../../../specification/exigences-non-fonctionnelles.md#infrastructure-cicd) et [parcours de confiance](../../../../specification/ci-cd-locale.md). Les six critères sont obligatoires. Les observations sont à fournir au cycle.
 
 | Exigences obligatoires | Critères et tâches | Méthode et preuve |
 |---|---|---|

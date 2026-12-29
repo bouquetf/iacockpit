@@ -32,4 +32,4 @@ Je peux consulter les résultats sur une seule instance et libérer les ressourc
 
 ## Dépendances
 
-- [Story #070](../070/story.md) pour les deux pipelines à installer.
+- [Story #070](../070-done/story.md) pour les deux pipelines à installer.

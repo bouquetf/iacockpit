@@ -9,3 +9,9 @@ Après le [cycle 003](cycles/003/bilan.md), reprise isolée sur `172ae95fc9a1e09
 ## Compatibilité
 
 Le parcours clavier conserve la largeur mobile de 412 px et les contrôles de reprise de la liaison. La vérification indépendante utilise `--promotion-only` sans mise en file. La demande TEST reste distincte. La dispense B09 reste limitée à Jenkins local non exposé. Réexaminer ce point avant tout élargissement des accès.
+
+## Intégration dans master
+
+La [PR 63](https://github.com/bouquetf/iacockpit/pull/63) a intégré `27140d226c96df5dedf21f7d653763aba5cf1227` par squash dans `222f6bf76d533bdaff38b7d946d06fdba34561f3`. Les arbres sont identiques. Jenkins de confiance review n° 1, tentative `80ff2d66f35046ffb74b3ab68c693bb7`, SUCCESS et Promotion PASS. Le paquet vérifié porte l’empreinte SHA-256 `012d7e56d5ed8e62ae4a6de5c12df94d852560f4ba1d23040c198b5f19b88322`. Aucun déploiement personnel.
+
+Le [résultat du cycle avant livraison](cycles/003/resultat-avant-livraison.json) conserve la tâche facultative 008 alors ouverte. La [liste actualisée](cycles/003/resultat.json) tient compte de sa clôture après l’audit dans la PR 63. Le verdict et la réserve B09 restent inchangés.

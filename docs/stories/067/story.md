@@ -32,4 +32,4 @@ Ajouter un projet sans installer un deuxième serveur Jenkins.
 ## Dépendances
 
 - [Story #027](../027-done/story.md)
-- [Story #070](../070/story.md) pour le routage des branches dans les deux pipelines.
+- [Story #070](../070-done/story.md) pour le routage des branches dans les deux pipelines.
