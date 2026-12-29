@@ -1,0 +1,5 @@
+# Qualification only. Select each approved Community image explicitly, offline.
+version: "1.0"
+airGapped: true
+profile:
+  path: .idea/inspectionProfiles/Project_Default.xml

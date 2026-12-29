@@ -1,0 +1,59 @@
+[
+  {
+    "id": "loc58",
+    "role": "fix_outillage",
+    "scope": "058-002-locations",
+    "paths": [
+      "tools/qodana_report.py",
+      "tools/test_qodana_report.py"
+    ],
+    "minutes": 12
+  },
+  {
+    "id": "locr58",
+    "role": "qa_robustesse",
+    "scope": "058-002-locations-review",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "adapter58",
+    "role": "story_realisation",
+    "scope": "058-003-offline-adapter",
+    "paths": [
+      "tools/inspection_adapter.py",
+      "tools/test_inspection_adapter.py",
+      "tools/inspect_index.py",
+      "tools/test_inspect_index.py"
+    ],
+    "minutes": 30
+  },
+  {
+    "id": "adapterr58",
+    "role": "qa_trace",
+    "scope": "058-003-adapter-review",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "integrity58",
+    "role": "qa_robustesse",
+    "scope": "058-007-reviewed-integrity",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "loca58",
+    "role": "story_validation",
+    "scope": "058-locations-audit",
+    "paths": [],
+    "minutes": 30
+  },
+  {
+    "id": "locb58",
+    "role": "story_bilan",
+    "scope": "058-locations-report",
+    "paths": [],
+    "minutes": 5
+  }
+]

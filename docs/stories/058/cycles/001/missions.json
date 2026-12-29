@@ -1,0 +1,143 @@
+[
+  {
+    "id": "a1",
+    "role": "fix_outillage",
+    "scope": "task-001",
+    "paths": [
+      "tools/workspace_check.py",
+      "tools/test_workspace_check.py",
+      ".agents/skills/story-prepare-fr/SKILL.md"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "r1",
+    "role": "qa_regression",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "a1"
+  },
+  {
+    "id": "b1",
+    "role": "fix_outillage",
+    "scope": "task-001",
+    "paths": [
+      "tools/workspace_check.py",
+      "tools/test_workspace_check.py"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "s1",
+    "role": "qa_regression",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "b1"
+  },
+  {
+    "id": "i1",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "b1"
+  },
+  {
+    "id": "a2",
+    "role": "fix_outillage",
+    "scope": "task-002",
+    "paths": [
+      "tools/qodana_report.py",
+      "tools/test_qodana_report.py",
+      "qodana.yaml",
+      "docs/guides/workflow.md"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "r2",
+    "role": "qa_robustesse",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "a2"
+  },
+  {
+    "id": "e2",
+    "role": "qa_execution",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "i2",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "a2"
+  },
+  {
+    "id": "b2",
+    "role": "fix_outillage",
+    "scope": "task-002",
+    "paths": [
+      "tools/qodana_report.py",
+      "tools/test_qodana_report.py",
+      "docs/guides/workflow.md"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "s2",
+    "role": "qa_robustesse",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 5,
+    "reviews": "b2"
+  },
+  {
+    "id": "story_validation",
+    "role": "story_validation",
+    "scope": "story-058",
+    "paths": [],
+    "minutes": 20
+  },
+  {
+    "id": "qa_governance",
+    "role": "qa_governance",
+    "scope": "story-058",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "qa_trace",
+    "role": "qa_trace",
+    "scope": "story-058",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "qa_planification",
+    "role": "qa_planification",
+    "scope": "story-058",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "qa_synthese",
+    "role": "qa_synthese",
+    "scope": "story-058",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "story_bilan",
+    "role": "story_bilan",
+    "scope": "story-058",
+    "paths": [],
+    "minutes": 8
+  }
+]

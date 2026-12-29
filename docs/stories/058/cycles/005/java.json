@@ -1,0 +1,62 @@
+{
+  "profileSha256": "592fa944950d89bf356ce9df767ff8f9904f1e8289ef9fc641016ccfb9efc931",
+  "idea": "sha256:68b958e80146950bbd4b45972ac319a74f564a29cb9d46ce016d81e6613ef663",
+  "jdk": "Temurin 25.0.5.1+2",
+  "network": "none",
+  "initialStatus": "temurin-25 not found",
+  "secondExitCode": 0,
+  "samples": {
+    "clean": {
+      "issues": [
+        [
+          "UnnecessaryLocalVariable",
+          "WARNING"
+        ],
+        [
+          "unused",
+          "WARNING"
+        ],
+        [
+          "unused",
+          "WARNING"
+        ]
+      ],
+      "reportSha256": {
+        "UnnecessaryLocalVariable.xml": "5a5775fe4beac366ea15e106e7ba54fa6489cf094dae0526cdecd7e593ce01a9",
+        "unused.xml": "702eba5866190c777482aae7f8fe4b6e0eb32281aec4ce49e6e01e595e635b57"
+      },
+      "blockedHosts": [
+        "buildserver.labs.intellij.net",
+        "download.jetbrains.com"
+      ]
+    },
+    "fault": {
+      "issues": [
+        [
+          "SameReturnValue",
+          "WARNING"
+        ],
+        [
+          "unused",
+          "WARNING"
+        ],
+        [
+          "unused",
+          "WARNING"
+        ],
+        [
+          "unused",
+          "WARNING"
+        ]
+      ],
+      "reportSha256": {
+        "SameReturnValue.xml": "6eb7efff59d1a47aec1cedb006587a685a4fffde4cc2e48110099a320423e0e3",
+        "unused.xml": "c17a0c3110e95483336eaf845d39b4023ee04ecd560ecb63cecc8f8878ee6208"
+      },
+      "blockedHosts": [
+        "buildserver.labs.intellij.net",
+        "download.jetbrains.com"
+      ]
+    }
+  }
+}

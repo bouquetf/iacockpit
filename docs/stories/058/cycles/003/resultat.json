@@ -1,0 +1,27 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "precommit.index.control-missing",
+    "qodana.offline.qualification-missing"
+  ],
+  "reasons": [
+    "external-blocker"
+  ],
+  "audit": "2026-12-27-1630-0745fbc",
+  "verdict": "NO GO",
+  "constats": [
+    "B02",
+    "B03"
+  ],
+  "cloturees": [
+    "005"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "002",
+    "003"
+  ],
+  "decision": "PAUSE"
+}

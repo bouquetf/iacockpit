@@ -131,6 +131,212 @@ La CI reconnaît uniquement les déplacements uniques à contenu identique. Git 
 
 L’outil vérifie les empreintes et les déclarations. La personne indépendante atteste la fidélité des exports aux originaux, la couverture effective et le bien-fondé des correspondances. Un condensat fourni par le candidat ou le succès d’un test synthétique ne constitue aucune approbation. Pour la [revue CI](../../ci/README.md#revue-indépendante), ne reprendre les objets `jetbrains` que si les révisions et empreintes correspondent exactement aux inventaires de la tentative. La revue complète du paquet et son approbation restent obligatoires.
 
+### Sélectionner le JDK 25 dans IntelliJ ou Scoop
+
+Dans **Project Structure > SDKs**, utiliser le JDK Temurin 25 déjà enregistré. Si nécessaire, choisir **Download JDK** pour Temurin 25 ou ajouter le dossier d’une installation Scoop existante avec **Add JDK**. Sur un poste équipé du bucket Java de Scoop, la commande `scoop install temurin25-jdk` installe ce JDK. Une seule installation suffit. L’entrée du projet doit se nommer `temurin-25`. Préserver les entrées utilisées par d’autres projets.
+
+Dans **Project Structure > Project**, vérifier **SDK** et le niveau 25. Dans **Settings > Build, Execution, Deployment > Build Tools > Gradle**, relever la **Gradle JVM** effective. Depuis la racine du worktree de confiance, vérifier le wrapper et la présence de sa distribution en cache avant de lancer la sonde. Exemple PowerShell pour IntelliJ IDEA 2026.3 sous Windows, à adapter à la version ouverte.
+
+```powershell
+$table = Join-Path $env:APPDATA 'JetBrains\IntelliJIdea2026.3\options\jdk.table.xml'
+python -B tools/workspace_check.py --ide-jdk-table "$table" --probe-gradle
+```
+
+Le contrôle lit uniquement les métadonnées de l’installation référencée par l’entrée Java `temurin-25` sous `~/.jdks` ou `$SCOOP/apps/temurin25-jdk/current` (par défaut `~/scoop`). Il vérifie la version dans `release`, la présence de `java` et de `javac` et la stabilité de la cible. Il n’exécute aucun chemin extrait de la table. Pour un autre emplacement, remplacer `--ide-jdk-table` par `--ide-sdk` suivi du chemin absolu vérifié. Ne jamais copier ni versionner la table personnelle.
+
+Lorsque la JVM Gradle est implicite, ajouter `--ide-gradle` suivi du chemin vérifié dans IntelliJ. Une sélection explicite du SDK projet ou de `#JAVA_HOME` permet au mode table de reprendre le contrôle correspondant. Confirmer chaque plugin réellement actif avec `--active-plugin` et son nom. Un code 1 laisse les vérifications manquantes en attente. Le succès de la commande Gradle seule ne prouve pas les réglages de l’IDE.
+
+L’IDE Linux des images d’inspection exige son propre JDK Linux. Ne monter ni les exécutables Windows ni la table personnelle dans ces conteneurs. Voir les [preuves de la reprise SDK](../stories/058/cycles/005/task-002.md).
+
+### Qualifier Qodana sur un poste isolé
+
+**En attente de qualification.** Le fichier [qodana.yaml](../../qodana.yaml) désigne le profil **Project Default** du dépôt sans activer de hook. Garder l'inspection IntelliJ sur tout le périmètre. Les tests de conversion ne prouvent aucune équivalence.
+
+JetBrains autorise les [linters Community sans jeton](https://www.jetbrains.com/help/qodana/contributors.html). L'[accord Community](https://www.jetbrains.com/legal/docs/agreements/qodana/community-linters/community-linters.pdf) inclut l'utilisation parmi les modalités d'acceptation. Vérifier au préalable que cet usage est couvert. À défaut, suspendre les scans. Le poste observé le 27 décembre 2026 disposait de 32 processeurs logiques dans Docker, de 62,7 Gio et des deux images locales suivantes. Le contrôle des métadonnées hors réseau a relevé JBR 25.0.5.1. Les mesures du cycle 004 portent uniquement sur les témoins Java et Python.
+
+| Image JetBrains Community 2026.3 | SHA-256 local | Plateforme intégrée |
+| --- | --- | --- |
+| `qodana-jvm-community` | `68b958e80146950bbd4b45972ac319a74f564a29cb9d46ce016d81e6613ef663` | IntelliJ IDEA 2026.3.1 RC, 263.8789 |
+| `qodana-python-community` | `e6c1ac219b96d7a845d8ea0633eed620946cb6bb759d635f33d1c5dcc9be128f` | PyCharm 2026.3 RC, 263.9295 |
+
+L’utilisateur a confirmé son accord pour les essais Community sur ce poste. Le 27 décembre 2026, sur la révision `7fba426`, le premier essai Python sur témoin sain a été interrompu (code 137). Lors des reprises séquentielles à froid avec `--air-gapped`, `--disable-update-checks` et le réseau coupé, chaque moteur a tenté trois fois de joindre `qodana.cloud/api/versions`. Les deux ont quitté avant analyse avec le code 1, sans SARIF ni publication. Les 60 438 ms pour Python et 60 473 ms pour la JVM mesurent le délai avant échec. Les traces locales restent hors Git dans `build/058/qualification-aad88f32`. Aucun export IntelliJ comparable n’est disponible. Maintenir les inspections IntelliJ et laisser Qodana désactivé jusqu’à qualification hors réseau.
+
+Après vérification des conditions, utiliser deux projets jetables hors dépôt, l'un sain et l'autre avec les défauts ci-dessous. Copier uniquement les témoins, leurs dépendances de test, le profil versionné et `qodana.yaml`. Inspecter les mêmes octets dans IntelliJ avec JDK 25 et chaque moteur applicable. Épingler l'image par son empreinte. Imposer `docker run --rm --pull never --network none`, sans jeton, socket, identifiants, publication, service partagé ni montage du dépôt. Monter le projet jetable dans `/data/project`, les résultats privés dans `/data/results` et un cache dédié dans `/data/cache`. Vérifier les journaux et les tentatives de connexion. Toute dépendance manquante ou demande de connexion suspend le contrôle.
+
+| Langage | Témoins sain puis défectueux | Inspection complémentaire obligatoire tant que l'équivalence reste inconnue |
+| --- | --- | --- |
+| Java, Gradle | variable utilisée puis ignorée, donnée validée puis injectée dans une requête synthétique | IntelliJ Java, Quarkus, Gradle et `JvmTaintAnalysis` (`WARNING`) |
+| Python | variable locale lue puis inutilisée | Plugin Python, dont `PyUnusedLocalVariableInspection` |
+| TypeScript, JavaScript, HTML et CSS | symbole utilisé puis inutilisé, propriété CSS valide puis inconnue | Plugins web sur toutes les sources, client généré inclus |
+| SQL, scripts, configuration et autres fichiers du périmètre #056 | syntaxe valide puis invalide par langage, en-tête `Idempotency-Key` puis en-tête inconnu | Database Tools et plugins applicables, dont `IncorrectHttpHeaderInspection` (`WARNING`) pour les en-têtes |
+
+Relever pour chaque fichier les règles actives, les occurrences, leurs symboles et les niveaux natifs, y compris au moins une occurrence réellement classée `WEAK WARNING` dans IntelliJ. Adapter le témoin si ce niveau manque. Comparer les inventaires complets sur les deux projets. Refaire trois paires séquentielles par moteur et par projet, cache neuf puis cache réutilisé à entrées constantes. Archiver hors Git les versions, empreintes, commandes, codes, millisecondes et pics mémoire. Reporter les mesures en cas de contention Jenkins. Tout écart de règle, de niveau, d'identité ou de couverture requiert un export IntelliJ complémentaire sur les deux côtés.
+
+#### Résultats partiels du 27 décembre 2026 sur `0745fbc`
+
+Les CLI intégrées 2026.3.479 (JVM) et 2026.3.512 (Python) décrivent `--air-gapped` pour les statistiques et `--disable-update-checks` pour les mises à jour. Leur aide ne garantit pas la suppression de la découverte des versions. Les deux images déclarent aussi la commande native `qodana` dans `/opt/idea/product-info.json`. Elle a produit six SARIF sous **Project Default**, plan Community, code 0. Le moteur avertit qu'il ignore la configuration globale et les imports sans `config-dir`. Les témoins utilisent uniquement le profil local.
+
+Pour reproduire cette sonde après résolution des demandes réseau, reprendre l'isolation et les trois montages ci-dessus, avec projet en lecture seule et répertoires neufs. Remplacer le point d'entrée par `--entrypoint /usr/bin/timeout` et passer après l'identifiant local `sha256:…` les arguments `-k 5 80 /opt/idea/bin/idea qodana /data/project /data/results`. Pour Python, remplacer `idea` après `bin/` par `pycharm` et ajouter avant l'image `--env JAVA_TOOL_OPTIONS=-Didea.plugins.path=/opt/idea/custom-plugins`. Conserver aussi les journaux internes avant destruction du conteneur. Le répertoire des résultats seul ne les contenait pas.
+
+IntelliJ IDEA 2026.3.2 (IU-263.9005.84, JBR 25) a inspecté les mêmes octets Java et Python avec la racine déclarée source. Le témoin calcule une variable locale puis la renvoie, ou renvoie zéro pour introduire le défaut. Les durées ci-dessous incluent le démarrage Docker. Ce sont des essais unitaires de démarrage, hors protocole de mesure à froid et à chaud.
+
+| Témoin | IntelliJ Project Default | Qodana Community |
+| --- | --- | --- |
+| Python | Aucun diagnostic puis `PyUnusedLocalVariableInspection` en `WEAK WARNING` | Même résultat, SARIF `note` converti en `weak` (14 178 puis 12 878 ms) |
+| Java sans module explicite côté Qodana | Deux `unused` et un `UnnecessaryLocalVariable`, puis trois `unused` et un `SameReturnValue`, tous en `WARNING` | Aucun diagnostic dans les deux cas (22 566 puis 20 234 ms). Le rapport indique un niveau de langage 27 et aucune racine de SDK. Résultats inutilisables |
+| Défaut avec module explicite, source Java dans `src`, SDK et niveau 25 | Même contenu source que le défaut précédent, structure différente | JVM, trois `unused` et un `SameReturnValue` en `WARNING` (24 640 ms, pic de 1 843 191 808 octets). Python, même avertissement faible (13 188 ms, pic de 1 282 428 928 octets) |
+
+**Qualification suspendue.** Les journaux internes du dernier essai montrent des résolutions DNS bloquées pour `www.jetbrains.com` (service de licence), `buildserver.labs.intellij.net` (plugins) et, côté JVM, `download.jetbrains.com`. Le réseau Docker était coupé. Aucune transmission externe ni publication observée. Le code 0 ne garantit donc pas l'absence de demandes réseau. Le cycle 004 consigne les séries autorisées ultérieurement sur témoins isolés. Les preuves locales figurent dans `build/wave2/a2-*` et `build/wave2/idea/evidence.json`. Vérifier les racines source et le SDK effectif avant toute comparaison. Conserver les inspections IntelliJ du tableau, notamment `unused`, `UnnecessaryLocalVariable`, `SameReturnValue` et `PyUnusedLocalVariableInspection` sur les deux versions. Les autres langages et l'inventaire complet des règles restent à qualifier.
+
+#### Couverture observée sur les témoins du cycle 007
+
+Les [relevés par moteur](../stories/058/cycles/007/matrix.json) distinguent une analyse sans diagnostic d’un échec. Les images Community ne suffisent pas à confirmer toutes les inspections obligatoires. Garder les inspections complémentaires sur les deux versions. Si une pièce ou une règle manque, laisser la décision en attente.
+
+| Périmètre | Observation et contrôle à conserver |
+| --- | --- |
+| Java et Gradle | IntelliJ et Qodana JVM observent la variable inutilisée et le retour constant. Les effectifs divergent sur certaines références. Le script Gradle présente des accès non résolus et un avertissement supplémentaire sur l’affectation du témoin défectueux. Vérifier le contexte Gradle, Quarkus et l’analyse de flux dans IntelliJ. |
+| Python | PyCharm et Qodana Python retrouvent la variable inutilisée en avertissement faible. Vérifier le plugin Python sur tout le périmètre. |
+| HTML, JSON, YAML | Les témoins font apparaître les balises incohérentes et les clés répétées. Le doublon YAML apparaît côté Python. Maintenir les compléments par langage. |
+| TypeScript, JavaScript, CSS, SQL, HTTP et shell | Les défauts injectés n’ont produit aucune alerte dédiée. Exiger les exports des plugins applicables, notamment les outils web, Database Tools et le contrôle des en-têtes HTTP. Aucune équivalence déduite pour les scripts ou formats non sondés. |
+
+Lors de ces essais, le nom `temurin-25` nécessite aussi la table du JDK Linux pour le lanceur Qodana JVM. Préparer le SDK et exécuter `warmup` dans le même environnement que pour l’inspection Java ci-dessous, puis appeler `/opt/idea/bin/idea qodana /tmp/probe /data/results` sur la copie jetable. Vérifier que les fichiers d’entrée restent identiques. Les demandes de vérification de l’offre d’essai restent bloquées par le réseau du conteneur. Aucune modification du mécanisme de licence.
+
+#### Stabiliser et mesurer les inspections sur les témoins
+
+Le cycle 007 utilise `-XX:ActiveProcessorCount=1` dans `JAVA_TOOL_OPTIONS` pour chaque processus du témoin ciblé, en plus des options du moteur. Ne pas modifier les options globales de l’IDE. Le doublon natif de l’inspection Java observé avec quatre processeurs visibles ne s’est pas reproduit sur les [24 passages mesurés](../stories/058/cycles/007/timings.json). Garder le contrôle de position actif. Cette observation ne garantit pas l’absence de doublon sur un autre projet.
+
+Pour reproduire, utiliser le même profil, un état de référence puis un état avec variable Python ignorée et fermeture HTML incohérente. Garder la source Java inchangée. Par moteur et par état, lancer trois conteneurs neufs successifs avec quatre CPU au maximum, 6 Gio de mémoire et réseau coupé. Dans chaque conteneur, conserver les index entre les deux processus et séparer les sorties. Inclure `warmup` dans le premier temps IntelliJ puis relancer seulement `inspect`. Pour Qodana Python, utiliser deux appels natifs avec les plugins de l’image, sans publication. Contrôler les journaux et les rapports des deux passages.
+
+| Moteur sur témoins, six paires | Médiane à froid | Médiane à chaud |
+| --- | ---: | ---: |
+| IntelliJ IDEA, inspection complémentaire | 33,705 s | 13,129 s |
+| Qodana Python Community | 13,449 s | 13,484 s |
+
+Ces temps excluent le démarrage du conteneur et ne prédisent pas le délai sur le dépôt complet. Le [contrôle anticipé](../stories/058/cycles/007/index-verified.json) sur les rapports déjà produits a pris 803 ms à l’import puis 476 ms en réemploi. Il ne faut pas ajouter ces durées au coût du moteur pour estimer un gain garanti.
+
+#### Mesures du 29 décembre 2026 sur `0275a2f`
+
+Une autorisation limitée aux témoins synthétiques a permis de poursuivre malgré les requêtes bloquées. Le [relevé du cycle 004](../stories/058/cycles/004/measurements.json) contient 24 rapports validés par le convertisseur, regroupés en trois paires par état et moteur. Chaque paire utilise un conteneur neuf puis relance le processus dans ce même conteneur. Les temps en ms englobent le processus natif, hors démarrage Docker. Le pic mémoire cumulé du conteneur atteint au maximum 2 379 411 456 octets.
+
+| Moteur et état | Froid | Chaud | Résultats par passage |
+| --- | --- | --- | --- |
+| JVM, variable lue | 23 519 / 22 540 / 22 233 | 19 907 / 19 701 / 19 597 | Deux `unused`, un `UnnecessaryLocalVariable` |
+| JVM, variable ignorée | 23 867 / 22 487 / 22 471 | 20 092 / 19 713 / 19 643 | Trois `unused`, un `SameReturnValue` |
+| Python, variable lue | 12 350 / 10 741 / 10 781 | 11 398 / 10 680 / 10 831 | Aucun |
+| Python, variable ignorée | 10 696 / 10 676 / 10 911 | 10 679 / 10 699 / 10 798 | Un `PyUnusedLocalVariableInspection` faible |
+
+Pour reproduire dans le même périmètre autorisé, utiliser les images locales du tableau, `--pull=never --network=none --cpus=4 --memory=6g --pids-limit=512 --security-opt=no-new-privileges`. Vérifier que seule l’interface de boucle locale existe. Monter uniquement le témoin en lecture seule et sa sortie privée. Avec `--entrypoint /bin/sh`, lancer deux fois la commande native ci-dessus avec délai de 140 s, dans des sorties distinctes `cold` et `warm`, en gardant `-Didea.system.path=/tmp/idea-system` et les plugins Python le cas échéant. Utiliser le module explicite, le profil local et le YAML versionné. Recueillir aussi les fichiers `idea.log` avant la destruction du conteneur.
+
+Les occurrences et gravités concordent avec les exports IDE antérieurs sur les mêmes octets source et profil. Le témoin Java de référence comporte déjà trois avertissements. Le journal IDE signale un JDK mal configuré. Une contre-vérification par `idea inspect` dans l’image JVM s’arrête sur `25 not found`. Le runtime JBR 25 ne suffit donc pas à établir la disponibilité du SDK du projet. Les journaux internes partiels des paires défectueuses confirment les trois domaines bloqués ci-dessus malgré `airGapped: true`. Une valeur `null` signifie que le journal interne manque. Le réseau reste coupé. Maintenir les compléments IntelliJ et la suspension sur projet réel.
+
+#### Contrôler le SDK Linux sur les témoins Java
+
+Le [cycle 005](../stories/058/cycles/005/task-002.md) complète les mesures du cycle 004. Dans chaque conteneur neuf sans réseau, monter le JDK Temurin Linux 25 en lecture seule sous `/opt/sdk`. Copier le témoin dans `/tmp/probe`, avec SDK projet `temurin-25` de type `JavaSDK`, niveau `JDK_25` et module héritant du SDK. Générer une table temporaire dans `/tmp/conf/options/jdk.table.xml` avec le même nom et type, `homePath` égal à `/opt/sdk` et une racine de classes `jrt:///opt/sdk!/<module>` par module de `/opt/sdk/bin/java --list-modules` en retirant le suffixe de version. Garder les sorties privées.
+
+Le [cycle 006](../stories/058/cycles/006/task-002.md) remplace la relance de l’inspection par une initialisation explicite. Sur ces seuls témoins, dans un conteneur neuf par état, attendre la fin de `warmup` avant l’unique `inspect`. Désactiver les mises à jour des données de compatibilité Gradle et des catalogues de plugins uniquement dans le processus isolé. Conserver les journaux internes des deux étapes. Vérifier les propriétés à chaque changement d’image.
+
+```sh
+set -eu
+test "$(ls /sys/class/net)" = lo
+export JAVA_HOME=/opt/sdk
+export JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=1 -Dgradle.compatibility.update.interval=0 -Dupdate.source.initialization.enabled=false -Didea.config.path=/tmp/conf -Didea.headless.enable.statistics=false"
+cd /tmp/probe
+mkdir -p /tmp/conf/options
+/opt/sdk/bin/java --list-modules > /tmp/modules.txt
+grep -q '^java.base@25' /tmp/modules.txt
+{
+    echo '<application><component name="ProjectJdkTable"><jdk version="2">'
+    echo '<name value="temurin-25"/><type value="JavaSDK"/>'
+    echo '<version value="Eclipse Temurin 25"/><homePath value="/opt/sdk"/>'
+    echo '<roots><classPath><root type="composite">'
+    while IFS=@ read -r module version; do
+        printf '<root url="jrt:///opt/sdk!/%s" type="simple"/>\n' "$module"
+    done < /tmp/modules.txt
+    echo '</root></classPath></roots></jdk></component></application>'
+} > /tmp/conf/options/jdk.table.xml
+/opt/sdk/bin/javac --release 25 -d /tmp/compiled src/*.java
+timeout -k 5 120 /opt/idea/bin/idea warmup --project-dir=/tmp/probe \
+    --build=false --configure-project=true --convert-project=false --index-git-log=false \
+    > /data/results/warmup.log 2>&1
+grep -Fxq 'IDE Warm-up finished.' /data/results/warmup.log
+timeout -k 5 120 /opt/idea/bin/idea inspect /tmp/probe \
+    /tmp/probe/.idea/inspectionProfiles/Project_Default.xml /data/results/xml -v2 \
+    > /data/results/output.log 2>&1
+grep -Fxq 'Done.' /data/results/output.log
+test -s /data/results/xml/unused.xml
+```
+
+Refuser tout échec des commandes. Pour un témoin positif mono-fichier, contrôler d’abord le SARIF intégral avec `sarif`, puis appeler le comparateur avec les octets XML et le document natif associé.
+
+```python
+findings = sarif(native, source, covered)
+count = check_ide_witness(exports, findings, native=native, path=path, exit_code=exit_code, log=log)
+```
+
+Importer les deux fonctions de `tools.qodana_report`. `exports` associe chaque nom de fichier XML à ses octets. `source` identifie le moteur et sa version, `covered` les couples fichier et règle déjà vérifiés. `path` est le chemin Git du témoin et `log` la sortie texte native de l’inspection. Le contrôle exige les mêmes chemins, règles, gravités et positions de départ. La colonne SARIF démarre à un et le décalage XML à zéro. Les positions sont exprimées en unités UTF-16. Un doublon de règle au même emplacement suspend la comparaison, même si les deux rapports le contiennent. Ne jamais le supprimer pour rétablir les comptes. Une absence de diagnostic ne prouve pas la couverture. Voir la [matrice du cycle 007](../stories/058/cycles/007/matrix.json).
+
+#### Convertir des preuves privées après revue
+
+Depuis la racine de confiance, préparer pour chaque côté un inventaire JSON UTF-8 privé près de ses fichiers. Le relecteur en vérifie l'exhaustivité, la cohérence des versions, les paramètres, la fidélité aux originaux et la stabilité des identifiants. Il transmet le SHA-256 des octets de chaque inventaire par un canal indépendant. La présence d'une règle au catalogue SARIF ne démontre pas son exécution.
+
+Chaque source doit aussi déclarer sa commande expurgée dans `command`. Dans le rapport IDE, reprendre exactement cette commande et la durée `durationMs` de la source. Utiliser `scope=all-project-sources` pour l’inspection complète même si l’export complémentaire ne restitue que les règles réservées à IntelliJ. Le rapport local conserve ce périmètre et encode dans `command` la liste JSON triée des commandes. Pour le réemploi, calculer le SHA-256 des octets UTF-8 de cette chaîne. La conversion locale ne remplace jamais la revue indépendante de la CI.
+
+Avant de réutiliser une preuve, le consommateur reconstruit la demande depuis l’index actuel et l’inventaire d’outils approuvé, indépendamment du rapport à vérifier. Il passe à `reusable` les arguments nommés `files` (chemins et identifiants Git de l’instantané complet) et `sources` (liste des outils attendus avec `kind`, `engine` et `version`). Pour l’identité, utiliser `diagnostics.fingerprint(files)` dans `inputs` et le SHA-256 des octets UTF-8 de `tool_versions(sources)` dans `tools`. Cette chaîne JSON contient les triplets triés. Le rapport doit reprendre exactement cette chaîne et tous les chemins de `diagnostics.coverage(files, "jetbrains")`. Si une attente manque ou si une vérification échoue, `reusable` renvoie `False`. Relancer le contrôle et maintenir la validation en attente (`pending`) avec revue si le contrôle reste indisponible.
+
+- Reprendre `revision` et `fingerprint` de `diagnostics.py --snapshot`, le SHA-256 du XML du profil ramené à LF dans `profile`, puis `complete` (booléen). Décrire dans `required` toutes les règles par chemin Git du périmètre JetBrains #056, et dans `ideRequired` le sous-ensemble réservé à IntelliJ. Ces objets et chaque `covered` suivent la forme `{"A.java":["JvmTaintAnalysis"]}`.
+- Dans la liste `sources`, chaque pièce déclare `file` (nom JSON adjacent), `sha256`, `kind`, `engine`, `version`, `complete`, `exitCode`, `durationMs` et `covered`. Attribuer chaque couple fichier/règle une seule fois. Avec `kind=qodana`, reprendre le nom et la version du pilote du [rapport SARIF 2.1.0](https://www.jetbrains.com/help/qodana/qodana-inspection-output.html). Le convertisseur exige un chemin Git exact, le nom qualifié, `equalIndicator/v1` et le niveau IDE correspondant au niveau SARIF. Il conserve les doublons et transforme `WEAK WARNING`, `WARNING`, `ERROR` en `weak`, `warning`, `error`. Avec `kind=ide`, fournir un rapport #056 expurgé avec `tool` et `engine` valant `jetbrains`, la même révision, empreinte et configuration, et la liste triée des chemins dans le champ `covered` du rapport.
+
+```powershell
+python -B -m unittest tools.test_qodana_report
+python -B -m tools.qodana_report --target $target --side reference --manifest ../before/inventory.json --approved $beforeHash --output ../reference.json
+python -B -m tools.qodana_report --target $target --side candidate --manifest ../after/inventory.json --approved $afterHash --output ../candidate.json
+python -B tools/diagnostics.py --target $target ../reference.json ../candidate.json
+```
+
+Le code 0 du convertisseur confirme la conversion seule. Le code 2 impose une nouvelle collecte ou une revue. Choisir des sorties neuves sur un système de fichiers acceptant les liens physiques, nécessaires pour créer le rapport complet sans écrasement. Comparer uniquement deux conversions réussies. Ajouter `--combined` aux trois commandes concernées pour un candidat combiné. Ne jamais transmettre les originaux, chemins personnels ou extraits de code dans une synthèse partagée.
+
+### Vérifier manuellement l’index avant commit
+
+L’activation est ponctuelle. Aucun hook partagé n’est installé. Depuis la racine à contrôler, utiliser une copie de confiance des outils, un adaptateur Python externe validé et, facultativement, un dossier privé existant hors dépôt. Aucun adaptateur de production n’est homologué à ce stade. Ne pas utiliser celui des tests pour autoriser un commit.
+
+```powershell
+python -I -B "$trusted/tools/inspect_index.py" --policy errors-v1 --runner $adapter --cache $privateCache
+```
+
+Omettre `--cache` pour une analyse neuve. Pour désactiver le contrôle local, retirer cet appel de son lanceur personnel. La CI et la comparaison de la story à sa cible restent indépendantes. L’outil lit les objets de HEAD et de l’index, y compris un index alternatif, dans des copies temporaires, sans filtres de checkout. Une correction non indexée reste sans effet. Le code 0 accepte selon la politique, 1 bloque une régression et 2 suspend la décision. Avec `errors-v1`, un avertissement faible seul reste admis. Avec `regressions-v1`, sa première apparition bloque.
+
+L’adaptateur reçoit `plan` avant et après le contrôle, même avec cache. Son entrée JSON contient `policy`, `profile` et, pour `reference` et `candidate`, les champs `revision`, `fingerprint` et `covered`. Renvoyer `jdk` égal à 25, les SHA-256 `dependencies` et `environment` et les deux plans contenant `required`, `ideRequired` et `sources` (kind, engine, version, command, covered). Vérifier réellement la disponibilité des outils. Pendant `inspect`, lire les copies homonymes sans les modifier ni exécuter de code projet, isoler les moteurs et écrire les inventaires et pièces dans `reference-reports` et `candidate-reports`. Retourner les empreintes des deux `inventory.json` sous les clés des côtés après revue indépendante. Le cache et l’adaptateur doivent être protégés contre l’écriture par des tiers. Une empreinte seule ne certifie pas leur provenance.
+
+Sur un index synthétique avec défaut Python corrigé uniquement sur disque, Qodana Python réel et complément IDE simulé, le contrôle strict a bloqué en 23 344 ms. La politique du cycle a accepté en 23 243 ms puis réutilisé la preuve en 721 ms. Ces mesures internes excluent le lancement de Python et ne permettent pas de fixer un budget sur le dépôt complet.
+
+#### Préparer les deux instantanés
+
+Depuis la racine à contrôler, définir `$trusted` comme la racine de confiance et `$snapshots` comme un nouveau chemin absolu dans un dossier privé existant hors dépôt. Les copies contiennent l’ensemble des fichiers suivis. Prévoir de l’espace pour les deux versions. Ne pas les publier.
+
+```powershell
+python -I -B "$trusted/tools/inspect_index.py" --prepare $snapshots --policy errors-v1
+```
+
+La commande retourne 2 avec `pending` et `prepared-for-review` après création des répertoires `reference` (HEAD) et `candidate` (index), vérification des octets et écriture de `request.json`. Cette étape ne valide aucun commit. Ne pas combiner `--prepare` avec `--runner` ou `--cache`. Après interruption, ignorer toute sortie incomplète et choisir un nouveau chemin.
+
+Pour les témoins autorisés, analyser chaque côté avec les mêmes images, profil et contexte isolé selon les procédures ci-dessus. Monter chaque copie en lecture seule et réserver une sortie privée neuve à chaque moteur. Conserver les dépendances hors des sources et vérifier les empreintes des copies et du contexte avant de constituer les deux inventaires. Relancer la préparation après tout changement de HEAD, de l’index ou de politique. Le traitement des sources réelles reste suspendu tant que les compléments requis ne sont pas attestés.
+
+#### Importer une analyse anticipée
+
+Pour consommer des rapports déjà produits, copier le [script autonome](../../tools/inspection_adapter.py) depuis une révision vérifiée vers un répertoire privé hors dépôt et utiliser cette copie comme `--runner`. Il ne lance pas les moteurs. L’outil qui produit les rapports doit analyser les deux instantanés exacts et respecter le protocole d’isolation. La revue indépendante doit valider les originaux et la couverture avant de rendre l’approbation disponible.
+
+Placer à côté du script deux dossiers `reference-reports` et `candidate-reports` contenant chacun `inventory.json` et ses pièces. Le fichier privé `approval.json` remis par le relecteur contient les champs suivants.
+
+| Champ | Valeur contrôlée |
+| --- | --- |
+| `request` | Requête exacte de la commande, avec politique, profil, révision, empreintes et chemins des deux côtés |
+| `jdk` | Entier 25 |
+| `dependencies`, `environment` | SHA-256 du contexte de dépendances et d’exécution approuvé |
+| `inventories` | Clés `reference` et `candidate`, chacune avec le SHA-256 des octets de son inventaire |
+| `markers` | Trois objets `jdk`, `ide`, `qodana` associant chemins absolus canoniques et SHA-256 |
+
+Inclure `release`, `java` et `javac` du JDK résolu depuis `JAVA_HOME`, les lanceurs des deux moteurs et les composants nécessaires pour identifier leurs versions. Utiliser des fichiers locaux distincts, sans liens. L’adaptateur revérifie les pièces et les marqueurs même avec un cache. Ces empreintes établissent la présence des fichiers approuvés sur disque. Le fonctionnement des moteurs et l’origine des rapports relèvent de la collecte et de la revue. En cas de renommage exact, les règles obligatoires et leur affectation aux moteurs doivent rester identiques sur le nouveau chemin. Si un inventaire manque, change ou ne correspond plus à l’index, le code 2 impose une nouvelle collecte ou une revue. Une revue ne doit jamais être déduite automatiquement des pièces qu’elle doit contrôler.
+
 ## Synthèse locale des comparaisons
 
 Sous `regressions-v1`, produire les rapports précédents hors de l’arbre analysé. Depuis la racine, fournir toutes les paires obligatoires dans un ordre stable, avec les mêmes emplacements pendant l’attente.

@@ -1,6 +1,6 @@
 # Contrôles de la story 058
 
-Les quatre critères de la [story](story.md) sont obligatoires. Base locale 9664d2d. Conserver la politique du plan courant. Inspecter le code final sous JDK 25 avec le profil Project Default. Exiger les tests Python et l’absence de régression de la comparaison #056.
+Les quatre critères de la [story](story.md) sont obligatoires. Base du cycle 007 au 29 décembre 2026, `8da62e5`. Conserver la politique du plan courant. Inspecter le code final sous JDK 25 avec le profil Project Default. Exiger les tests Python et l’absence de régression de la comparaison #056.
 
 | Critère | Vérification | Preuve |
 | --- | --- | --- |

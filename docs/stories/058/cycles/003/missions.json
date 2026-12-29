@@ -1,0 +1,80 @@
+[
+  {
+    "id": "a5",
+    "role": "fix_outillage",
+    "scope": "task-005",
+    "paths": [
+      "tools/test_workspace_check.py"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r5",
+    "role": "qa_regression",
+    "scope": "task-005",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a5"
+  },
+  {
+    "id": "a2",
+    "role": "fix_outillage",
+    "scope": "task-002",
+    "paths": [
+      "tools/qodana_report.py",
+      "tools/test_qodana_report.py",
+      "docs/guides/workflow.md"
+    ],
+    "minutes": 15
+  },
+  {
+    "id": "r2",
+    "role": "qa_robustesse",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 15,
+    "reviews": "a2"
+  },
+  {
+    "id": "v",
+    "role": "story_validation",
+    "scope": "story-058",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "g",
+    "role": "qa_governance",
+    "scope": "story-058",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "t",
+    "role": "qa_trace",
+    "scope": "story-058",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "s",
+    "role": "qa_synthese",
+    "scope": "story-058",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "p",
+    "role": "qa_planification",
+    "scope": "story-058",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "b",
+    "role": "story_bilan",
+    "scope": "story-058",
+    "paths": [],
+    "minutes": 15
+  }
+]

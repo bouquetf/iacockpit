@@ -1,0 +1,56 @@
+{
+  "git": {
+    "racine": ".worktrees/058",
+    "branche": "story/058",
+    "head": "0745fbc9305d2218b3541423e60d4cad73174a65"
+  },
+  "audits": [
+    "2026-12-27-1338-7fba426"
+  ],
+  "attempt": 2,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "001",
+  "objective": "Lever les blocages du cycle 001 selon le bilan transmis",
+  "ordre": [
+    "002",
+    "004",
+    "003"
+  ],
+  "disponibles": [
+    "002",
+    "004"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 1,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_robustesse",
+      "empreinte": "b4302ebe7f339e50a9c44690f11bd5046a09449871a06bb2ea0105cc79906990"
+    },
+    "003": {
+      "priorite": 1,
+      "dependances": [
+        "002",
+        "004"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_trace",
+      "empreinte": "1d90b3049a0cfdc06ec2216d1f83ea57d4f72fb0635d7a6e0fe0860471ace9ac"
+    },
+    "004": {
+      "priorite": 1,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_statique",
+      "empreinte": "5eef504bc98f23f932abd7c632feb0dbf065474e3aabc2629542f3ede35d0f98"
+    }
+  }
+}

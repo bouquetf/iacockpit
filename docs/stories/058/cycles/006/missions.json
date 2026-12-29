@@ -1,0 +1,33 @@
+[
+  {
+    "id": "cold58",
+    "role": "fix_outillage",
+    "scope": "058-002-cold-start",
+    "paths": [
+      "tools/qodana_report.py",
+      "tools/test_qodana_report.py"
+    ],
+    "minutes": 12
+  },
+  {
+    "id": "coldr58",
+    "role": "qa_robustesse",
+    "scope": "058-002-cold-start-review",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "colda58",
+    "role": "story_validation",
+    "scope": "058-cold-start-audit",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "coldb58",
+    "role": "story_bilan",
+    "scope": "058-cold-start-report",
+    "paths": [],
+    "minutes": 5
+  }
+]

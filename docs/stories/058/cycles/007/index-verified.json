@@ -1,0 +1,74 @@
+[
+  {
+    "label": "clean",
+    "exitCode": 0,
+    "status": "pass",
+    "durationMs": 803,
+    "reused": false,
+    "levels": []
+  },
+  {
+    "label": "reused",
+    "exitCode": 0,
+    "status": "pass",
+    "durationMs": 476,
+    "reused": true,
+    "levels": []
+  },
+  {
+    "label": "modifiedEvidence",
+    "exitCode": 2,
+    "status": "pending",
+    "durationMs": 287,
+    "reused": null,
+    "levels": []
+  },
+  {
+    "label": "restored",
+    "exitCode": 0,
+    "status": "pass",
+    "durationMs": 537,
+    "reused": true,
+    "levels": []
+  },
+  {
+    "label": "stale",
+    "exitCode": 2,
+    "status": "pending",
+    "durationMs": 309,
+    "reused": null,
+    "levels": []
+  },
+  {
+    "label": "staged",
+    "exitCode": 1,
+    "status": "regression",
+    "durationMs": 703,
+    "reused": false,
+    "levels": [
+      "weak",
+      "error",
+      "warning"
+    ]
+  },
+  {
+    "label": "interrupted",
+    "exitCode": 2,
+    "status": "pending",
+    "durationMs": 309,
+    "reused": null,
+    "levels": []
+  },
+  {
+    "label": "resumed",
+    "exitCode": 1,
+    "status": "regression",
+    "durationMs": 675,
+    "reused": false,
+    "levels": [
+      "weak",
+      "error",
+      "warning"
+    ]
+  }
+]

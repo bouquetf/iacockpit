@@ -1,0 +1,358 @@
+{
+  "profileSha256": "592fa944950d89bf356ce9df767ff8f9904f1e8289ef9fc641016ccfb9efc931",
+  "images": {
+    "idea": "sha256:68b958e80146950bbd4b45972ac319a74f564a29cb9d46ce016d81e6613ef663",
+    "pycharm": "sha256:e6c1ac219b96d7a845d8ea0633eed620946cb6bb759d635f33d1c5dcc9be128f"
+  },
+  "network": "none",
+  "inputs": {
+    "clean": {
+      "example.iml": "3d40a6810e7fc041b094e9b42812d99a608881f1227a5cf0e631211d81985e1b",
+      "example.py": "97fca1726c016d198693df677a8ca4a35fcf4d3b7758b60f3d9674e894edee49",
+      "qodana.yaml": "c65e4653ed2bee16267d1ace0ce0f57e88fcedb2b75637f3bc995f6966219959",
+      "sample.css": "9767e91e9d4b0334e59a1d389e9801bc6a2c5c4a5500a3c2c7915687965b2c16",
+      "sample.gradle": "fe7841e74bd680420bd13a3ea0b08a0b2a19e09bd7c8cb177093b5e5b75f7224",
+      "sample.html": "45ebbdc1e089cadea201a1240012bd018156832b7129ffaa362bedf7cb71d4c0",
+      "sample.http": "ba789091c23b50e8fe3675c16ce69a8695b4588f852a8489eee59f3d3bc048a2",
+      "sample.js": "4161bbd83efbdab1ac5a4135c8713449d9ad09f3abf7a67ef59ff25b1cd1da3f",
+      "sample.json": "485e19707f878d949d38d76c4b51ee79c5f6fbaac16986321ef2f55af6840c2f",
+      "sample.sh": "6d262c0a222fd879e8601816fad80dff13820424ad3ed8c1c6f37a59c2838f76",
+      "sample.sql": "b4e0497804e46e0a0b0b8c31975b062152d551bac49c3c2e80932567b4085dcd",
+      "sample.ts": "a697e2e135ff59254db1eead28ed700f8b9c761bcbad5d70d089a4edf87291b3",
+      "sample.yaml": "a6d19098b90c0b992bedbb2793abdcf9b9521377f3a30b6f07687e362193f867",
+      ".idea/misc.xml": "bbddedf2bbabbc12e5035004dc4b740eb78fe2fe465d5600047293b27caf303c",
+      ".idea/modules.xml": "b132a9f196e3f3736f1b929ee1f8daf82f99d39edecb53ed1c1e7b16c93fbe90",
+      "src/Example.java": "15aea2302c1a513c919b5cae12bf8e31e01c4a63090fcac8777393dd5fa04c98",
+      ".idea/inspectionProfiles/Project_Default.xml": "592fa944950d89bf356ce9df767ff8f9904f1e8289ef9fc641016ccfb9efc931"
+    },
+    "fault": {
+      "example.iml": "3d40a6810e7fc041b094e9b42812d99a608881f1227a5cf0e631211d81985e1b",
+      "example.py": "05bbed9dd0b5dfdde5d7985adab44bffd0985819e0dcbcdaa6686ac5a38aa7c3",
+      "qodana.yaml": "c65e4653ed2bee16267d1ace0ce0f57e88fcedb2b75637f3bc995f6966219959",
+      "sample.css": "2ced184834bf65bd2039768fabcbd0210594ea2cc3626a767a4487bfa0dc3cd9",
+      "sample.gradle": "5305d443e17177edeafad4a5bd0f8f4b919034d43ef1d91108c960efdc8193ad",
+      "sample.html": "afecd5cddc862d8638edddc0993d85df971518b71ab29c3454ad929b2f97270f",
+      "sample.http": "db9ca96324fb49c76ff328d43404408004724cd5063c939e258e7b30722c4b5d",
+      "sample.js": "695e1b08e8eba51cf4e548157c1900a960ff0c4891f685484002905042c26c8b",
+      "sample.json": "b8ee46581aa73768a57d66534d9cdf9622bb0ddb3a30e3589f2181a00b9322ea",
+      "sample.sh": "07f8d196f44b522b133eee1cba9cba9202c5cd0faebce46f72426f3d805ef380",
+      "sample.sql": "dce852732ff4bf8061d97fcf7ab775ef7829036a7d18af116a007062a7881219",
+      "sample.ts": "236989445e5992dabe1a3c7f284cb8f78e919bc724294ce337be5b855ce540a8",
+      "sample.yaml": "f42e80fc99d0f2d7a2155bd900f11f58840c0255cf9fc9f94f63b9fdf28b891e",
+      ".idea/misc.xml": "bbddedf2bbabbc12e5035004dc4b740eb78fe2fe465d5600047293b27caf303c",
+      ".idea/modules.xml": "b132a9f196e3f3736f1b929ee1f8daf82f99d39edecb53ed1c1e7b16c93fbe90",
+      "src/Example.java": "257eebbde83d07801157f811b5dade22e6cdcd62c96e1cd377b5198a7da1785e",
+      ".idea/inspectionProfiles/Project_Default.xml": "592fa944950d89bf356ce9df767ff8f9904f1e8289ef9fc641016ccfb9efc931"
+    }
+  },
+  "samples": [
+    {
+      "case": "clean",
+      "kind": "ide",
+      "engine": "idea",
+      "exitCode": 0,
+      "blockedHosts": [],
+      "durationMs": 27044,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING"
+        ],
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING"
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING"
+        ],
+        [
+          "sample.gradle",
+          "GrUnresolvedAccess",
+          "WEAK WARNING"
+        ],
+        [
+          "sample.gradle",
+          "GrUnresolvedAccess",
+          "WEAK WARNING"
+        ]
+      ]
+    },
+    {
+      "case": "fault",
+      "kind": "ide",
+      "engine": "idea",
+      "exitCode": 0,
+      "blockedHosts": [],
+      "durationMs": 26777,
+      "issues": [
+        [
+          "Example.java",
+          "SameReturnValue",
+          "WARNING"
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING"
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING"
+        ],
+        [
+          "sample.gradle",
+          "GrUnresolvedAccess",
+          "WEAK WARNING"
+        ],
+        [
+          "sample.gradle",
+          "GroovyUnusedAssignment",
+          "WARNING"
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR"
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING"
+        ],
+        [
+          "sample.json",
+          "JsonDuplicatePropertyKeys",
+          "WARNING"
+        ],
+        [
+          "sample.json",
+          "JsonDuplicatePropertyKeys",
+          "WARNING"
+        ]
+      ]
+    },
+    {
+      "case": "clean",
+      "kind": "ide",
+      "engine": "pycharm",
+      "exitCode": 0,
+      "blockedHosts": [],
+      "durationMs": 8017,
+      "issues": []
+    },
+    {
+      "case": "fault",
+      "kind": "ide",
+      "engine": "pycharm",
+      "exitCode": 0,
+      "blockedHosts": [],
+      "durationMs": 7814,
+      "issues": [
+        [
+          "example.py",
+          "PyUnusedLocalVariableInspection",
+          "WEAK WARNING"
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR"
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING"
+        ],
+        [
+          "sample.json",
+          "JsonDuplicatePropertyKeys",
+          "WARNING"
+        ],
+        [
+          "sample.json",
+          "JsonDuplicatePropertyKeys",
+          "WARNING"
+        ],
+        [
+          "sample.yaml",
+          "YAMLDuplicatedKeys",
+          "ERROR"
+        ],
+        [
+          "sample.yaml",
+          "YAMLDuplicatedKeys",
+          "ERROR"
+        ]
+      ]
+    },
+    {
+      "case": "clean",
+      "kind": "q",
+      "engine": "idea",
+      "exitCode": 1,
+      "blockedHosts": [
+        "www.jetbrains.com"
+      ],
+      "durationMs": 18639,
+      "issues": []
+    },
+    {
+      "case": "fault",
+      "kind": "q",
+      "engine": "idea",
+      "exitCode": 1,
+      "blockedHosts": [
+        "www.jetbrains.com"
+      ],
+      "durationMs": 19722,
+      "issues": []
+    },
+    {
+      "case": "clean",
+      "kind": "q",
+      "engine": "pycharm",
+      "exitCode": 0,
+      "blockedHosts": [
+        "www.jetbrains.com"
+      ],
+      "durationMs": 11516,
+      "issues": []
+    },
+    {
+      "case": "fault",
+      "kind": "q",
+      "engine": "pycharm",
+      "exitCode": 0,
+      "blockedHosts": [
+        "www.jetbrains.com"
+      ],
+      "durationMs": 11939,
+      "issues": [
+        [
+          "example.py",
+          "PyUnusedLocalVariableInspection",
+          "WEAK WARNING"
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR"
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING"
+        ],
+        [
+          "sample.json",
+          "JsonDuplicatePropertyKeys",
+          "WARNING"
+        ],
+        [
+          "sample.json",
+          "JsonDuplicatePropertyKeys",
+          "WARNING"
+        ],
+        [
+          "sample.yaml",
+          "YAMLDuplicatedKeys",
+          "ERROR"
+        ],
+        [
+          "sample.yaml",
+          "YAMLDuplicatedKeys",
+          "ERROR"
+        ]
+      ]
+    },
+    {
+      "case": "clean",
+      "kind": "temurin",
+      "engine": "idea",
+      "exitCode": 0,
+      "blockedHosts": [
+        "www.jetbrains.com"
+      ],
+      "durationMs": 35020,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING"
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING"
+        ],
+        [
+          "sample.gradle",
+          "GrUnresolvedAccess",
+          "WEAK WARNING"
+        ]
+      ]
+    },
+    {
+      "case": "fault",
+      "kind": "temurin",
+      "engine": "idea",
+      "exitCode": 0,
+      "blockedHosts": [
+        "www.jetbrains.com"
+      ],
+      "durationMs": 34979,
+      "issues": [
+        [
+          "Example.java",
+          "SameReturnValue",
+          "WARNING"
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING"
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING"
+        ],
+        [
+          "sample.gradle",
+          "GrUnresolvedAccess",
+          "WEAK WARNING"
+        ],
+        [
+          "sample.gradle",
+          "GroovyUnusedAssignment",
+          "WARNING"
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR"
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING"
+        ],
+        [
+          "sample.json",
+          "JsonDuplicatePropertyKeys",
+          "WARNING"
+        ],
+        [
+          "sample.json",
+          "JsonDuplicatePropertyKeys",
+          "WARNING"
+        ]
+      ]
+    }
+  ]
+}
