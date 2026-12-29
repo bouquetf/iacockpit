@@ -1,0 +1,41 @@
+{
+  "git": {
+    "racine": ".worktrees/071",
+    "branche": "story/071",
+    "head": "7700bd50af7a67611b3de50504ccb72feba6478d"
+  },
+  "audits": [
+    "2026-12-29-122036-7700bd5",
+    "2026-12-29-130753-7700bd5"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "002",
+  "objective": "Exiger le verdict final PASS pour un succès hors sonde et prouver le refus de BLOCKED en sauvegarde et simulation sur copies isolées",
+  "ordre": [
+    "001",
+    "002"
+  ],
+  "disponibles": [
+    "001"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "ee2adc8759612412f4c96f7d47b356938737b5037d2d1cf4b406714684e6ebaf"
+    },
+    "002": {
+      "priorite": 1,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "0db7bb22ebc7ad783255968e053ee34fd709145358df3148839cfbfc03b52cbe"
+    }
+  }
+}

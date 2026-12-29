@@ -1,0 +1,36 @@
+{
+  "git": {
+    "racine": ".worktrees/071",
+    "branche": "story/071",
+    "head": "7700bd50af7a67611b3de50504ccb72feba6478d"
+  },
+  "audits": [],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "ordre": [
+    "001",
+    "002"
+  ],
+  "disponibles": [
+    "001"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "f3ea340016ba3ac67956cb4aad54975e413b51d6936eed593067da6246991501"
+    },
+    "002": {
+      "priorite": 1,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "42c8aa3bdd000eb0993e030d1ea83096f2a6f7d56f707135b5045af003521ba8"
+    }
+  }
+}

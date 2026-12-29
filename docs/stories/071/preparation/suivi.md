@@ -1,0 +1,2 @@
+﻿7700bd5, diff suivi vide SHA256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855. Mission s5 avant conception, lecture seule des garanties de séparation sur sources. Aucun service. Retour attendu dans le reçu.
+Missions s0 à s7, 7700bd5, préparation en lecture seule. Aucun fichier produit changé par les lecteurs. Revues de sources, manifestes, exigences et outillage. Résultats repris dans conception, qualite et non-fonctionnel. s5 exige des preuves sur données synthétiques avant toute conclusion. Durées individuelles non relevées.

@@ -1,0 +1,40 @@
+# Tâche 001 — Outils de migration et copies isolées
+
+Branche story/071, base 7700bd50af7a67611b3de50504ccb72feba6478d. Candidat local avant clôture 54c614d2a49647c284bbd4d6aba853fc7eabac45043adeb15d6a2a71eadaccd3. Mandats dans [missions.json](missions.json). Commandes depuis la racine du worktree, Windows, Python 3.13.7, Docker et JDK 25. Journaux bruts privés hors Git. Les contrôles se répartissent par suite sur des réseaux réservés. Aucun changement de configuration permanente.
+
+## Constats et effets observés
+
+- J01, C1 et C2. Le test du premier cycle s'arrêtait avant restauration sur Changed pipeline. La comparaison XML tient compte de la sérialisation par Jenkins, y compris les guillemets, en conservant commentaires, propriétés, désactivation et scripts. Les altérations réelles et celles du témoin étranger restent détectées. Le journal historique ne permet pas d'attribuer l'ancien écart à un champ unique.
+- J02, C3 et C4. La lecture hors ligne vérifie les pièces des revues TEST jusque dans les états retirés ou remplacés. Les tests refusent les absences, substitutions et altérations. Les contrôles d'activité et de preuve suspendent la simulation de retrait.
+- J03. Deux qualifications jetables successives, avec activité et témoin, puis sauvegarde à froid du registre et du volume initial. Interruptions après sauvegarde puis modification. Deux restaurations sur volumes neufs et deux rejeux par restauration. Contrôle des historiques, files, autorisations, rapports et du témoin. Le [guide technique](../../../../../ci/README.md) décrit les limites et la reprise.
+- r1 a relevé sur 8a7edd45 la perte d'une preuve avant inventaire et la réduction d'un journal à son résultat. La reprise a2 rapproche les tentatives terminées des builds gérés et compare les empreintes des journaux natifs à la capture puis à la restauration. Les sondes identifiées et les jobs étrangers sont distingués. Une altération antérieure à la première mesure qui laisserait un contenu plausible reste indétectable par la seule empreinte.
+
+## Exécutions
+
+1. a1 et q1, 16 tests de migration réussis et restauration jetable réussie côté auteur. Ces résultats précèdent la reprise. a2 a reproduit quatre échecs sur trois tests ciblés avant correction. Après correction, `python -B -m unittest ci.test_migration` réussit les 18 tests en 14,748 s, code 0.
+2. `python -B ../../tmp/lot071-058-039/cluster.py ci.test_cluster.ClusterTests.test_migration_archives_only_attributed_jobs` après reprise, code 0 en 158,819 s. Réseaux dédiés dans 10.237.1.0/24. Journal tmp/restore-a2.log, SHA-256 6c502fce1473c0e6dcfb3151a46b984175017a81858ab627f2687ae97ca207a8.
+3. `python -B ../../tmp/lot071-058-039/cluster.py ci.test_ci ci.test_sync ci.test_cluster.ClusterTests.test_job_configuration_restart ci.test_cluster.ClusterTests.test_stage_replies_and_offline_diagnostics ci.test_cluster.ClusterTests.test_target_admission_before_allocation ci.test_cluster.ClusterTests.test_real_cluster ci.test_cluster.ClusterTests.test_authorization_after_executor_wait ci.test_cluster.ClusterTests.test_synchronized_roles_and_lost_acknowledgement` réussit les 62 contrôles en 543,438 s, code 0. Réseaux dédiés dans 10.237.0.0/24. Journal tmp/071-regression2.log, SHA-256 f726da691b4606be46307a010998039ab7050843c130767e65ff8cc6a34ee6fa. Ces suites ne dépendent pas de la reprise a2. Le lanceur local ne change que les sous-réseaux et le chemin de construction Compose pour les piles isolées.
+4. C5 à C7, `python -B -m unittest -v ci.test_qualification`. Le premier navigateur local désynchronisé exécutait 46 cas pour 45 attendus. Reconstruction depuis les fichiers de 7700bd5, comparaison des 14 fichiers embarqués, sans changer les assertions. Image navigateur sha256:419b05e8d58f378f0682da98700278f3fabe680929e726e3065e7cea5119eb99, exécuteur sha256:1ed85e7e05d45e1c2aac7a83456f61880c76ea4a55dd49f2188e3266de5c2a13. CI_CANDIDATE_SHA égal à HEAD, réseaux dédiés 10.232.190.0/24 et 10.233.0.0/16 via tmp/infra et CI_TEST_POOL. Qualification sur références synthétiques issues de HEAD. Elle ne constitue pas un build de publication des modifications locales.
+
+## Contrôles indépendants et décision
+
+q2 vérifie les équivalences XML et six altérations, les pièces TEST, la compilation Python, le graphe local, le workflow et le journal Docker. La relance indépendante de `python -B -m unittest -v ci.test_migration` échoue avec WinError 5, 34 erreurs de création et de nettoyage des fixtures. La revue automatique refuse les relances hors bac à sable pour risque Docker puis écritures temporaires hors périmètre. Voir tmp/q2-cycle2.log. Dix-sept dossiers temporaires récents signalés sous tmp, non supprimés. Les 18 succès de l'auteur ne sont donc pas confirmés par cette relance.
+
+r2 vérifie les 22 empreintes du plan et confirme J01 et J02. J03 reste bloquant. Avec un registre synthétique, une archive tar en mémoire et les entrées-sorties simulées, une tentative 027 terminée SUCCESS sans revue, hors sonde, avec pour seul manifeste evidence.interrupted_source(row), passe bundle puis simulate et produit simulation-only. Dans ci/evidence.py lignes 493 à 498 le manifeste BLOCKED est légitime pour une interruption. Dans ci/migration_backup.py lignes 95 à 100 et 208 à 224 la présence d'une empreinte suffit sans rapprochement du verdict final avec SUCCESS. Exiger un manifeste final PASS pour ce succès et tester les refus en sauvegarde et simulation. Ne pas supprimer le cas légitime d'interruption ni les sondes identifiées. Reprise ciblée épuisée. Tâche ouverte, aucun renommage.
+
+## Exigences du protocole
+
+- NFR-S-001 et NFR-S-004. Contrôle des admissions, autorisations et rapprochement des traces sur copies par ci.test_cluster. Autorisations réelles non vérifiées et incohérence de verdict J03.
+- NFR-S-002 et NFR-S-006. Données synthétiques, témoins masqués dans ci.test_migration, réseaux isolés. Pas de preuve exhaustive de recherche de secrets sur toutes les sorties.
+- NFR-R-001, NFR-R-002 et NFR-R-005. Interruptions, double restauration et rejeux sans nouvelle admission dans tmp/restore-a2.log. Limite d'intégrité J03.
+- NFR-R-003 et NFR-R-004. Reprise d'activité et disparition de pièces bloquent la simulation sur fixtures. Le cas de deux écritures concurrentes sur cible permanente reste non démontré.
+- NFR-C-002, NFR-C-003 et NFR-C-010. Les tests de cluster couvrent les admissions et l'isolation sur piles dédiées. Intervalles par branche, pic réel et isolation permanente à relever en 002.
+- NFR-C-006 et NFR-C-007. Vérification des SHA et pièces TEST. La simulation accepte une incohérence de preuve J03. Aucun feu vert de retrait.
+- NFR-C-008 et NFR-C-011. Les journaux privés permettent la relecture. Le test de restauration retire les deux volumes neufs. La conservation intégrale des preuves et l'absence de tout résidu local ne sont pas établies.
+
+
+## Résultat terminal des piles jetables
+
+Qualification terminée, 6 tests réussis en 1 307,105 s, code 0, journal tmp/qual3.log SHA-256 05ce11ebc38bb1ed3b870bc76e21707676684acd00423bf42836def2bbd9e5f7. Branche synthétique 6c54b11d et combinaison 5785e09f réussies. Branche défectueuse cf463864 en échec Java et combinaison de 8c20b7df bloquée pour conflit comme attendu. Master de test a56ddf0e puis rejeu vérifiés. À chacun des trois passages UI, 45 cas, 13 contrôles axe, aucune violation, omission ni trace manquante. Refus des seules métadonnées et relecture hors ligne dans build/070/qualification-a321c0087e56469d8fb5dd5dc604c24c. Pas de publication.
+
+Le contrôle final par `docker ps` et `ci.migration.resources()` en lecture seule, code 0, retrouve les [effectifs initiaux](../001/inventaire-initial.md). Trois contrôleurs et six agents démarrés. Pour iacockpit-ci, 3 conteneurs, 3 réseaux et 7 volumes. Pour closure026 et ci025-e502c5, chacun 3, 3 et 9. Neuf volumes ci025-83e586 préexistants conservés. Aucun groupe jetable supplémentaire dans ces préfixes. Image navigateur locale conservée pour reproductibilité. Contrôle limité à ces ressources. Aucune conclusion de propriété ou d'inactivité.

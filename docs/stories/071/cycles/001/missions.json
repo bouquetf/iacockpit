@@ -1,0 +1,86 @@
+[
+  {
+    "id": "a1",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "minutes": 35,
+    "paths": [
+      "ci"
+    ]
+  },
+  {
+    "id": "r1",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "a1"
+  },
+  {
+    "id": "q1",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a1"
+  },
+  {
+    "id": "a2",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "minutes": 15,
+    "paths": [
+      "ci/migration.py",
+      "ci/migration_backup.py",
+      "ci/migration_inventory.py",
+      "ci/migration_receipt.py",
+      "ci/test_migration.py",
+      "ci/test_cluster.py",
+      "ci/README.md"
+    ]
+  },
+  {
+    "id": "r2",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "a2"
+  },
+  {
+    "id": "q2",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "a2"
+  },
+  {
+    "id": "v1",
+    "role": "story_validation",
+    "scope": "audit-071",
+    "minutes": 20,
+    "paths": []
+  },
+  {
+    "id": "t1",
+    "role": "qa_trace",
+    "scope": "audit",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "g1",
+    "role": "qa_governance",
+    "scope": "audit",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "b1",
+    "role": "story_bilan",
+    "scope": "bilan",
+    "minutes": 6,
+    "paths": []
+  }
+]

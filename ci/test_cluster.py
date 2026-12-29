@@ -227,6 +227,199 @@ class ClusterTests(unittest.TestCase):
             time.sleep(0.5)
         self.fail(f"Build {number} did not finish")
 
+    def migration_qualification(self, active):
+        from . import deployment_runtime, migration
+        from .measure import fixture, git
+        from .migration_backup import capture, ledger, tree_hash
+
+        with Cluster() as cluster:
+            docker = deployment_runtime.docker
+
+            def scoped(kind, action, *options):
+                if action == "ls":
+                    options += ("--filter", "label=com.docker.compose.project=" + cluster.project)
+                return docker(kind, action, *options)
+
+            repo, path = fixture(cluster.home, cluster.port)
+            config = Config.read(path)
+            registry = Registry(config)
+            with (patch.object(deployment_runtime, "docker", scoped),
+                  patch("ci.migration.observers", return_value=0),
+                  patch("ci.migration_backup.observers", return_value=0)):
+                group = migration.resources()[cluster.project]
+                report, _, data = migration.inspect(config, cluster.project, group["fingerprint"])
+                self.assertTrue(report["metadataOnly"])
+                state = report["stack"]["volume"]["state"]["id"]
+                cluster.compose("stop")
+                backup = cluster.home.parent / "backup"
+                fingerprint = capture(config, report, backup)
+                if active:
+                    cluster.compose("start")
+                    cluster.wait_ready()
+                    git(repo, "commit", "--allow-empty", "-m", "Active qualification")
+                    sha = git(repo, "rev-parse", "HEAD")
+                    git(repo, "update-ref", config.refs[0], sha)
+                    attempt, _ = registry.admit(config.refs[0], sha)
+                    busy, _, data = migration.inspect(config, cluster.project, group["fingerprint"])
+                    self.assertEqual(busy["registry"]["pending"], [attempt])
+                    self.assertTrue(busy["controller"]["queue"] or
+                                    busy["controller"]["jobs"][BRANCH_JOB]["builds"])
+                    with self.assertRaisesRegex(ValueError, "Outstanding work"):
+                        migration.simulate(backup, fingerprint, busy, data)
+                    self.assertEqual(self.result(cluster, 1)[0], "SUCCESS")
+                    registry.reconcile()
+                    cluster.compose("stop")
+                    with self.assertRaisesRegex(ValueError, "Admissions are not paused"):
+                        capture(config, busy, backup)
+                    with self.assertRaisesRegex(ValueError, "Registry changed"):
+                        capture(config, report, backup)
+                else:
+                    decision = migration.simulate(backup, fingerprint, report, data)
+                    self.assertEqual(decision["decision"], "simulation-only")
+                    self.assertEqual(tree_hash(backup), fingerprint)
+                    (backup / "state.tar").unlink()
+                    with self.assertRaises(OSError):
+                        migration.simulate(backup, fingerprint, report, ledger(cluster.home))
+                return state, config.key
+
+    def migration_restore(self, cluster, backup, fingerprint, index):
+        from .migration_backup import copy_bundle, file_hash, tree_hash
+
+        root = cluster.home.parent
+        cluster.home.rename(root / f"interrupted-home-{index}")
+        cluster.authorizations.rename(root / f"interrupted-auth-{index}")
+        target = root / f"restore-{index}"
+        self.assertEqual(copy_bundle(backup, target, fingerprint), fingerprint)
+        (target / "home").rename(cluster.home)
+        (target / "authorizations").rename(cluster.authorizations)
+        self.assertEqual(tree_hash(cluster.home), tree_hash(backup / "home"))
+        self.assertEqual(tree_hash(cluster.authorizations), tree_hash(backup / "authorizations"))
+        volume = f"restored{index}"
+        override = root / f"{volume}.json"
+        mount = dict(type="volume", source=volume, target="/var/jenkins_home", volume=dict(nocopy=True))
+        override.write_text(json.dumps({"volumes": {volume: {}}, "services": {
+            "controller": {"volumes": [mount]}}}))
+        cluster.command.extend(["-f", str(override)])
+        archive = target / "state.tar"
+        with archive.open("rb") as source:
+            subprocess.run([*cluster.command, "run", "--rm", "--no-deps", "-T", "--user", "root",
+                            "--entrypoint", "sh", "controller", "-ec",
+                            'cd /var/jenkins_home && test -z "$(ls -A)" && tar -xf - && chown -R jenkins:jenkins .'],
+                           stdin=source, env=cluster.env, timeout=120, check=True)
+        self.assertEqual(file_hash(archive), file_hash(backup / "state.tar"))
+        cluster.env["CI_MODE"] = "metadata"
+        cluster.compose("up", "-d", "--force-recreate")
+        cluster.wait_ready()
+        restored = cluster.compose("ps", "-q", "controller")
+        info, = json.loads(subprocess.check_output(["docker", "inspect", restored], timeout=20))
+        state, = [mount for mount in info["Mounts"] if mount["Destination"] == "/var/jenkins_home"]
+        self.assertEqual(state["Name"], cluster.project + "_" + volume)
+        return Registry(Config.read(cluster.home / "monitor.json"))
+
+    def test_migration_archives_only_attributed_jobs(self):
+        from .measure import fixture, git
+        from .migration_backup import copy_bundle, history, ledger, tree_hash
+        from .migration_inventory import Controller, LEGACY, TARGETS, digest
+        from .test_migration import job_xml
+
+        idle, active = (self.migration_qualification(flag) for flag in (False, True))
+        self.assertNotEqual(idle[0], active[0])
+        self.assertNotEqual(idle[1], active[1])
+        with Cluster() as cluster:
+            controller = Controller(cluster.home, cluster.port)
+            self.assertEqual({job["mode"] for job in controller.inventory(cluster.compose("ps", "-q", "controller"))["jobs"].values()}, {"metadata"})
+            repo, path = fixture(cluster.home, cluster.port)
+            registry = Registry(Config.read(path))
+            ref = registry.config.refs[0]
+            git(repo, "commit", "--allow-empty", "-m", "Migration rehearsal")
+            sha = git(repo, "rev-parse", "HEAD")
+            git(repo, "update-ref", ref, sha)
+            self.assertEqual(registry.admit(ref, sha)[1], "queued")
+            result, log = self.result(cluster, 1)
+            self.assertEqual(result, "SUCCESS")
+            self.assertIn("Accepted " + sha, log)
+            registry.reconcile()
+            registry.stop()
+            self.assertTrue(registry.stopping())
+            (cluster.authorizations / "marker").write_text(uuid.uuid4().hex)
+            # Seed complete native Jenkins configurations, preserving plugin fields and defaults.
+            template = controller.get(f"/job/{BRANCH_JOB}/config.xml")
+            for name in (*LEGACY, "foreign"):
+                script = re.search(rb"<script>.*?</script>", job_xml(name), re.S)[0]
+                xml = re.sub(rb"<script>.*?</script>", lambda _: script, template, flags=re.S)
+                subprocess.run([*cluster.command, "exec", "-T", "controller", "sh", "-ec",
+                                'cd /var/jenkins_home/jobs && mkdir "$1" && cat > "$1/config.xml"', "seed", name],
+                               input=xml, env=cluster.env, timeout=30, check=True)
+            root = cluster.home.parent
+            # The old image did not know the legacy fingerprints yet.
+            old = root / "legacy.json"
+            old.write_text("{}")
+            override = root / "legacy-compose.json"
+            override.write_text(json.dumps({"services": {"controller": {
+                "volumes": [old.as_posix() + ":/opt/legacy.json:ro"]}}}))
+            base = len(cluster.command)
+            old_command = ["-f", str(override)]
+            cluster.command.extend(old_command)
+            cluster.compose("up", "-d", "--force-recreate")
+            cluster.wait_ready()
+            initial = controller.inventory(cluster.compose("ps", "-q", "controller"))
+            for name in LEGACY:
+                self.assertFalse(initial["jobs"][name]["disabled"])
+                self.assertEqual(initial["jobs"][name]["mode"], "legacy-metadata")
+            for name in TARGETS.values():
+                self.assertEqual(initial["jobs"][name]["mode"], "metadata")
+            foreign = "foreign-" + digest("foreign")
+            identity = cluster.compose("ps", "-q", "controller")
+            cluster.compose("stop")
+            export = root / "export"
+            export.mkdir()
+            shutil.copytree(cluster.home, export / "home")
+            shutil.copytree(cluster.authorizations, export / "authorizations")
+            original = history(cluster.home, ledger(cluster.home))
+            (export / "inventory.json").write_text(json.dumps(dict(controller=initial, registry=original, observers=0, url=controller.url)))
+            with (export / "state.tar").open("xb") as output:
+                subprocess.run(["docker", "cp", identity + ":/var/jenkins_home/.", "-"],
+                               stdout=output, env=cluster.env, timeout=120, check=True)
+            backup = root / "backup"
+            fingerprint = copy_bundle(export, backup)
+            # Release the old disposable volumes before overriding the state mount.
+            cluster.compose("down", "--volumes")
+            previous = None
+            for index in range(2):
+                restored = self.migration_restore(cluster, backup, fingerprint, index)
+                self.assertEqual(controller.inventory(cluster.compose("ps", "-q", "controller")), initial)
+                self.assertEqual(self.result(cluster, 1), (result, log))
+                self.assertEqual(history(cluster.home, ledger(cluster.home, restored.config)), original)
+                del cluster.command[base:base + len(old_command)]
+                cluster.env["CI_MODE"] = "build"
+                for _ in range(2):
+                    cluster.compose("up", "-d", "--force-recreate")
+                    cluster.wait_ready()
+                    self.assertIsNone(restored.admit(ref, sha))
+                    self.assertEqual(history(cluster.home, ledger(cluster.home)), original)
+                    current = controller.inventory(cluster.compose("ps", "-q", "controller"))
+                    self.assertEqual(current["queue"], [])
+                    jobs = current["jobs"]
+                    self.assertEqual(jobs[foreign], initial["jobs"][foreign])
+                    for name in LEGACY:
+                        self.assertTrue(jobs[name]["disabled"])
+                        self.assertEqual(jobs[name]["mode"], "legacy-metadata")
+                    for name in TARGETS.values():
+                        self.assertFalse(jobs[name]["disabled"])
+                        self.assertEqual(jobs[name]["mode"], "build")
+                        self.assertEqual(jobs[name]["builds"], initial["jobs"][name]["builds"])
+                    self.assertTrue(cluster.get("/job/foreign/api/json")["buildable"])
+                    if previous:
+                        self.assertEqual(previous, current)
+                    previous = current
+                self.assertEqual(tree_hash(backup), fingerprint)
+                if index == 0:
+                    cluster.compose("down", "--volumes")
+                    cluster.command[base:] = old_command
+                    (cluster.home / "monitor.json").write_text("interrupted configuration")
+                    (cluster.authorizations / "marker").write_text("interrupted authorizations")
+                    restored.stop()
+
     def test_job_configuration_restart(self):
         from ci.measure import git
         from ci.test_build import create_broker, serving
