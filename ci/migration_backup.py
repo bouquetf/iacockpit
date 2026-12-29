@@ -14,8 +14,9 @@ import xml.etree.ElementTree as ET
 
 from . import deployment, deployment_runtime, evidence, review
 from .client import positive_id
-from .migration_inventory import Blocked, digest, docker_resources, observers, pipeline, require
-from .source import valid_sha
+from .migration_inventory import (LEGACY, PERMANENT, Blocked, digest, docker_resources, observers, pipeline,
+                                  require, script_hash)
+from .source import MASTER, valid_sha
 
 
 def file_hash(path):
@@ -161,6 +162,48 @@ def check_run_file(archive, entry, build, number):
     description = root.findtext("description", "")
     require(description.startswith("METADATA ONLY ") == build["metadata"]
             and digest(description) == build["descriptionDigest"], "Changed build description")
+    return root
+
+
+def original_job(name, job):
+    return (job["mode"] == "legacy-metadata"
+            and LEGACY.get(name, {}).get(job["script"]) == {"revision": "bec5aea", "mode": "metadata"})
+
+
+def original_probe(root, job):
+    """Recognize only the original sandboxed master probe recorded inside this run."""
+    if not original_job("master", job) or root.tag != "flow-build":
+        return False
+    if len(root.findall("execution")) != 1 or len(root.findall(".//script")) != 1:
+        return False
+    execution = root.find("execution")
+    if execution.attrib != {"class": "org.jenkinsci.plugins.workflow.cps.CpsFlowExecution"}:
+        return False
+    fields = ("description", "result", "execution/sandbox", "execution/done", "execution/result",
+              "execution/loadedScripts", "execution/script")
+    for tag in fields:
+        nodes = root.findall(tag)
+        if len(nodes) != 1 or len(nodes[0]):
+            return False
+        attributes = {"class": "linked-hash-map"} if tag == "execution/loadedScripts" else {}
+        if nodes[0].attrib != attributes:
+            return False
+    return (execution.findtext("sandbox") == execution.findtext("done") == "true"
+            and execution.findtext("result") == "SUCCESS" and not execution.findtext("loadedScripts")
+            and script_hash(execution.findtext("script", "")) == job["script"])
+
+
+def archived_pipeline(name, xml, expected_config):
+    """Jenkins inserts an empty actions list when reserializing the original probes."""
+    job = pipeline(name, xml)
+    if job["config"] != expected_config and original_job(name, job):
+        canonical = ET.canonicalize(xml, with_comments=True)
+        if ET.fromstring(xml).find("actions") is None:
+            expanded = re.sub(r"^(<flow-definition[^>]*>)(\s*)(?=<keepDependencies>)",
+                              r"\1\2<actions></actions>\2", canonical, count=1)
+            if digest(expanded) == expected_config:
+                job["config"] = expected_config
+    return job
 
 
 def controller_archive(path, jobs):
@@ -168,6 +211,7 @@ def controller_archive(path, jobs):
     files = set()
     configs = {}
     expected = {}
+    probes = set()
     for key, metadata in jobs.items():
         for build in metadata["builds"]:
             require(build["building"] is False and build["result"], "Busy controller")
@@ -186,7 +230,9 @@ def controller_archive(path, jobs):
                 key = raw if raw in jobs else "foreign-" + digest(raw)
                 build = expected.pop((key, number, kind), None)
                 require(build is not None, "Unexpected controller history")
-                check_run_file(archive, entry, build, number)
+                root = check_run_file(archive, entry, build, number)
+                if key == "master" and kind == "build.xml" and original_probe(root, jobs[key]):
+                    probes.add(build["number"])
             if not entry.isfile():
                 continue
             require(name not in files, "Duplicate controller file")
@@ -198,7 +244,8 @@ def controller_archive(path, jobs):
                 if match:
                     raw = match[1]
                     key = raw if raw in jobs else "foreign-" + digest(raw)
-                    configs[key] = pipeline(raw, xml)
+                    require(key in jobs, "Unexpected controller job")
+                    configs[key] = archived_pipeline(raw, xml, jobs[key]["config"])
                 else:
                     require(not list(ET.fromstring(xml).findall("./items/*")), "Pending Jenkins queue")
     require("config.xml" in files and set(configs) == set(jobs), "Incomplete controller export")
@@ -206,9 +253,10 @@ def controller_archive(path, jobs):
     for name, metadata in jobs.items():
         for field, value in configs[name].items():
             require(metadata[field] == value, f"Changed pipeline {field} for job {digest(name)[:12]}")
+    return probes
 
 
-def check_managed_runs(report, data):
+def check_managed_runs(report, data, probes=frozenset()):
     """Match every finished attempt to its Jenkins run, leaving unrelated jobs intact."""
     archived = {entry["id"]: entry for entry in report["registry"]["attempts"]}
     finished = [row for row in data["attempts"] if row["status"] == "finished"]
@@ -221,10 +269,14 @@ def check_managed_runs(report, data):
             url = report["url"] + f"/job/{name}/{build['number']}/"
             require(url in runs and runs[url]["result"] == build["result"], "Unassigned build")
             row = runs.pop(url)
-            marker = f"METADATA ONLY {row['repo']} {row['ref']} {row['sha']} {row['id']} {row['parent'] or ''}"
-            metadata = build["metadata"] and build["descriptionDigest"] == digest(marker)
+            identity = f"{row['repo']} {row['ref']} {row['sha']} {row['id']} {row['parent'] or ''}"
+            metadata = build["metadata"] and build["descriptionDigest"] == digest("METADATA ONLY " + identity)
+            legacy = (report.get("project") == PERMANENT and name == "master" and build["number"] in probes
+                      and row["pipeline"] == "026" and row["repo"] == "iacockpit" and row["ref"] == MASTER
+                      and row["result"] == "SUCCESS" and not build["metadata"]
+                      and build["descriptionDigest"] == digest(identity))
             entry = archived[row["id"]]
-            require(row["job"] == name and (entry["proof"] or metadata), "Missing build proof")
+            require(row["job"] == name and (entry["proof"] or metadata or legacy), "Missing build proof")
             if not metadata and row["pipeline"] == "027" and row["result"] == "SUCCESS":
                 require(entry["verdict"] == "PASS", "Missing final PASS for successful build")
     require(not runs, "Missing controller history")
@@ -239,8 +291,8 @@ def bundle(root):
     data = ledger(home)
     actual = history(home, data)
     require(not actual["pending"] and actual == inventory["registry"], "Unresolved or changed registry")
-    check_managed_runs(inventory, data)
-    controller_archive(root / "state.tar", inventory["controller"]["jobs"])
+    probes = controller_archive(root / "state.tar", inventory["controller"]["jobs"])
+    check_managed_runs(inventory, data, probes)
     return fingerprint, inventory
 
 
