@@ -89,6 +89,6 @@ export function InputProblemToJSONTyped(value?: InputProblem | null, ignoreDiscr
         'title': value['title'],
         'status': value['status'],
         'detail': value['detail'],
-        ...(value.errors == null ? {} : { errors: ((value['errors'] as Array<any>).map(FieldErrorToJSON)) }),
+        'errors': value['errors'] == null ? undefined : ((value['errors'] as Array<any>).map(FieldErrorToJSON)),
     };
 }

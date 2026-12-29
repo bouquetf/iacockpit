@@ -79,7 +79,9 @@ it('preserves problem details and distinguishes incomplete errors', () => {
   expect(instanceOfInputProblem({ type: wire.type, title: wire.title, status: 409 })).toBe(false)
   const problem = InputProblemFromJSON(wire)
   expect(instanceOfInputProblem(problem)).toBe(true)
-  expect(InputProblemToJSON(problem)).toStrictEqual(wire)
+  const payload = InputProblemToJSON(problem)
+  expect(payload).toStrictEqual({ ...wire, errors: undefined })
+  expect(JSON.parse(JSON.stringify(payload))).toStrictEqual(wire)
 })
 
 it('round-trips field errors with indexed property paths', () => {
