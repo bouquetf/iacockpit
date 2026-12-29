@@ -1,0 +1,9 @@
+# Story 071 — Cycle 001 — NO GO
+
+Première tentative sur deux, sans cycle antérieur. Branche story/071, base 7700bd5, candidat cac8c9b7. Durée totale non chronométrée. La [décision](resultat.json) recommande CONTINUER après choix humain. La reprise ciblée est consommée.
+
+Les outils comparent les pipelines, protègent les jobs étrangers et simulent le retrait. Le [relevé](inventaire-initial.md) confirme les effectifs initiaux après essais et l’absence de résidu nommé des treize projets jetables. La lecture anonyme des trois Jenkins permanents ou de qualification a été refusée. Aucune bascule réelle ni suppression de qualification.
+
+Les 14 tests de migration sur fixtures et les 67 régressions en 570 s réussissent. La restauration enrichie échoue séparément en 39 s sur Changed pipeline avant réinjection. Le premier essai, plus limité, ne suffit pas. Les fichiers de revue TEST, la restauration conjointe, les seuils de concurrence et la recette permanente restent à vérifier. Les [preuves](task-001.md) et le [suivi](suivi.md) précisent les limites. Aucun dépassement de mandat établi, durée par intervenant et coût inconnus. Les revues de traçabilité et de gouvernance sont distinctes, les autres passes d’audit ont partagé un contexte.
+
+L’[audit](../../validation/2026-12-29-122036-7700bd5/index.md) rattache J01 à J03 à la [tâche 001](../../story/task-001.md). Après décision humaine, identifier la divergence XML, refuser une revue absente ou altérée, puis restaurer ensemble volume et registre depuis l’état initial et rejouer sans perte ni doublon. La [tâche 002](../../story/task-002.md) reste suspendue jusqu’à qualification et accord de bascule. Tout retrait nécessite ensuite un accord distinct sur les ressources identifiées. Aucune livraison ni documentation fonctionnelle publiée.

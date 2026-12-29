@@ -1,0 +1,90 @@
+[
+  {
+    "id": "a1",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "minutes": 30,
+    "paths": [
+      "ci/migration_backup.py",
+      "ci/migration_inventory.py",
+      "ci/migration.py",
+      "ci/test_migration.py",
+      "ci/test_cluster.py",
+      "ci/README.md"
+    ]
+  },
+  {
+    "id": "r1",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "a1"
+  },
+  {
+    "id": "q1",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "a1"
+  },
+  {
+    "id": "g2",
+    "role": "qa_governance",
+    "scope": "audit",
+    "minutes": 10,
+    "paths": []
+  },
+  {
+    "id": "t2",
+    "role": "qa_trace",
+    "scope": "audit",
+    "minutes": 10,
+    "paths": []
+  },
+  {
+    "id": "v2",
+    "role": "story_validation",
+    "scope": "audit",
+    "minutes": 24,
+    "paths": []
+  },
+  {
+    "id": "b2",
+    "role": "story_bilan",
+    "scope": "bilan",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "a2",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "minutes": 20,
+    "paths": [
+      "ci/migration_inventory.py",
+      "ci/migration_backup.py",
+      "ci/migration.py",
+      "ci/test_migration.py",
+      "ci/test_cluster.py",
+      "ci/README.md"
+    ]
+  },
+  {
+    "id": "r2",
+    "role": "story_relecture",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a2",
+    "scope": "task-001"
+  },
+  {
+    "id": "q2",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "a2"
+  }
+]

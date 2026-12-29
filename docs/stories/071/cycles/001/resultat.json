@@ -1,0 +1,27 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "ci.migration.controller-archive-mismatch",
+    "ci.migration.incomplete-rehearsal",
+    "ci.migration.permanent-receipt-missing",
+    "ci.migration.unverified-test-review"
+  ],
+  "reasons": [],
+  "audit": "2026-12-29-122036-7700bd5",
+  "verdict": "NO GO",
+  "constats": [
+    "J01",
+    "J02",
+    "J03",
+    "J04"
+  ],
+  "cloturees": [],
+  "nouvelles": [],
+  "restantes": [
+    "001",
+    "002"
+  ],
+  "decision": "CONTINUER"
+}

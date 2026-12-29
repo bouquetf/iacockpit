@@ -1,0 +1,3 @@
+# Tâche 002 — Recette permanente suspendue
+
+La [fiche J04](../../validation/2026-12-29-130753-7700bd5/J04.md) et les [conditions du cycle précédent](../002/task-002.md) demeurent applicables. L'accord porte sur J03 sur copies isolées. Les [seuils du protocole](../../non-fonctionnel.md) ne sont pas attestés sur cible réelle. Aucun changement de contrôleur permanent, de qualification existante, de règle d'admission ou de service personnel. La validation de la tâche 001 doit précéder les preuves de confiance sur la révision publiée de 071 et les décisions de bascule puis de retrait. Les essais de 039 ne valent pas preuve pour 071.

@@ -21,6 +21,59 @@ Exporter les identifiants une fois après création du volume, vers un nouveau d
 
 Le contrôleur conserve la file et l’historique sans exécuteur. Chaque agent possède un exécuteur. Le [script d’initialisation](jenkins/init.groovy) réapplique la même [définition de confiance](jenkins/Jenkinsfile) aux deux jobs actifs et désactive les anciens sans effacer leur historique. Le Jenkinsfile du candidat reste inactif. La réservation sérialise chaque branche avant l’agent. Deux branches peuvent progresser ensemble, avec au plus **deux agents occupés**, master compris. Le délai de 1 800 s commence après réservation et couvre l’attente de l’agent. Pour les essais jetables, `CI_TIMEOUT` réduit ce délai et `CI_HOLD` fixe une pause sur l’agent en secondes. `METADATA ONLY` et `BUILD ONLY` ne qualifient aucun paquet.
 
+### Migration vers le Jenkins permanent (#071)
+
+Travailler depuis la révision intégrée et approuvée, distincte du candidat. Pour la PR de transition, utiliser un Jenkins de confiance déjà qualifié pour le build complet du SHA publié. Garder son reçu et attendre l’accord humain de fusion. Aucune sonde, simulation ou exécution issue de la PR ne vaut autorisation.
+
+**Diagnostic en lecture seule.** Sous PowerShell 7, définir `$project` et `$env:CI_HOME` pour une seule installation. Réserver `$private` hors des clones, accessible au seul opérateur. Les exports contiennent des secrets, le dépôt local et des données personnelles. Ne jamais les publier. Toutes les destinations de copie doivent être neuves. Vérifier le code de chaque commande avant de continuer. Un refus (code 2) impose de conserver toutes les ressources.
+
+```powershell
+python -B -m ci.migration
+python -B -m ci.migration inspect "$env:CI_HOME" $project $resourceDigest |
+    Set-Content -Encoding utf8 "$private/initial.json"
+```
+
+La première commande relève les identifiants, images, montages, réseaux, ports et empreintes de provenance Compose sur le moteur local. Les ressources étrangères sont pseudonymisées. Comparer les étiquettes, le chemin du fichier Compose, le répertoire de lancement, les images et les volumes aux traces de création avant de retenir le champ `fingerprint` du groupe dans `$resourceDigest`. Le nom ou le port ne suffit jamais. Conserver `iacockpit-ci` et examiner séparément `closure026`, les qualifications `ci025-*` dont #027, et les volumes orphelins (`residue`). Une pile en marche peut encore servir. Une provenance inconnue impose de différer toute opération.
+
+La seconde commande utilise le compte local `operator` pour des GET sans redirection après contrôle de la topologie. Elle lit le script des jobs racine via `config.xml`, la version, les exécuteurs, la file, les builds et les archives. Le registre v4 à v7 est ouvert en lecture seule sans rapprochement. `metadataOnly` identifie les scripts reconnus limités aux métadonnées. `unknown` impose une analyse manuelle. [Les empreintes historiques](jenkins/legacy.json) correspondent aux Jenkinsfile de `bec5aea`, `30a3297` et `04eb99b` pour main, master et review, avec délai 1800 et pause 0, fins de ligne LF. L’initialisation désactive les anciens jobs attribués, garde leurs liens et bloque une collision sur les noms cibles. Elle laisse les autres jobs en place.
+
+**Sauvegarde et répétition.** Geler les lanceurs, suspendre les admissions avec le [mécanisme d’arrêt](#portée-de-larrêt) de la version installée et attendre la fin de l’observateur. Utiliser son `status` uniquement pendant le rapprochement autorisé. Attendre la fin des builds et arrêter le courtier. Refaire `inspect` vers `$private/paused.json` avec zéro observateur, file vide et aucun dossier en attente. Arrêter uniquement les trois services du projet identifié avec son Compose d’origine, sans supprimer les volumes. Conserver le clone de confiance et les images d’origine.
+
+```powershell
+python -B -m ci.migration capture "$env:CI_HOME" "$private/paused.json" "$private/export"
+python -B -m ci.migration backup "$private/export" "$private/backup"
+python -B -m ci.migration restore "$private/backup" "$private/rehearsal" $backupDigest
+```
+
+Avant la capture, `inspect` lit les journaux natifs des jobs racine sur le contrôleur identifié avec `docker exec`, `find` et `sha256sum --zero`. Pour chaque build terminé, le champ `logSha256` couvre tous les octets du fichier `log`. Le rendu `consoleText` peut différer. Le contrôle exige un seul `build.xml` et un seul journal par exécution, avec cette empreinte, du contenu avant la ligne finale et le résultat Jenkins attendu. Il refuse les exécutions supplémentaires, les écarts de résultat ou de description et les configurations de jobs modifiées, y compris pour un job étranger. Une rotation des journaux, un format non pris en charge ou une preuve incomplète impose de garder la pile. Apr?s restauration sur volume, refaire `inspect` et v?rifier l??galit? avec l?inventaire suspendu, y compris les empreintes et l??tat actif ou d?sactiv? de chaque job. R?server `compare` au contr?le apr?s bascule, car il exige la d?sactivation des anciens jobs reconnus. Les empreintes ne garantissent pas l'intégrité d'un journal déjà altéré avant la première mesure.
+
+Comparer les trois SHA-256 et garder séparément `$backupDigest` fourni par `backup`. L’export copie le dossier hôte, son voisin d’autorisations et le contenu du volume contrôleur dans `state.tar`. Les caches et espaces de travail ne sont pas inclus. Préserver séparément toute autre preuve unique. Les commandes refusent les liens de l’export hôte et les journaux SQLite actifs. La restauration vérifie les fichiers et l’historique dans un dossier neuf. Elle ne réinjecte rien dans Docker. Répéter la bascule avec des données synthétiques, des volumes et ports distincts, sans réutiliser les identifiants réels ni contacter l’origine publiée.
+
+Pour chaque tentative, `registry.attempts[].verdict` indique le statut du dernier passage vérifié ou `null` en l'absence de manifeste vérifié. Pour un build 027 terminé en `SUCCESS`, la sauvegarde et la simulation exigent un `PASS` final, celui de `combined/` si la combinaison est requise. Une interruption `BLOCKED` reste archivable pour un échec. Seule une sonde dont la description `METADATA ONLY` correspond exactement à la tentative peut justifier un succès sans preuve de construction. Elle ne valide aucun SHA.
+
+Le champ `config` couvre le XML canonique complet du job, commentaires compris. Les guillemets de la déclaration peuvent varier entre HTTP et le disque. Si Jenkins ajoute des propriétés par défaut absentes du fichier, le contrôle bloque par prudence. Refaire l'inventaire avec la même version de l'outil avant l'export. Conserver les anciens inventaires séparément.
+
+Chaque revue TEST inscrite au registre exige son fichier `reviews/<id>.json`, même après échec ou retrait. Le contrôle relit son empreinte et son contexte, le manifeste et le paquet correspondants et vérifie le lien entre revue en file et déploiement. Une pièce manquante ou substituée bloque aussi la simulation. Une tentative historique sans revue ni déploiement reste consultable. Ces vérifications hors ligne ne rejouent aucune décision TEST.
+
+**Bascule et retour arrière.** Sur accord distinct, conserver le nom de projet, le volume `state`, le port et la liaison du registre. Préparer le voisin `.authorizations` s'il manquait. Appliquer le Compose intégré en mode `build` avec le délai et la pause par défaut. Vérifier les deux scripts, les historiques archivés et les jobs étrangers avant de relancer le courtier puis un seul `watch`. En cas d'écart, suspendre de nouveau, garder les piles et exporter l'état en échec séparément. Restaurer la sauvegarde vérifiée vers un autre dossier, contrôler la copie isolée puis, sur autorisation, rétablir les chemins hôte et le volume d'origine avec les images et paramètres antérieurs. Rapprocher toute tentative postérieure avant reprise. Ne jamais écraser l'unique copie.
+
+**Recette et retrait.** Obtenir une branche verte, une branche témoin avec échec Java volontaire et le master intégré, avec TEST actif pour les deux succès. Fournir leurs SHA publiés indépendamment. Conserver un relevé `inspect` au repos dans `before-restart.json`. Recréer le contrôleur seul avec son volume, attendre les agents et un nouveau passage du même observateur à références inchangées. Relever et vérifier le nouveau `fingerprint` avant toute lecture authentifiée.
+
+```powershell
+python -B -m ci.migration verify "$env:CI_HOME" iacockpit-ci $newDigest "$private/before-restart.json" $green $red $master |
+    Set-Content -Encoding utf8 "$private/receipt.json"
+python -B -m ci.migration simulate $qualificationHome $qualification $qualificationDigest $qualificationBackup $qualificationBackupDigest
+python -B -m ci.migration rest "$env:CI_HOME" iacockpit-ci $newDigest |
+    Set-Content -Encoding utf8 "$private/final.json"
+python -B -m ci.migration compare "$private/initial.json" "$private/final.json"
+```
+
+Dans `registry`, une revue TEST `WAITING` de la dernière tentative 027 réussie de sa référence place cette tentative dans `pending`. Attendre le rapprochement autorisé avant la capture. La comparaison signale les évolutions du registre, y compris celles des seuls déploiements et revues TEST. Elle refuse la perte ou la substitution d'une autorisation ou d'un candidat déjà enregistré. La sauvegarde, la restauration et la simulation rapprochent chaque tentative terminée de son exécution gérée par URL, job et résultat. Elles exigent les preuves même si le répertoire a disparu avant l'inventaire. Pour dispenser une sonde de manifeste, elles exigent la mention `METADATA ONLY` de l'exécution, liée au dépôt, à la référence, au SHA, à la tentative et à son parent. Si une ancienne sonde ne porte pas ce marquage, conserver la qualification.
+
+`verify` exige une tentative initiale unique par SHA et job, les étapes de console, tests, rapports, empreintes et identités TEST, sans déploiement du rouge. Garder le relevé expurgé avec les URL locales, numéros et SHA. Mesurer séparément la détection sous 60 s et les ressources. La détection des observateurs suppose des commandes directes `python -B -m ci --config` avec chemin absolu et visibilité des processus. Vérifier aussi services, planificateurs et lanceurs externes.
+
+`simulate` concerne uniquement une qualification sauvegardée, redémarrée à l’identique pour lecture, sans observateur ni activité. Il relit l’inventaire et ne retire rien. Après recette réussie, exiger un accord distinct sur les identifiants exacts, revérifier immédiatement l’inactivité et la sauvegarde puis limiter le retrait manuel aux seules ressources attribuées. Différer au moindre écart. Préserver les TEST actives, les autres projets et les données personnelles. `rest` refuse les qualifications et résidus connus. Comparer les inventaires et expliquer chaque différence. Pour les contrôles automatisés, exécuter `python -B -m unittest ci.test_migration` puis, sur piles réservées uniquement, les suites `ci.test_ci ci.test_sync ci.test_cluster ci.test_qualification`.
+
 ### Contrat de soumission v1
 
 [jobs.json](jenkins/jobs.json) associe l’alias `iacockpit` à deux rôles. Les noms distincts comportent de 1 à 64 caractères ASCII parmi lettres, chiffres, tirets et traits de soulignement. Une configuration invalide bloque l’installation.

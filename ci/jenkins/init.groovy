@@ -147,23 +147,47 @@ jobs.each { repo, roles ->
 }
 def names = jobs.values().collectMany { it.values().toList() }
 assert names.unique(false).size() == names.size()
-server.getAllItems(WorkflowJob).each { job ->
-    if (!names.contains(job.name)) {
-        job.makeDisabled(true)
-    }
-}
 def mode = System.getenv('CI_MODE')
 assert mode in ['metadata', 'build']
 int limit = System.getenv('CI_TIMEOUT').toInteger()
 int hold = System.getenv('CI_HOLD').toInteger()
 assert limit in 1..1800 && hold in 0..3600
+def template = new File('/opt/Jenkinsfile').getText('UTF-8')
+def render = { role, name, selectedMode, seconds, pause ->
+    template.replace('@REPO@', 'iacockpit').replace('@ROLE@', role).replace('@JOB@', name)
+        .replace('@MODE@', selectedMode)
+        .replace('@TIMEOUT@', seconds.toString()).replace('@HOLD@', pause.toString())
+}
+def fingerprint = { String text ->
+    java.security.MessageDigest.getInstance('SHA-256')
+        .digest(text.replace('\r\n', '\n').getBytes('UTF-8')).encodeHex().toString()
+}
+// Only root jobs with a known sandboxed definition belong to this installation.
+def legacy = new JsonSlurperClassic().parseText(new File('/opt/legacy.json').text)
+def managed = { job ->
+    if (!(job instanceof WorkflowJob) || !(job.definition instanceof CpsFlowDefinition) ||
+            !job.definition.sandbox) return false
+    def hash = fingerprint(job.definition.script)
+    if (legacy[job.name]?.containsKey(hash)) return true
+    def marker = new File(job.rootDir, 'iacockpit.sha256')
+    if (marker.isFile()) return marker.text == hash
+    // Adopt the unmarked story 070 defaults once.
+    def role = ['iacockpit-branches': 'branches', 'iacockpit-master': 'master'][job.name]
+    return role != null && ['metadata', 'build'].any { fingerprint(render(role, job.name, it, 1800, 0)) == hash }
+}
+names.each { name ->
+    def previous = server.getItem(name)
+    if (previous != null && !managed(previous)) {
+        throw new IllegalStateException('Unmanaged job conflicts with requested configuration')
+    }
+}
+server.getItems(WorkflowJob).each { job ->
+    if (!names.contains(job.name) && managed(job)) job.makeDisabled(true)
+}
 jobs.each { repo, roles ->
     roles.each { role, name ->
         def job = server.getItem(name) ?: server.createProject(WorkflowJob, name)
-        def script = new File('/opt/Jenkinsfile').text
-            .replace('@REPO@', repo).replace('@ROLE@', role).replace('@JOB@', name)
-            .replace('@MODE@', mode)
-            .replace('@TIMEOUT@', limit.toString()).replace('@HOLD@', hold.toString())
+        def script = render(role, name, mode, limit, hold)
         job.definition = new CpsFlowDefinition(script, true)
         job.quietPeriod = 0
         job.removeProperty(ParametersDefinitionProperty)
@@ -172,6 +196,7 @@ jobs.each { repo, roles ->
         job.removeProperty(DisableConcurrentBuildsJobProperty)
         job.makeDisabled(false)
         job.save()
+        new File(job.rootDir, 'iacockpit.sha256').text = fingerprint(script)
     }
 }
 

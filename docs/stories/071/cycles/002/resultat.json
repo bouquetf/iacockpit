@@ -1,0 +1,28 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 2,
+  "causes": [
+    "ci.migration.incomplete-rehearsal",
+    "ci.migration.permanent-receipt-missing"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding",
+    "no-closure",
+    "external-blocker"
+  ],
+  "audit": "2026-12-29-130753-7700bd5",
+  "verdict": "NO GO",
+  "constats": [
+    "J03",
+    "J04"
+  ],
+  "cloturees": [],
+  "nouvelles": [],
+  "restantes": [
+    "001",
+    "002"
+  ],
+  "decision": "PAUSE"
+}

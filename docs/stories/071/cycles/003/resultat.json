@@ -1,0 +1,24 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "ci.migration.permanent-receipt-missing"
+  ],
+  "reasons": [
+    "external-blocker"
+  ],
+  "audit": "2026-12-29-134502-7700bd5",
+  "verdict": "NO GO",
+  "constats": [
+    "J04"
+  ],
+  "cloturees": [
+    "001"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "002"
+  ],
+  "decision": "PAUSE"
+}
