@@ -20,7 +20,7 @@ En tant que contributeur, je veux retrouver le profil IDE du projet dans chaque 
 
 ## Documentation
 
-Documenter installation, mesure du délai, couverture comparée et solution de repli dans le guide du workflow. Voir le [plan d’implémentation](../plan-implementation.md) et la [spécification CI/CD](../../specification/ci-cd-locale.md).
+Documenter installation, mesure du délai, couverture comparée et solution de repli dans le guide du workflow. Voir le [plan d’implémentation](../../../plan-implementation.md) et la [spécification CI/CD](../../../../specification/ci-cd-locale.md).
 
 ## Valeur utilisateur
 
@@ -28,4 +28,4 @@ Je détecte le défaut du contenu que je vais réellement enregistrer.
 
 ## Dépendances
 
-- [Story #056](../056-done/story.md)
+- [Story #056](../../../056-done/story.md)

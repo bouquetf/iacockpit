@@ -8,4 +8,4 @@ Le mode actuel de tools/diagnostics.py lit la copie de travail. Pour le précomm
 
 ## Contrat commun propos?
 
-Utiliser le [contrat de preuve](../contrat-preuves.md) et tester le m?me exemple complet puis tronqu?. Conserver les tests ind?pendants de la branche voisine.
+Utiliser le [contrat de preuve](../../../contrat-preuves.md) et tester le m?me exemple complet puis tronqu?. Conserver les tests ind?pendants de la branche voisine.

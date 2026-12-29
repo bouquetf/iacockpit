@@ -2,7 +2,7 @@
 
 Les stories #001, #025, #030, #056, [#057](057-done/story.md) et [#066](066-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
-La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). La [PR nº 27](https://github.com/bouquetf/iacockpit/pull/27) a intégré [#027](027-done/story.md). La [PR nº 31](https://github.com/bouquetf/iacockpit/pull/31) a intégré [#032](032-done/story.md). La [PR nº 37](https://github.com/bouquetf/iacockpit/pull/37) a intégré [#033](033-done/story.md). La [PR nº 40](https://github.com/bouquetf/iacockpit/pull/40) a intégré [#034](034-done/story.md). La [PR nº 49](https://github.com/bouquetf/iacockpit/pull/49) a intégré [#028](028-done/story.md). La [PR nº 54](https://github.com/bouquetf/iacockpit/pull/54) a intégré [#062](062-done/story.md). La [PR nº 57](https://github.com/bouquetf/iacockpit/pull/57) a intégré [#035](035-done/story.md). La [PR n° 63](https://github.com/bouquetf/iacockpit/pull/63) a intégré [#070](070-done/story.md). La [PR nº 65](https://github.com/bouquetf/iacockpit/pull/65) a intégré [#039](039-done/story.md). Les PR [67](https://github.com/bouquetf/iacockpit/pull/67), [68](https://github.com/bouquetf/iacockpit/pull/68) et [69](https://github.com/bouquetf/iacockpit/pull/69) ont intégré [#071](071-done/story.md). Le [bilan de recette](071-done/cycles/004/bilan.md) conserve les deux réserves facultatives. **Priorité à [#058](058/story.md)**.
+La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). La [PR nº 27](https://github.com/bouquetf/iacockpit/pull/27) a intégré [#027](027-done/story.md). La [PR nº 31](https://github.com/bouquetf/iacockpit/pull/31) a intégré [#032](032-done/story.md). La [PR nº 37](https://github.com/bouquetf/iacockpit/pull/37) a intégré [#033](033-done/story.md). La [PR nº 40](https://github.com/bouquetf/iacockpit/pull/40) a intégré [#034](034-done/story.md). La [PR nº 49](https://github.com/bouquetf/iacockpit/pull/49) a intégré [#028](028-done/story.md). La [PR nº 54](https://github.com/bouquetf/iacockpit/pull/54) a intégré [#062](062-done/story.md). La [PR nº 57](https://github.com/bouquetf/iacockpit/pull/57) a intégré [#035](035-done/story.md). La [PR n° 63](https://github.com/bouquetf/iacockpit/pull/63) a intégré [#070](070-done/story.md). La [PR nº 65](https://github.com/bouquetf/iacockpit/pull/65) a intégré [#039](039-done/story.md). Les PR [67](https://github.com/bouquetf/iacockpit/pull/67), [68](https://github.com/bouquetf/iacockpit/pull/68) et [69](https://github.com/bouquetf/iacockpit/pull/69) ont intégré [#071](071-done/story.md). Le [bilan de recette](071-done/cycles/004/bilan.md) conserve les deux réserves facultatives. La [PR n° 72](https://github.com/bouquetf/iacockpit/pull/72) a intégré [#058](058-done/story.md). Le [bilan des inspections](058-done/cycles/007/bilan.md) détaille les vérifications à faire avant utilisation sur les sources du projet. **Priorité à [#063](063/story.md)**.
 
 ## Ordre d’implémentation recommandé
 
@@ -10,7 +10,7 @@ Les 71 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 
 | Vague | Livraison et qualité | Agents IA | Plateforme et métier | Résultat à essayer |
 | --- | --- | --- | --- | --- |
-| 1 | #058 | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
+| 1 | Terminée | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
 | 2 | #063 | | | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
 | 3 | #029, #059, #064 | #036 | #040 | Achever la CI/CD locale avec #029. Vérifier la récupération des premières données et définir les relations métier. |
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
@@ -37,7 +37,7 @@ Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-je
 
 ## Stories développables en parallèle
 
-- **Validation locale** — La [PR nº 25](https://github.com/bouquetf/iacockpit/pull/25) a intégré le [planificateur local de #066](066-done/story.md). Après #058, intégrer ses décisions aux inspections dans #060.
+- **Validation locale** — La [PR nº 25](https://github.com/bouquetf/iacockpit/pull/25) a intégré le [planificateur local de #066](066-done/story.md). Avec #060, intégrer les décisions du planificateur aux inspections manuelles de [#058](058-done/story.md).
 
 - **CI/CD** — Les pipelines de #070 sont en service sur le Jenkins permanent depuis #071. Préparer le nettoyage récurrent de #029. Coordonner #063 (rapports Jenkins) et #059 (historique SonarQube) sans bloquer le déploiement par le suivi historique. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
 - **Usage personnel** — Mener #064 en parallèle de #029. Réunir leurs résultats pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
@@ -157,7 +157,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#055](055/story.md) | Partager des données sélectionnées entre deux postes | #015, #023, #004 | ACL-01 |
 | [#056](056-done/story.md) | Distinguer les régressions de la dette existante | #001 | Critères de la fiche |
 | [#057](057-done/story.md) | Réutiliser les contrôles et mesurer le coût de validation | #056 | Critères de la fiche |
-| [#058](058/story.md) | Préparer les worktrees et inspecter avec Qodana avant commit | #056 | Critères de la fiche |
+| [#058](058-done/story.md) | Préparer les worktrees et inspecter avec Qodana avant commit | #056 | Critères de la fiche |
 | [#059](059/story.md) | Suivre la qualité de la branche principale avec SonarQube | #027 | Critères de la fiche |
 | [#060](060/story.md) | Réduire les validations répétées entre cycles | #057, #058, #066 | Intégration des inspections |
 | [#061](061/story.md) | Migrer les scripts Python de CI/CD vers des plugins Jenkins | #026 | Critères de la fiche |
@@ -219,7 +219,6 @@ flowchart LR
     S053["053 · Revenir à une comparaison depuis sa notification"]
     S054["054 · Inspecter et reprendre un workflow à plusieurs branches"]
     S055["055 · Partager des données sélectionnées entre deux postes"]
-    S058["058 · Préparer les worktrees et inspecter avec Qodana avant commit"]
     S059["059 · Suivre la qualité de la branche principale avec SonarQube"]
     S060["060 · Réduire les validations répétées entre cycles"]
     S061["061 · Migrer les scripts Python de CI/CD vers des plugins Jenkins"]
@@ -235,7 +234,6 @@ flowchart LR
     S029 --> S065
     S064 --> S065
     S064 --> S003
-    S058 --> S060
     S046 --> S002
     S038 --> S002
     S002 --> S003

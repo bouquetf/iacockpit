@@ -146,7 +146,7 @@ Le contrôle lit uniquement les métadonnées de l’installation référencée 
 
 Lorsque la JVM Gradle est implicite, ajouter `--ide-gradle` suivi du chemin vérifié dans IntelliJ. Une sélection explicite du SDK projet ou de `#JAVA_HOME` permet au mode table de reprendre le contrôle correspondant. Confirmer chaque plugin réellement actif avec `--active-plugin` et son nom. Un code 1 laisse les vérifications manquantes en attente. Le succès de la commande Gradle seule ne prouve pas les réglages de l’IDE.
 
-L’IDE Linux des images d’inspection exige son propre JDK Linux. Ne monter ni les exécutables Windows ni la table personnelle dans ces conteneurs. Voir les [preuves de la reprise SDK](../stories/058/cycles/005/task-002.md).
+L’IDE Linux des images d’inspection exige son propre JDK Linux. Ne monter ni les exécutables Windows ni la table personnelle dans ces conteneurs. Voir les [preuves de la reprise SDK](../stories/058-done/cycles/005/task-002.md).
 
 ### Qualifier Qodana sur un poste isolé
 
@@ -190,7 +190,7 @@ IntelliJ IDEA 2026.3.2 (IU-263.9005.84, JBR 25) a inspecté les mêmes octets Ja
 
 #### Couverture observée sur les témoins du cycle 007
 
-Les [relevés par moteur](../stories/058/cycles/007/matrix.json) distinguent une analyse sans diagnostic d’un échec. Les images Community ne suffisent pas à confirmer toutes les inspections obligatoires. Garder les inspections complémentaires sur les deux versions. Si une pièce ou une règle manque, laisser la décision en attente.
+Les [relevés par moteur](../stories/058-done/cycles/007/matrix.json) distinguent une analyse sans diagnostic d’un échec. Les images Community ne suffisent pas à confirmer toutes les inspections obligatoires. Garder les inspections complémentaires sur les deux versions. Si une pièce ou une règle manque, laisser la décision en attente.
 
 | Périmètre | Observation et contrôle à conserver |
 | --- | --- |
@@ -203,7 +203,7 @@ Lors de ces essais, le nom `temurin-25` nécessite aussi la table du JDK Linux p
 
 #### Stabiliser et mesurer les inspections sur les témoins
 
-Le cycle 007 utilise `-XX:ActiveProcessorCount=1` dans `JAVA_TOOL_OPTIONS` pour chaque processus du témoin ciblé, en plus des options du moteur. Ne pas modifier les options globales de l’IDE. Le doublon natif de l’inspection Java observé avec quatre processeurs visibles ne s’est pas reproduit sur les [24 passages mesurés](../stories/058/cycles/007/timings.json). Garder le contrôle de position actif. Cette observation ne garantit pas l’absence de doublon sur un autre projet.
+Le cycle 007 utilise `-XX:ActiveProcessorCount=1` dans `JAVA_TOOL_OPTIONS` pour chaque processus du témoin ciblé, en plus des options du moteur. Ne pas modifier les options globales de l’IDE. Le doublon natif de l’inspection Java observé avec quatre processeurs visibles ne s’est pas reproduit sur les [24 passages mesurés](../stories/058-done/cycles/007/timings.json). Garder le contrôle de position actif. Cette observation ne garantit pas l’absence de doublon sur un autre projet.
 
 Pour reproduire, utiliser le même profil, un état de référence puis un état avec variable Python ignorée et fermeture HTML incohérente. Garder la source Java inchangée. Par moteur et par état, lancer trois conteneurs neufs successifs avec quatre CPU au maximum, 6 Gio de mémoire et réseau coupé. Dans chaque conteneur, conserver les index entre les deux processus et séparer les sorties. Inclure `warmup` dans le premier temps IntelliJ puis relancer seulement `inspect`. Pour Qodana Python, utiliser deux appels natifs avec les plugins de l’image, sans publication. Contrôler les journaux et les rapports des deux passages.
 
@@ -212,11 +212,11 @@ Pour reproduire, utiliser le même profil, un état de référence puis un état
 | IntelliJ IDEA, inspection complémentaire | 33,705 s | 13,129 s |
 | Qodana Python Community | 13,449 s | 13,484 s |
 
-Ces temps excluent le démarrage du conteneur et ne prédisent pas le délai sur le dépôt complet. Le [contrôle anticipé](../stories/058/cycles/007/index-verified.json) sur les rapports déjà produits a pris 803 ms à l’import puis 476 ms en réemploi. Il ne faut pas ajouter ces durées au coût du moteur pour estimer un gain garanti.
+Ces temps excluent le démarrage du conteneur et ne prédisent pas le délai sur le dépôt complet. Le [contrôle anticipé](../stories/058-done/cycles/007/index-verified.json) sur les rapports déjà produits a pris 803 ms à l’import puis 476 ms en réemploi. Il ne faut pas ajouter ces durées au coût du moteur pour estimer un gain garanti.
 
 #### Mesures du 29 décembre 2026 sur `0275a2f`
 
-Une autorisation limitée aux témoins synthétiques a permis de poursuivre malgré les requêtes bloquées. Le [relevé du cycle 004](../stories/058/cycles/004/measurements.json) contient 24 rapports validés par le convertisseur, regroupés en trois paires par état et moteur. Chaque paire utilise un conteneur neuf puis relance le processus dans ce même conteneur. Les temps en ms englobent le processus natif, hors démarrage Docker. Le pic mémoire cumulé du conteneur atteint au maximum 2 379 411 456 octets.
+Une autorisation limitée aux témoins synthétiques a permis de poursuivre malgré les requêtes bloquées. Le [relevé du cycle 004](../stories/058-done/cycles/004/measurements.json) contient 24 rapports validés par le convertisseur, regroupés en trois paires par état et moteur. Chaque paire utilise un conteneur neuf puis relance le processus dans ce même conteneur. Les temps en ms englobent le processus natif, hors démarrage Docker. Le pic mémoire cumulé du conteneur atteint au maximum 2 379 411 456 octets.
 
 | Moteur et état | Froid | Chaud | Résultats par passage |
 | --- | --- | --- | --- |
@@ -231,9 +231,9 @@ Les occurrences et gravités concordent avec les exports IDE antérieurs sur les
 
 #### Contrôler le SDK Linux sur les témoins Java
 
-Le [cycle 005](../stories/058/cycles/005/task-002.md) complète les mesures du cycle 004. Dans chaque conteneur neuf sans réseau, monter le JDK Temurin Linux 25 en lecture seule sous `/opt/sdk`. Copier le témoin dans `/tmp/probe`, avec SDK projet `temurin-25` de type `JavaSDK`, niveau `JDK_25` et module héritant du SDK. Générer une table temporaire dans `/tmp/conf/options/jdk.table.xml` avec le même nom et type, `homePath` égal à `/opt/sdk` et une racine de classes `jrt:///opt/sdk!/<module>` par module de `/opt/sdk/bin/java --list-modules` en retirant le suffixe de version. Garder les sorties privées.
+Le [cycle 005](../stories/058-done/cycles/005/task-002.md) complète les mesures du cycle 004. Dans chaque conteneur neuf sans réseau, monter le JDK Temurin Linux 25 en lecture seule sous `/opt/sdk`. Copier le témoin dans `/tmp/probe`, avec SDK projet `temurin-25` de type `JavaSDK`, niveau `JDK_25` et module héritant du SDK. Générer une table temporaire dans `/tmp/conf/options/jdk.table.xml` avec le même nom et type, `homePath` égal à `/opt/sdk` et une racine de classes `jrt:///opt/sdk!/<module>` par module de `/opt/sdk/bin/java --list-modules` en retirant le suffixe de version. Garder les sorties privées.
 
-Le [cycle 006](../stories/058/cycles/006/task-002.md) remplace la relance de l’inspection par une initialisation explicite. Sur ces seuls témoins, dans un conteneur neuf par état, attendre la fin de `warmup` avant l’unique `inspect`. Désactiver les mises à jour des données de compatibilité Gradle et des catalogues de plugins uniquement dans le processus isolé. Conserver les journaux internes des deux étapes. Vérifier les propriétés à chaque changement d’image.
+Le [cycle 006](../stories/058-done/cycles/006/task-002.md) remplace la relance de l’inspection par une initialisation explicite. Sur ces seuls témoins, dans un conteneur neuf par état, attendre la fin de `warmup` avant l’unique `inspect`. Désactiver les mises à jour des données de compatibilité Gradle et des catalogues de plugins uniquement dans le processus isolé. Conserver les journaux internes des deux étapes. Vérifier les propriétés à chaque changement d’image.
 
 ```sh
 set -eu
@@ -273,7 +273,7 @@ findings = sarif(native, source, covered)
 count = check_ide_witness(exports, findings, native=native, path=path, exit_code=exit_code, log=log)
 ```
 
-Importer les deux fonctions de `tools.qodana_report`. `exports` associe chaque nom de fichier XML à ses octets. `source` identifie le moteur et sa version, `covered` les couples fichier et règle déjà vérifiés. `path` est le chemin Git du témoin et `log` la sortie texte native de l’inspection. Le contrôle exige les mêmes chemins, règles, gravités et positions de départ. La colonne SARIF démarre à un et le décalage XML à zéro. Les positions sont exprimées en unités UTF-16. Un doublon de règle au même emplacement suspend la comparaison, même si les deux rapports le contiennent. Ne jamais le supprimer pour rétablir les comptes. Une absence de diagnostic ne prouve pas la couverture. Voir la [matrice du cycle 007](../stories/058/cycles/007/matrix.json).
+Importer les deux fonctions de `tools.qodana_report`. `exports` associe chaque nom de fichier XML à ses octets. `source` identifie le moteur et sa version, `covered` les couples fichier et règle déjà vérifiés. `path` est le chemin Git du témoin et `log` la sortie texte native de l’inspection. Le contrôle exige les mêmes chemins, règles, gravités et positions de départ. La colonne SARIF démarre à un et le décalage XML à zéro. Les positions sont exprimées en unités UTF-16. Un doublon de règle au même emplacement suspend la comparaison, même si les deux rapports le contiennent. Ne jamais le supprimer pour rétablir les comptes. Une absence de diagnostic ne prouve pas la couverture. Voir la [matrice du cycle 007](../stories/058-done/cycles/007/matrix.json).
 
 #### Convertir des preuves privées après revue
 
