@@ -18,7 +18,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 from . import dashboard, deployment, service, test_deployment
-from .deployment_runtime import DATABASE, LIMITS, POSTGRES, PROXY, RELEASE, Runtime, docker, local_host, request
+from .deployment_runtime import DATABASE, PROXY, Runtime, docker, local_host, request
+from .runner.probe import LIMITS, POSTGRES, RELEASE
 
 
 MARKER = "SYNTHETIC_028_STDERR"
@@ -114,7 +115,10 @@ class RuntimeTests(unittest.TestCase):
         directories = []
 
         def capture(command, **kwargs):
-            self.assertEqual(command, ["docker", "--host", endpoint, "create", "--pull=never", PROXY])
+            self.assertEqual(command[:3], ["docker", "--host", endpoint])
+            if command[3] == "compose":
+                self.assertEqual(kwargs["env"]["COMPOSE_DISABLE_ENV_FILE"], "1")
+                self.assertNotIn("COMPOSE_FILE", kwargs["env"])
             config = Path(kwargs.get("env", os.environ)["DOCKER_CONFIG"])
             self.assertNotEqual(config, self.home)
             self.assertNotIn("DOCKER_CONTEXT", kwargs["env"])
@@ -124,11 +128,13 @@ class RuntimeTests(unittest.TestCase):
 
         local_host.cache_clear()
         self.addCleanup(local_host.cache_clear)
-        with patch.dict(os.environ, DOCKER_CONFIG=str(self.home), DOCKER_HOST=endpoint, DOCKER_CONTEXT="synthetic"), \
+        with patch.dict(os.environ, DOCKER_CONFIG=str(self.home), DOCKER_HOST=endpoint,
+                        DOCKER_CONTEXT="synthetic", COMPOSE_FILE="untrusted.yml"), \
                 patch("subprocess.check_output", side_effect=capture):
             self.assertEqual(docker("create", "--pull=never", PROXY), "created")
+            self.assertEqual(docker("compose", "version"), "created")
             self.assertEqual(os.environ["DOCKER_CONFIG"], str(self.home))
-        self.assertFalse(directories[0].exists())
+        self.assertFalse(any(directory.exists() for directory in directories))
 
     @patch("ci.deployment_runtime.docker")
     def test_invalid_archive_or_attempt_never_creates_resources(self, docker):
@@ -138,6 +144,44 @@ class RuntimeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.runtime.start(candidate, payload)
         docker.assert_not_called()
+
+    @patch("ci.deployment_runtime.docker")
+    def test_compose_groups_services_by_attempt(self, docker):
+        self.settings.write_text(json.dumps(dict(image=self.image, pool="10.42.0.0/16")))
+        runtime = Runtime(self.config)
+        name = runtime.name(self.candidate)
+        self.assertNotEqual(name, runtime.name(replace(self.candidate, attempt="0" * 32)))
+        docker.side_effect = ["", "", RuntimeError("Stop after rendering")]
+        with self.assertRaisesRegex(RuntimeError, "Stop after rendering"):
+            runtime.create_project(self.candidate)
+        self.assertEqual(docker.call_args.args, ("compose", "-p", name, "-f", "-", "create",
+                                                  "--no-build", "--pull", "never", "--no-recreate"))
+        project = json.loads(docker.call_args.kwargs["data"])
+        services = project["services"]
+        self.assertEqual(set(services), {"app", "db", "proxy"})
+        for role, service in services.items():
+            self.assertEqual(service["container_name"], name + "-" + role)
+            self.assertEqual(service["labels"]["org.jaalon.iacockpit.test"], name)
+            self.assertTrue(service["read_only"])
+            self.assertEqual(service["pull_policy"], "never")
+            if role != "proxy":
+                self.assertEqual(service["networks"], ["private"])
+                self.assertNotIn("ports", service)
+        self.assertEqual(services["proxy"]["ports"], ["127.0.0.1::8080"])
+        self.assertEqual(services["proxy"]["networks"], ["front", "private"])
+        networks = project["networks"]
+        self.assertTrue(networks["private"]["internal"])
+        self.assertEqual(networks["private"]["ipam"]["config"], [{"subnet": "10.42.255.224/28"}])
+        self.assertEqual(networks["front"]["ipam"]["config"], [{"subnet": "10.42.255.240/28"}])
+
+    @patch("ci.deployment_runtime.docker")
+    def test_existing_resources_prevent_compose_create(self, docker):
+        for responses in (["existing"], ["", "existing"]):
+            docker.reset_mock()
+            docker.side_effect = responses
+            with self.assertRaises(ValueError):
+                self.runtime.create_project(self.candidate)
+            self.assertTrue(all(call.args[1] == "ls" for call in docker.call_args_list))
 
     @patch("ci.deployment_runtime.HTTPConnection")
     def test_probes_refuse_external_targets_and_redirects(self, connection):

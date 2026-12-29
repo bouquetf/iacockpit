@@ -17,7 +17,6 @@ import time
 from . import evidence
 from .promotion import check
 from .runner.prepare import DATABASE
-from .runner.probe import LIMITS, NETWORK, POSTGRES, RELEASE
 from .source import valid_sha
 
 PROXY = "node:22.20.0-slim@sha256:b21fe589dfbe5cc39365d0544b9be3f1f33f55f3c86c87a76ff65a02f8f5848e"
@@ -50,6 +49,12 @@ def docker(*args, **kwargs):
     with tempfile.TemporaryDirectory() as directory:
         env = {key: os.environ[key] for key in ("PATH", "SystemRoot", "TEMP", "TMP") if key in os.environ}
         env["DOCKER_CONFIG"] = directory
+        if args[0] == "compose":
+            # Docker Desktop locates system plugins through these Windows paths.
+            for key in ("ProgramData", "ProgramFiles"):
+                if key in os.environ:
+                    env[key] = os.environ[key]
+            env["COMPOSE_DISABLE_ENV_FILE"] = "1"
         return run_docker("--host", host, *args, env=env, **kwargs)
 
 
@@ -88,47 +93,76 @@ class Runtime:
         check(re.fullmatch("[0-9a-f]{32}", candidate.attempt))
         return self.prefix + "-" + candidate.attempt
 
-    def start(self, candidate, package):
+    def project(self, candidate):
         name = self.name(candidate)
+        labels = {OWNER: name, OWNER + ".package": candidate.package_sha256}
+        networks = {
+            "private": {"internal": True, "driver_opts": {"com.docker.network.bridge.gateway_mode_ipv4": "isolated"}},
+            "front": {},
+        }
+        for index, (role, network) in enumerate(networks.items()):
+            network.update(name=name + "-" + role, labels=labels)
+            if self.pool:
+                offset = 32 * (int(candidate.attempt[:4], 16) % 2048) + 16 * index
+                network["ipam"] = {"config": [{"subnet": str(self.pool.network_address + offset) + "/28"}]}
+
+        def service(role, image, user, cpus, memory, pids, **options):
+            return dict(container_name=name + "-" + role, image=image, labels=labels, pull_policy="never",
+                        read_only=True, cap_drop=["ALL"], security_opt=["no-new-privileges"],
+                        dns=["127.0.0.1"], logging={"driver": "none"}, user=user, cpus=cpus,
+                        mem_limit=memory, pids_limit=pids, **options)
+
+        db = service("db", DATABASE, "999:999", 1, "1g", 100, networks=["private"],
+                     tmpfs=["/var/lib/postgresql/data:uid=999,gid=999,mode=700,size=512m",
+                            "/var/run/postgresql:uid=999,gid=999,size=4m", "/tmp:size=64m"],
+                     environment={"POSTGRES_USER": "iacockpit", "POSTGRES_PASSWORD": "iacockpit"})
+        app = service("app", self.image, "1000:1000", 2, "5g", 256, networks=["private"], memswap_limit="5g",
+                      tmpfs=["/tmp:rw,exec,nosuid,nodev,size=8g,mode=1777"],
+                      environment={"QUARKUS_HTTP_HOST": "0.0.0.0",
+                                   "QUARKUS_DATASOURCE_JDBC_URL": "jdbc:postgresql://db:5432/iacockpit",
+                                   "IACOCKPIT_TEST_ATTEMPT": candidate.attempt,
+                                   "IACOCKPIT_TEST_REVISION": candidate.tested_sha,
+                                   "IACOCKPIT_TEST_PACKAGE": candidate.package_sha256},
+                      command=["sh", "-ec", "until test -f /tmp/ready; do sleep 1; done; "
+                               "exec java -jar /tmp/quarkus-app/quarkus-run.jar"])
+        proxy = service("proxy", PROXY, "1000:1000", 1, "128m", 32, networks=["front", "private"],
+                        ports=["127.0.0.1::8080"], command=["sleep", "infinity"])
+        return {"services": {"db": db, "app": app, "proxy": proxy}, "networks": networks}
+
+    def create_project(self, candidate):
+        name = self.name(candidate)
+        project = self.project(candidate)
+        # Compose can reuse existing networks or containers. Require a fresh attempt.
+        check(not docker("container", "ls", "-aq", "--filter", "label=com.docker.compose.project=" + name))
+        check(not docker("network", "ls", "-q", "--filter", "name=^" + name + "-(private|front)$"))
+        docker("compose", "-p", name, "-f", "-", "create", "--no-build", "--pull", "never", "--no-recreate",
+               data=json.dumps(project).encode())
+        ids = {}
+        for role, service in project["services"].items():
+            item, = json.loads(docker("container", "inspect", service["container_name"]))
+            labels = item["Config"]["Labels"]
+            image = docker("image", "inspect", "--format", "{{.Id}}", service["image"])
+            check(item["State"]["Status"] == "created" and item["Image"] == image)
+            check(labels["com.docker.compose.project"] == name and labels["com.docker.compose.service"] == role)
+            check(service["labels"].items() <= labels.items())
+            ids[role] = item["Id"]
+        return ids["db"], ids["app"], ids["proxy"]
+
+    def start(self, candidate, package):
+        self.name(candidate)
         check(valid_sha(candidate.tested_sha) and hashlib.sha256(package).hexdigest() == candidate.package_sha256)
         try:
             evidence.check_package(io.BytesIO(package))
         except tarfile.TarError as error:
             raise ValueError("Invalid package") from error
-        labels = ("--label", OWNER + "=" + name, "--label", OWNER + ".package=" + candidate.package_sha256)
-
-        def network(role, offset, *options):
-            subnet = []
-            if self.pool:
-                index = int(candidate.attempt[:4], 16) % 2048
-                subnet = ["--subnet", str(self.pool.network_address + 32 * index + offset) + "/28"]
-            return docker("network", "create", *options, *subnet, *labels, name + "-" + role)
-
-        private = network("private", 0, *NETWORK)
-        front = network("front", 16)
-
-        def create(role, network, *args):
-            return docker("create", "--pull=never", "--network", network, *labels,
-                          "--name", name + "-" + role, *args)
-
-        db = create("db", private, *POSTGRES, DATABASE)
+        db, app, proxy = self.create_project(candidate)
         docker("start", db)
-        app = create("app", private, *RELEASE, "--network-alias=app", "-e", "QUARKUS_HTTP_HOST=0.0.0.0",
-                     "-e", "QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://db:5432/iacockpit",
-                     "-e", "IACOCKPIT_TEST_ATTEMPT=" + candidate.attempt,
-                     "-e", "IACOCKPIT_TEST_REVISION=" + candidate.tested_sha,
-                     "-e", "IACOCKPIT_TEST_PACKAGE=" + candidate.package_sha256,
-                     self.image, "sh", "-ec", "until test -f /tmp/ready; do sleep 1; done; "
-                     "exec java -jar /tmp/quarkus-app/quarkus-run.jar")
         docker("start", app)
         docker("exec", "-i", app, "sh", "-ec",
                'cat >/tmp/package.tar; echo "$1  /tmp/package.tar" | sha256sum -c -; '
                'mkdir /tmp/home; tar -xf /tmp/package.tar -C /tmp', "release", candidate.package_sha256, data=package)
         docker("exec", db, "sh", "-ec", "until pg_isready -h 127.0.0.1 -U iacockpit; do sleep 1; done")
         docker("exec", app, "touch", "/tmp/ready")
-        proxy = create("proxy", front, *LIMITS, "--user=1000:1000", "--memory=128m", "--pids-limit=32",
-                       "--cpus=1", "-p", "127.0.0.1::8080", PROXY, "sleep", "infinity")
-        docker("network", "connect", private, proxy)
         docker("start", proxy)
         endpoint = docker("port", proxy, "8080/tcp")
         check(re.fullmatch(r"127\.0\.0\.1:[1-9][0-9]{0,4}", endpoint))

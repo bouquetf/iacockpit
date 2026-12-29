@@ -87,6 +87,12 @@ class DeploymentProbe(PromotionFixture, unittest.TestCase):
         self.assertIn(url, dashboard.render(self.registry, "/attempt/" + candidate.attempt))
         name = self.runtime.name(candidate)
         app, db, proxy = json.loads(docker("inspect", name + "-app", name + "-db", name + "-proxy"))
+        for role, container in (("app", app), ("db", db), ("proxy", proxy)):
+            labels = container["Config"]["Labels"]
+            self.assertEqual(labels["com.docker.compose.project"], name)
+            self.assertEqual(labels["com.docker.compose.service"], role)
+            variables = {entry.partition("=")[0].lower() for entry in container["Config"]["Env"]}
+            self.assertFalse(variables & {"http_proxy", "https_proxy", "all_proxy"})
         private = name + "-private"
         self.assertTrue(json.loads(docker("network", "inspect", private))[0]["Internal"])
         self.assertFalse(proxy["Mounts"])
