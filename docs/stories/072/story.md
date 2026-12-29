@@ -66,6 +66,6 @@ Je peux retrouver le test qui bloque une PR, vérifier si le dernier succès con
 
 ## Dépendances
 
-- [Story #063](../063/story.md) pour les rapports Jenkins par build et les comparaisons fiables.
+- [Story #063](../063-done/story.md) pour les rapports Jenkins par build et les comparaisons fiables.
 - [Story #059](../059/story.md) pour l’installation de SonarQube et les analyses de master.
 - [Story #071](../071-done/story.md) pour le Jenkins permanent et ses deux pipelines.

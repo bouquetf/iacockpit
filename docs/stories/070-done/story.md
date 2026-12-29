@@ -23,7 +23,7 @@ En tant que contributeur, je veux retrouver dans Jenkins le résultat de ma bran
 
 ## Documentation
 
-Actualiser le [guide CI](../../../ci/README.md) et le [workflow de fusion](../../guides/workflow.md#validation-jenkins-avant-fusion), y compris les exemples de déclenchement, de relance et de vérification des deux SHA. Détailler les rapports dans [#063](../063/story.md).
+Actualiser le [guide CI](../../../ci/README.md) et le [workflow de fusion](../../guides/workflow.md#validation-jenkins-avant-fusion), y compris les exemples de déclenchement, de relance et de vérification des deux SHA. Détailler les rapports dans [#063](../063-done/story.md).
 
 ## Valeur utilisateur
 

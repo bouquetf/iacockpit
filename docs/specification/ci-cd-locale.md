@@ -23,7 +23,7 @@ Pour IA Cockpit, [#070](../stories/070-done/story.md) regroupe les références 
 
 ## Tableau de bord Dev et QA
 
-Depuis le Jenkins permanent, suivre une modification de la branche à la PR, au candidat testé puis à la révision intégrée. La [#072](../stories/072/story.md) réunit les deux pipelines, leurs étapes, les délais, les échecs et les tendances de qualité. Elle relie les [rapports par build](../stories/063/story.md) et le [suivi SonarQube de master](../stories/059/story.md). Présenter les résultats de tests, la couverture et les anomalies avec leur périmètre et leur fraîcheur.
+Depuis le Jenkins permanent, suivre une modification de la branche à la PR, au candidat testé puis à la révision intégrée. La [#072](../stories/072/story.md) réunit les deux pipelines, leurs étapes, les délais, les échecs et les tendances de qualité. Elle relie les [rapports par build](../stories/063-done/story.md) et le [suivi SonarQube de master](../stories/059/story.md). Présenter les résultats de tests, la couverture et les anomalies avec leur périmètre et leur fraîcheur.
 
 Jenkins fait foi pour les exécutions, les mesures publiées et le verdict CI. Importer en lecture seule les métadonnées de PR depuis GitHub et associer les analyses SonarQube au build exact. Exclure les résultats de l’IDE de tous les indicateurs, y compris via un rapport agrégé. Une donnée absente, périmée ou non vérifiée reste identifiable. La consultation ne modifie ni les contrôles de promotion ni la décision humaine de fusion.
 
