@@ -9,14 +9,17 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 from threading import Barrier
 import unittest
 from unittest.mock import patch
 
-from ci import review
-from tools import diagnostics, qodana_report as qodana
-from tools.inspection_inputs import digest
+# Isolated discovery adds only tools/ to the import path.
+with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1]), *sys.path]):
+    from ci import review
+    from tools import diagnostics, qodana_report as qodana
+    from tools.inspection_inputs import digest
 
 
 def encode(data):

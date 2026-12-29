@@ -28,3 +28,10 @@ La procédure story-docs a créé le [guide fonctionnel](../../../../functional/
 ## Préparation de la PR
 
 Les [empreintes Git](git-blobs.json) portent sur les octets indexés. Les huit scripts correspondent au candidat testé après normalisation CRLF vers LF de inspect_index.py, inspection_adapter.py et leurs deux tests. Les empreintes de travail historiques sont conservées. Les plans de cycle utilisent le chemin relatif du worktree pour ne pas publier les chemins du poste.
+
+### Reprise après Jenkins sur la PR #72
+
+Le candidat bfa2192 a échoué à la découverte isolée des tests (177 cas dont une erreur de chargement). Les deux modules de test concernés rendent désormais la racine disponible uniquement pendant leurs imports, indépendamment de l’ordre de découverte. Les empreintes ci-dessous remplacent celles de ces deux tests pour la reprise.
+
+- tools/test_inspection_adapter.py `3e3120e97064644151d633e2c1553b073461ce7cc3c5560d49a51ba7c006e1c6`
+- tools/test_qodana_report.py `ea0f8b14e01dbc066062dbf4425389831acee6e134f095129da3c36808cf198b`

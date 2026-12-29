@@ -10,8 +10,10 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from tools import diagnostics, inspection_adapter, test_inspect_index as fixture
-from tools.inspection_inputs import SIDES, digest
+# Isolated discovery adds only tools/ to the import path.
+with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1]), *sys.path]):
+    from tools import diagnostics, inspection_adapter, test_inspect_index as fixture
+    from tools.inspection_inputs import SIDES, digest
 
 
 class InspectionAdapter(unittest.TestCase):
