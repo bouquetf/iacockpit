@@ -4,7 +4,11 @@
 Livrer C2 de la [story](../story.md) avec preuve reproductible.
 
 ## Contexte
+- NFR: NFR-S-006 NFR-C-008
+- Constats : B02
+- [Fiche B02](../validation/2026-12-27-1338-7fba426/B02.md) · C2. Qualification suspendue après la reprise déjà consommée. Attendre une solution isolée et un nouveau mandat avant tout essai. Ne pas intervenir en parallèle avec la tâche #004.
 - Dépend de : Tâche #001
+- Nécessaire pour : Tâche #003
 - Priorité : P1
 - Responsable : fix_outillage
 - Relecteur : qa_robustesse
@@ -22,7 +26,7 @@ Normaliser les rapports selon #056 et conserver les preuves brutes hors Git. Ass
 ### Tests à implémenter
 Jeu témoin sain et défectueux incluant un avertissement faible. Vérifier règle absente, sévérité inconnue, rapport partiel, panne et contrôle IDE complémentaire. Les simulations seules ne qualifient pas le moteur. Rejouer le même exemple JSON que la story voisine, complet puis tronqué.
 
-### Critère de fin — tests verts
+### Critère de fin - tests verts
 Depuis la racine, exiger un code 0 pour chaque commande et produire les preuves précises des scénarios ci-dessus. Ne supprimer ou désactiver aucun test. Préserver les historiques.
 
 - `python -B tools/workflow.py --story 058`

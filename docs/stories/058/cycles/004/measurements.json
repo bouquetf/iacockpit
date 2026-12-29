@@ -1,0 +1,629 @@
+{
+  "profileSha256": "592fa944950d89bf356ce9df767ff8f9904f1e8289ef9fc641016ccfb9efc931",
+  "yamlSha256": "c65e4653ed2bee16267d1ace0ce0f57e88fcedb2b75637f3bc995f6966219959",
+  "ideReference": {
+    "clean": {
+      "issues": [
+        [
+          "UnnecessaryLocalVariable",
+          "WARNING"
+        ],
+        [
+          "unused",
+          "WARNING"
+        ],
+        [
+          "unused",
+          "WARNING"
+        ]
+      ],
+      "sha256": {
+        "Example.java": "15aea2302c1a513c919b5cae12bf8e31e01c4a63090fcac8777393dd5fa04c98",
+        "example.py": "97fca1726c016d198693df677a8ca4a35fcf4d3b7758b60f3d9674e894edee49",
+        ".idea/inspectionProfiles/Project_Default.xml": "592fa944950d89bf356ce9df767ff8f9904f1e8289ef9fc641016ccfb9efc931",
+        "qodana.yaml": "0f031c4743714f7e02d465eb6c886c2e37d6942c5e2c580186f398b45cabb157"
+      }
+    },
+    "fault": {
+      "issues": [
+        [
+          "PyUnusedLocalVariableInspection",
+          "WEAK WARNING"
+        ],
+        [
+          "SameReturnValue",
+          "WARNING"
+        ],
+        [
+          "unused",
+          "WARNING"
+        ],
+        [
+          "unused",
+          "WARNING"
+        ],
+        [
+          "unused",
+          "WARNING"
+        ]
+      ],
+      "sha256": {
+        "Example.java": "257eebbde83d07801157f811b5dade22e6cdcd62c96e1cd377b5198a7da1785e",
+        "example.py": "05bbed9dd0b5dfdde5d7985adab44bffd0985819e0dcbcdaa6686ac5a38aa7c3",
+        ".idea/inspectionProfiles/Project_Default.xml": "592fa944950d89bf356ce9df767ff8f9904f1e8289ef9fc641016ccfb9efc931",
+        "qodana.yaml": "0f031c4743714f7e02d465eb6c886c2e37d6942c5e2c580186f398b45cabb157"
+      }
+    }
+  },
+  "images": {
+    "idea": "sha256:68b958e80146950bbd4b45972ac319a74f564a29cb9d46ce016d81e6613ef663",
+    "pycharm": "sha256:e6c1ac219b96d7a845d8ea0633eed620946cb6bb759d635f33d1c5dcc9be128f"
+  },
+  "network": "none",
+  "samples": [
+    {
+      "engine": "QDJVM",
+      "version": "263.8789",
+      "pair": 0,
+      "case": "clean",
+      "mode": "cold",
+      "durationMs": 23519,
+      "exitCode": 0,
+      "containerPeakBytes": 2379411456,
+      "reportSha256": "31ff94c14235078ce277685cbc2229f99dd91fad0360ff9d936016ea5307d1ef",
+      "issues": [
+        [
+          "UnnecessaryLocalVariable",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ]
+      ],
+      "blockedHostsForPair": null
+    },
+    {
+      "engine": "QDJVM",
+      "version": "263.8789",
+      "pair": 0,
+      "case": "clean",
+      "mode": "warm",
+      "durationMs": 19907,
+      "exitCode": 0,
+      "containerPeakBytes": 2379411456,
+      "reportSha256": "7a8e007bcec5413ca334e5e5ac1c967570c2b359c3d7cdd1464eca180bb2f0cc",
+      "issues": [
+        [
+          "UnnecessaryLocalVariable",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ]
+      ],
+      "blockedHostsForPair": null
+    },
+    {
+      "engine": "QDPY",
+      "version": "263.9295",
+      "pair": 0,
+      "case": "clean",
+      "mode": "cold",
+      "durationMs": 12350,
+      "exitCode": 0,
+      "containerPeakBytes": 1979318272,
+      "reportSha256": "fed865d3f6a9ec881b5b4d6c1529ffcf637d15af57b43d594c0c78be9c307d0d",
+      "issues": [],
+      "blockedHostsForPair": null
+    },
+    {
+      "engine": "QDPY",
+      "version": "263.9295",
+      "pair": 0,
+      "case": "clean",
+      "mode": "warm",
+      "durationMs": 11398,
+      "exitCode": 0,
+      "containerPeakBytes": 1979318272,
+      "reportSha256": "31184a9708152451541efab6476c20417b530091f6492a005ebc3c3a37295904",
+      "issues": [],
+      "blockedHostsForPair": null
+    },
+    {
+      "engine": "QDJVM",
+      "version": "263.8789",
+      "pair": 1,
+      "case": "fault",
+      "mode": "cold",
+      "durationMs": 23867,
+      "exitCode": 0,
+      "containerPeakBytes": 1781100544,
+      "reportSha256": "542d188abf7bab26e64eadc091c323250f0800434e21f7a97a49386580f1d67b",
+      "issues": [
+        [
+          "SameReturnValue",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ]
+      ],
+      "blockedHostsForPair": [
+        "buildserver.labs.intellij.net",
+        "download.jetbrains.com",
+        "www.jetbrains.com"
+      ]
+    },
+    {
+      "engine": "QDJVM",
+      "version": "263.8789",
+      "pair": 1,
+      "case": "fault",
+      "mode": "warm",
+      "durationMs": 20092,
+      "exitCode": 0,
+      "containerPeakBytes": 1781100544,
+      "reportSha256": "62d5d1c1ffc877e9ff55fb7ba94fce89e6e77e9c87756151d237f7b99feb7c86",
+      "issues": [
+        [
+          "SameReturnValue",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ]
+      ],
+      "blockedHostsForPair": [
+        "buildserver.labs.intellij.net",
+        "download.jetbrains.com",
+        "www.jetbrains.com"
+      ]
+    },
+    {
+      "engine": "QDPY",
+      "version": "263.9295",
+      "pair": 1,
+      "case": "fault",
+      "mode": "cold",
+      "durationMs": 10696,
+      "exitCode": 0,
+      "containerPeakBytes": 1310892032,
+      "reportSha256": "65c554474282968b02864eb8cdceaf9e58068f61e3cd3f75a2de24d8b5abbcb1",
+      "issues": [
+        [
+          "PyUnusedLocalVariableInspection",
+          "weak"
+        ]
+      ],
+      "blockedHostsForPair": [
+        "buildserver.labs.intellij.net",
+        "www.jetbrains.com"
+      ]
+    },
+    {
+      "engine": "QDPY",
+      "version": "263.9295",
+      "pair": 1,
+      "case": "fault",
+      "mode": "warm",
+      "durationMs": 10679,
+      "exitCode": 0,
+      "containerPeakBytes": 1354682368,
+      "reportSha256": "d3c7351d60a886988023926e0804be4ed77485145c4612f90a9fede5361ec493",
+      "issues": [
+        [
+          "PyUnusedLocalVariableInspection",
+          "weak"
+        ]
+      ],
+      "blockedHostsForPair": [
+        "buildserver.labs.intellij.net",
+        "www.jetbrains.com"
+      ]
+    },
+    {
+      "engine": "QDJVM",
+      "version": "263.8789",
+      "pair": 2,
+      "case": "fault",
+      "mode": "cold",
+      "durationMs": 22487,
+      "exitCode": 0,
+      "containerPeakBytes": 1624576000,
+      "reportSha256": "d4c8abed7ad91dff6adef0d2f4b6c1be7669fb360cab08ab2f1f67a299fa5d15",
+      "issues": [
+        [
+          "SameReturnValue",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ]
+      ],
+      "blockedHostsForPair": [
+        "buildserver.labs.intellij.net",
+        "download.jetbrains.com",
+        "www.jetbrains.com"
+      ]
+    },
+    {
+      "engine": "QDJVM",
+      "version": "263.8789",
+      "pair": 2,
+      "case": "fault",
+      "mode": "warm",
+      "durationMs": 19713,
+      "exitCode": 0,
+      "containerPeakBytes": 1624576000,
+      "reportSha256": "49db0891b8e3e601a1fb5a4fd491bc5afbfa9c0b02aed7b33672b1e90542c051",
+      "issues": [
+        [
+          "SameReturnValue",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ]
+      ],
+      "blockedHostsForPair": [
+        "buildserver.labs.intellij.net",
+        "download.jetbrains.com",
+        "www.jetbrains.com"
+      ]
+    },
+    {
+      "engine": "QDPY",
+      "version": "263.9295",
+      "pair": 2,
+      "case": "fault",
+      "mode": "cold",
+      "durationMs": 10676,
+      "exitCode": 0,
+      "containerPeakBytes": 1335144448,
+      "reportSha256": "51edceec6306c3d024340096e6110efe4e781d01ac36f84a473e5b707606b7f2",
+      "issues": [
+        [
+          "PyUnusedLocalVariableInspection",
+          "weak"
+        ]
+      ],
+      "blockedHostsForPair": [
+        "buildserver.labs.intellij.net",
+        "www.jetbrains.com"
+      ]
+    },
+    {
+      "engine": "QDPY",
+      "version": "263.9295",
+      "pair": 2,
+      "case": "fault",
+      "mode": "warm",
+      "durationMs": 10699,
+      "exitCode": 0,
+      "containerPeakBytes": 1363046400,
+      "reportSha256": "4942371dc47d0e9a364712ccc7b0f459876557118093ed85037d99ae2a36029d",
+      "issues": [
+        [
+          "PyUnusedLocalVariableInspection",
+          "weak"
+        ]
+      ],
+      "blockedHostsForPair": [
+        "buildserver.labs.intellij.net",
+        "www.jetbrains.com"
+      ]
+    },
+    {
+      "engine": "QDJVM",
+      "version": "263.8789",
+      "pair": 3,
+      "case": "fault",
+      "mode": "cold",
+      "durationMs": 22471,
+      "exitCode": 0,
+      "containerPeakBytes": 1741312000,
+      "reportSha256": "2c7e5ea220336c4796d56443b7f8eebaefe90994a326a5b4e1d35cca21d88617",
+      "issues": [
+        [
+          "SameReturnValue",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ]
+      ],
+      "blockedHostsForPair": [
+        "buildserver.labs.intellij.net",
+        "download.jetbrains.com",
+        "www.jetbrains.com"
+      ]
+    },
+    {
+      "engine": "QDJVM",
+      "version": "263.8789",
+      "pair": 3,
+      "case": "fault",
+      "mode": "warm",
+      "durationMs": 19643,
+      "exitCode": 0,
+      "containerPeakBytes": 1741312000,
+      "reportSha256": "29301d848c99703a77b1da0981a6b0c0951b4b879df8879219e5e48cf1fd801f",
+      "issues": [
+        [
+          "SameReturnValue",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ]
+      ],
+      "blockedHostsForPair": [
+        "buildserver.labs.intellij.net",
+        "download.jetbrains.com",
+        "www.jetbrains.com"
+      ]
+    },
+    {
+      "engine": "QDPY",
+      "version": "263.9295",
+      "pair": 3,
+      "case": "fault",
+      "mode": "cold",
+      "durationMs": 10911,
+      "exitCode": 0,
+      "containerPeakBytes": 1415675904,
+      "reportSha256": "e16bbcc62cd29928b10c4a11aafb2bc32217376c902d2f2b32d36a0f51f98be1",
+      "issues": [
+        [
+          "PyUnusedLocalVariableInspection",
+          "weak"
+        ]
+      ],
+      "blockedHostsForPair": [
+        "buildserver.labs.intellij.net",
+        "www.jetbrains.com"
+      ]
+    },
+    {
+      "engine": "QDPY",
+      "version": "263.9295",
+      "pair": 3,
+      "case": "fault",
+      "mode": "warm",
+      "durationMs": 10798,
+      "exitCode": 0,
+      "containerPeakBytes": 1415675904,
+      "reportSha256": "b22d0997a49ab32b30a8d219239844b319168bfe83e4863f05b349b628ea91cc",
+      "issues": [
+        [
+          "PyUnusedLocalVariableInspection",
+          "weak"
+        ]
+      ],
+      "blockedHostsForPair": [
+        "buildserver.labs.intellij.net",
+        "www.jetbrains.com"
+      ]
+    },
+    {
+      "engine": "QDJVM",
+      "version": "263.8789",
+      "pair": 4,
+      "case": "clean",
+      "mode": "cold",
+      "durationMs": 22540,
+      "exitCode": 0,
+      "containerPeakBytes": 1720688640,
+      "reportSha256": "f45aebe1d0144c92964ea1ef3e604f8f63240893a451dfd52cbb5af8627de0a4",
+      "issues": [
+        [
+          "UnnecessaryLocalVariable",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ]
+      ],
+      "blockedHostsForPair": null
+    },
+    {
+      "engine": "QDJVM",
+      "version": "263.8789",
+      "pair": 4,
+      "case": "clean",
+      "mode": "warm",
+      "durationMs": 19701,
+      "exitCode": 0,
+      "containerPeakBytes": 1720688640,
+      "reportSha256": "6d73fe3db7c74ff88cfe3f4571dec600d757d6383a921edd22d2232763101747",
+      "issues": [
+        [
+          "UnnecessaryLocalVariable",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ]
+      ],
+      "blockedHostsForPair": null
+    },
+    {
+      "engine": "QDPY",
+      "version": "263.9295",
+      "pair": 4,
+      "case": "clean",
+      "mode": "cold",
+      "durationMs": 10741,
+      "exitCode": 0,
+      "containerPeakBytes": 1465937920,
+      "reportSha256": "a6ae244848334998edc3f00d838140424ee355b8ca2e15f15bf087f87112b7cb",
+      "issues": [],
+      "blockedHostsForPair": null
+    },
+    {
+      "engine": "QDPY",
+      "version": "263.9295",
+      "pair": 4,
+      "case": "clean",
+      "mode": "warm",
+      "durationMs": 10680,
+      "exitCode": 0,
+      "containerPeakBytes": 1465937920,
+      "reportSha256": "f09406fc38c84af7870826cebdd1477318326b1965a058fdf7c3979320212806",
+      "issues": [],
+      "blockedHostsForPair": null
+    },
+    {
+      "engine": "QDJVM",
+      "version": "263.8789",
+      "pair": 5,
+      "case": "clean",
+      "mode": "cold",
+      "durationMs": 22233,
+      "exitCode": 0,
+      "containerPeakBytes": 1695383552,
+      "reportSha256": "0b31816f491e6454579baf7e5d81708d3e51d96cba65513d9ea4620e886deb6e",
+      "issues": [
+        [
+          "UnnecessaryLocalVariable",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ]
+      ],
+      "blockedHostsForPair": null
+    },
+    {
+      "engine": "QDJVM",
+      "version": "263.8789",
+      "pair": 5,
+      "case": "clean",
+      "mode": "warm",
+      "durationMs": 19597,
+      "exitCode": 0,
+      "containerPeakBytes": 1695383552,
+      "reportSha256": "fbf5b4c0c124eab482080a71a31497b074c4090c883be645553f082e1ad69631",
+      "issues": [
+        [
+          "UnnecessaryLocalVariable",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ],
+        [
+          "unused",
+          "warning"
+        ]
+      ],
+      "blockedHostsForPair": null
+    },
+    {
+      "engine": "QDPY",
+      "version": "263.9295",
+      "pair": 5,
+      "case": "clean",
+      "mode": "cold",
+      "durationMs": 10781,
+      "exitCode": 0,
+      "containerPeakBytes": 1473851392,
+      "reportSha256": "e1193269252a89c62f4ca7ba3364067b35b2b8218946d1c3605e13bcbf934d10",
+      "issues": [],
+      "blockedHostsForPair": null
+    },
+    {
+      "engine": "QDPY",
+      "version": "263.9295",
+      "pair": 5,
+      "case": "clean",
+      "mode": "warm",
+      "durationMs": 10831,
+      "exitCode": 0,
+      "containerPeakBytes": 1473851392,
+      "reportSha256": "32ca7c15a578b190ef44eb4fb09062aa0ca6ada921f31744783cb951750c456e",
+      "issues": [],
+      "blockedHostsForPair": null
+    }
+  ]
+}

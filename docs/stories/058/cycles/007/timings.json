@@ -1,0 +1,662 @@
+[
+  {
+    "case": "clean",
+    "kind": "ide",
+    "engine": "idea",
+    "exitCode": 0,
+    "blockedHosts": [],
+    "wallMs": 47139,
+    "pair": 1,
+    "cold": {
+      "durationMs": 33315,
+      "peakBytes": 1292275712,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING",
+          1,
+          70
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING",
+          1,
+          48
+        ]
+      ],
+      "duplicate": false
+    },
+    "warm": {
+      "durationMs": 12989,
+      "peakBytes": 1292275712,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING",
+          1,
+          70
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING",
+          1,
+          48
+        ]
+      ],
+      "duplicate": false
+    }
+  },
+  {
+    "case": "clean",
+    "kind": "ide",
+    "engine": "idea",
+    "exitCode": 0,
+    "blockedHosts": [],
+    "wallMs": 50144,
+    "pair": 2,
+    "cold": {
+      "durationMs": 34921,
+      "peakBytes": 1286979584,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING",
+          1,
+          70
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING",
+          1,
+          48
+        ]
+      ],
+      "duplicate": false
+    },
+    "warm": {
+      "durationMs": 14288,
+      "peakBytes": 1286979584,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING",
+          1,
+          70
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING",
+          1,
+          48
+        ]
+      ],
+      "duplicate": false
+    }
+  },
+  {
+    "case": "clean",
+    "kind": "ide",
+    "engine": "idea",
+    "exitCode": 0,
+    "blockedHosts": [],
+    "wallMs": 46562,
+    "pair": 3,
+    "cold": {
+      "durationMs": 32745,
+      "peakBytes": 1284227072,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING",
+          1,
+          70
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING",
+          1,
+          48
+        ]
+      ],
+      "duplicate": false
+    },
+    "warm": {
+      "durationMs": 12986,
+      "peakBytes": 1284227072,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING",
+          1,
+          70
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING",
+          1,
+          48
+        ]
+      ],
+      "duplicate": false
+    }
+  },
+  {
+    "case": "fault",
+    "kind": "ide",
+    "engine": "idea",
+    "exitCode": 0,
+    "blockedHosts": [],
+    "wallMs": 49399,
+    "pair": 1,
+    "cold": {
+      "durationMs": 34886,
+      "peakBytes": 1292521472,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING",
+          1,
+          70
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING",
+          1,
+          48
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR",
+          1,
+          24
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING",
+          1,
+          33
+        ]
+      ],
+      "duplicate": false
+    },
+    "warm": {
+      "durationMs": 13647,
+      "peakBytes": 1292521472,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING",
+          1,
+          70
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING",
+          1,
+          48
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR",
+          1,
+          24
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING",
+          1,
+          33
+        ]
+      ],
+      "duplicate": false
+    }
+  },
+  {
+    "case": "fault",
+    "kind": "ide",
+    "engine": "idea",
+    "exitCode": 0,
+    "blockedHosts": [],
+    "wallMs": 46714,
+    "pair": 2,
+    "cold": {
+      "durationMs": 33079,
+      "peakBytes": 1294680064,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING",
+          1,
+          70
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING",
+          1,
+          48
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR",
+          1,
+          24
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING",
+          1,
+          33
+        ]
+      ],
+      "duplicate": false
+    },
+    "warm": {
+      "durationMs": 12737,
+      "peakBytes": 1294680064,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING",
+          1,
+          70
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING",
+          1,
+          48
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR",
+          1,
+          24
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING",
+          1,
+          33
+        ]
+      ],
+      "duplicate": false
+    }
+  },
+  {
+    "case": "fault",
+    "kind": "ide",
+    "engine": "idea",
+    "exitCode": 0,
+    "blockedHosts": [],
+    "wallMs": 48212,
+    "pair": 3,
+    "cold": {
+      "durationMs": 34095,
+      "peakBytes": 1290776576,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING",
+          1,
+          70
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING",
+          1,
+          48
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR",
+          1,
+          24
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING",
+          1,
+          33
+        ]
+      ],
+      "duplicate": false
+    },
+    "warm": {
+      "durationMs": 13268,
+      "peakBytes": 1290776576,
+      "issues": [
+        [
+          "Example.java",
+          "UnnecessaryLocalVariable",
+          "WARNING",
+          1,
+          70
+        ],
+        [
+          "Example.java",
+          "unused",
+          "WARNING",
+          1,
+          48
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR",
+          1,
+          24
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING",
+          1,
+          33
+        ]
+      ],
+      "duplicate": false
+    }
+  },
+  {
+    "case": "clean",
+    "kind": "q",
+    "engine": "pycharm",
+    "exitCode": 0,
+    "blockedHosts": [
+      "www.jetbrains.com"
+    ],
+    "wallMs": 27079,
+    "pair": 1,
+    "cold": {
+      "durationMs": 13202,
+      "peakBytes": 1157705728,
+      "issues": [],
+      "duplicate": false
+    },
+    "warm": {
+      "durationMs": 13463,
+      "peakBytes": 1157705728,
+      "issues": [],
+      "duplicate": false
+    }
+  },
+  {
+    "case": "clean",
+    "kind": "q",
+    "engine": "pycharm",
+    "exitCode": 0,
+    "blockedHosts": [
+      "www.jetbrains.com"
+    ],
+    "wallMs": 27561,
+    "pair": 2,
+    "cold": {
+      "durationMs": 14045,
+      "peakBytes": 1154772992,
+      "issues": [],
+      "duplicate": false
+    },
+    "warm": {
+      "durationMs": 13196,
+      "peakBytes": 1154772992,
+      "issues": [],
+      "duplicate": false
+    }
+  },
+  {
+    "case": "clean",
+    "kind": "q",
+    "engine": "pycharm",
+    "exitCode": 0,
+    "blockedHosts": [
+      "www.jetbrains.com"
+    ],
+    "wallMs": 27734,
+    "pair": 3,
+    "cold": {
+      "durationMs": 13766,
+      "peakBytes": 1155031040,
+      "issues": [],
+      "duplicate": false
+    },
+    "warm": {
+      "durationMs": 13505,
+      "peakBytes": 1155031040,
+      "issues": [],
+      "duplicate": false
+    }
+  },
+  {
+    "case": "fault",
+    "kind": "q",
+    "engine": "pycharm",
+    "exitCode": 0,
+    "blockedHosts": [
+      "www.jetbrains.com"
+    ],
+    "wallMs": 27701,
+    "pair": 1,
+    "cold": {
+      "durationMs": 13524,
+      "peakBytes": 1157373952,
+      "issues": [
+        [
+          "example.py",
+          "PyUnusedLocalVariableInspection",
+          "WEAK WARNING",
+          2,
+          5
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR",
+          1,
+          24
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING",
+          1,
+          33
+        ]
+      ],
+      "duplicate": false
+    },
+    "warm": {
+      "durationMs": 13834,
+      "peakBytes": 1157373952,
+      "issues": [
+        [
+          "example.py",
+          "PyUnusedLocalVariableInspection",
+          "WEAK WARNING",
+          2,
+          5
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR",
+          1,
+          24
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING",
+          1,
+          33
+        ]
+      ],
+      "duplicate": false
+    }
+  },
+  {
+    "case": "fault",
+    "kind": "q",
+    "engine": "pycharm",
+    "exitCode": 0,
+    "blockedHosts": [
+      "www.jetbrains.com"
+    ],
+    "wallMs": 25436,
+    "pair": 2,
+    "cold": {
+      "durationMs": 12474,
+      "peakBytes": 1156120576,
+      "issues": [
+        [
+          "example.py",
+          "PyUnusedLocalVariableInspection",
+          "WEAK WARNING",
+          2,
+          5
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR",
+          1,
+          24
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING",
+          1,
+          33
+        ]
+      ],
+      "duplicate": false
+    },
+    "warm": {
+      "durationMs": 12519,
+      "peakBytes": 1156120576,
+      "issues": [
+        [
+          "example.py",
+          "PyUnusedLocalVariableInspection",
+          "WEAK WARNING",
+          2,
+          5
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR",
+          1,
+          24
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING",
+          1,
+          33
+        ]
+      ],
+      "duplicate": false
+    }
+  },
+  {
+    "case": "fault",
+    "kind": "q",
+    "engine": "pycharm",
+    "exitCode": 0,
+    "blockedHosts": [
+      "www.jetbrains.com"
+    ],
+    "wallMs": 27718,
+    "pair": 3,
+    "cold": {
+      "durationMs": 13374,
+      "peakBytes": 1159127040,
+      "issues": [
+        [
+          "example.py",
+          "PyUnusedLocalVariableInspection",
+          "WEAK WARNING",
+          2,
+          5
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR",
+          1,
+          24
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING",
+          1,
+          33
+        ]
+      ],
+      "duplicate": false
+    },
+    "warm": {
+      "durationMs": 13944,
+      "peakBytes": 1159127040,
+      "issues": [
+        [
+          "example.py",
+          "PyUnusedLocalVariableInspection",
+          "WEAK WARNING",
+          2,
+          5
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "ERROR",
+          1,
+          24
+        ],
+        [
+          "sample.html",
+          "Annotator",
+          "WARNING",
+          1,
+          33
+        ]
+      ],
+      "duplicate": false
+    }
+  }
+]

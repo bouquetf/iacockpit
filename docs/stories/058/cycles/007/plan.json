@@ -1,0 +1,52 @@
+{
+  "git": {
+    "racine": ".worktrees/058",
+    "branche": "story/058",
+    "head": "8da62e5c14d3d8f4fb594a3a889e08fc0ff38be4"
+  },
+  "audits": [
+    "2026-12-27-1338-7fba426",
+    "2026-12-27-1417-0745fbc",
+    "2026-12-27-1630-0745fbc",
+    "2026-12-29-1726-0275a2f",
+    "2026-12-29-1753-0275a2f",
+    "2026-12-29-1819-8da62e5"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "006",
+  "objective": "Contrôler les occurrences dupliquées et qualifier ensemble les rapports réels sur témoins isolés, sans publication",
+  "ordre": [
+    "002",
+    "003"
+  ],
+  "disponibles": [
+    "002"
+  ],
+  "terminees": [
+    "001",
+    "004",
+    "005"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 1,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_robustesse",
+      "empreinte": "b4302ebe7f339e50a9c44690f11bd5046a09449871a06bb2ea0105cc79906990"
+    },
+    "003": {
+      "priorite": 1,
+      "dependances": [
+        "002",
+        "004"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_trace",
+      "empreinte": "1d90b3049a0cfdc06ec2216d1f83ea57d4f72fb0635d7a6e0fe0860471ace9ac"
+    }
+  }
+}

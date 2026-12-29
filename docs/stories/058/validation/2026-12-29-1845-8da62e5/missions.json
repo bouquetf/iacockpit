@@ -1,0 +1,156 @@
+[
+  {
+    "id": "v7perimetre",
+    "role": "qa_perimetre",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7metier",
+    "role": "qa_metier",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7architecture",
+    "role": "qa_architecture",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7robustesse",
+    "role": "qa_robustesse",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7securite",
+    "role": "qa_securite",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7regression",
+    "role": "qa_regression",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7performance",
+    "role": "qa_performance",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7couverture",
+    "role": "qa_couverture",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "d7perimetre",
+    "role": "qa_perimetre",
+    "scope": "058-delta",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "d7metier",
+    "role": "qa_metier",
+    "scope": "058-delta",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "d7architecture",
+    "role": "qa_architecture",
+    "scope": "058-delta",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "d7robustesse",
+    "role": "qa_robustesse",
+    "scope": "058-delta",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "d7securite",
+    "role": "qa_securite",
+    "scope": "058-delta",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "d7regression",
+    "role": "qa_regression",
+    "scope": "058-delta",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "d7performance",
+    "role": "qa_performance",
+    "scope": "058-delta",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "d7couverture",
+    "role": "qa_couverture",
+    "scope": "058-delta",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7statique",
+    "role": "qa_statique",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7execution",
+    "role": "qa_execution",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7trace",
+    "role": "qa_trace",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7governance",
+    "role": "qa_governance",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  },
+  {
+    "id": "v7synthese",
+    "role": "qa_synthese",
+    "scope": "058-audit",
+    "paths": [],
+    "minutes": 4
+  }
+]

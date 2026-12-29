@@ -1,0 +1,30 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "precommit.index.control-missing",
+    "qodana.offline.qualification-missing",
+    "qodana.reuse.inconsistent-report"
+  ],
+  "reasons": [],
+  "audit": "2026-12-27-1338-7fba426",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B02",
+    "B03"
+  ],
+  "cloturees": [
+    "001"
+  ],
+  "nouvelles": [
+    "004"
+  ],
+  "restantes": [
+    "002",
+    "004",
+    "003"
+  ],
+  "decision": "CONTINUER"
+}

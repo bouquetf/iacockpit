@@ -1,0 +1,49 @@
+{
+  "git": {
+    "racine": ".worktrees/058",
+    "branche": "story/058",
+    "head": "0275a2f0bf7aa7f0bd9c60e13d36b46a8bba9886"
+  },
+  "audits": [
+    "2026-12-27-1338-7fba426",
+    "2026-12-27-1417-0745fbc",
+    "2026-12-27-1630-0745fbc"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "003",
+  "objective": "Reprendre 058 sur master 0275a2f, vérifier la qualification hors ligne et le contrôle de l'index sans activer de hook global",
+  "ordre": [
+    "002",
+    "003"
+  ],
+  "disponibles": [
+    "002"
+  ],
+  "terminees": [
+    "001",
+    "004",
+    "005"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 1,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "fix_outillage",
+      "relecture": "qa_robustesse",
+      "empreinte": "b4302ebe7f339e50a9c44690f11bd5046a09449871a06bb2ea0105cc79906990"
+    },
+    "003": {
+      "priorite": 1,
+      "dependances": [
+        "002",
+        "004"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_trace",
+      "empreinte": "1d90b3049a0cfdc06ec2216d1f83ea57d4f72fb0635d7a6e0fe0860471ace9ac"
+    }
+  }
+}

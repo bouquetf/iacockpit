@@ -1,0 +1,107 @@
+[
+  {
+    "id": "coldperimetre",
+    "role": "qa_perimetre",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldmetier",
+    "role": "qa_metier",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldarchitecture",
+    "role": "qa_architecture",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldrobustesse",
+    "role": "qa_robustesse",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldsecurite",
+    "role": "qa_securite",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldregression",
+    "role": "qa_regression",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldperformance",
+    "role": "qa_performance",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldcouverture",
+    "role": "qa_couverture",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldstatique",
+    "role": "qa_statique",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldexecution",
+    "role": "qa_execution",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldnonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldtrace",
+    "role": "qa_trace",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldgovernance",
+    "role": "qa_governance",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldsynthese",
+    "role": "qa_synthese",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  },
+  {
+    "id": "coldplanification",
+    "role": "qa_planification",
+    "scope": "058-006-audit",
+    "paths": [],
+    "minutes": 3
+  }
+]

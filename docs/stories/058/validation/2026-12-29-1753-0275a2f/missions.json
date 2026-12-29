@@ -1,0 +1,137 @@
+[
+    {
+        "id":  "sdkperimetre",
+        "role":  "qa_perimetre",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdkmetier",
+        "role":  "qa_metier",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdkregression",
+        "role":  "qa_regression",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdkarchitecture",
+        "role":  "qa_architecture",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdkrobustesse",
+        "role":  "qa_robustesse",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdksecurite",
+        "role":  "qa_securite",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdkperformance",
+        "role":  "qa_performance",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdkcouverture",
+        "role":  "qa_couverture",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdkstatique",
+        "role":  "qa_statique",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdkexecution",
+        "role":  "qa_execution",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdknonfunctional",
+        "role":  "qa_nonfunctional",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdktrace",
+        "role":  "qa_trace",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdkgovernance",
+        "role":  "qa_governance",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdksynthese",
+        "role":  "qa_synthese",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    },
+    {
+        "id":  "sdkplanification",
+        "role":  "qa_planification",
+        "scope":  "058-sdk-audit",
+        "paths":  [
+
+                  ],
+        "minutes":  3
+    }
+]

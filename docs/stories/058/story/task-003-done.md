@@ -4,7 +4,10 @@
 Livrer C3 et C4 de la [story](../story.md) avec preuve reproductible.
 
 ## Contexte
-- Dépend de : Tâche #002
+- NFR: NFR-R-003 NFR-C-006 NFR-C-007
+- Constats : B03
+- [Fiche B03](../validation/2026-12-27-1338-7fba426/B03.md) · C3 et C4. Réalisation suspendue jusqu’à validation de B02 et B01.
+- Dépend de : Tâche #002 et Tâche #004
 - Priorité : P1
 - Responsable : story_realisation
 - Relecteur : qa_trace
@@ -22,7 +25,7 @@ Identifier index et HEAD, commande, versions, profil et contexte. Réutiliser un
 ### Tests à implémenter
 Tester index partiel avec correction uniquement sur disque, index changé durant le contrôle, preuve périmée et réemploi valide. Mesurer délai ajouté au commit. Vérifier indépendance CI et non-altération du worktree, de l’index et des hooks existants.
 
-### Critère de fin — tests verts
+### Critère de fin - tests verts
 Depuis la racine, exiger un code 0 pour chaque commande et produire les preuves précises des scénarios ci-dessus. Ne supprimer ou désactiver aucun test. Préserver les historiques.
 
 - `python -B tools/workflow.py --story 058`
