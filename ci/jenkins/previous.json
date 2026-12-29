@@ -1,0 +1,10 @@
+{
+  "iacockpit-branches": {
+    "91849c01111ed126bcb70503a8b0287cb855c82c900a4b54f29d95ee2a433553": "metadata",
+    "fee4986524468a6c0839d9c238564c398f831494702a130d11c2783e1bfd841b": "build"
+  },
+  "iacockpit-master": {
+    "3de0b63d8439ce80954d41275c47532245ded3d1d5f0bbb6ac95bae5e420b8d9": "metadata",
+    "45e6b3f85c255badf87a3d9784088d271e2399953aa9ef115475b20145f261e4": "build"
+  }
+}

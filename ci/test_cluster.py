@@ -42,6 +42,157 @@ def graph_labels(cluster, job, build):
     return sorted(set(re.findall(r"<(?:displayName|name)>([^<>\r\n]+)</", raw)))
 
 
+CHECKS_AUDIT = r"""
+const assert = require('node:assert/strict');
+
+function checkAudit(audit, outcome, width, contrast) {
+    const violations = audit.violations.map(item => item.id);
+    const incomplete = audit.incomplete.map(item => item.id);
+    console.log(JSON.stringify({axe: audit.testEngine.version, outcome, width, violations,
+                                incomplete, incompleteCount: incomplete.length, contrast, passes: audit.passes.length}));
+    assert.deepEqual(violations, []);
+    assert.ok(Number.isFinite(contrast) && contrast >= 4.5);
+    // The independent contrast measurement covers only this rule. Other rules need review.
+    assert.deepEqual(incomplete.filter(id => id !== 'color-contrast'), [], 'Unreviewed axe rules');
+}
+"""
+
+CHECKS_BROWSER = CHECKS_AUDIT + r"""
+const {chromium, expect} = require('@playwright/test');
+const {AxeBuilder} = require('@axe-core/playwright');
+const {origin, authorization, path, attempt, outcome} = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const report = origin + path + 'build-checks/';
+const failed = outcome === 'FAILURE';
+let phase = 'launch';
+
+async function measure(page) {
+    const audit = await new AxeBuilder({page}).analyze();
+    const contrast = await page.evaluate(() => {
+        function luminance(color) {
+            if (!/^rgb\(\d+, \d+, \d+\)$/.test(color)) throw new Error('Expected opaque RGB');
+            const values = color.match(/\d+/g).map(Number).map(value => value / 255)
+                .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+            return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
+        }
+        const background = luminance(getComputedStyle(document.body).backgroundColor);
+        const ratios = Array.from(document.querySelectorAll('body, main, main *'), element => {
+            const style = getComputedStyle(element);
+            if (style.opacity !== '1' || style.backgroundImage !== 'none' ||
+                (element !== document.body && style.backgroundColor !== 'rgba(0, 0, 0, 0)')) {
+                throw new Error('Expected a uniform report background');
+            }
+            const foreground = luminance(style.color);
+            return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+        });
+        return Math.min(...ratios);
+    });
+    checkAudit(audit, outcome, page.viewportSize().width, contrast);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+}
+
+async function visit(browser, width, keyboard) {
+    const context = await browser.newContext({viewport: {width, height: 800}, serviceWorkers: 'block'});
+    await context.route('**/*', route => new URL(route.request().url()).origin === origin
+        ? route.continue({headers: {...route.request().headers(), authorization}}) : route.abort());
+    const page = await context.newPage();
+    page.setDefaultTimeout(10000);
+    async function activate(link, reverse = false) {
+        await expect(link).toBeVisible();
+        await expect(link).toHaveAccessibleName(/\S/);
+        if (!keyboard) return link.click();
+        for (let count = 0; count < 150; count++) {
+            await page.keyboard.press(reverse ? 'Shift+Tab' : 'Tab');
+            if (await link.evaluate(el => el === document.activeElement)) {
+                await expect(link).toBeInViewport();
+                // Dismiss the account dropdown after leaving its trigger, or it can capture Enter.
+                const logout = page.locator('.jenkins-dropdown a[href="/logout"]');
+                if (await logout.isVisible()) {
+                    await page.keyboard.press('Escape');
+                    await expect(logout).toBeHidden();
+                }
+                if (page.url().startsWith(report)) {
+                    await expect(link).toHaveCSS('outline-style', 'solid');
+                    await expect(link).toHaveCSS('outline-width', '3px');
+                }
+                await expect(link).toBeFocused();
+                return page.keyboard.press('Enter');
+            }
+        }
+        throw new Error('Unreachable link');
+    }
+
+    console.log(JSON.stringify({playwright: require('@playwright/test/package.json').version,
+                                path, outcome, width, keyboard}));
+    phase = 'history';
+    await page.goto(new URL('../', origin + path).href);
+    const build = page.locator('a[href="' + path + '"]:visible').filter({hasText: 'refs/heads/'});
+    await expect(build).toHaveAccessibleName(/#\d+ refs\/heads\/\S+ [0-9a-f]{40,64}/);
+    await activate(build);
+    await expect(page).toHaveURL(origin + path);
+    phase = 'build action';
+    const action = page.getByRole('link', {name: 'Build checks', exact: true}).first();
+    if (!await action.isVisible()) {
+        const menu = page.locator('#side-panel-toggle, #menu-toggle, .jenkins-mobile-menu__button')
+            .filter({visible: true}).first();
+        if (await menu.isVisible()) await activate(menu);
+    }
+    await activate(action);
+    phase = 'report';
+    await expect(page).toHaveURL(report);
+    await expect(page.getByRole('heading', {level: 1})).toHaveText('Build checks #' + path.split('/')[3] + ' - ' + outcome);
+    await expect(page.getByRole('main')).toContainText(attempt);
+    await expect(page.locator('script, iframe, object')).toHaveCount(0);
+    expect((await page.content()).includes('REPORT_CANARY')).toBe(false);
+    if (outcome === 'ABORTED' || failed) {
+        await expect(page.getByRole('status')).toContainText('Incomplete report');
+    } else {
+        await expect(page.getByRole('main')).toContainText('No tests were executed');
+    }
+    if (keyboard) await measure(page);
+    if (failed) {
+        phase = 'failed check';
+        await activate(page.locator('a[href="#java"]'));
+        const section = page.locator('#java');
+        await expect(section).toBeInViewport();
+        await expect(section.getByRole('heading', {name: 'testTransitionsFromOpen()', exact: true})).toBeVisible();
+        await expect(section).toContainText('AssertionFailedError');
+        phase = 'diagnostic';
+        const url = origin + path + 'artifact/' + attempt + '-' + path.split('/')[3] + '-java.json';
+        const [response] = await Promise.all([
+            page.waitForResponse(url),
+            activate(section.getByRole('link', {name: 'Diagnostic JSON'}))
+        ]);
+        expect(response.status()).toBe(200);
+        if (!response.headers()['content-disposition']?.startsWith('attachment')) {
+            await page.waitForURL(url);
+            expect((await response.json()).attempt).toBe(attempt);
+            await page.goBack();
+        }
+        await expect(page).toHaveURL(report + '#java');
+    }
+    phase = 'return';
+    await activate(page.getByRole('link', {name: 'Back to build'}), failed);
+    await expect(page).toHaveURL(origin + path);
+    await context.close();
+    console.log(JSON.stringify({phase, ok: true}));
+}
+
+(async () => {
+    const browser = await chromium.launch();
+    try {
+        for (const width of [320, 412, 1280, 1440]) {
+            for (const keyboard of [true, false]) await visit(browser, width, keyboard);
+        }
+    } finally {
+        await browser.close();
+    }
+})().catch(error => {
+    console.log(JSON.stringify({phase, error: error.name}));
+    process.exitCode = 1;
+});
+"""
+
+
 def target_cases():
     target, tip = "refs/heads/topic/release-1.0", "a" * 40
     yield "", "", True
@@ -110,10 +261,73 @@ class Cluster:
     def __exit__(self, *exc):
         self.close()
 
-    def request(self, path, fields=None, authenticated=True):
+    def operator_script(self, script):
+        """Run a fixed test fixture against this temporary controller only."""
+        password = (self.home / "admin.password").read_bytes()
+        headers = {"Authorization": "Basic " + base64.b64encode(b"operator:" + password).decode()}
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=15)
+        try:
+            connection.request("GET", "/crumbIssuer/api/json", headers=headers)
+            response = connection.getresponse()
+            crumb = json.loads(response.read())
+            headers[crumb["crumbRequestField"]] = crumb["crumb"]
+            headers["Cookie"] = response.getheader("Set-Cookie", "").split(";")[0]
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+            connection.request("POST", "/scriptText", urlencode({"script": script}), headers)
+            response = connection.getresponse()
+            content = response.read().decode()
+            if response.status != 200 or not content.startswith("OK "):
+                raise AssertionError("Disposable Jenkins fixture failed")
+            return content[3:].strip()
+        finally:
+            connection.close()
+
+    def readers(self):
+        tokens = self.operator_script("""
+            import hudson.security.*
+            import hudson.model.Item
+            import jenkins.model.Jenkins
+            import jenkins.security.ApiTokenProperty
+            import org.jenkinsci.plugins.matrixauth.PermissionEntry
+            def server = Jenkins.get()
+            def matrix = new ProjectMatrixAuthorizationStrategy()
+            matrix.add(Jenkins.ADMINISTER, PermissionEntry.user('operator'))
+            [Jenkins.READ, Item.READ, Item.BUILD].each { matrix.add(it, PermissionEntry.user('adapter')) }
+            def tokens = ['iacockpit-branches', 'iacockpit-master'].collect { job ->
+                def name = job + '-reader'
+                def user = server.securityRealm.createAccount(name, UUID.randomUUID().toString())
+                matrix.add(Jenkins.READ, PermissionEntry.user(name))
+                def access = new AuthorizationMatrixProperty([])
+                access.add(Item.READ, PermissionEntry.user(name))
+                server.getItem(job).addProperty(access)
+                user.getProperty(ApiTokenProperty).generateNewToken('temporary').plainValue
+            }
+            server.authorizationStrategy = matrix
+            println('OK ' + tokens.join(' '))
+        """).split()
+        return {job: "Basic " + base64.b64encode(f"{job}-reader:{token}".encode()).decode()
+                for job, token in zip((BRANCH_JOB, MASTER_JOB), tokens, strict=True)}
+
+    def inspect_checks(self, path, attempt, outcome, authorization=None):
+        if authorization is None:
+            token = (self.home / "adapter.token").read_bytes()
+            authorization = "Basic " + base64.b64encode(b"adapter:" + token).decode()
+        # Never pass credentials in argv, browser traces or assertion diagnostics.
+        config = dict(origin=self.url, authorization=authorization, path=path, attempt=attempt, outcome=outcome)
+        result = subprocess.run(
+            ["node", "-e", CHECKS_BROWSER], cwd=COMPOSE.parents[1] / "web",
+            input=json.dumps(config), capture_output=True, text=True, timeout=180,
+        )
+        print(result.stdout, flush=True)
+        if result.returncode:
+            raise AssertionError("Build checks browser probe failed (requires web dependencies and Chromium)")
+
+    def request(self, path, fields=None, authenticated=True, *, authorization=None):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
         headers = {}
-        if authenticated:
+        if authorization:
+            headers["Authorization"] = authorization
+        elif authenticated:
             token = (self.home / "adapter.token").read_bytes()
             headers["Authorization"] = "Basic " + base64.b64encode(b"adapter:" + token).decode()
         try:
@@ -154,6 +368,29 @@ class Cluster:
 
 
 class ClusterTests(unittest.TestCase):
+    def test_build_checks_axe_review(self):
+        script = CHECKS_AUDIT + """
+const {audit, contrast} = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+checkAudit(audit, 'FAILURE', 320, contrast);
+"""
+        for incomplete, violations, contrast, accepted in (
+            ([], [], 4.5, True),
+            (["color-contrast"], [], 4.5, True),
+            (["color-contrast"], [], 4.49, False),
+            (["color-contrast", "link-name"], [], 7, False),
+            ([], ["link-name"], 7, False),
+        ):
+            with self.subTest(incomplete=incomplete, violations=violations, contrast=contrast):
+                audit = dict(testEngine=dict(version="fixture"), passes=[],
+                             incomplete=[dict(id=rule, nodes=[dict(html="PRIVATE")]) for rule in incomplete],
+                             violations=[dict(id=rule) for rule in violations])
+                result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=10,
+                                        input=json.dumps(dict(audit=audit, contrast=contrast)))
+                self.assertEqual(json.loads(result.stdout), dict(
+                    axe="fixture", outcome="FAILURE", width=320, violations=violations,
+                    incomplete=incomplete, incompleteCount=len(incomplete), contrast=contrast, passes=0))
+                self.assertEqual(result.returncode, 0 if accepted else 1, result.stderr)
+
     def assert_isolated(self, project, nodes, port):
         self.assertEqual(set(nodes), {"controller", "agent1", "agent2"})
         for service, node in nodes.items():
@@ -420,6 +657,52 @@ class ClusterTests(unittest.TestCase):
                     (cluster.authorizations / "marker").write_text("interrupted authorizations")
                     restored.stop()
 
+    def test_adopt_previous_unmarked_jobs_only(self):
+        from ci.migration_inventory import expected, pipeline
+        from ci.test_migration import job_xml
+
+        previous = (COMPOSE.parent / "fixtures/070.Jenkinsfile").read_text(encoding="utf-8")
+        with Cluster() as cluster:
+            # Seed the two former jobs using the reviewed template on this disposable controller.
+            def seed(name, mismatched):
+                import xml.etree.ElementTree as ET
+
+                xml = job_xml(name, template=previous)
+                source = ET.fromstring(xml).findtext("definition/script")
+                encoded = base64.b64encode(source.encode()).decode()
+                cluster.operator_script(f"""
+                    def job = jenkins.model.Jenkins.get().getItem('{name}')
+                    def script = new String('{encoded}'.decodeBase64(), 'UTF-8')
+                    job.definition = new org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition(script, true)
+                    job.save()
+                    def marker = new File(job.rootDir, 'iacockpit.sha256')
+                    if ({str(mismatched).lower()}) marker.text = 'mismatched'
+                    else marker.delete()
+                    println('OK seeded')
+                """)
+                return pipeline(name, xml)["script"]
+
+            def current(name):
+                return cluster.operator_script(f"""
+                    def job = jenkins.model.Jenkins.get().getItem('{name}')
+                    def script = job.definition.script.replace('\\r\\n', '\\n')
+                    println('OK ' + java.security.MessageDigest.getInstance('SHA-256')
+                        .digest(script.getBytes('UTF-8')).encodeHex().toString())
+                """)
+
+            old = {name: seed(name, name == MASTER_JOB) for name in (BRANCH_JOB, MASTER_JOB)}
+            cluster.compose("up", "-d", "--force-recreate")
+            cluster.wait_ready()
+            self.assertIn("Unmanaged job conflicts", cluster.compose("logs", "controller"))
+            for name in old:
+                self.assertEqual(current(name), old[name])
+            seed(MASTER_JOB, False)
+            cluster.compose("up", "-d", "--force-recreate")
+            cluster.wait_ready()
+            for name, script in expected("metadata").items():
+                self.assertNotEqual(script, old[name])
+                self.assertEqual(current(name), script)
+
     def test_job_configuration_restart(self):
         from ci.measure import git
         from ci.test_build import create_broker, serving
@@ -502,7 +785,7 @@ class ClusterTests(unittest.TestCase):
             data.update(identity, sourceSha256=hashlib.sha256(archive).hexdigest(), clientSha256="d" * 64)
             session.evidence.save()
 
-        def run(stage, guard):
+        def run(stage, guard, *, on_started=None):
             guard()
             facts = dict(python=proof(), exitCode=0, failed=[], notices=dict(react=0), checks=["Tests 1 passed"],
                          junit=dict(flyway=True, tests=1, suites=1, skipped=0, failures=0, errors=0))
@@ -513,7 +796,7 @@ class ClusterTests(unittest.TestCase):
 
         def substitute(replacement):
             def transmit(*args, **kwargs):
-                if INBOX in args and "data" in kwargs:
+                if INBOX in args and "data" in kwargs and "publish" not in args:
                     identity, status, duration, digest, reason = kwargs["data"].split()
                     if digest != b"-":
                         self.assertEqual(len(digest), 64)
@@ -554,6 +837,10 @@ class ClusterTests(unittest.TestCase):
                 self.assertEqual(result, "SUCCESS")
                 self.assertIn("package REUSED", log)
                 self.assertIn("(Verify evidence)", log)
+                path = f"/job/{BRANCH_JOB}/1/"
+                self.assertIn(path + "build-checks/#quick",
+                              cluster.request(path + "logText/progressiveHtml?start=0")[2])
+                self.assertIn("Target SHA " + base, cluster.request(path + "build-checks/")[2])
                 self.assertIn("BUILD ONLY", cluster.get(f"/job/{BRANCH_JOB}/1/api/json")["description"])
                 self.assertNotIn(marker, log)
                 git(repo, "update-ref", MASTER, target)
@@ -665,6 +952,11 @@ class ClusterTests(unittest.TestCase):
             self.assertIn("Accepted " + fields["SHA"], log)
             self.assertIn("(Admission)", log)
             self.assertTrue(cluster.get(f"/job/{BRANCH_JOB}/1/api/json")["description"].startswith("METADATA ONLY"))
+            page = f"/job/{BRANCH_JOB}/1/build-checks/"
+            self.assertIn(cluster.request(page, authenticated=False)[0], (401, 403))
+            self.assertIn("No tests were executed", cluster.request(page)[2])
+
+            cluster.inspect_checks(f"/job/{BRANCH_JOB}/1/", fields["ATTEMPT"], result)
 
             queued = dict(fields, REF="refs/heads/review", ATTEMPT=uuid.uuid4().hex)
             status, _, _ = cluster.request(f"/job/{BRANCH_JOB}/buildWithParameters?delay=300sec", queued)
@@ -674,7 +966,7 @@ class ClusterTests(unittest.TestCase):
             cluster.wait_ready()
             self.assertIn(queued["ATTEMPT"], json.dumps(cluster.get("/queue/api/json")))
             self.assertEqual(self.result(cluster, 1)[0], "SUCCESS")
-            marker = f"Admitted {fields['ATTEMPT']}"
+            marker = f"#1 {fields['REF']} {fields['SHA']} - Admitted {fields['ATTEMPT']}"
             self.assertEqual(cluster.get(f"/job/{BRANCH_JOB}/1/api/json")["displayName"], marker)
             self.assertEqual({job["name"] for job in cluster.get("/api/json")["jobs"]},
                              {MASTER_JOB, BRANCH_JOB})

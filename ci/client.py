@@ -9,6 +9,13 @@ import time
 from urllib.parse import urlencode
 
 
+def admission_owner(build, row):
+    """Match the exact controller claim, including pre-report builds."""
+    marker = f"Admitted {row['id']}"
+    label = f"#{build['number']} {row['ref']} {row['sha']} - {marker}"
+    return build.get("displayName") in (marker, label)
+
+
 def publish(config, row):
     """Only this directory is shared read-only with the controller."""
     home = config.state.parent
@@ -148,7 +155,7 @@ class Jenkins:
                 if matches(item, expected):
                     number = positive_id(item.get("number"))
                     result = build_result(item)
-                    if item.get("displayName") == f"Admitted {row['id']}":
+                    if admission_owner(item, row):
                         owners.append((number, result))
             if len(owners) > 1:
                 yield row, "unknown", row["url"], None

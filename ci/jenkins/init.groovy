@@ -39,6 +39,14 @@ class BuildAuthorization {
         return check(true)
     }
 
+    @Whitelisted
+    String reportLink(String step) {
+        if (!(step ==~ /(?:combined-)?(?:quick|java|web|contract|build|package)/)) {
+            throw new IllegalArgumentException('Unknown check')
+        }
+        return hudson.console.HyperlinkNote.encodeTo("/${run.url}build-checks/#${step}", "Build checks - ${step}")
+    }
+
     boolean check(boolean claim) {
         try {
             def fields = run.getAction(ParametersAction).parameters.collectEntries { [(it.name): it.value] }
@@ -65,7 +73,7 @@ class BuildAuthorization {
                 if (owner.text != run.externalizableId) return false
             }
             // Run.setDisplayName persists the claim independently of stage descriptions.
-            String marker = "Admitted ${fields.ATTEMPT}"
+            String marker = "#${run.number} ${fields.REF} ${fields.SHA} - Admitted ${fields.ATTEMPT}"
             if (run.displayName != marker) run.setDisplayName(marker)
             return true
         } catch (Exception ignored) {
@@ -164,6 +172,7 @@ def fingerprint = { String text ->
 }
 // Only root jobs with a known sandboxed definition belong to this installation.
 def legacy = new JsonSlurperClassic().parseText(new File('/opt/legacy.json').text)
+def previousPipelines = new JsonSlurperClassic().parseText(new File('/opt/previous.json').text)
 def managed = { job ->
     if (!(job instanceof WorkflowJob) || !(job.definition instanceof CpsFlowDefinition) ||
             !job.definition.sandbox) return false
@@ -171,7 +180,8 @@ def managed = { job ->
     if (legacy[job.name]?.containsKey(hash)) return true
     def marker = new File(job.rootDir, 'iacockpit.sha256')
     if (marker.isFile()) return marker.text == hash
-    // Adopt the unmarked story 070 defaults once.
+    // A previous default is eligible only when no ownership marker exists.
+    if (previousPipelines[job.name]?.containsKey(hash)) return true
     def role = ['iacockpit-branches': 'branches', 'iacockpit-master': 'master'][job.name]
     return role != null && ['metadata', 'build'].any { fingerprint(render(role, job.name, it, 1800, 0)) == hash }
 }

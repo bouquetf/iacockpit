@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- [Story 063](docs/functional/063.md) — Dans Jenkins, ouvrez Build checks pour retrouver la révision testée, comprendre un échec et comparer les mesures au dernier build comparable.
 - [Story 058](docs/functional/058.md) — Vérifiez votre environnement Java 25 et, avec des rapports approuvés, repérez les erreurs qui restent dans les fichiers préparés pour le commit. Le contrôle est manuel et nécessite une validation locale avant usage sur vos sources.
 - [Story 071](docs/functional/071.md) — Vous pouvez retrouver les builds de branche et de master dans le même Jenkins local et consulter les anciens résultats sans les confondre avec une validation TEST.
 - [Story 039](docs/functional/039.md) — Décrivez les types et propriétés de votre projet dans un brouillon par API, puis relisez-le sans modifier les données actives.

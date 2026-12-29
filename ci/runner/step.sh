@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+printf 'Runner started %s\n' "$1"
 cd /tmp/src
 export RUNNER_STAGE="$1"
 sha256sum -c /opt/controls.sha256
@@ -41,7 +42,18 @@ case "$1" in
         grep 'skipped="0" failures="0" errors="0"' "$report"
         ;;
     web)
-        npm --prefix web test
+        # Vitest terminates its forks with SIGTERM before Node can flush V8 coverage.
+        preload=$(mktemp /tmp/flush-v8-XXXXXX.cjs)
+        cat > "$preload" <<'V8_WORKER'
+const { takeCoverage } = require('node:v8')
+process.once('SIGTERM', () => {
+  takeCoverage()
+  process.kill(process.pid, 'SIGTERM')
+})
+V8_WORKER
+        NODE_V8_COVERAGE=/tmp/web-v8 npm --prefix web test -- \
+            --execArgv="--require=$preload" \
+            --reporter=default --reporter=junit --outputFile.junit=/tmp/web-junit.xml
         ;;
     contract)
         gradle quarkusBuild

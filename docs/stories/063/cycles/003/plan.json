@@ -1,0 +1,57 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/063",
+    "head": "0178e4379410b3e75679900dbd180ee581db6d3c"
+  },
+  "audits": [
+    "2026-12-27-2149-0178e43",
+    "2026-12-27-2339-0178e43"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "002",
+  "objective": "Caracteriser puis corriger la couverture web du temoin Linux puis requalifier 005 et 001 sans livraison",
+  "ordre": [
+    "006",
+    "001",
+    "005"
+  ],
+  "disponibles": [
+    "006",
+    "001",
+    "005"
+  ],
+  "terminees": [
+    "002",
+    "003",
+    "004"
+  ],
+  "taches": {
+    "001": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "e68ac11a4daef2249cd0cd879ebbd30ca2dc5d0c00a618aa83b00af7ec4f663b"
+    },
+    "005": {
+      "priorite": 1,
+      "dependances": [
+        "002",
+        "003",
+        "004"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_accessibilite",
+      "empreinte": "a9615f77002146db0994850644e85a04739c79280e0adba4f60dc91e5a974c31"
+    },
+    "006": {
+      "priorite": 0,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_regression",
+      "empreinte": "4cb24a8e3651c1a3f1da7a5d96f51ba9c6de9fdf44463fc171d429479464e26c"
+    }
+  }
+}

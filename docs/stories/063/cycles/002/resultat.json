@@ -1,0 +1,33 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 2,
+  "causes": [
+    "ci.jenkins.missing-qualification",
+    "ci.web.coverage-missing-positive-witness"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding"
+  ],
+  "audit": "2026-12-27-2339-0178e43",
+  "verdict": "NO GO",
+  "constats": [
+    "B04",
+    "V01"
+  ],
+  "cloturees": [
+    "002",
+    "003",
+    "004"
+  ],
+  "nouvelles": [
+    "006"
+  ],
+  "restantes": [
+    "006",
+    "001",
+    "005"
+  ],
+  "decision": "PAUSE"
+}
