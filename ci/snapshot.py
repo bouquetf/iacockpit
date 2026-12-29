@@ -117,14 +117,18 @@ def extract(scratch, env, sha):
             with tarfile.open(fileobj=buffer, mode="w") as archive:
                 reader = Archive(git, archive)
                 commit = reader.read(sha.encode(), b"commit")
-                tree = commit.split(b"\n", 1)[0].removeprefix(b"tree ").decode("ascii")
+                headers = commit.partition(b"\n\n")[0].split(b"\n")
+                tree = headers[0].removeprefix(b"tree ").decode("ascii")
                 if len(tree) != len(sha) or not valid_sha(tree):
                     raise ValueError("Invalid root tree")
+                parents = [line[7:].decode("ascii") for line in headers if line.startswith(b"parent ")]
+                if any(len(parent) != len(sha) or not valid_sha(parent) for parent in parents):
+                    raise ValueError("Invalid commit parent")
                 reader.tree(tree.encode())
         finally:
             git.kill()
             timer.cancel()
-    return buffer.getvalue(), tree
+    return buffer.getvalue(), tree, parents
 
 
 def snapshot(repo, sha):
@@ -151,8 +155,8 @@ def merge_sha(tree, target, source):
 def candidate(repo, source, target, combined):
     if not target and not combined:
         with isolated_git(repo, source) as (scratch, env):
-            archive, tree = extract(scratch, env, source)
-            return archive, dict(testedSha=source, tree=tree, mode="source", parents=[])
+            archive, tree, parents = extract(scratch, env, source)
+            return archive, dict(testedSha=source, tree=tree, mode="source", parents=parents)
     if not valid_sha(target) or len(target) != len(source):
         raise ValueError("Invalid target SHA")
     with isolated_git(repo, source) as (scratch, env):
@@ -165,14 +169,14 @@ def candidate(repo, source, target, combined):
             base.check_returncode()
         ancestor = base.stdout.strip().decode("ascii")
         if not combined:
-            archive, tree = extract(scratch, env, source)
+            archive, tree, parents = extract(scratch, env, source)
             mode = "fast-forward" if ancestor == target else "source"
-            return archive, dict(testedSha=source, tree=tree, mode=mode, parents=[])
+            return archive, dict(testedSha=source, tree=tree, mode=mode, parents=parents)
         if ancestor == target:
             raise ValueError("Unexpected second pass")
         if ancestor == source:
-            archive, tree = extract(scratch, env, target)
-            return archive, dict(testedSha=target, tree=tree, mode="target", parents=[])
+            archive, tree, parents = extract(scratch, env, target)
+            return archive, dict(testedSha=target, tree=tree, mode="target", parents=parents)
         result = run("merge-tree", "--write-tree", "--no-messages", target, source)
         if result.returncode == 1:
             raise MergeConflict()
@@ -185,5 +189,5 @@ def candidate(repo, source, target, combined):
         tested = merge_sha(tree, target, source)
         if commit.stdout.strip() != tested.encode():
             raise ValueError("Invalid merged commit")
-        archive, _ = extract(scratch, env, tested)
+        archive, _, _ = extract(scratch, env, tested)
         return archive, dict(testedSha=tested, tree=tree, mode="merge", parents=[target, source])

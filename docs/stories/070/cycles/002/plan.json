@@ -1,0 +1,54 @@
+{
+  "git": {
+    "racine": ".worktrees/070",
+    "branche": "story/070",
+    "head": "9a7b13e6b45c4e80c31c3ef6788a1855d1164934"
+  },
+  "audits": [
+    "2026-12-28-1628-9a7b13e"
+  ],
+  "attempt": 2,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "001",
+  "objective": "Résoudre B01 B02 puis les six fiches des tâches 003 et 004 et revalider la story entière avec UI",
+  "ordre": [
+    "002",
+    "003",
+    "004"
+  ],
+  "disponibles": [
+    "002"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 1,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_robustesse",
+      "empreinte": "5846bf030dfc24ee60cbae7a88cbca124756abe49d555127739bf5170fc3ec12"
+    },
+    "003": {
+      "priorite": 1,
+      "dependances": [
+        "002"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_securite",
+      "empreinte": "f40204b00a60712c94423c9561eb25e634e246ec38dc59b28d956cdd98c2d0f8"
+    },
+    "004": {
+      "priorite": 1,
+      "dependances": [
+        "003"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_execution",
+      "empreinte": "5211816730a4f4a3b7196ebda25e7df0eb582c3bc333a7f8d277bfb77d8dfa60"
+    }
+  }
+}

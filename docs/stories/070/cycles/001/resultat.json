@@ -1,0 +1,36 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "ci.agent.expiry",
+    "ci.guides.routing",
+    "ci.jenkins.reason",
+    "ci.master.target",
+    "ci.promotion.stale",
+    "ci.qualification.incomplete"
+  ],
+  "reasons": [],
+  "audit": "2026-12-28-1628-9a7b13e",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "M01"
+  ],
+  "cloturees": [
+    "001"
+  ],
+  "nouvelles": [],
+  "restantes": [
+    "002",
+    "003",
+    "004"
+  ],
+  "decision": "CONTINUER"
+}

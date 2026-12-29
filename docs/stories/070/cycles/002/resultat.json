@@ -1,0 +1,39 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 2,
+  "causes": [
+    "ci.admission.recurrent-pair",
+    "ci.admission.waiting-ticket",
+    "ci.qualification.incomplete",
+    "ui.link.alert-focus"
+  ],
+  "reasons": [
+    "cycle-budget",
+    "recurring-finding"
+  ],
+  "audit": "2026-12-28-2047-9a7b13e",
+  "verdict": "NO GO",
+  "constats": [
+    "B06",
+    "B08",
+    "B09",
+    "B10"
+  ],
+  "cloturees": [
+    "002",
+    "003"
+  ],
+  "nouvelles": [
+    "005",
+    "006",
+    "007"
+  ],
+  "restantes": [
+    "005",
+    "006",
+    "007",
+    "004"
+  ],
+  "decision": "PAUSE"
+}

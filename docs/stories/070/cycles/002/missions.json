@@ -1,0 +1,177 @@
+[
+  {
+    "id": "a722",
+    "role": "story_realisation",
+    "scope": "task-002",
+    "minutes": 22,
+    "paths": [
+      "ci/jenkins/Jenkinsfile",
+      "ci/test_ci.py",
+      "ci/broker.py",
+      "ci/test_broker.py",
+      "ci/test_cluster.py"
+    ]
+  },
+  {
+    "id": "r722",
+    "role": "qa_robustesse",
+    "scope": "task-002",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a722"
+  },
+  {
+    "id": "i722",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a722"
+  },
+  {
+    "id": "a723",
+    "role": "story_realisation",
+    "scope": "task-003",
+    "minutes": 30,
+    "paths": [
+      "ci/promotion.py",
+      "ci/evidence.py",
+      "ci/source.py",
+      "ci/registry.py",
+      "ci/service.py",
+      "ci/deployment.py",
+      "ci/broker.py",
+      "ci/jenkins/Jenkinsfile",
+      "ci/test_ci.py",
+      "ci/test_broker.py",
+      "ci/test_deployment.py",
+      "ci/test_deployment_runtime.py",
+      "ci/test_sync.py",
+      "ci/snapshot.py",
+      "ci/client.py",
+      "ci/test_cluster.py"
+    ]
+  },
+  {
+    "id": "r723",
+    "role": "qa_securite",
+    "scope": "task-003",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a723"
+  },
+  {
+    "id": "i723",
+    "role": "qa_increment",
+    "scope": "task-003",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a723"
+  },
+  {
+    "id": "a723b",
+    "role": "story_realisation",
+    "scope": "task-003",
+    "minutes": 20,
+    "paths": [
+      "ci/broker.py",
+      "ci/jenkins/Jenkinsfile",
+      "ci/test_broker.py",
+      "ci/test_cluster.py"
+    ]
+  },
+  {
+    "id": "r723b",
+    "role": "qa_securite",
+    "scope": "task-003",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a723b"
+  },
+  {
+    "id": "i723b",
+    "role": "qa_increment",
+    "scope": "task-003",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a723b"
+  },
+  {
+    "id": "a724",
+    "role": "story_realisation",
+    "scope": "task-004",
+    "minutes": 40,
+    "paths": [
+      "ci/test_cluster.py",
+      "ci/test_build.py",
+      "ci/test_ci.py",
+      "ci/test_sync.py",
+      "ci/test_broker.py",
+      "ci/test_deployment.py",
+      "ci/test_deployment_runtime.py",
+      "ci/measure.py",
+      "ci/qualification_metrics.py",
+      "ci/qualify_probe.py",
+      "ci/README.md",
+      "docs/guides/workflow.md",
+      "ci/test_qualification.py"
+    ]
+  },
+  {
+    "id": "r724",
+    "role": "qa_execution",
+    "scope": "task-004",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a724"
+  },
+  {
+    "id": "i724",
+    "role": "qa_increment",
+    "scope": "task-004",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a724"
+  },
+  {
+    "id": "a724b",
+    "role": "story_realisation",
+    "scope": "task-004",
+    "minutes": 15,
+    "paths": [
+      "ci/qualification_metrics.py",
+      "ci/test_build.py",
+      "ci/test_broker.py"
+    ]
+  },
+  {
+    "id": "r724b",
+    "role": "qa_execution",
+    "scope": "task-004",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a724b"
+  },
+  {
+    "id": "i724b",
+    "role": "qa_increment",
+    "scope": "task-004",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a724b"
+  },
+  {
+    "id": "v702",
+    "role": "story_validation",
+    "scope": "validation-070-002",
+    "minutes": 45,
+    "paths": []
+  },
+  {
+    "id": "b702",
+    "role": "story_bilan",
+    "scope": "bilan-070-002",
+    "minutes": 8,
+    "paths": []
+  }
+]

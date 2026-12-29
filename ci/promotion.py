@@ -1,4 +1,4 @@
-"""Read-only, fail-closed eligibility decision. No deployment or repository update."""
+"""Fail-closed eligibility decision using the host's synchronized clone."""
 
 import hashlib
 import io
@@ -16,6 +16,7 @@ from .evidence import (archive_file, check_package, manifest_hash, needs_combina
 from .runner import browser
 from .snapshot import MIB, candidate, snapshot
 from .source import revisions
+from .sync import synchronize
 
 GATEWAY = "src/test/java/org/jaalon/iacockpit/gateway/GatewayBoundaryTest.java"
 CONTROL_ROOT = Path(__file__).resolve().parents[1]
@@ -88,13 +89,22 @@ def stage_proofs(folder, manifest):
     return reports["package"]
 
 
+def local_tips(config, row):
+    ref = row["ref"]
+    check(row["repo"] == config.alias and row["job"] == config.job(ref))
+    check(config.target_tip(ref) == (row["target_ref"], row["target_sha"]))
+    check(dict(revisions(config)).get(ref) == row["sha"])
+
+
 def tips(config, row):
-    check(row["repo"] == config.alias and row["job"] == config.job(row["ref"]))
-    check(config.target_tip() == (row["target_ref"], row["target_sha"]))
-    check(dict(revisions(config)).get(row["ref"]) == row["sha"])
+    published = synchronize(config)
+    if published is not None:
+        target = row["target_ref"]
+        check(published[row["ref"]] == row["sha"] and (not target or published[target] == row["target_sha"]))
+    local_tips(config, row)
 
 
-def inputs(registry, row):
+def _verified_inputs(registry, row):
     config = registry.config
     check(row["pipeline"] == "027" and re.fullmatch("[a-f0-9]{32}", row["id"]))
     folder = config.state.parent / "builds" / row["id"]
@@ -104,7 +114,7 @@ def inputs(registry, row):
     if manifest["status"] == "FAIL":
         raise Failure("Build failed")
     check(manifest["status"] == "PASS" and needs_combination(source) == bool(combined))
-    tips(config, row)
+    local_tips(config, row)
     selected = folder / "combined" if combined else folder
     digest = manifest_hash(selected)
     total = 0
@@ -137,16 +147,38 @@ def inputs(registry, row):
                    browser=report["image"], incompleteAxe=incomplete, durationMs=duration,
                    policy="errors-v1", referenceExemption=None if row["target_sha"] else review.NO_TARGET)
     check(manifest_hash(selected) == digest and verified_passes(folder, row) == (source, combined))
-    tips(config, row)
     return context, snapshots
+
+
+def inputs(registry, row):
+    evidence = _verified_inputs(registry, row)
+    tips(registry.config, row)
+    return evidence
+
+
+def check_observation(db, row, *, synchronized=True):
+    # Matching Git tips cannot revive a verdict after a different observation.
+    # Same-pair retries have independent reviews and are ordered at TEST activation.
+    check(db.execute("""
+        SELECT 1 FROM attempts AS candidate WHERE candidate.id=? AND NOT EXISTS (
+            SELECT 1 FROM attempts AS newer
+            WHERE newer.repo=candidate.repo AND newer.ref=candidate.ref AND newer.job=candidate.job
+              AND newer.rowid>candidate.rowid
+              AND (newer.parent IS NULL OR (? AND
+                   (newer.sha, newer.target_ref, newer.target_sha) <>
+                   (candidate.sha, candidate.target_ref, candidate.target_sha)))
+        )
+    """, (row["id"], synchronized)).fetchone())
 
 
 def decision(registry, row, approved):
     try:
-        context, snapshots = inputs(registry, row)
+        context, snapshots = _verified_inputs(registry, row)
         document = review.read_review(registry.config.state.parent, row["id"], approved)
         result, counts = review.compare(document, context, snapshots)
         tips(registry.config, row)
+        with registry.transaction(False) as db:
+            check_observation(db, row, synchronized=registry.config.origin is not None)
         identity = {key: context[key] for key in ("attempt", "job", "build", "pipeline", "phase", "durationMs",
                                                    "requestedSha", "parents", "policy")}
         return result, json.dumps(dict(identity, reference=context["targetSha"], tested=context["testedSha"],

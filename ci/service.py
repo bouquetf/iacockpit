@@ -6,7 +6,7 @@ import sqlite3
 import sys
 from threading import Event
 
-from .source import report_rejection, revisions
+from .source import report_rejection
 
 
 def report(attempt):
@@ -50,8 +50,12 @@ def deploy_pending(registry, runtime=None):
 def scan(registry, runtime=None):
     rejected = []
     code = reconcile(registry)
-    for ref, sha in revisions(registry.config, rejected.append):
-        code |= report(registry.admit(ref, sha))
+    try:
+        for attempt in registry.observe(rejected.append):
+            code |= report(attempt)
+    except ValueError:
+        print("Cannot synchronize authorized Git refs", file=sys.stderr, flush=True)
+        return 1
     for ref in rejected:
         report_rejection(ref)
     code |= deploy_pending(registry, runtime)

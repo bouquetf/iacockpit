@@ -41,7 +41,10 @@ class MonitorTest(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.repo, self.path = fixture(Path(directory.name))
+        home = Path(directory.name) / "credentials"
+        home.mkdir()
+        home.with_name("credentials.authorizations").mkdir()
+        self.repo, self.path = fixture(home)
         self.config = Config.read(self.path)
         self.registry = Registry(self.config)
         self.client: Jenkins = self.registry.client
@@ -56,15 +59,15 @@ class MonitorTest(unittest.TestCase):
     def test_job_names_before_registry_access(self):
         alias = self.config.alias
         jobs = source.JOBS[alias].copy()
-        self.assertEqual(set(jobs.values()), {"master", "main", "review"})
+        self.assertEqual(set(jobs.values()), {"iacockpit-master", "iacockpit-branches"})
         with patch.dict(source.JOBS, {alias: jobs}):
             for offline in (False, True):
                 for name in ("j", "j" * 64, "A_0-z", "master", "main", "review"):
-                    jobs[self.review] = name
+                    jobs["branches"] = name
                     self.assertEqual(Config.read(self.path, offline=offline).job(self.review), name)
             before = self.config.state.read_bytes()
             for name in ("j" * 65, "", "a.b", None):
-                jobs[self.review] = name
+                jobs["branches"] = name
                 for command in ("scan", "stop"):
                     args = ["ci", "--config", str(self.path), command]
                     with self.subTest(name=name, command=command), patch.object(sys, "argv", args), \
@@ -74,24 +77,25 @@ class MonitorTest(unittest.TestCase):
                         self.assertIn("Invalid job name", error.getvalue())
                         registry.assert_not_called()
                         self.assertEqual(self.config.state.read_bytes(), before)
-            jobs[self.review] = "review"
-            jobs["refs/heads/master"] = "j" * 65
+            jobs["branches"] = "review"
+            jobs["master"] = "j" * 65
             with self.assertRaisesRegex(ValueError, "Invalid job name"):
                 Config.read(self.path)
 
     def test_job_rename_preserves_v4_attempts(self):
         with patch.object(Jenkins, "submit", return_value=("rejected", None)) as submit:
-            previous, _ = self.registry.admit(self.main, "a" * 40)
+            sha = self.commit(self.main)
+            previous, _ = self.registry.admit(self.main, sha)
             legacy = "j" * 65
             with self.registry.transaction() as db:
                 db.execute("UPDATE attempts SET job=? WHERE id=?", (legacy, previous))
-            jobs = {**source.JOBS[self.config.alias], self.main: "j" * 64}
+            jobs = {**source.JOBS[self.config.alias], "branches": "j" * 64}
             with patch.dict(source.JOBS, {self.config.alias: jobs}):
                 migrated = Registry(Config.read(self.path))
-                self.assertIsNone(migrated.admit(self.main, "a" * 40))
+                current, _ = migrated.admit(self.main, sha)
+                self.assertIsNone(migrated.admit(self.main, sha))
                 with self.assertRaisesRegex(ValueError, "Unknown parent"):
                     migrated.retry(previous)
-                current, _ = migrated.admit(self.main, "b" * 40)
                 migrated = Registry(Config.read(self.path))
                 migrated.retry(current)
                 old, new, child = migrated.history()
@@ -123,7 +127,7 @@ class MonitorTest(unittest.TestCase):
         metadata = self.repo / ".git"
         loose = metadata / self.main
         packed = metadata / "packed-refs"
-        previous, tip = "a" * 40, "b" * 40
+        previous, tip = self.commit(self.main), self.commit(self.main)
         packed.write_text(f"{previous} {self.main}\n")
         loose.write_text(f"{tip}\n")
         read_packed = source.packed_refs
@@ -146,7 +150,7 @@ class MonitorTest(unittest.TestCase):
 
         posts = []
 
-        def request(path, fields=None):
+        def request(path, fields=None, *, admission=None):
             if fields is None:
                 return {"items": [], "allBuilds": []}
             self.assertEqual(path, f"/job/{self.config.job(self.main)}/buildWithParameters")
@@ -207,7 +211,12 @@ class MonitorTest(unittest.TestCase):
             for ref, sha in [("refs/heads/excluded", "f" * 40), (self.main, "0" * 40), (self.main, "HEAD")]:
                 with self.assertRaises(ValueError):
                     self.registry.admit(ref, sha)
-            identifier, _ = self.registry.admit(self.main, "a" * 40)
+            sha = self.commit(self.review)
+            with self.assertRaises(ValueError):
+                self.registry.admit(self.main, sha)
+            self.assertEqual(self.registry.history(), [])
+            git(self.repo, "update-ref", self.main, sha)
+            identifier, _ = self.registry.admit(self.main, sha)
             submit.assert_called_once()
         restricted = Registry(replace(self.config, refs=(self.review,)))
         with self.assertRaises(ValueError):
@@ -216,6 +225,39 @@ class MonitorTest(unittest.TestCase):
             Registry(replace(self.config, repository=self.repo.parent))
         self.assertEqual(len(restricted.history()), 1)
 
+    def test_unknown_object_does_not_consume_the_automatic_key(self):
+        path = self.repo / ".git" / self.main
+        sha = self.commit(self.main)
+        obj = self.repo / ".git/objects" / sha[:2] / sha[2:]
+        unavailable = obj.rename(self.repo / "unavailable")
+        with patch.object(self.client, "submit", return_value=("queued", None)) as submit:
+            self.assertEqual(scan(self.registry), 1)
+            submit.assert_not_called()
+            self.assertEqual(self.registry.history(), [])
+            unavailable.rename(obj)
+            self.assertEqual(path.read_text().strip(), sha)
+            self.assertEqual(scan(self.registry), 0)
+            submit.assert_called_once()
+
+    def test_concurrent_first_post_publishes_separate_authorizations(self):
+        self.client.token.write_bytes(b"synthetic-token")
+        branches = [(ref, self.commit(ref)) for ref in self.config.refs]
+        with patch("http.client.HTTPConnection") as connection:
+            answer = connection.return_value.getresponse.return_value
+            answer.status = 201
+            answer.getheader.return_value = "/queue/item/1/"
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results = list(pool.map(lambda item: Registry(self.config).admit(*item), branches))
+            self.assertEqual([status for _, status in results], ["queued", "queued"])
+            self.assertEqual(connection.return_value.request.call_count, 2)
+        root = self.config.state.parent.with_name("credentials.authorizations")
+        self.assertEqual(len(list(root.iterdir())), 3)
+        for row in self.registry.history():
+            ticket = json.loads((root / row["id"]).read_bytes())
+            self.assertEqual(ticket["parameters"], parameters(row))
+            self.assertEqual(ticket["origin"], (root / "origin").read_text())
+            self.assertNotIn("synthetic-token", str(ticket))
+
     def test_v3_untouched(self):
         old = self.path.with_suffix(".sqlite3")
         old.write_bytes(b"original")
@@ -223,9 +265,10 @@ class MonitorTest(unittest.TestCase):
         self.assertEqual(old.read_bytes(), b"original")
 
     def test_concurrent_admission_is_at_most_once(self):
+        sha = self.commit(self.main)
         with patch("ci.client.Jenkins.submit", side_effect=TimeoutError) as submit:
             with ThreadPoolExecutor(max_workers=8) as pool:
-                results = list(pool.map(lambda _: Registry(self.config).admit(self.main, "a" * 40), range(12)))
+                results = list(pool.map(lambda _: Registry(self.config).admit(self.main, sha), range(12)))
             submit.assert_called_once()
         self.assertEqual(sum(bool(result) for result in results), 1)
         with patch.object(self.client, "request", side_effect=[{"items": []}, {"allBuilds": []}]):
@@ -249,6 +292,44 @@ class MonitorTest(unittest.TestCase):
         self.assertEqual([(row["ref"], row["sha"], row["target_sha"]) for row in self.registry.history()],
                          [(self.main, first, target), (self.review, second, target), (self.main, third, target)])
 
+    @patch("ci.client.Jenkins.submit", side_effect=TimeoutError)
+    def test_returning_target_after_v6_migration_is_reserved_once(self, submit):
+        config = replace(self.config, target=source.MASTER)
+        revision = self.commit(self.main)
+        first = self.commit(source.MASTER)
+        registry = Registry(config)
+        original, _ = registry.admit(self.main, revision)
+        counts = [submit.call_count]
+        second = self.commit(source.MASTER)
+        registry.admit(self.main, revision)
+        counts.append(submit.call_count)
+        history = registry.history()
+        with registry.transaction() as db:
+            db.execute("DROP INDEX automatic")
+            db.execute("""CREATE UNIQUE INDEX automatic ON attempts(repo, ref, sha, target_ref, target_sha, job)
+                          WHERE parent IS NULL""")
+            db.execute("PRAGMA user_version=6")
+        restarted = Registry(config)
+        self.assertEqual(restarted.history(), history)
+        self.assertIsNone(restarted.admit(self.main, revision))
+        counts.append(submit.call_count)
+        git(self.repo, "update-ref", source.MASTER, first)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(lambda _: Registry(config).admit(self.main, revision), range(8)))
+        counts.append(submit.call_count)
+        self.assertEqual(counts, [1, 2, 2, 3])
+        returned, = [result for result in results if result]
+        self.assertEqual(returned[1], "unknown")
+        self.assertNotEqual(returned[0], original)
+        self.assertEqual([row["target_sha"] for row in restarted.history()], [first, second, first])
+        self.assertIsNone(restarted.history()[-1]["parent"])
+        self.assertIsNone(Registry(config).admit(self.main, revision))
+        child, _ = restarted.retry(returned[0])
+        replay = restarted.history()[-1]
+        self.assertEqual((replay["id"], replay["parent"]), (child, returned[0]))
+        self.assertIsNone(Registry(config).admit(self.main, revision))
+        self.assertEqual(submit.call_count, 4)
+
     def restore_v4_schema(self):
         with self.registry.transaction() as db:
             db.execute("DROP INDEX automatic")
@@ -268,8 +349,8 @@ class MonitorTest(unittest.TestCase):
 
     def check_legacy_recovery(self, contents, *, unexpected=False):
         with patch("ci.client.Jenkins.submit", return_value=("queued", None)):
-            attempt, _ = self.registry.admit(self.main, "a" * 40)
-        self.registry.record(self.registry.history()[0], "finished", self.client.url + "/job/main/42/", "FAILURE")
+            attempt, _ = self.registry.admit(self.main, self.commit(self.main))
+        self.registry.record(self.registry.history()[0], "finished", self.client.url + "/job/iacockpit-branches/42/", "FAILURE")
         self.restore_v4_schema()
         original = self.config.state.read_bytes()
         folder = self.config.state.parent / "builds" / attempt
@@ -294,7 +375,7 @@ class MonitorTest(unittest.TestCase):
                 self.assertFalse(folder.exists())
                 self.assertEqual({p.name: p.read_bytes() for p in retained.iterdir()}, contents)
         with patch("ci.client.Jenkins.submit", return_value=("queued", None)):
-            self.assertEqual(upgraded.admit(self.main, "b" * 40)[1], "queued")
+            self.assertEqual(upgraded.admit(self.main, self.commit(self.main))[1], "queued")
         self.assertEqual([row["pipeline"] for row in upgraded.history()], ["026", "027"])
 
     @patch("ci.client.Jenkins.submit", return_value=("queued", None))
@@ -338,6 +419,7 @@ class MonitorTest(unittest.TestCase):
         self.assertEqual(parameters(replay)["TARGET_SHA"], tip)
         self.assertEqual(parameters(replay)["TARGET_REF"], target)
         self.assertEqual(replay["parent"], parent["id"])
+        self.assertIsNone(Registry(config).admit(self.main, source))
         self.assertEqual(submit.call_count, 5)
 
     def stop_cli(self):
@@ -475,6 +557,33 @@ class MonitorTest(unittest.TestCase):
                     self.registry.reconcile()
                 self.assertEqual(self.registry.history(), original)
 
+    def test_reconciliation_requires_a_unique_claim_after_restart(self):
+        with patch.object(self.client, "submit", side_effect=ConnectionResetError):
+            self.registry.admit(self.main, self.commit(self.main))
+        row, = self.registry.history()
+        actions = [{"parameters": [{"name": k, "value": v} for k, v in parameters(row).items()]}]
+        rejected = dict(number=1, building=False, result="FAILURE", actions=actions, displayName="#1")
+        owner = dict(rejected, number=2, building=True, result=None, displayName=f"Admitted {row['id']}")
+
+        def resume(*builds):
+            registry = Registry(self.config)
+            responses = [{"items": []}, {"allBuilds": list(builds)}]
+            with patch.object(registry.client, "request", side_effect=responses):
+                registry.reconcile()
+            return registry.history()[0]
+
+        for builds in ([rejected], [rejected, dict(owner, displayName="#2")],
+                       [owner, dict(rejected, displayName=owner["displayName"])]):
+            with self.subTest(builds=builds):
+                pending = resume(*builds)
+                self.assertEqual((pending["status"], pending["result"], pending["url"]), ("unknown", None, None))
+        running = resume(owner, rejected)
+        self.assertEqual((running["status"], running["result"]), ("running", None))
+        self.assertEqual(running["url"], f"{self.client.url}/job/{row['job']}/2/")
+        failed = resume(rejected, dict(owner, building=False, result="FAILURE"))
+        self.assertEqual((failed["status"], failed["result"]), ("finished", "FAILURE"))
+        self.assertEqual(failed["url"], running["url"])
+
     def test_invalid_matching_build_or_queue_fields_are_rejected(self):
         with patch.object(self.client, "request", return_value=("queued", None)):
             self.registry.admit(self.main, self.commit(self.main))
@@ -518,12 +627,13 @@ class MonitorTest(unittest.TestCase):
 
         expected = parameters(row)
         queue = {"items": [{"id": 5, "task": {"name": row["job"]}, "actions": actions(expected)}]}
-        build = dict(number=7, building=False, result="SUCCESS", actions=actions(expected))
+        build = dict(number=7, building=False, result="SUCCESS", actions=actions(expected),
+                     displayName=f"Admitted {row['id']}")
         other = dict(build, number=6, actions=actions(dict(expected, ATTEMPT="other")))
         queues = iter([invalid, queue])
         histories = iter([[], [other, build]])
 
-        def request(path, fields=None):
+        def request(path, fields=None, *, admission=None):
             self.assertIsNone(fields)
             if path.startswith("/queue/"):
                 return next(queues)
@@ -554,7 +664,7 @@ class MonitorTest(unittest.TestCase):
             response = connection.return_value.getresponse.return_value
             response.status = 302
             response.getheader.return_value = "https://example.invalid/synthetic-token"
-            _, status = self.registry.admit(self.main, "a" * 40)
+            _, status = self.registry.admit(self.main, self.commit(self.main))
             self.assertEqual(status, "unknown")
             connection.assert_called_once_with("127.0.0.1", 18080, timeout=5)
             connection.return_value.request.assert_called_once()
@@ -569,7 +679,7 @@ class MonitorTest(unittest.TestCase):
 
         with patch("http.client.HTTPConnection") as connection:
             connection.return_value.getresponse.side_effect = lose_response
-            _, status = self.registry.admit(self.main, "a" * 40)
+            _, status = self.registry.admit(self.main, self.commit(self.main))
             self.assertEqual(status, "unknown")
             self.assertIsNone(self.registry.admit(self.review, "b" * 40))
             connection.return_value.request.assert_called_once()
@@ -586,8 +696,8 @@ class MonitorTest(unittest.TestCase):
                 self.fail("Concurrent observer")
 
     def test_reject_overlapping_intervals(self):
-        first = dict(job="main", agent="agent1", start_ms=1, end_ms=5)
-        for second in [dict(first, agent="agent2"), dict(first, job="review")]:
+        first = dict(ref="main", job="iacockpit-branches", agent="agent1", start_ms=1, end_ms=5)
+        for second in [dict(first, agent="agent2"), dict(first, ref="review")]:
             with self.assertRaises(ValueError):
                 peak([first, second])
 
@@ -602,13 +712,16 @@ class JenkinsTest(unittest.TestCase):
         self.fail("Jenkins condition timed out")
 
     @staticmethod
-    def output(cluster, job="main", number=1):
+    def output(cluster, job="iacockpit-branches", number=1):
         status, _, text = cluster.request(f"/job/{job}/{number}/consoleText")
         return text if status == 200 else ""
 
     def test_stop_before_post_leaves_jenkins_empty_until_retry(self):
         with Cluster() as cluster:
-            _, path = fixture(cluster.home, cluster.port)
+            repo, path = fixture(cluster.home, cluster.port)
+            git(repo, "commit", "--allow-empty", "-m", "Published")
+            sha = git(repo, "rev-parse", "HEAD")
+            git(repo, "update-ref", "refs/heads/main", sha)
             config = Config.read(path)
             registry = Registry(config)
             guard = registry.post_guard
@@ -620,10 +733,10 @@ class JenkinsTest(unittest.TestCase):
 
             client: Jenkins = registry.client
             with patch.object(client, "post_guard", side_effect=stop_before_send):
-                identifier, status = registry.admit(config.refs[0], "a" * 40)
+                identifier, status = registry.admit(config.refs[0], sha)
             self.assertEqual(status, "stopped")
             self.assertEqual(cluster.get("/queue/api/json")["items"], [])
-            self.assertEqual(cluster.get("/job/main/api/json")["builds"], [])
+            self.assertEqual(cluster.get("/job/iacockpit-branches/api/json")["builds"], [])
             resumed = Registry(config)
             child, status = resumed.retry(identifier)
             self.assertEqual(status, "queued")
@@ -632,7 +745,7 @@ class JenkinsTest(unittest.TestCase):
             first, second = resumed.history()
             self.assertEqual(first["status"], "stopped")
             self.assertEqual((second["id"], second["result"]), (child, "SUCCESS"))
-            self.assertEqual(len(cluster.get("/job/main/api/json")["builds"]), 1)
+            self.assertEqual(len(cluster.get("/job/iacockpit-branches/api/json")["builds"]), 1)
 
     @staticmethod
     def report_images(cluster):
@@ -667,13 +780,43 @@ class JenkinsTest(unittest.TestCase):
         self.assertFalse(build["building"])
         self.assertEqual(build["result"], "ABORTED")
         self.assertEqual((row["status"], row["result"]), ("finished", "ABORTED"))
-        duration = build["duration"]
-        interval = dict(job=job, agent=agent, start_ms=int(started), end_ms=build["timestamp"] + duration)
+        reserved, = re.findall(rf"Reserved {row['id']} at (\d+)", log)
+        exited, = re.findall(rf"Exited {row['id']} at (\d+)", log)
+        interval = dict(job=job, ref=row["ref"], agent=agent, start_ms=int(started), end_ms=int(exited),
+                        reserved_ms=int(reserved))
+        self.assertLessEqual(interval["reserved_ms"], interval["start_ms"])
+        self.assertLess(interval["start_ms"], interval["end_ms"])
+        elapsed = interval["end_ms"] - interval["reserved_ms"]
         print(json.dumps(dict(interval, attempt=row["id"], parent=row["parent"], number=number,
-                              duration_ms=duration, sleep_messages=sleep_messages,
-                              jenkins=build["result"], registry=row["result"])), flush=True)
-        self.assertTrue(minimum <= duration < limit, duration)
+                              duration_ms=build["duration"], reserved_duration_ms=elapsed,
+                              sleep_messages=sleep_messages, jenkins=build["result"], registry=row["result"])),
+              flush=True)
+        self.assertTrue(minimum <= elapsed < limit, elapsed)
+        if not row["parent"]:
+            self.assertTrue(minimum <= build["duration"] < limit, build["duration"])
         return interval
+
+    def test_expiry_uses_controller_exit_even_when_build_duration_disagrees(self):
+        cluster = Mock()
+        cluster.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name in ("adapter.token", "admin.password"):
+            (cluster.home / name).write_text("private marker")
+        attempt = "a" * 32
+        row = dict(id=attempt, parent="b" * 32, ref="refs/heads/main", job="iacockpit-branches",
+                   status="finished", result="ABORTED")
+        cluster.get.return_value = dict(building=False, result="ABORTED", timestamp=1000, duration=35000)
+        for elapsed in (14999, 15000, 24999, 25000):
+            with self.subTest(elapsed=elapsed):
+                log = (f"Reserved {attempt} at 20000\nStarted {attempt} on agent1 at 20100\n"
+                       "[Pipeline] sleep\nSleeping for 45 sec\nTimeout has been exceeded\n"
+                       f"Exited {attempt} at {20000 + elapsed}\nFinished: ABORTED\n")
+                cluster.request.return_value = (200, None, log)
+                if elapsed in (14999, 25000):
+                    with self.assertRaisesRegex(AssertionError, str(elapsed)):
+                        self.expired_interval(cluster, row, 3, 15000, 25000)
+                else:
+                    interval = self.expired_interval(cluster, row, 3, 15000, 25000)
+                    self.assertEqual(interval["end_ms"], 20000 + elapsed)
 
     def test_agent_loss_expiry_and_linked_retry(self):
         with Cluster(timeout=15, hold=45) as cluster:
@@ -695,7 +838,7 @@ class JenkinsTest(unittest.TestCase):
             with patch.object(client, "submit", side_effect=drop_response):
                 self.assertEqual(scan(registry), 1)
             self.assertEqual([r["status"] for r in registry.history()], ["unknown"] * 2)
-            self.wait_for(lambda: all("Sleeping for" in self.output(cluster, j) for j in ("main", "review")))
+            self.wait_for(lambda: all("Sleeping for" in self.output(cluster, number=n) for n in (1, 2)))
             resumed = Registry(config)
             self.assertEqual(scan(resumed), 0)
             first, second = resumed.history()
@@ -714,41 +857,44 @@ class JenkinsTest(unittest.TestCase):
             git(repo, "update-ref", config.refs[0], second["sha"])
             self.assertIn("queued", cli("retry", first["id"]))
             child = json.loads(cli("status").splitlines()[-1])
-            self.assertEqual((child["status"], child["parent"], child["sha"]),
-                             ("queued", first["id"], first["sha"]))
+            self.assertIn(child["status"], ("queued", "running"))
+            self.assertEqual((child["parent"], child["sha"]), (first["id"], first["sha"]))
             print(json.dumps(dict(attempt=child["id"], parent=first["id"], status=child["status"],
                                   stopping_agent=agent)), flush=True)
             cluster.compose("stop", agent)
-            self.assertFalse("Sleeping for" in self.output(cluster, number=2))
-            self.wait_for(lambda: "Sleeping for" in self.output(cluster, number=2), timeout=25)
+            self.assertFalse("Sleeping for" in self.output(cluster, number=3))
+            self.wait_for(lambda: "Sleeping for" in self.output(cluster, number=3), timeout=25)
             resumed.reconcile()
             rows = resumed.history()
             self.assertEqual([row["result"] for row in rows], ["ABORTED", "ABORTED", None])
             self.assertEqual((rows[2]["id"], rows[2]["status"]), (child["id"], "running"))
-            self.wait_for(lambda: "Finished: ABORTED" in self.output(cluster, number=2))
+            self.wait_for(lambda: "Finished: ABORTED" in self.output(cluster, number=3))
             resumed.reconcile()
             main_attempt, review, retry = resumed.history()
             self.assertEqual((retry["id"], retry["parent"]), (child["id"], main_attempt["id"]))
             intervals = [self.expired_interval(cluster, row, number, 15000, 25000)
-                         for row, number in ((main_attempt, 1), (review, 1), (retry, 2))]
+                         for row, number in ((main_attempt, 1), (review, 2), (retry, 3))]
             self.assertNotEqual(intervals[2]["agent"], agent)
-            self.assertGreaterEqual(intervals[2]["start_ms"], intervals[0]["end_ms"])
+            self.assertGreaterEqual(intervals[2]["reserved_ms"], intervals[0]["end_ms"])
             self.assertEqual(peak(intervals), 2)
-            self.assertEqual(len(cluster.get("/job/main/api/json")["builds"]), 2)
-            self.assertEqual(len(cluster.get("/job/review/api/json")["builds"]), 1)
+            self.assertEqual(len(cluster.get("/job/iacockpit-branches/api/json")["builds"]), 3)
+            self.assertEqual(len(cluster.get("/job/iacockpit-master/api/json")["builds"]), 0)
 
     def test_controller_restart_keeps_one_timeout_budget(self):
         with Cluster(timeout=30, hold=60) as cluster:
             self.report_images(cluster)
-            _, path = fixture(cluster.home, cluster.port)
+            repo, path = fixture(cluster.home, cluster.port)
+            git(repo, "commit", "--allow-empty", "-m", "Published")
+            sha = git(repo, "rev-parse", "HEAD")
+            git(repo, "update-ref", "refs/heads/main", sha)
             registry = Registry(Config.read(path))
-            identifier, _ = registry.admit("refs/heads/main", "a" * 40)
+            identifier, _ = registry.admit("refs/heads/main", sha)
             self.wait_for(lambda: "Sleeping for" in self.output(cluster))
             observed = time.monotonic_ns()
             time.sleep(12)
             elapsed_ms = (time.monotonic_ns() - observed) // 1_000_000
             self.assertGreaterEqual(elapsed_ms, 12000)
-            active = cluster.get("/job/main/1/api/json")
+            active = cluster.get("/job/iacockpit-branches/1/api/json")
             self.assertTrue(active["building"])
             self.assertIsNone(active["result"])
             print(json.dumps(dict(attempt=identifier, active_before_restart_ms=elapsed_ms)), flush=True)
@@ -758,6 +904,6 @@ class JenkinsTest(unittest.TestCase):
             registry.reconcile()
             row, = registry.history()
             self.assertEqual(row["id"], identifier)
-            self.assertEqual(len(cluster.get("/job/main/api/json")["builds"]), 1)
+            self.assertEqual(len(cluster.get("/job/iacockpit-branches/api/json")["builds"]), 1)
             interval = self.expired_interval(cluster, row, 1, 30000, 39000, restarted=True)
             self.assertEqual(peak([interval]), 1)

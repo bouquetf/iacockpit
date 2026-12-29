@@ -1,0 +1,217 @@
+[
+  {
+    "id": "a735",
+    "role": "story_realisation",
+    "scope": "task-005",
+    "minutes": 25,
+    "paths": [
+      "ci/registry.py",
+      "ci/deployment.py",
+      "ci/promotion.py",
+      "ci/test_ci.py",
+      "ci/test_sync.py",
+      "ci/test_deployment.py",
+      "ci/test_cluster.py"
+    ]
+  },
+  {
+    "id": "r735",
+    "role": "qa_robustesse",
+    "scope": "task-005",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a735"
+  },
+  {
+    "id": "i735",
+    "role": "qa_increment",
+    "scope": "task-005",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a735"
+  },
+  {
+    "id": "a735b",
+    "role": "story_realisation",
+    "scope": "task-005",
+    "minutes": 20,
+    "paths": [
+      "ci/registry.py",
+      "ci/deployment.py",
+      "ci/promotion.py",
+      "ci/test_ci.py",
+      "ci/test_sync.py",
+      "ci/test_deployment.py",
+      "ci/test_cluster.py"
+    ]
+  },
+  {
+    "id": "r735b",
+    "role": "qa_robustesse",
+    "scope": "task-005",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a735b"
+  },
+  {
+    "id": "i735b",
+    "role": "qa_increment",
+    "scope": "task-005",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a735b"
+  },
+  {
+    "id": "a736",
+    "role": "story_realisation",
+    "scope": "task-006",
+    "minutes": 30,
+    "paths": [
+      "ci/test_cluster.py",
+      "ci/jenkins/init.groovy",
+      "ci/jenkins/Jenkinsfile",
+      "ci/broker.py"
+    ]
+  },
+  {
+    "id": "r736red",
+    "role": "qa_securite",
+    "scope": "task-006",
+    "minutes": 8,
+    "paths": [],
+    "reviews": "a736"
+  },
+  {
+    "id": "r736",
+    "role": "qa_securite",
+    "scope": "task-006",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a736"
+  },
+  {
+    "id": "i736",
+    "role": "qa_increment",
+    "scope": "task-006",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a736"
+  },
+  {
+    "id": "a737",
+    "role": "fix_accessibilite",
+    "scope": "task-007",
+    "minutes": 20,
+    "paths": [
+      "web/src/components/ActionForm.tsx",
+      "web/tests/e2e/ui.test.ts",
+      "web/tests/action-form.test.tsx"
+    ]
+  },
+  {
+    "id": "r737",
+    "role": "qa_accessibilite",
+    "scope": "task-007",
+    "minutes": 20,
+    "paths": [],
+    "reviews": "a737"
+  },
+  {
+    "id": "i737",
+    "role": "qa_increment",
+    "scope": "task-007",
+    "minutes": 20,
+    "paths": [],
+    "reviews": "a737"
+  },
+  {
+    "id": "r737ui",
+    "role": "qa_accessibilite",
+    "scope": "task-007",
+    "minutes": 20,
+    "paths": [],
+    "reviews": "a737"
+  },
+  {
+    "id": "r736scope",
+    "role": "qa_securite",
+    "scope": "task-006",
+    "minutes": 20,
+    "paths": [],
+    "reviews": "a736"
+  },
+  {
+    "id": "a734q",
+    "role": "story_realisation",
+    "scope": "task-004",
+    "minutes": 20,
+    "paths": [
+      "ci/test_qualification.py",
+      "ci/qualify_probe.py"
+    ]
+  },
+  {
+    "id": "r734q",
+    "role": "qa_execution",
+    "scope": "task-004",
+    "minutes": 20,
+    "paths": [],
+    "reviews": "a734q"
+  },
+  {
+    "id": "i734q",
+    "role": "qa_increment",
+    "scope": "task-004",
+    "minutes": 20,
+    "paths": [],
+    "reviews": "a734q"
+  },
+  {
+    "id": "a734fix",
+    "role": "story_realisation",
+    "scope": "task-004",
+    "minutes": 20,
+    "paths": [
+      "ci/evidence.py",
+      "ci/test_broker.py"
+    ]
+  },
+  {
+    "id": "r734fix",
+    "role": "qa_execution",
+    "scope": "task-004",
+    "minutes": 20,
+    "paths": [],
+    "reviews": "a734fix"
+  },
+  {
+    "id": "i734fix",
+    "role": "qa_increment",
+    "scope": "task-004",
+    "minutes": 20,
+    "paths": [],
+    "reviews": "a734fix"
+  },
+  {
+    "id": "r734final",
+    "role": "qa_execution",
+    "scope": "task-004",
+    "minutes": 20,
+    "paths": [],
+    "reviews": "a734fix"
+  },
+  {
+    "id": "v703",
+    "role": "story_validation",
+    "scope": "story-070",
+    "minutes": 30,
+    "paths": []
+  },
+  {
+    "id": "b703",
+    "role": "story_bilan",
+    "scope": "story-070",
+    "minutes": 20,
+    "paths": []
+  }
+]

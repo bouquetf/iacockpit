@@ -1,0 +1,21 @@
+# Tâche #002 - Story #070 - Router les admissions et les étapes dans deux pipelines
+
+## Contexte
+- Dépend de : Tâche #001
+- Responsable : story_realisation
+- Relecteur : story_relecture
+- Priorité : P1
+- NFR: NFR-C-002 NFR-C-003 NFR-C-006 NFR-C-007 NFR-C-008 NFR-C-010 NFR-C-011
+- Lire [story](../story.md), [conception](../conception.md), [contrôles](../qualite.md) et [protocole](../non-fonctionnel.md).
+
+## Prompt
+Appliquer AGENTS.md et CONTRIBUTING.md, JDK 25. Code, commentaires, tests et messages de commit en anglais. Aucun commit, publication, déploiement personnel ou renommage de tâche. Préserver le travail des autres intervenants.
+
+C1 à C4. Intégrer la synchronisation au scan. Liste explicite des branches, cible master sans autociblage, registre durable, réponse perdue, relance liée et réconciliation. Exactement deux jobs actifs nommés selon la fiche. Implémenter les décisions de conception sur l’autorisation hôte contrôlée avant node même en appel direct, la réservation par branche et les étapes visibles. Épingler les plugins utiles et désactiver les anciens jobs. Mettre à jour les consommateurs des noms et identités, conserver la lecture historique et les garanties de TEST. Réserver la décision de promotion et les tests de bout en bout aux tâches suivantes.
+
+Fichiers concernés uniquement pour ce périmètre — ci/jenkins/, ci/compose.yaml, ci/example.json, ci/*.py pour admission, configuration, client, exécution et adaptation des fixtures et tests de routage.
+
+## Critère de fin - tests verts
+Démontrer réapplication, rôles inversés, SHA inconnu, déduplication et reprise, branches concurrentes et sérialisation par branche. Tests unitaires et cluster de métadonnées jetable sur ports dynamiques. Adapter les scénarios existants sans affaiblir les assertions.
+
+Exécuter pour ce périmètre `python -B -m unittest ci.test_sync ci.test_ci ci.test_cluster` et `python -B tools/workflow.py --story 070`. Exiger code zéro sans masquer d’échec. Consigner commandes, résultats, limites et comportement à transmettre à story-docs. Le coordinateur ferme la tâche après relecture.

@@ -2,13 +2,16 @@
 
 ## Cluster Jenkins de confiance
 
-Depuis la racine d'un clone de confiance distinct du candidat, utiliser Docker Compose v2 ou ultérieur sur moteur Linux local et Python 3.13. Arrêter l'ancien observateur et sauvegarder sa base v3 hors du dépôt avant toute bascule ([ADR 002](../docs/architecture/adr-002-jenkins-local.md)). Ne jamais faire tourner deux observateurs.
+Depuis la racine d’un clone de confiance distinct du candidat, utiliser Docker Compose v2 ou ultérieur sur moteur Linux local et Python 3.13. Exemple pour une **nouvelle installation dédiée** sur un moteur sans projet `iacockpit-ci`. Pour la qualification jetable, utiliser directement les [sondes](#sondes-de-qualification). L’instance permanente et sa migration relèvent de #071. Avant tout démarrage, choisir un dossier privé neuf hors des clones, protéger aussi son voisin suffixé `.authorizations` et sélectionner un port libre sur la boucle locale.
 
 ```powershell
+$env:CI_HOME = Join-Path $env:USERPROFILE ".iacockpit-ci"
+$env:CI_PORT = python -B -c "from ci.test_cluster import Cluster; print(Cluster().port)"
+$env:CI_MODE = "build"
+New-Item -ItemType Directory -Path "$env:CI_HOME.authorizations" -ErrorAction Stop
 docker compose -f ci/compose.yaml config -q
 docker compose -f ci/compose.yaml up -d --build
-$env:CI_HOME = Join-Path $env:USERPROFILE ".iacockpit-ci"
-python ci/jenkins/credentials.py "$env:CI_HOME"
+python -B ci/jenkins/credentials.py "$env:CI_HOME"
 docker compose -f ci/compose.yaml ps
 ```
 
@@ -16,23 +19,24 @@ Le projet autonome `iacockpit-ci` télécharge les images par empreinte et les [
 
 Exporter les identifiants une fois après création du volume, vers un nouveau dossier privé hors des clones (ACL du compte sous Windows ou mode 700 sous Linux). Si l’export échoue après création du dossier, choisir un autre dossier privé neuf avant de réessayer et protéger aussi le premier. Sous Linux, choisir par exemple `export CI_HOME="$HOME/.iacockpit-ci"`. Pour l'interface, utiliser le compte `operator` et le contenu du fichier `admin.password`. Réserver `adapter.token` au compte `adapter` pour la lecture et le déclenchement des jobs. Ne jamais placer ces valeurs dans une commande ou un journal. Les secrets restent aussi dans le volume du contrôleur. Protéger l'accès au moteur Docker et aux sauvegardes. Chaque agent reçoit uniquement sa clé sur un volume dédié en lecture seule. Les espaces de travail et les caches sont distincts.
 
-Le contrôleur conserve la file et l'historique avec zéro exécuteur. Chaque agent possède un exécuteur. Le [script d'initialisation](jenkins/init.groovy) installe le [Pipeline](jenkins/Jenkinsfile) par branche depuis l'image du contrôleur, sans checkout du candidat. Une seule exécution simultanée par job. Le délai de 1 800 s commence après validation et couvre l'attente de l'agent. Le temps en file avant démarrage du Pipeline reste distinct. Pour les essais jetables, `CI_TIMEOUT` réduit ce délai et `CI_HOLD` fixe une pause sur l'agent en secondes (0 par défaut). Ces réglages proviennent du projet Compose de confiance. En mode explicite `CI_MODE=metadata`, la réussite atteste uniquement la prise en charge des métadonnées. Par défaut, suivre aussi la section « Construction Jenkins de la story 026 » avant toute admission.
+Le contrôleur conserve la file et l’historique sans exécuteur. Chaque agent possède un exécuteur. Le [script d’initialisation](jenkins/init.groovy) réapplique la même [définition de confiance](jenkins/Jenkinsfile) aux deux jobs actifs et désactive les anciens sans effacer leur historique. Le Jenkinsfile du candidat reste inactif. La réservation sérialise chaque branche avant l’agent. Deux branches peuvent progresser ensemble, avec au plus **deux agents occupés**, master compris. Le délai de 1 800 s commence après réservation et couvre l’attente de l’agent. Pour les essais jetables, `CI_TIMEOUT` réduit ce délai et `CI_HOLD` fixe une pause sur l’agent en secondes. `METADATA ONLY` et `BUILD ONLY` ne qualifient aucun paquet.
 
 ### Contrat de soumission v1
 
-[jobs.json](jenkins/jobs.json) associe chaque alias puis chaque ref complète à son job. Chaque nom doit être unique et contenir de 1 à 64 caractères ASCII parmi les lettres, chiffres, tirets et traits de soulignement (`[a-zA-Z0-9_-]{1,64}`). L’observateur et le courtier vérifient les noms avant d’ouvrir le registre. Jenkins valide toute la liste avant de modifier les jobs. En cas de message `Invalid job name`, corriger la configuration de confiance avant toute admission. Aucun nom n’est tronqué.
+[jobs.json](jenkins/jobs.json) associe l’alias `iacockpit` à deux rôles. Les noms distincts comportent de 1 à 64 caractères ASCII parmi lettres, chiffres, tirets et traits de soulignement. Une configuration invalide bloque l’installation.
 
-Pour migrer un nom incompatible, suspendre les admissions avec l’ancienne installation, vider la file en laissant les builds se terminer et réconcilier les tentatives avec `status`. Sauvegarder le dossier privé et les volumes. Choisir un nom inédit pour la même ref dans `jobs.json`, puis reconstruire hors activité avec `docker compose -f ci/compose.yaml up -d --build`. Conserver les volumes, les jetons, le registre, le chemin du dépôt, l’alias et le port. Vérifier les journaux du contrôleur et l’historique avant de redémarrer le courtier en mode build puis l’observateur.
+| Référence publiée | Job | Cible |
+|---|---|---|
+| Branche autorisée, par exemple `refs/heads/story/070` | `iacockpit-branches` | `refs/heads/master` au SHA observé |
+| `refs/heads/master` exclusivement | `iacockpit-master` | Aucune |
 
-Les jobs retirés sont désactivés. Ne jamais réaffecter un nom de job à une autre branche. Les anciennes tentatives conservent leur nom et leur SHA. Un changement de nom ne rejoue pas un SHA déjà admis et empêche `retry` sur les tentatives de l’ancien job. Soumettre une nouvelle révision pour démarrer sous le nouveau nom.
-
-Envoyer un formulaire `application/x-www-form-urlencoded` en POST sur `/job/{job}/buildWithParameters`, avec authentification HTTP Basic de l'adaptateur sur boucle locale.
+L’observateur réserve une tentative et publie atomiquement une autorisation datée dans le répertoire voisin `.authorizations`. Seul ce répertoire est monté en lecture seule sur le contrôleur. L’adaptateur envoie le formulaire suivant à `/job/{job}/buildWithParameters` sur boucle locale. Utiliser `scan` ou `watch`. Un POST direct sans autorisation ou une inversion du job et de la référence échoue à `Admission` avant allocation, même après un HTTP 201. Le contrôleur vérifie de nouveau le droit après réservation.
 
 | Champ | Valeur |
 |---|---|
 | VERSION | `1` |
 | REPOSITORY | `iacockpit` |
-| REF | Par exemple `refs/heads/main` pour le job `main` |
+| REF | Référence réelle autorisée, par exemple `refs/heads/story/070` |
 | SHA | SHA Git complet non nul de 40 ou 64 caractères hexadécimaux minuscules |
 | TARGET_REF | Référence cible complète ou chaîne vide |
 | TARGET_SHA | SHA cible de même format que SHA ou chaîne vide sans cible |
@@ -53,23 +57,32 @@ Conserver les volumes persistants. Le test démarre un projet jetable indépenda
 
 ## Observation locale et reprise
 
-Utiliser Python 3.13 avec SQLite depuis le clone de confiance. Copier [example.json](example.json) dans le dossier privé contenant `adapter.token`. Adapter `repository` au chemin du clone candidat, absolu ou relatif au JSON. Choisir un `alias` et un sous-ensemble `refs` de [jobs.json](jenkins/jobs.json), ainsi que le `port` du contrôleur local. Ne pas changer le chemin canonique, le port ou l’alias pour un registre existant. Utiliser un seul registre par installation et un seul observateur.
+Depuis le clone de confiance, préparer une configuration privée d’après [example.json](example.json). Conserver le même `CI_HOME` et le même `CI_PORT` dans chaque terminal. La commande `git init` crée un clone de validation vide dédié. Ne jamais y travailler ni monter les données personnelles. Ajuster `origin` à l’URL GitHub approuvée sans identifiants et `refs` à la liste explicite des branches publiées. Pour un essai synthétique, une origine locale absolue distincte est admise. La synchronisation attend des objets Git SHA-1 et l’existence de toutes les références configurées, master compris.
 
 ```powershell
-Copy-Item ci/example.json "$env:CI_HOME/monitor.json"
-# Edit monitor.json before starting the observer.
-python -m ci --config "$env:CI_HOME/monitor.json" watch
+$config = Join-Path $env:CI_HOME "monitor.json"
+git init --template= -b excluded "$env:CI_HOME/candidate"
+$settings = Get-Content -Raw ci/example.json | ConvertFrom-Json
+$settings.port = [int]$env:CI_PORT
+$settings | ConvertTo-Json | Set-Content -Encoding utf8 $config
 ```
 
-Dans un autre terminal de confiance, avec le même `CI_HOME`, consulter les tentatives, relancer explicitement un SHA via son identifiant ou demander l’arrêt de l’observation.
+Vérifier le fichier avant toute admission. Démarrer le [courtier avec navigateur](#qualifier-le-paquet-et-décider-localement) **avant** l’observateur. Après un push ou une mise à jour de PR, `watch` détecte les pointes sans webhook public. Pour un passage ponctuel, employer `scan` à la place de `watch`.
 
 ```powershell
-python -m ci --config "$env:CI_HOME/monitor.json" status
-python -m ci --config "$env:CI_HOME/monitor.json" retry <id>
-python -m ci --config "$env:CI_HOME/monitor.json" stop
+python -B -m ci --config "$env:CI_HOME/monitor.json" scan
+python -B -m ci --config "$env:CI_HOME/monitor.json" status
 ```
 
-Remplacer `<id>` par la valeur de `id` affichée par `status`. Une relance réautorise la branche et crée un enfant avec le même SHA, même si la branche a avancé. Elle ne modifie pas le parent. Pour un seul passage, utiliser `scan` à la place de `watch`.
+Le premier scan peut admettre les deux jobs. Comparer `ref`, `sha`, `target_ref` et `target_sha` à la publication, puis noter `id`, `job` et `url`. Attendre `finished` et relire le résultat. Un nouveau scan sans changement ne crée aucun doublon. En cas d’échec, affecter à `$attempt` l’identifiant du parent et choisir la relance explicite. La dernière commande ci-dessous sert uniquement à suspendre les admissions.
+
+```powershell
+python -B -m ci --config "$env:CI_HOME/monitor.json" retry $attempt
+python -B -m ci --config "$env:CI_HOME/monitor.json" status
+python -B -m ci --config "$env:CI_HOME/monitor.json" stop
+```
+
+Vérifier que `parent` de la nouvelle tentative vaut `$attempt` et que les deux SHA sont inchangés. Si une pointe publiée a changé, `retry` est refusé avec l’origine synchronisée. Utiliser `scan` pour la nouvelle paire et renouveler la revue. Un ancien job désactivé reste consultable, sa tentative ne peut pas être relancée sous un autre nom.
 
 ### Portée de l'arrêt
 
@@ -83,9 +96,9 @@ Si l'adaptateur constate l'arrêt après réservation et avant envoi, la tentati
 
 ### Lecture du registre et de Git
 
-- L’adaptateur lit les références libres et compactées d’un clone ordinaire avec un vrai dossier `.git`. Il ignore les hooks, la configuration et le Jenkinsfile du candidat. Utiliser des chemins stables contrôlés et des branches locales directes ASCII. Les worktrees liés, reftable, tags et remotes sont hors périmètre. Aucun contrôle d’existence de l’objet Git ni parcours des ancêtres. Une pointe remplacée entre deux passages peut échapper au suivi. Le pas est de 2 s par défaut, réglable de 1 à 30 s.
-- Les branches hors liste sont ignorées. Une référence autorisée illisible ou symbolique est signalée sans masquer les autres. Une valeur libre invalide masque sa valeur compactée. `scan` renvoie 1 en cas d’erreur. `watch` poursuit l’observation.
-- Le registre local `admissions.sqlite3` réserve l’identifiant avant envoi et déduplique les admissions automatiques par alias, ref, SHA et, si elle existe, la cible figée (ref et SHA). Protéger ce fichier, son verrou et les sauvegardes. Aucun import de la base v3 `monitor.sqlite3`. Inventorier et conserver séparément son historique avant bascule. Les pointes visibles au premier passage sur le nouveau registre sont de nouvelles admissions. Pour revenir en arrière, suspendre les admissions, arrêter la pile sans supprimer ses volumes et suivre l’ADR 002, notamment pour les anciennes sondes survivantes.
+- L’hôte lit uniquement les pointes autorisées de l’origine configurée et vérifie leur stabilité, l’existence des commits et la cohérence des objets avant publication atomique dans `packed-refs`. Une erreur de synchronisation suspend les admissions. Garder un dépôt ordinaire sans référence libre concurrente, worktree lié ni reftable. La configuration Git du candidat ne fait pas autorité. Le pas est de 2 s par défaut, réglable de 1 à 30 s. Une pointe transitoire entre deux passages peut échapper au suivi.
+- Sans `origin`, les fixtures locales lisent les références directes libres et compactées. Une référence autorisée illisible ou symbolique est signalée. Les commits observés sont vérifiés avant soumission.
+- Le registre `admissions.sqlite3` déduplique par dépôt, branche, SHA source, cible figée et job. Le chemin canonique, l’origine, l’alias et le port lient l’installation au registre. Ne jamais modifier ces valeurs sur une base en service. Les premières pointes visibles dans un nouveau registre déclenchent de nouvelles admissions. Conserver séparément le registre historique v3 (`monitor.sqlite3`) selon [l’ADR 002](../docs/architecture/adr-002-jenkins-local.md).
 - `status` affiche une ligne JSON par tentative, du plus ancien au plus récent. Les dates Unix `detected` et `admitted` indiquent la réservation et la première confirmation locale. Les états sont `stopped`, `rejected`, `queued`, `running`, `finished` avec résultat Jenkins, et `unknown`. Le lien local `url` mène à la file puis au build. Un résultat `ABORTED` peut signaler une expiration. Vérifier la console du build pour la cause.
 - Après une réponse perdue ou un arrêt entre réservation et envoi, `status`, `watch` et `scan` comparent les paramètres complets de la file et des builds. Une absence de preuve reste `unknown`, sans réémission automatique. Si Jenkins est inaccessible, `status` signale l’échec avec le dernier état connu. Rétablir l’accès, vérifier la file, les builds et les identifiants avant toute relance manuelle. Le coût de consultation augmente avec l’historique.
 
@@ -93,7 +106,7 @@ Si l'adaptateur constate l'arrêt après réservation et avant envoi, la tentati
 
 ```powershell
 python -m compileall -q ci
-python -m unittest discover -s ci -v
+python -B -m unittest ci.test_ci ci.test_sync ci.test_cluster -v
 python -m ci measure
 ```
 
@@ -151,9 +164,17 @@ python -B -m ci.runner.probe --witness web-skipped
 
 ## Cible de validation et protocole 027
 
-Dans le fichier privé `monitor.json`, ajouter par exemple `"target": "refs/heads/master"` à côté de `"refs": ["refs/heads/main", "refs/heads/review"]`. La cible doit être une branche locale distincte des branches surveillées. Sans ce champ, seule la source est contrôlée. Une cible absente ou symbolique empêche l’admission automatique.
+Avec `origin`, master est toujours synchronisé et sert de cible aux branches autorisées. Le job master vérifie directement la révision intégrée, y compris après rebase ou squash. Ses paramètres cibles restent vides. En mode local sans origine ni master surveillé, le champ facultatif `"target": "refs/heads/master"` active le second passage pour les fixtures.
 
-Suspendre l’observation, vider la file, laisser les builds se terminer et consulter `status` avant la mise à niveau. Sauvegarder le dossier privé et les volumes. Reconstruire le contrôleur, actualiser courtier et observateur ensemble. La première ouverture migre le registre SQLite v4 vers v5 dans une transaction. Les anciennes tentatives restent consultables sous le protocole 026. Le courtier accepte uniquement les nouvelles requêtes 027. Pour revenir à l’installation précédente, conserver séparément les nouvelles preuves et restaurer la sauvegarde cohérente après drainage.
+### Reprise hors ligne
+
+Avant une migration sur pile jetable, suspendre les admissions avec `stop`, attendre la sortie de l’observateur et laisser le courtier vider la file. Réconcilier avec `status` et vérifier toutes les tentatives incertaines avant de couper les services. Préserver ensemble la configuration de confiance, le dossier privé complet, le clone, la base, les autorisations, les archives, les revues et les volumes Jenkins. Protéger les copies et leurs empreintes. Après [contrôle v4](#contrôler-les-archives-avant-migration) si nécessaire, la première ouverture migre le registre v4, v5 ou v6 vers v7. Avant de redémarrer Compose, vérifier le dossier privé voisin `$env:CI_HOME.authorizations`. S’il est absent d’une ancienne installation, le créer selon les [prérequis](#cluster-jenkins-de-confiance). Préserver tout dossier existant avec sa sauvegarde. En cas de refus, arrêter la reprise et vérifier la configuration sans forcer la migration.
+
+Les archives restent consultables hors ligne avec leur ancienne cible. Pour une nouvelle admission de branche, configurer `refs/heads/master` comme cible. En v7, observer deux fois le même couple source et cible ne crée pas de doublon. Si la cible passe de A à B puis revient à A pour la même source, une nouvelle validation et un nouvel accord sont requis. Une relance explicite reste liée à la tentative choisie par son identifiant parent.
+
+Vérifier la version du registre et la file après réouverture. En cas d’échec, conserver séparément les nouvelles preuves et restaurer hors ligne l’ensemble cohérent avec ses anciennes versions avant de réconcilier la file. Ne jamais démarrer deux observateurs.
+
+Si `candidate/.git/packed-refs.lock` subsiste, arrêter aussi les scans ponctuels, les décisions de promotion et toute écriture Git. Identifier le processus propriétaire, vérifier son arrêt et l’absence de poignée ouverte ou d’écriture en cours. Un horodatage ancien ne suffit pas. Si l’origine du verrou reste incertaine, suspendre la reprise. Après sauvegarde, mettre uniquement le verrou confirmé orphelin en quarantaine privée sans écrasement. Ne jamais publier son contenu à la place de `packed-refs`. Recontrôler les pointes, relancer le courtier puis `scan`, vérifier `status` et les empreintes avant de reprendre `watch`.
 
 ### Contrôler les archives avant migration
 
@@ -171,11 +192,11 @@ Répéter le contrôle. Après succès, démarrer le courtier, l’arrêter puis
 
 ### Contrôler les passages
 
-La déduplication automatique ajoute la référence et le SHA cibles au triplet existant. `status` expose `target_ref` et `target_sha`. Si la cible avance, le prochain `scan` ou `watch` admet la nouvelle paire, même à source inchangée. Un `retry` conserve les deux entrées du parent. Il ne valide pas les pointes actuelles si elles ont changé.
+Dans le registre, lire les champs `target_ref` et `target_sha`. Une nouvelle cible à source inchangée crée une nouvelle tentative de branche et un build master pour le SHA intégré. L’accord précédent reste historique. Une relance liée garde les deux entrées du parent et exige qu’elles soient toujours publiées en mode synchronisé.
 
 Les six étapes commencent sur la source. Une avance rapide de la cible vers la source réutilise ces résultats (`fast-forward`, réponse `REUSED`). Sinon, après succès, Jenkins demande les six étapes `combined-*` sur un nouveau runner dans le même build, avec le même agent et le délai global de 1 800 s. Quand la cible contient déjà la source, le candidat est la cible. En divergence, Git crée dans un dépôt nu temporaire un commit déterministe de parents cible puis source. Aucun checkout, changement de référence ni écriture dans le clone. Utiliser un Git disposant de `merge-tree --write-tree` et conserver l’historique commun. Les objets inaccessibles ou un conflit (`merge conflict`) bloquent la validation.
 
-Les preuves source restent dans `builds/<id>`, celles du second passage dans `builds/<id>/combined/`. Chaque manifeste v3 précise `phase`, `mode`, `targetRef`, `targetSha`, `testedSha`, `tree`, `parents` et l’empreinte des fichiers transmis `sourceSha256`. Le second reprend l’empreinte du premier dans `previousSha256`. La consultation vérifie les deux séries, le SHA synthétique, les empreintes des rapports et des paquets. Un second passage requis mais absent donne `BLOCKED`, même si le manifeste source affiche `PASS`. La consultation hors ligne décrit le build historique et ne vérifie pas les pointes Git actuelles.
+Les preuves source restent dans `builds/<id>`, celles du second passage dans `builds/<id>/combined/`. Chaque manifeste v3 précise `phase`, `mode`, `targetRef`, `targetSha`, `testedSha`, `tree`, `parents` et l’empreinte des fichiers transmis `sourceSha256`. Le second reprend l’empreinte du premier dans `previousSha256`. Pour chaque rôle, [comparer les SHA et recalculer les empreintes](../docs/guides/workflow.md#déclencher-et-retrouver-les-deux-builds) avant de conserver le paquet. Après squash ou rebase, contrôler une nouvelle tentative master dont `requestedSha` et `testedSha` valent le SHA intégré. Aucun transfert de verdict, aucune fusion automatique. La consultation vérifie les deux séries, le SHA synthétique, les empreintes des rapports et des paquets. Un second passage requis mais absent donne `BLOCKED`, même si le manifeste source affiche `PASS`. La consultation hors ligne décrit le build historique et ne vérifie pas les pointes Git actuelles.
 
 En modes `metadata` et `build`, Jenkins contrôle les paramètres avant d’allouer un agent. Laisser `TARGET_REF` et `TARGET_SHA` vides ensemble ou fournir une branche `refs/heads/…` distincte de la source et un SHA hexadécimal minuscule non nul de même longueur que celui de la source (40 ou 64 caractères). Les segments vides, cachés ou terminés par `.lock`, les doubles points et le point final entraînent `Invalid admission`. Le courtier vérifie ensuite la correspondance avec le registre pour le mode `build`.
 
@@ -248,22 +269,33 @@ if ($status -ne 0 -or $report[-1] -ne 'Promotion PASS') {
 [IO.File]::WriteAllLines((Join-Path $archive 'promotion.txt'), [string[]]$report)
 ```
 
-La commande reconstitue les deux passages attendus, vérifie les pointes locales actuelles, le résultat terminal, la durée Jenkins et les durées cumulées (objectif de 1 800 000 ms), les contrôles de modules et de passerelle, les rapports et le paquet du bon dossier. La comparaison `errors-v1` classe les occurrences par outil, y compris les alertes faibles, et accepte un déplacement exact unique. Chaque outil compare les déplacements dans son périmètre de fichiers recalculé à partir de Git. Les empreintes couvrent toujours le dépôt entier. Un déplacement ambigu dans ce périmètre exige une revue. Une erreur nouvelle ou aggravée ou un dépassement de concurrence donne `FAIL` (1). Les délais C1 et C4, le zoom et les avertissements sont indicatifs. Aucune attestation vocale requise. Une preuve obligatoire absente, périmée ou incomparable donne `BLOCKED` (2 pour une tentative identifiée). Les archives historiques restent consultables et sont exclues de la promotion. Uniquement `Promotion PASS` (0) valide l’éligibilité locale à cet instant. Seule la variante `--promotion` peut aussi mettre en file une demande lorsque TEST est configuré. Aucune des deux commandes n’autorise la fusion. Recontrôler les pointes avant toute décision humaine.
+La commande reconstitue chaque passage requis, vérifie les pointes locales et, si configurée, l’origine publiée, le résultat terminal, la durée Jenkins et les durées cumulées (objectif de 1 800 000 ms), les contrôles de modules et de passerelle, les rapports et le paquet du bon dossier. La comparaison `errors-v1` classe les occurrences par outil, y compris les alertes faibles, et accepte un déplacement exact unique. Chaque outil compare les déplacements dans son périmètre de fichiers recalculé à partir de Git. Les empreintes couvrent toujours le dépôt entier. Un déplacement ambigu dans ce périmètre exige une revue. Une erreur nouvelle ou aggravée ou un dépassement de concurrence donne `FAIL` (1). Les délais C1 et C4, le zoom et les avertissements sont indicatifs. Aucune attestation vocale requise. Une preuve obligatoire absente, périmée ou incomparable donne `BLOCKED` (2 pour une tentative identifiée). Les archives historiques restent consultables et sont exclues de la promotion. Uniquement `Promotion PASS` (0) valide l’éligibilité locale à cet instant. Seule la variante `--promotion` peut aussi mettre en file une demande lorsque TEST est configuré. Aucune des deux commandes n’autorise la fusion. Recontrôler les pointes avant toute décision humaine.
 
 ### Sondes de qualification
 
 Depuis la racine de confiance avec les deux variables d’image, lancer en série dans des installations jetables. La première commande crée une racine synthétique à partir de l’arbre indiqué, puis deux branches divergentes ajoutant chacune une copie distincte de `CONTRIBUTING.md`. Elle rejoue le même couple cible et source avec des bases et réseaux neufs. Elle exige deux passages sous le même numéro de build, les parents dans l’ordre cible puis source, les audits du paquet de `combined/`, la durée cumulée et les deux inventaires d’inspection. Le temps `admissionMs` mesure la mise en file depuis la détection et ne mesure pas le délai de détection depuis une modification de référence. L’absence de preuve de confiance doit laisser la promotion à `BLOCKED`. La deuxième construit trois divergences indépendantes et exige chaque refus attendu en combinaison. Le test unitaire complète les refus avec une alerte faible, une aggravation et un déplacement seul. Ces sondes ne délivrent aucune attestation manuelle.
 
 ```powershell
-python -B -m ci.qualify_probe 97325e7bd8df14c89da8e64073d6458e58071605 --copies 2
-python -B -m ci.qualify_probe 97325e7bd8df14c89da8e64073d6458e58071605 --boundaries
-python -B -m ci.qualify_probe 97325e7bd8df14c89da8e64073d6458e58071605 --concurrency
+$env:CI_CANDIDATE_SHA = git rev-parse HEAD
+python -B -m ci.qualify_probe "$env:CI_CANDIDATE_SHA" --copies 2
+python -B -m ci.qualify_probe "$env:CI_CANDIDATE_SHA" --boundaries
+python -B -m ci.qualify_probe "$env:CI_CANDIDATE_SHA" --concurrency
 python -B -m unittest ci.test_broker.PromotionTests ci.test_runner.BrowserTests
-python -B -m unittest ci.test_build ci.test_broker ci.test_ci ci.test_runner ci.test_python_checks
+python -B -m unittest ci.test_broker ci.test_ci ci.test_runner ci.test_python_checks
 python -B tools/workflow.py
 ```
 
 La sonde `--concurrency` soumet trois demandes sur deux branches et redémarre l’observateur après les deux premières admissions. Elle contrôle une combinaison et deux avances rapides, chacune avec navigateur. Elle mesure `detectionMs` depuis le début de la mise à jour Git, les intervalles Jenkins, la collecte et les durées cumulées. Elle vérifie les marqueurs sur deux runners simultanés et dans les sorties. Elle échantillonne le CPU, la mémoire et `/tmp` des runners, des serveurs applicatifs et des navigateurs. Elle s’arrête si une mesure atteint le plafond mémoire ou temporaire. Surveiller aussi le moteur et l’hôte pendant toute l’exécution. Ces échantillons ne couvrent ni les pics entre deux relevés ni les bases et ne suffisent pas à certifier l’absence de saturation.
+
+Pour qualifier les deux rôles après réservation du [plan local](../docs/guides/validation-locale.md), utiliser le SHA complet relu de HEAD, le runner approuvé pour cet arbre, l’image navigateur verrouillée et une plage privée `CI_TEST_POOL` en /16 dans 10.0.0.0/8 libre sur l’hôte et le moteur. Exécuter séquentiellement, hors des ports 8080, 15432 et 18080.
+
+```powershell
+python -B -m unittest ci.test_qualification
+```
+
+La pile jetable rejoue une branche divergente, un test rouge, un conflit, un squash sur master puis une relance avec panne de santé. Enfin, après redémarrage en mode métadonnées, une relance réussie doit rester bloquée à la promotion et préserver les deux instances saines. Les deux jobs produisent leurs propres paquets. Seule l’attestation de revue du jeu synthétique est simulée. Elle ne vaut aucune approbation de livraison. Les dossiers privés `build/070/qualification-<id>/<tentative>` conservent les archives vérifiables, résumés, labels des étapes, résultats Playwright et traces expurgées. Examiner `incomplete-axe.json` avec le rapport du même paquet et documenter les vérifications restantes. Ne pas diffuser les paquets ni les archives.
+
+Objectifs indicatifs de détection sous 60 s, durée cumulée de 30 min, 4 CPU, 8 Gio de RAM et 10 Gio temporaires par runner, lecture à 80 et 120 colonnes. Les plafonds effectifs des conteneurs et le délai Jenkins restent appliqués. La concurrence, l’isolement, les preuves complètes, l’absence de fuite et le nettoyage sont obligatoires.
 
 À 80 ou 120 colonnes, une perte d’agent au dernier contrôle donne par exemple `package BLOCKED 125 ms runner or admission unavailable`. Le diagnostic public exclut le type de l’exception. La sonde vérifie l’empreinte de chaque rapport à sa lecture, affiche les motifs publics et les compteurs navigateur, puis refuse une substitution avec `Invalid archive size or hash`.
 
@@ -294,8 +326,8 @@ Le dépôt doit conserver ses objets Git dans un magasin ordinaire local sans al
 
 ```powershell
 python -B -m ci --config "$env:CI_HOME/monitor.json" status
-python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --width 80 <id>
-python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --width 120 <id>
+python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --width 80 $attempt
+python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --width 120 $attempt
 ```
 
 Le JSON de `status` conserve le résultat Jenkins et le lien. La seconde commande lit le dernier état connu hors ligne, vérifie les empreintes des fichiers présents dans le manifeste et rend le verdict sans couleur. Code 0 uniquement pour les six étapes réussies et le paquet contrôlé à chaque passage requis avec le succès Jenkins correspondant. Code 1 pour un échec, un blocage, un dossier absent ou une preuve altérée. Un succès de métadonnées 025 seul n’autorise aucune livraison.
@@ -355,6 +387,6 @@ python -B -m unittest ci.test_cluster
 python -B -m unittest ci.test_build
 ```
 
-Les tests 025 choisissent explicitement les métadonnées. Les tests de construction utilisent l’image approuvée par identifiant, configurable par `CI_RUNNER_IMAGE`, un dépôt temporaire indépendant et des piles de test sur ports locaux dynamiques. Ils contrôlent les deux copies concurrentes, la topologie, l’intégrité des rapports et paquets, la perte d’agent et les refus sur six révisions synthétiques. Ne jamais les diriger vers un service permanent.
+Pour les deux dernières commandes, prévoir le runner approuvé pour le témoin historique `bf0c614`, distinct de celui de HEAD si ses dépendances diffèrent. Les tests de cluster couvrent les deux rôles et les refus avant allocation, y compris un routage inversé. Les tests de construction utilisent l’image approuvée par identifiant, configurable par `CI_RUNNER_IMAGE`, un dépôt temporaire indépendant et des piles de test sur ports locaux dynamiques. Ils contrôlent les deux copies concurrentes, la topologie, l’intégrité des rapports et paquets, la perte d’agent et les refus sur six révisions synthétiques. Ne jamais les diriger vers un service permanent.
 
 La sonde `ci.runner.probe` exécute les commandes sur le SHA historique `bf0c614` utilisé pour préparer l’image. Son code de sortie ne donne pas le verdict Jenkins. Ce SHA émet des avertissements React et le test Jenkins historique vérifie son rejet à l’étape web. Pour les deux constructions positives et les six témoins dérivés, `ci.test_build` crée uniquement dans son dépôt temporaire des révisions contenant le fichier corrigé `web/tests/components.test.tsx` et un Jenkinsfile témoin. Le courtier construit toujours les octets Git du SHA admis, sans substitution.

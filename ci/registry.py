@@ -3,11 +3,43 @@
 from contextlib import closing, contextmanager
 import re
 import sqlite3
+import subprocess
 import time
 import uuid
 
 from .client import Jenkins
-from .source import Config, valid_sha, valid_target
+from .snapshot import isolated_git
+from .source import Config, MASTER, git_directory, packed_refs, read_ref, revisions, valid_sha, valid_target
+from .sync import synchronize
+
+
+def verify_revision(config, row):
+    """Check direct local submissions too, without trusting the clone's config."""
+    if config.job(row["ref"]) != row["job"] or row["repo"] != config.alias:
+        raise ValueError("Invalid job binding")
+    if not row["parent"] or config.origin:
+        git = git_directory(config.repository)
+        ref = row["ref"]
+        if (read_ref(git, ref, packed_refs(git, (ref,))) != row["sha"]
+                or config.target_tip(ref) != (row["target_ref"], row["target_sha"])):
+            raise ValueError("Unobserved revision")
+    if config.origin:
+        # Synchronization checked both the advertised tips and the fetched objects.
+        return
+    objects = [row["sha"]]
+    if row["target_sha"]:
+        objects.append(row["target_sha"])
+    try:
+        with isolated_git(config.repository, row["sha"]) as (scratch, env):
+            output = subprocess.run(
+                ["git", "cat-file", "--batch-check=%(objectname) %(objecttype)"],
+                input="".join(sha + "\n" for sha in objects).encode(), cwd=scratch, env=env,
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True, timeout=10,
+            ).stdout
+    except subprocess.SubprocessError:
+        raise ValueError("Cannot verify revision") from None
+    if output.splitlines() != [f"{sha} commit".encode() for sha in objects]:
+        raise ValueError("Unknown revision")
 
 
 def check_legacy_archives(root, db):
@@ -68,7 +100,7 @@ class Registry:
                 """)
                 db.execute("CREATE TABLE control (path TEXT, alias TEXT, port INTEGER, stops INTEGER)")
                 db.execute("INSERT INTO control VALUES (?,?,?,0)", binding)
-            elif version not in (4, 5) or tuple(db.execute("SELECT path,alias,port FROM control").fetchone()) != binding:
+            elif version not in (4, 5, 6, 7) or tuple(db.execute("SELECT path,alias,port FROM control").fetchone()) != binding:
                 raise ValueError("Unsupported database or changed installation")
             if version == 4:
                 check_legacy_archives(config.state.parent / "builds", db)
@@ -76,13 +108,12 @@ class Registry:
                 db.execute("ALTER TABLE attempts ADD COLUMN pipeline TEXT NOT NULL DEFAULT '026'")
                 db.execute("ALTER TABLE attempts ADD COLUMN target_ref TEXT NOT NULL DEFAULT ''")
                 db.execute("ALTER TABLE attempts ADD COLUMN target_sha TEXT NOT NULL DEFAULT ''")
-                if version == 4:
-                    db.execute("DROP INDEX automatic")
+            if version < 7:
+                db.execute("DROP INDEX IF EXISTS automatic")
                 db.execute("""
-                    CREATE UNIQUE INDEX automatic ON attempts(repo, ref, sha, target_ref, target_sha)
-                    WHERE parent IS NULL
+                    CREATE INDEX automatic ON attempts(repo, ref, job) WHERE parent IS NULL
                 """)
-                db.execute("PRAGMA user_version=5")
+                db.execute("PRAGMA user_version=7")
             self.generation = self.stops(db)
 
     @contextmanager
@@ -122,15 +153,42 @@ class Registry:
             return db.execute("SELECT * FROM attempts ORDER BY rowid").fetchall()
 
     def admit(self, ref, sha, parent=None):
+        if ref not in self.config.refs or not valid_sha(sha):
+            raise ValueError("Invalid source revision")
+        return self._reserve(ref, sha, parent, synchronize(self.config))
+
+    def observe(self, on_reject):
+        tips = synchronize(self.config)
+        observed = (revisions(self.config, on_reject) if tips is None else
+                    ((ref, tips[ref]) for ref in self.config.refs))
+        for ref, sha in observed:
+            try:
+                yield self._reserve(ref, sha, None, tips)
+            except ValueError:
+                on_reject(ref)
+
+    def _reserve(self, ref, sha, parent, tips):
         job = self.config.job(ref)
-        if not valid_sha(sha):
-            raise ValueError("Invalid SHA")
-        observed = self.config.target_tip() if parent is None else None
+        if tips is not None:
+            if tips[ref] != sha:
+                raise ValueError("Unpublished source revision")
+            observed = ("", "") if ref == MASTER else (MASTER, tips[MASTER])
+        else:
+            observed = self.config.target_tip(ref) if parent is None else None
         with self.transaction() as db:
             if self.stops(db) != self.generation:
                 return None
-            if observed is not None:
+            if parent is None:
                 target, tip = observed
+                # BEGIN IMMEDIATE serializes comparison and insertion. Synchronized
+                # retries verify both tips. Local retries only replay historical inputs.
+                current = db.execute("""
+                    SELECT sha,target_ref,target_sha FROM attempts
+                    WHERE repo=? AND ref=? AND job=? AND (parent IS NULL OR ?)
+                    ORDER BY rowid DESC LIMIT 1
+                """, (self.config.alias, ref, job, tips is not None)).fetchone()
+                if current and tuple(current) == (sha, target, tip):
+                    return None
             else:
                 previous = db.execute("""
                     SELECT target_ref,target_sha FROM attempts WHERE id=? AND repo=? AND ref=? AND sha=? AND job=?
@@ -138,17 +196,19 @@ class Registry:
                 if not previous:
                     raise ValueError("Unknown parent")
                 target, tip = previous
+                if tips is not None and observed != (target, tip):
+                    raise ValueError("Unpublished target revision")
             if not valid_target(ref, sha, target, tip):
                 raise ValueError("Invalid target reference or incompatible target SHA")
             row = db.execute("""
                 INSERT INTO attempts(id,repo,ref,sha,parent,job,detected,pipeline,target_ref,target_sha)
-                VALUES(?,?,?,?,?,?,?,'027',?,?)
-                ON CONFLICT(repo,ref,sha,target_ref,target_sha) WHERE parent IS NULL DO NOTHING RETURNING *
+                VALUES(?,?,?,?,?,?,?,'027',?,?) RETURNING *
             """, (uuid.uuid4().hex, self.config.alias, ref, sha, parent, job, time.time(), target, tip)).fetchone()
-        if not row:
-            return None
+            verify_revision(self.config, row)
         try:
             status, url = ("stopped", None) if self.stopping() else self.client.submit(row)
+        except ValueError:
+            status, url = "rejected", None
         except OSError:
             status, url = "unknown", None
         self.record(row, status, url)

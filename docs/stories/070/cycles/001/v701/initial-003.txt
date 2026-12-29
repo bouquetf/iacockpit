@@ -1,0 +1,21 @@
+# Tâche #003 - Story #070 - Vérifier la promotion et le paquet du SHA intégré
+
+## Contexte
+- Dépend de : Tâche #002
+- Responsable : story_realisation
+- Relecteur : story_relecture
+- Priorité : P1
+- NFR: NFR-C-006 NFR-C-007 NFR-C-008 NFR-C-010 NFR-C-011
+- Lire [story](../story.md), [conception](../conception.md), [contrôles](../qualite.md) et [protocole](../non-fonctionnel.md).
+
+## Prompt
+Appliquer AGENTS.md et CONTRIBUTING.md, JDK 25. Code, commentaires, tests et messages de commit en anglais. Aucun commit, publication, déploiement personnel ou renommage de tâche. Préserver le travail des autres intervenants.
+
+C3 à C6. Rapprocher le dépôt, les références source et cible, le job, les parents, le build et les empreintes jusqu’à TEST. Vérifier à nouveau les pointes lors de la décision, invalider une revue périmée. Préserver la lecture hors ligne des anciens rapports. Le build master doit rendre son propre paquet accessible par empreinte. Conserver les protections et l’automatisation de TEST de #028, sans toucher à l’installation personnelle.
+
+Fichiers concernés uniquement pour ce périmètre — ci/*.py pour preuves, courtier, vérification, TEST et leurs tests, ci/jenkins/Jenkinsfile si nécessaire à la cohérence du contrat.
+
+## Critère de fin - tests verts
+Cible seule modifiée, conflit, preuve omise ou substituée, test rouge, sonde, révision intégrée distincte et conservation de la dernière TEST saine. Tester l’accès vérifié au paquet master.
+
+Exécuter pour ce périmètre `python -B -m unittest ci.test_ci ci.test_broker ci.test_deployment ci.test_deployment_runtime` et `python -B tools/workflow.py --story 070`. Exiger code zéro sans masquer d’échec. Consigner commandes, résultats, limites et comportement à transmettre à story-docs. Le coordinateur ferme la tâche après relecture.

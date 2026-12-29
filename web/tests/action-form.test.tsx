@@ -1,6 +1,9 @@
 import { verifyCreationRetry } from './creation-retry'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { startTransition } from 'react'
+import userEvent from '@testing-library/user-event'
+import { flushSync } from 'react-dom'
+import { defaultScheduler, notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActionForm } from '@/components/ActionForm'
 import { ProjectDetail } from '@/components/ProjectDetail'
@@ -268,6 +271,54 @@ describe('ActionForm write confirmation', () => {
     confirm.mockRestore()
   })
 
+  it('focuses a late alert when a link response is lost', async () => {
+    const user = userEvent.setup()
+    let reject!: (error: Error) => void
+    vi.mocked(actionApi.apiV1ActionsIdProjectLinksPost)
+      .mockReturnValueOnce(new Promise<void>((_, fail) => { reject = fail }))
+    const success = vi.fn()
+    const client = new QueryClient()
+    render(
+      <QueryClientProvider client={client}>
+        <ActionForm projectId="project-1" action={{ id: 'action-1', title: 'Review', revision: 1 }}
+          onSuccess={success} onCancel={vi.fn()} />
+      </QueryClientProvider>,
+    )
+    fireEvent.click(screen.getByText('Link to another project'))
+    const select = await screen.findByLabelText('Select Target Project')
+    fireEvent.change(select, { target: { value: 'project-2' } })
+    const submit = screen.getByText('Confirm Link')
+    await user.tab()
+    await user.tab()
+    expect(submit).toHaveFocus()
+    await act(async () => { await user.keyboard('{Enter}') })
+    expect(await screen.findByText('Linking...')).toBeDisabled()
+
+    // Let the mutation observer report failure before React commits the alert.
+    const [mutation] = client.getMutationCache().getAll()
+    const { onError } = mutation.options
+    mutation.setOptions({
+      ...mutation.options,
+      onError: (...args) => startTransition(() => { void onError?.(...args) }),
+    })
+    const transitions: { pending: boolean, alert: boolean }[] = []
+    notifyManager.setScheduler(callback => {
+      flushSync(callback)
+      transitions.push({ pending: submit.hasAttribute('disabled'), alert: !!screen.queryByRole('alert') })
+    })
+    try {
+      await act(async () => reject(new Error('Offline')))
+    } finally {
+      notifyManager.setScheduler(defaultScheduler)
+    }
+    expect(transitions).toEqual([{ pending: false, alert: false }])
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Offline')
+    expect(alert).toHaveFocus()
+    expect(select).toHaveValue('project-2')
+    expect(success).not.toHaveBeenCalled()
+  })
+
   it('announces a confirmed retry after closing the editor until the next draft', async () => {
     vi.mocked(actionApi.apiV1ActionsIdProjectLinksPost)
       .mockRejectedValueOnce(new Error('Offline')).mockResolvedValueOnce(undefined)
@@ -284,6 +335,7 @@ describe('ActionForm write confirmation', () => {
     const submit = screen.getByText('Confirm Link')
     fireEvent.click(submit)
     expect(await screen.findByRole('alert')).toHaveTextContent('Offline')
+    expect(screen.queryByText('Create New Action')).toBeNull()
     const message = 'Action linked to the selected project.'
     expect(screen.queryByText(message)).toBeNull()
     fireEvent.click(submit)
@@ -354,7 +406,11 @@ describe('ActionForm write confirmation', () => {
       expect.objectContaining({ id: 'action-1', ifMatch: '"7"', actionProjectLinkRequest: { projectId: 'project-2' } }),
     )
 
+    using focus = vi.spyOn(HTMLElement.prototype, 'focus')
     await act(async () => resolveRequest())
     await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce())
+    await screen.findByText('Link to another project')
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(focus).not.toHaveBeenCalled()
   })
 })

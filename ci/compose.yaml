@@ -24,6 +24,12 @@ services:
     networks: [lane1, lane2, ui]
     volumes:
       - state:/var/jenkins_home
+      - type: bind
+        source: "${CI_HOME:?Set CI_HOME}.authorizations"
+        target: /opt/authorizations
+        read_only: true
+        bind:
+          create_host_path: false
       - key1:/opt/key1
       - key2:/opt/key2
   agent1:
