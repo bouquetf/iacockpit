@@ -152,7 +152,10 @@ class QualificationFixtureTests(PromotionFixture, unittest.TestCase):
         receipt = manifest, "b" * 64, ui, 1000
         with patch.object(promotion, "terminal", return_value=1010):
             metrics.check_package(broker, row, row["sha"], "", receipt, 1010, self)
-            self.assertEqual(len(audit_findings(ui)), 15)
+            self.assertCountEqual(
+                [(item["caseId"], item["suite"], item["state"]) for item in audit_findings(ui)],
+                [(key, suite, state) for key, (suite, states) in browser.EXPECTED.items() for state in states],
+            )
             for change in (dict(phase="combined"), dict(testedSha="c" * 40)):
                 with patch.dict(manifest, change), self.assertRaises(AssertionError):
                     metrics.check_package(broker, row, row["sha"], "", receipt, 1010, self)
@@ -248,8 +251,12 @@ class QualificationTests(unittest.TestCase):
             return row, selected
         self.assertFalse(errors)
         metrics.check_package(self.broker, row, sha, target, receipt, elapsed, self)
-        self.assertEqual(len(receipt[2]["results"]["cases"]), 48)
-        self.assertEqual(sum(len(case["audits"]) for case in receipt[2]["results"]["cases"]), 15)
+        cases = receipt[2]["results"]["cases"]
+        self.assertCountEqual([case["id"] for case in cases], browser.EXPECTED.keys())
+        self.assertCountEqual(
+            [(case["id"], audit["state"]) for case in cases for audit in case["audits"]],
+            [(key, state) for key, (_, states) in browser.EXPECTED.items() for state in states],
+        )
         self.assertEqual(promotion.decision(self.registry, row, None)[0], "BLOCKED")
         return row, selected
 
