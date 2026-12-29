@@ -1,0 +1,38 @@
+[
+  {
+    "pr": {
+      "baseRefName": "master",
+      "headRefName": "story/071",
+      "headRefOid": "4d7a68d60e5fd4142d2a0274dfbc8223134d94f9",
+      "mergeCommit": {
+        "oid": "d9815c40fbaa9c74841491f46f47b27fd6d57ab6"
+      },
+      "state": "MERGED",
+      "url": "https://github.com/bouquetf/iacockpit/pull/67"
+    },
+    "tree": "f84fbaec901bea68df1e2ad85141d00b75b6972a",
+    "attempt": "e10c61bc8fa2437f9248983cfa38a173",
+    "jenkins": "SUCCESS",
+    "source": "PASS",
+    "manifest": "683b24d76856e6f074c9bc37031451d2ebe905fdff6f09f438765e056da294ba",
+    "gateLog": "45a457f157c7ca6ea47ef7cf5ea37308b30b7778b03f4376c36eb60bda30b3be"
+  },
+  {
+    "pr": {
+      "baseRefName": "master",
+      "headRefName": "fix/071-legacy",
+      "headRefOid": "488c26c2f5f979ebf827d64bcffdf8d2a617b93b",
+      "mergeCommit": {
+        "oid": "8eb77e1ef95d072d574dbf57ff3028b689205c57"
+      },
+      "state": "MERGED",
+      "url": "https://github.com/bouquetf/iacockpit/pull/68"
+    },
+    "tree": "f6eb262e5de70d209da97a8238feed4552fff939",
+    "attempt": "017d26b3749d41629b1fb2a739d81f66",
+    "jenkins": "SUCCESS",
+    "source": "PASS",
+    "manifest": "c3ef7b0e5f9c18f4635d828d0b8d9ad20a0236d232ca978467fb091cb6b7b060",
+    "gateLog": "c66966340837012b919a44770462c758f6fc6e641c455ba20f09af845b926d37"
+  }
+]

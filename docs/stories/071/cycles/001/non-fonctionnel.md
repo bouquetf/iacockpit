@@ -1,6 +1,6 @@
 # Protocole
 
-[Référentiel](../../specification/exigences-non-fonctionnelles.md) et [preuves](qualite.md). Tâche 001 et recette 002.
+[Référentiel](../../../../specification/exigences-non-fonctionnelles.md) et [preuves](qualite.md). Tâche 001 et recette 002.
 
 NFR-S-001 NFR-S-002 NFR-S-004 NFR-S-006 NFR-R-001 NFR-R-002 NFR-R-003 NFR-R-004 NFR-R-005 NFR-C-002 NFR-C-003 NFR-C-006 NFR-C-007 NFR-C-008 NFR-C-010 NFR-C-011
 

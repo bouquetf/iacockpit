@@ -1,0 +1,123 @@
+{
+  "rest": "PASS",
+  "acceptance": "PASS",
+  "removedCount": 27,
+  "delta": {
+    "registry": [
+      "binding"
+    ],
+    "volume": [],
+    "network": [],
+    "container": [],
+    "projects": [
+      "ci025-83e5867bfd494c36aace368097cb41c9",
+      "ci025-e502c58f961a436b8ce7da6beec042b2",
+      "closure026"
+    ]
+  },
+  "initialComparison": {
+    "registry": [
+      "approvals",
+      "attempts",
+      "binding",
+      "deployments",
+      "reviews",
+      "tests",
+      "version"
+    ],
+    "volume": [
+      "mail1",
+      "mail2"
+    ],
+    "network": [
+      "lane1",
+      "lane2",
+      "ui"
+    ],
+    "container": [
+      "agent1",
+      "agent2",
+      "controller"
+    ],
+    "projects": [
+      "ci025-83e5867bfd494c36aace368097cb41c9",
+      "ci025-e502c58f961a436b8ce7da6beec042b2",
+      "closure026",
+      "foreign",
+      "iacockpit-ci"
+    ]
+  },
+  "foreignUnchangedDuringRemoval": true,
+  "stopCounterDelta": 1,
+  "observers": 1,
+  "attempts": 70,
+  "queue": 0,
+  "builds": [
+    {
+      "attempt": "820c6a3809be4840b5abb2e570cb7f3d",
+      "sha": "488c26c2f5f979ebf827d64bcffdf8d2a617b93b",
+      "build": 3,
+      "url": "http://127.0.0.1:18080/job/iacockpit-branches/3/",
+      "result": "SUCCESS",
+      "stages": [
+        "Admission",
+        "quick",
+        "java",
+        "web",
+        "contract",
+        "build",
+        "package",
+        "combined-quick",
+        "combined-java",
+        "combined-web",
+        "combined-contract",
+        "combined-build",
+        "combined-package",
+        "Verify evidence"
+      ],
+      "manifest": "e5b6705f8bb20bb4b28763e9de0a5d7ac7cd2a673705da5e011f6529f09c0616",
+      "console": "4848e15c593a45bd3ab44b35e5539839040315a3d78f5b1e4dfbfda07bb7cb7c",
+      "durationMs": 441132,
+      "test": "http://127.0.0.1:49680",
+      "package": "098523f4d4cc12051d8806bab9a5ffaaa173804e604c40e3209dd142e91b588b"
+    },
+    {
+      "attempt": "25c5720d42d44685aefda7d325f6df40",
+      "sha": "22e6a14460ad9e104998e19887d49e7c10ff983c",
+      "build": 4,
+      "url": "http://127.0.0.1:18080/job/iacockpit-branches/4/",
+      "result": "FAILURE",
+      "stages": [
+        "Admission",
+        "quick",
+        "java"
+      ],
+      "manifest": "708a4a347bf057f226a351ee28e863fcaf79d4c394a03afb232a320678a91125",
+      "console": "72829371d40c08d92f190f7a20c7933a43ef87074a4896e67d6120479854c915",
+      "durationMs": 138173
+    },
+    {
+      "attempt": "7d30ba8509744705ab3ea72fb3f2bb04",
+      "sha": "8eb77e1ef95d072d574dbf57ff3028b689205c57",
+      "build": 1,
+      "url": "http://127.0.0.1:18080/job/iacockpit-master/1/",
+      "result": "SUCCESS",
+      "stages": [
+        "Admission",
+        "quick",
+        "java",
+        "web",
+        "contract",
+        "build",
+        "package",
+        "Verify evidence"
+      ],
+      "manifest": "26bb724e6ddaf12e39c3771bf53b1b8cc31a21e04f799a235d116970c66c3dd5",
+      "console": "d681d0cdaa1ec3c82858fde43ef9d82df45e0307580919988c53feb932ac992a",
+      "durationMs": 291503,
+      "test": "http://127.0.0.1:59760",
+      "package": "863fdb3d4fc7dc3213659f3262569bfb83f1a831c0255f33398fdb23b9252912"
+    }
+  ],
+  "finalDigest": "81a5cd34a90e8b727c2cc382f9f4142d89f2a858e3315fbc5e24bbc142326760"
+}

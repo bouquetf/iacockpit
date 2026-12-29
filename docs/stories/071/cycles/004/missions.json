@@ -1,0 +1,67 @@
+[
+  {
+    "id": "receipt071",
+    "role": "story_realisation",
+    "scope": "071-J04-evidence",
+    "minutes": 10,
+    "paths": [
+      "docs/stories/071/cycles/004/task-002.md"
+    ]
+  },
+  {
+    "id": "review071",
+    "role": "story_relecture",
+    "scope": "071-J04-final",
+    "minutes": 8,
+    "paths": []
+  },
+  {
+    "id": "audit071",
+    "role": "story_validation",
+    "scope": "071-full-audit",
+    "minutes": 30,
+    "paths": []
+  },
+  {
+    "id": "v071perimetre",
+    "role": "qa_perimetre",
+    "scope": "071-audit",
+    "minutes": 4,
+    "paths": []
+  },
+  {
+    "id": "v071metier",
+    "role": "qa_metier",
+    "scope": "071-audit",
+    "minutes": 4,
+    "paths": []
+  },
+  {
+    "id": "v071architecture",
+    "role": "qa_architecture",
+    "scope": "071-audit",
+    "minutes": 4,
+    "paths": []
+  },
+  {
+    "id": "v071robustesse",
+    "role": "qa_robustesse",
+    "scope": "071-audit",
+    "minutes": 4,
+    "paths": []
+  },
+  {
+    "id": "v071couverture",
+    "role": "qa_couverture",
+    "scope": "071-audit",
+    "minutes": 4,
+    "paths": []
+  },
+  {
+    "id": "bilan071",
+    "role": "story_bilan",
+    "scope": "071-cycle-004",
+    "paths": [],
+    "minutes": 5
+  }
+]

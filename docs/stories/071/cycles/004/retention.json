@@ -1,0 +1,121 @@
+{
+  "projects": {
+    "ci025-83e5867bfd494c36aace368097cb41c9": {
+      "status": "residue",
+      "counts": {
+        "volume": 9
+      },
+      "digest": "7f74868fab12f587420747efa24b4f7ccd73dc1bba9b0861676aa6840d761f2e",
+      "original": "7f74868fab12f587420747efa24b4f7ccd73dc1bba9b0861676aa6840d761f2e",
+      "unchangedSinceReceipt": true,
+      "decision": "preserve",
+      "volumes": [
+        "ci025-83e5867bfd494c36aace368097cb41c9_cache1",
+        "ci025-83e5867bfd494c36aace368097cb41c9_cache2",
+        "ci025-83e5867bfd494c36aace368097cb41c9_key1",
+        "ci025-83e5867bfd494c36aace368097cb41c9_key2",
+        "ci025-83e5867bfd494c36aace368097cb41c9_mail1",
+        "ci025-83e5867bfd494c36aace368097cb41c9_mail2",
+        "ci025-83e5867bfd494c36aace368097cb41c9_state",
+        "ci025-83e5867bfd494c36aace368097cb41c9_work1",
+        "ci025-83e5867bfd494c36aace368097cb41c9_work2"
+      ]
+    },
+    "ci025-e502c58f961a436b8ce7da6beec042b2": {
+      "status": "residue",
+      "counts": {
+        "volume": 9
+      },
+      "digest": "4f35e47fe8b08255a5cd4f39e945f42ec944a6dd3443ec606802eda6fa02ec03",
+      "original": "54558cc724e150ba351c5f9204ee453609a21ef1af031dc155079ad622707de3",
+      "unchangedSinceReceipt": true,
+      "decision": "preserve",
+      "volumes": [
+        "ci025-e502c58f961a436b8ce7da6beec042b2_cache1",
+        "ci025-e502c58f961a436b8ce7da6beec042b2_cache2",
+        "ci025-e502c58f961a436b8ce7da6beec042b2_key1",
+        "ci025-e502c58f961a436b8ce7da6beec042b2_key2",
+        "ci025-e502c58f961a436b8ce7da6beec042b2_mail1",
+        "ci025-e502c58f961a436b8ce7da6beec042b2_mail2",
+        "ci025-e502c58f961a436b8ce7da6beec042b2_state",
+        "ci025-e502c58f961a436b8ce7da6beec042b2_work1",
+        "ci025-e502c58f961a436b8ce7da6beec042b2_work2"
+      ]
+    },
+    "closure026": {
+      "status": "residue",
+      "counts": {
+        "volume": 9
+      },
+      "digest": "aa5ee49a0bbb0e720b312e38da8b7f70c713d8cb6791d963b27d298bc8d86426",
+      "original": "ab32d35fefb1540572fd97d031d9758c27f6ba9dc22f97f73789c751e7dd48ef",
+      "unchangedSinceReceipt": true,
+      "decision": "preserve",
+      "volumes": [
+        "closure026_cache1",
+        "closure026_cache2",
+        "closure026_key1",
+        "closure026_key2",
+        "closure026_mail1",
+        "closure026_mail2",
+        "closure026_state",
+        "closure026_work1",
+        "closure026_work2"
+      ]
+    },
+    "foreign": {
+      "status": "unrelated",
+      "counts": {
+        "other": 75
+      },
+      "digest": "612960647c09073feba094f7d4dc3d5c9d3cec76f2940dc5292a9bb50b8d8a0c",
+      "original": "90b01653addc13f5f2d57ca268545555c3bf498d94528abeb3b937f405f2f15e",
+      "unchangedSinceReceipt": true,
+      "decision": "preserve"
+    },
+    "iacockpit-ci": {
+      "status": "running",
+      "counts": {
+        "container": 3,
+        "network": 3,
+        "volume": 9
+      },
+      "digest": "4c1c47c7e3464ac3542063cc8fca396922a9b65af7d9582fab9333b8c3372846",
+      "original": "402603ffeca6ded76b3043025faaea2717f23cd0ce4491af6270175d826a9f05",
+      "unchangedSinceReceipt": true,
+      "decision": "preserve"
+    }
+  },
+  "rest": "Qualification or residue still present",
+  "recoveredTests": [
+    {
+      "url": "http://127.0.0.1:49680",
+      "package": "098523f4d4cc12051d8806bab9a5ffaaa173804e604c40e3209dd142e91b588b",
+      "health": true,
+      "version": true,
+      "smoke": true
+    },
+    {
+      "url": "http://127.0.0.1:59760",
+      "package": "863fdb3d4fc7dc3213659f3262569bfb83f1a831c0255f33398fdb23b9252912",
+      "health": true,
+      "version": true,
+      "smoke": true
+    }
+  ],
+  "privateReceiptDigestVerified": true,
+  "review": {
+    "mission": "j04result",
+    "role": "story_relecture",
+    "scope": "071-J04-after-8eb77e1",
+    "tools": "Read-only local evidence and source review",
+    "filesChanged": [],
+    "result": "Acceptance consistent. Closure blocked by residual volumes and inventory differences. Private receipt digest checked separately by coordinator."
+  },
+  "observations": [
+    "The controller recreation coincided with a host restart. Jenkins history, admissions and network identifiers passed check_restart.",
+    "Both ephemeral TEST stacks were recovered using their retained networks, original loopback ports and verified packages. Their databases started empty.",
+    "Two previous qualification stacks now have volumes only. The third group was already volume-only. No retirement performed.",
+    "Foreign fingerprints include TEST infrastructure and unrelated resources. The aggregate change cannot prove preservation of each unrelated resource. No operation was requested on unrelated projects."
+  ]
+}

@@ -95,7 +95,7 @@ Vague 5 exclue en audit. Vague 6 sur [registre](../../cycles/003/missions.json).
 
 ## Conversion et vérifications
 
-J01, J02 et J03 correspondent à 001 terminée. J04 réutilise la [tâche 002](../../story/task-002.md), seule ouverte et première dans le graphe après 001. Elle reste suspendue. Priorité P1, story_realisation puis story_relecture, profils présents. Empreintes des deux prompts conformes au plan. Aucun nouveau prompt, aucune modification de tâche ni exemple HTTP requis. La commande `python -B -m ci.migration --help` confirme les sous-commandes, code 0.
+J01, J02 et J03 correspondent à 001 terminée. J04 réutilise la [tâche 002](../../story/task-002-done.md), seule ouverte et première dans le graphe après 001. Elle reste suspendue. Priorité P1, story_realisation puis story_relecture, profils présents. Empreintes des deux prompts conformes au plan. Aucun nouveau prompt, aucune modification de tâche ni exemple HTTP requis. La commande `python -B -m ci.migration --help` confirme les sous-commandes, code 0.
 
 Depuis la racine, `python -B .agents/skills/validation-tasks-fr/scripts/controle.py docs/stories/071/validation/2026-12-29-134502-7700bd5/index.md` puis avec `--strict`, codes 0, J04 vers 002, numéro libre 003. `python -B tools/workflow.py --story 071` et `python -B tools/workflow.py --missions docs/stories/071/cycles/003/missions.json` réussissent, codes 0, 26 skills et 40 profils. La story sans correspondance NFR structurée exige la revue manuelle ci-dessus. Seuls index.md et J04.md de cette édition sont ajoutés par v2.
 
