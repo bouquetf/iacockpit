@@ -21,6 +21,12 @@ Pour IA Cockpit, [#070](../stories/070-done/story.md) regroupe les références 
 
 [#071](../stories/071-done/story.md) met à niveau le seul cluster permanent et organise le retrait contrôlé des installations historiques après recette et sauvegarde. Les qualifications du service lui-même peuvent créer des clusters jetables. [#029](../stories/029/story.md) automatise leur nettoyage et celui des ressources temporaires des builds. Les instances TEST suivent leur propre expiration. Le déploiement personnel reste distinct.
 
+## Tableau de bord Dev et QA
+
+Depuis le Jenkins permanent, suivre une modification de la branche à la PR, au candidat testé puis à la révision intégrée. La [#072](../stories/072/story.md) réunit les deux pipelines, leurs étapes, les délais, les échecs et les tendances de qualité. Elle relie les [rapports par build](../stories/063/story.md) et le [suivi SonarQube de master](../stories/059/story.md). Présenter les résultats de tests, la couverture et les anomalies avec leur périmètre et leur fraîcheur.
+
+Jenkins fait foi pour les exécutions, les mesures publiées et le verdict CI. Importer en lecture seule les métadonnées de PR depuis GitHub et associer les analyses SonarQube au build exact. Exclure les résultats de l’IDE de tous les indicateurs, y compris via un rapport agrégé. Une donnée absente, périmée ou non vérifiée reste identifiable. La consultation ne modifie ni les contrôles de promotion ni la décision humaine de fusion.
+
 ## Contraintes vérifiables
 
 Les [décisions transversales](exigences-non-fonctionnelles.md) font foi. Les contrôles C2, C3, C6 à C8, C10 et C11 sont obligatoires pour la qualification. C1, C4, C5 et C9 sont des objectifs recommandés. C12 et C13 ne sont pas exigés. Un rapport de confiance peut être produit automatiquement. L’accord humain avant fusion reste distinct de la promotion en test.
