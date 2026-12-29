@@ -94,6 +94,13 @@ export async function normalizeClient(directory) {
       source = source.replace(/^(import type \{ \w+ }|}) from '\.\/(\w+)';/gm,
         (statement, prefix, name) => leaves.has(name) ? prefix + " from './base';" : statement)
       source = organizeImports(file, source)
+      if (path.basename(file) === 'InputProblem.ts') {
+        // Match the server's omission of absent field errors on legacy problems.
+        source = source.replace(
+          /'errors': value\['errors'\] == null \? undefined : (.+),/u,
+          '...(value.errors == null ? {} : { errors: $1 }),',
+        )
+      }
       source = source.replace(
         /^ {4}if \(!\('(\w+)' in value\) \|\| value\['\1'] === undefined\) return false;\n {4}return true;/gm,
         "    return '$1' in value && value['$1'] !== undefined;",

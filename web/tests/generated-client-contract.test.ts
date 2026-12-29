@@ -82,6 +82,19 @@ it('preserves problem details and distinguishes incomplete errors', () => {
   expect(InputProblemToJSON(problem)).toStrictEqual(wire)
 })
 
+it('round-trips field errors with indexed property paths', () => {
+  const wire = {
+    type: 'https://iacockpit.jaalon.org/errors/invalid-request',
+    title: 'Invalid request',
+    status: 400,
+    detail: 'Check the request fields, headers and state transition.',
+    errors: [{ path: 'types[0].properties[1].name', message: 'Duplicate label.' }],
+  }
+  const problem = InputProblemFromJSON(wire)
+  expect(problem.errors).toStrictEqual(wire.errors)
+  expect(InputProblemToJSON(problem)).toStrictEqual(wire)
+})
+
 it('keeps request and response middleware local to the derived client', async () => {
   const requests: (string | null)[] = []
   const base = new ProjectResourceApi(new Configuration({

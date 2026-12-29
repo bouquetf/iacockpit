@@ -4,6 +4,7 @@
 
 - [ActionResourceApi](docs/ActionResourceApi.md)
 - [LocalChatResourceApi](docs/LocalChatResourceApi.md)
+- [ModelDraftResourceApi](docs/ModelDraftResourceApi.md)
 - [ProjectResourceApi](docs/ProjectResourceApi.md)
 
 ## Models
@@ -14,9 +15,14 @@
 - [ActionPlanningDTO](docs/ActionPlanningDTO.md)
 - [ActionProjectLinkRequest](docs/ActionProjectLinkRequest.md)
 - [ActionState](docs/ActionState.md)
+- [DraftProperty](docs/DraftProperty.md)
+- [DraftType](docs/DraftType.md)
+- [FieldError](docs/FieldError.md)
 - [InputProblem](docs/InputProblem.md)
 - [LocalChatReply](docs/LocalChatReply.md)
 - [LocalChatRequest](docs/LocalChatRequest.md)
+- [ModelDraftRequest](docs/ModelDraftRequest.md)
+- [ModelDraft](docs/ModelDraft.md)
 - [ProfileAgent](docs/ProfileAgent.md)
 - [ProfileChoices](docs/ProfileChoices.md)
 - [ProfileDefinition](docs/ProfileDefinition.md)
@@ -25,7 +31,10 @@
 - [ProjectPatchRequest](docs/ProjectPatchRequest.md)
 - [ProjectProfile](docs/ProjectProfile.md)
 - [ProjectStatus](docs/ProjectStatus.md)
+- [PropertyDefinition](docs/PropertyDefinition.md)
+- [PropertyKind](docs/PropertyKind.md)
 - [TrackingEvidence](docs/TrackingEvidence.md)
 - [TrackingPlan](docs/TrackingPlan.md)
 - [TrackingSnapshot](docs/TrackingSnapshot.md)
 - [TrackingStory](docs/TrackingStory.md)
+- [TypeDefinition](docs/TypeDefinition.md)

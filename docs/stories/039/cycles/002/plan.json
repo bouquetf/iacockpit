@@ -1,0 +1,57 @@
+{
+  "git": {
+    "racine": ".worktrees/039",
+    "branche": "story/039",
+    "head": "7700bd50af7a67611b3de50504ccb72feba6478d"
+  },
+  "audits": [
+    "20261229-121449-7700bd5"
+  ],
+  "attempt": 2,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "001",
+  "objective": "Aligner le contrat et Flyway, prouver les droits distincts puis revalider 001",
+  "ordre": [
+    "001",
+    "002",
+    "003",
+    "004"
+  ],
+  "disponibles": [
+    "001",
+    "002",
+    "003",
+    "004"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "9c0ec81dd373ead2f8aac8726f9d14bb5922d06d10462f392b7a5a7a346cc265"
+    },
+    "002": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_contrat",
+      "relecture": "qa_regression",
+      "empreinte": "0809ece3ac075b8b7a7c323d931c5495eb7e7d314152195237134f4b4409db33"
+    },
+    "003": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_robustesse",
+      "empreinte": "45dbaa87bf1c8c1e54f0e506fa77a4a7f37567bbb1f8874536c49b8a8036ed7f"
+    },
+    "004": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_droits",
+      "relecture": "qa_securite",
+      "empreinte": "fc2b7631b86ba624fe3b63b21b1190730421c0da7a57109955634d252a2d180c"
+    }
+  }
+}

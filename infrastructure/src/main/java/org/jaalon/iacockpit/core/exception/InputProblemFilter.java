@@ -14,7 +14,8 @@ public class InputProblemFilter implements ContainerResponseFilter {
         // Only normalize client errors on the annotated commands, after exception mapping.
         if (response.getStatus() == 400) {
             response.getHeaders().remove("validation-exception");
-            response.setEntity(InputProblem.INVALID, null, MediaType.valueOf("application/problem+json"));
+            var problem = response.getEntity() instanceof InputProblem input ? input : InputProblem.INVALID;
+            response.setEntity(problem, null, MediaType.valueOf("application/problem+json"));
         }
     }
 }

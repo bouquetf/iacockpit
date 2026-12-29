@@ -1,0 +1,6 @@
+# Droits par projet
+
+a4, fix_droits. Seul ModelDraftResourceTest.java change. B03 distinguait mal les droits d’un même acteur sur deux projets. r4 confirme les vérifications des réponses sans fuite de contenu ou d’en-têtes et de la stabilité de l’instantané. Parmi les sept tests de brouillon, le nouveau cas vérifie 201 et 200 sur A, 403 sur B en lecture, création et rejeu, puis rétablissement des droits sans doublon. Les 22 tests DefaultGateway passent également. Aucun marqueur synthétique privé dans les XML ou le journal d’intégration.
+
+Branche story/039, base 7700bd5, candidat f839b680. Sous JDK 25 avec PostgreSQL jetable, commande groupée gradlew.bat --offline --no-build-cache -x installWeb test avec --tests sur ActionResourceTest, ProjectResourceTest, ModelDraftResourceTest, UpgradedMutationTest et DefaultGatewayTest. 115 tests réussis, aucune omission, code 0 en 47 secondes. Voir build/039-integration2.log, build/039-integration2-xml et [suivi](suivi.md) pour le résultat global. Activité tracée par le [registre](missions.json), durée par agent non mesurée.
+Finale autorisée en révision 7. Build complet réussi, 195 tests, aucun échec ni omission. Prompt clôturé sous task-004-done.md après contrôle de son empreinte. Les exemples 002 et 004 suivent le même renommage.

@@ -12,6 +12,12 @@
  * Do not edit the class manually.
  */
 
+import type { FieldError } from './base';
+import {
+    FieldErrorFromJSON,
+    FieldErrorToJSON
+} from './base';
+
 /**
  *
  * @export
@@ -34,6 +40,10 @@ export interface InputProblem {
      *
      */
     detail: string;
+    /**
+     *
+     */
+    errors?: Array<FieldError>;
 }
 
 /**
@@ -60,6 +70,7 @@ export function InputProblemFromJSONTyped(json: any, ignoreDiscriminator: boolea
         'title': json['title'],
         'status': json['status'],
         'detail': json['detail'],
+        'errors': json['errors'] == null ? undefined : ((json['errors'] as Array<any>).map(FieldErrorFromJSON)),
     };
 }
 
@@ -78,5 +89,6 @@ export function InputProblemToJSONTyped(value?: InputProblem | null, ignoreDiscr
         'title': value['title'],
         'status': value['status'],
         'detail': value['detail'],
+        ...(value.errors == null ? {} : { errors: ((value['errors'] as Array<any>).map(FieldErrorToJSON)) }),
     };
 }

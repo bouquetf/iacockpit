@@ -1,0 +1,92 @@
+[
+  {
+    "id": "a1",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "minutes": 35,
+    "paths": [
+      "settings.gradle.kts",
+      "build.gradle.kts",
+      "modeling",
+      "gateway",
+      "src",
+      "infrastructure",
+      "workspace",
+      "foundation",
+      "web/src/generated",
+      "tools",
+      "config"
+    ]
+  },
+  {
+    "id": "r1",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "a1"
+  },
+  {
+    "id": "q1",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a1"
+  },
+  {
+    "id": "a2",
+    "role": "fix_contrat",
+    "scope": "task-001",
+    "minutes": 15,
+    "paths": [
+      "web/scripts/normalize-client.mjs",
+      "web/src/generated",
+      "web/tests/generated-client-contract.test.ts"
+    ]
+  },
+  {
+    "id": "r2",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "a2"
+  },
+  {
+    "id": "q2",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "a2"
+  },
+  {
+    "id": "v1",
+    "role": "story_validation",
+    "scope": "audit-039",
+    "minutes": 20,
+    "paths": []
+  },
+  {
+    "id": "t1",
+    "role": "qa_trace",
+    "scope": "audit",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "g1",
+    "role": "qa_governance",
+    "scope": "audit",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "b1",
+    "role": "story_bilan",
+    "scope": "bilan",
+    "minutes": 6,
+    "paths": []
+  }
+]

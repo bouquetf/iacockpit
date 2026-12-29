@@ -1,0 +1,10 @@
+# Reprise de l’API des brouillons
+
+a1 a vérifié la cohérence du produit repris du cycle 001, sans réécriture supplémentaire. r1 et q1 confirment la séparation entre module modeling, passerelle, validation et persistance JSONB. Les tâches 002 à 004 corrigent les contrôles historiques et apportent la preuve de droits manquante. Les lectures, créations et rejeux ne modifient pas le projet actif. Le test de concurrence vérifie les réponses et le rejeu, sans décompte séparé des écritures de cette course.
+
+JDK 25.0.5.1, Gradle 9.9.4. Compilation, verifyModules, quarkusBuild et tests rapides avec --offline --no-build-cache --rerun-tasks -x installWeb. 41 tâches exécutées, 16 tests, 8 rapports Checkstyle sur 96 fichiers sans erreur. Avertissements Vert.x, packages répartis et accès natif JVM. Voir build/039-quick2.log, build/039-quick2-xml et build/reports/checkstyle.
+
+Deux installations npm ci hors ligne indépendantes sous Node 22.20.0 puis generate:api, check, lint, test et build sur le schéma embarqué servi en mémoire sur boucle locale éphémère. Deux fois 99 tests dans 13 fichiers, 75 fichiers identiques au client local dans chaque copie. OpenAPI Generator 7.28.0 signale la prise en charge bêta de la version 3.1. Voir build/039-ab2.log et build/039-web2-counts.txt.
+
+Branche story/039, base 7700bd5, candidat f839b680. Sous JDK 25 avec PostgreSQL jetable, commande groupée gradlew.bat --offline --no-build-cache -x installWeb test avec --tests sur ActionResourceTest, ProjectResourceTest, ModelDraftResourceTest, UpgradedMutationTest et DefaultGatewayTest. 115 tests réussis, aucune omission, code 0 en 47 secondes. Voir build/039-integration2.log, build/039-integration2-xml et [suivi](suivi.md) pour le résultat global. Activité tracée par le [registre](missions.json), durée par agent non mesurée.
+Finale autorisée en révision 7. Build complet réussi, 195 tests, aucun échec ni omission. Prompt clôturé sous task-001-done.md après contrôle de son empreinte. Les exemples 002 et 004 suivent le même renommage.

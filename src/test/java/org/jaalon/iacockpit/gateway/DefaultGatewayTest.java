@@ -48,6 +48,8 @@ public class DefaultGatewayTest {
     @CsvSource({
         "project,read,true", "project,create,true", "project,update,true",
         "action,read,true", "action,create,true", "action,update,true",
+        "model-draft,read,true", "model-draft,create,true", "model-draft,update,false",
+        "model-draft,link,false", "model-draft,unlink,false",
         "action,link,true", "action,unlink,true",
         "project,link,false", "project,unlink,false", "unknown,read,false", "action,udpate,false",
         "action,Update,false", "action,,false", ",read,false"

@@ -31,6 +31,8 @@ public sealed interface Access {
         return switch (alias) {
             case "projects" -> "read".equals(operation) || "create".equals(operation)
                 ? Optional.of(new Collection(Kind.PROJECT)) : Optional.empty();
+            case "model-drafts" -> "create".equals(operation)
+                ? Optional.of(new Collection(Kind.MODEL_DRAFT)) : Optional.empty();
             case "actions" -> "create".equals(operation) ? Optional.of(new Collection(Kind.ACTION)) : Optional.empty();
             case "project-actions" -> "read".equals(operation) ? Optional.of(new Collection(Kind.ACTION)) : Optional.empty();
             case null, default -> Optional.empty();
@@ -42,6 +44,7 @@ public sealed interface Access {
         Kind kind = switch (alias) {
             case "project" -> "read".equals(operation) || "update".equals(operation) ? Kind.PROJECT : null;
             case "project-reference" -> "read".equals(operation) ? Kind.PROJECT : null;
+            case "model-draft" -> "read".equals(operation) ? Kind.MODEL_DRAFT : null;
             case "action" -> "read".equals(operation) || "update".equals(operation) ? Kind.ACTION : null;
             case "project-action" -> "read".equals(operation) ? Kind.ACTION : null;
             case "project-links" -> "link".equals(operation) || "unlink".equals(operation) ? Kind.ACTION : null;
