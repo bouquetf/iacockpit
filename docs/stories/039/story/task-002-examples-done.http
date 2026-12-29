@@ -1,0 +1,16 @@
+### Inspect the isolated OpenAPI schema
+GET {{isolatedBaseUrl}}/q/openapi?format=json
+
+### Legacy problem without errors
+POST {{isolatedBaseUrl}}/api/v1/projects
+Content-Type: application/json
+Idempotency-Key: {{invalidProjectKey}}
+
+{"name":""}
+
+### Indexed property error
+POST {{isolatedBaseUrl}}/api/v1/projects/{{projectId}}/model-drafts
+Content-Type: application/json
+Idempotency-Key: {{invalidDraftKey}}
+
+{"name":"Inventory","types":[{"name":"Part","properties":[{"name":"Size","kind":"number","required":true,"options":["Large"]}]}]}

@@ -10,6 +10,7 @@
 | `title` | string |
 | `status` | number |
 | `detail` | string |
+| `errors` | [Array&lt;FieldError&gt;](FieldError.md) |
 
 ## Example
 
@@ -22,6 +23,7 @@ const example = {
   "title": null,
   "status": null,
   "detail": null,
+  "errors": null,
 } satisfies InputProblem
 
 console.log(example)

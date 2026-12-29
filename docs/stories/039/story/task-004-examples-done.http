@@ -1,0 +1,12 @@
+### Read allowed project A
+GET {{isolatedBaseUrl}}/api/v1/projects/{{projectA}}/model-drafts/{{draftA}}
+
+### Read denied project B
+GET {{isolatedBaseUrl}}/api/v1/projects/{{projectB}}/model-drafts/{{draftB}}
+
+### Replay the fixture after denying project B access
+POST {{isolatedBaseUrl}}/api/v1/projects/{{projectB}}/model-drafts
+Content-Type: application/json
+Idempotency-Key: {{draftBKey}}
+
+{"name":"Inventory","types":[{"name":"Part","properties":[{"name":"Size","kind":"number","required":true}]}]}

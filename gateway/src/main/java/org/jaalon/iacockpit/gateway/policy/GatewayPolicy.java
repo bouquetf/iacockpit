@@ -13,7 +13,7 @@ public final class GatewayPolicy {
         return switch (operation) {
             case "read" -> true;
             case "create" -> target instanceof Access.Collection;
-            case "update" -> target instanceof Access.Item;
+            case "update" -> target instanceof Access.Item && target.kind() != Kind.MODEL_DRAFT;
             case "link", "unlink" -> target instanceof Access.Item
                 && target.kind() == Kind.ACTION;
             case null, default -> false;

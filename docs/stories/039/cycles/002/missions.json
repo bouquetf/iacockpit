@@ -1,0 +1,124 @@
+[
+  {
+    "id": "a2",
+    "role": "fix_contrat",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/InputValidationAssertions.java",
+      "src/test/java/org/jaalon/iacockpit/action/ActionResourceTest.java",
+      "src/test/java/org/jaalon/iacockpit/project/ProjectResourceTest.java"
+    ],
+    "minutes": 10,
+    "scope": "task-002"
+  },
+  {
+    "id": "r2",
+    "role": "qa_regression",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a2",
+    "scope": "task-002"
+  },
+  {
+    "id": "a3",
+    "role": "fix_backend",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/gateway/UpgradedMutationTest.java",
+      "src/test/java/org/jaalon/iacockpit/gateway/MutationAssertions.java"
+    ],
+    "minutes": 10,
+    "scope": "task-003"
+  },
+  {
+    "id": "r3",
+    "role": "qa_robustesse",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a3",
+    "scope": "task-003"
+  },
+  {
+    "id": "a4",
+    "role": "fix_droits",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/modeling/ModelDraftResourceTest.java"
+    ],
+    "minutes": 10,
+    "scope": "task-004"
+  },
+  {
+    "id": "r4",
+    "role": "qa_securite",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a4",
+    "scope": "task-004"
+  },
+  {
+    "id": "a1",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "minutes": 8,
+    "paths": [
+      "modeling",
+      "src/test/java/org/jaalon/iacockpit/modeling"
+    ]
+  },
+  {
+    "id": "r1",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "a1"
+  },
+  {
+    "id": "q1",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a1"
+  },
+  {
+    "id": "t2",
+    "role": "qa_trace",
+    "scope": "audit",
+    "minutes": 10,
+    "paths": []
+  },
+  {
+    "id": "g2",
+    "role": "qa_governance",
+    "scope": "audit",
+    "minutes": 10,
+    "paths": []
+  },
+  {
+    "id": "v2",
+    "role": "story_validation",
+    "scope": "audit",
+    "minutes": 20,
+    "paths": []
+  },
+  {
+    "id": "b2",
+    "role": "story_bilan",
+    "scope": "bilan",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "delivery",
+    "scope": "release",
+    "role": "story_release",
+    "paths": [],
+    "minutes": 12
+  },
+  {
+    "id": "release_trace",
+    "scope": "release",
+    "role": "qa_trace",
+    "paths": [],
+    "minutes": 12
+  }
+]

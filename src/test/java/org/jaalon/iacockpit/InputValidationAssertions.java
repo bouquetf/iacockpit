@@ -14,6 +14,7 @@ import java.util.function.Function;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public final class InputValidationAssertions {
     private InputValidationAssertions() {}
@@ -118,19 +119,35 @@ public final class InputValidationAssertions {
         ), response.jsonPath().getMap(""));
     }
 
+    private static void assertObjectFields(JsonNode object, Set<String> declared, Set<String> required) {
+        assertEquals("object", object.path("type").asText());
+        assertEquals(declared, object.required("properties").properties().stream()
+            .map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()));
+        var names = object.required("required");
+        assertTrue(names.isArray());
+        assertEquals(required.size(), names.size());
+        assertEquals(required, names.valueStream().map(JsonNode::asText)
+            .collect(java.util.stream.Collectors.toSet()));
+    }
+
     public static void assertProblemContract(JsonNode schema, String resource) {
         var problem = schema.at("/components/schemas/InputProblem");
-        assertEquals("object", problem.path("type").asText());
         var fields = Set.of("type", "title", "status", "detail");
-        assertEquals(fields, problem.required("properties").properties().stream()
-            .map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()));
-        var required = new java.util.HashSet<String>();
-        problem.required("required").forEach(field -> required.add(field.asText()));
-        assertEquals(fields, required);
+        assertObjectFields(problem, Set.of("type", "title", "status", "detail", "errors"), fields);
         for (String field : fields) {
             assertEquals(field.equals("status") ? "integer" : "string",
                 problem.at("/properties/" + field + "/type").asText());
         }
+        var errors = problem.at("/properties/errors");
+        assertEquals("array", errors.path("type").asText());
+        assertEquals("#/components/schemas/FieldError", errors.at("/items/$ref").asText());
+        var fieldError = schema.at("/components/schemas/FieldError");
+        var errorFields = Set.of("path", "message");
+        assertObjectFields(fieldError, errorFields, errorFields);
+        for (String field : errorFields) {
+            assertEquals("string", fieldError.at("/properties/" + field + "/type").asText());
+        }
+
         var paths = schema.required("paths");
         var post = paths.required(resource).at("/post/responses");
         var patch = paths.required(resource + "/{id}").at("/patch/responses");

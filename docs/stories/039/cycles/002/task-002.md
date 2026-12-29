@@ -1,0 +1,6 @@
+# Contrat des erreurs
+
+a2, fix_contrat. Écriture limitée à InputValidationAssertions.java. Les deux échecs initiaux de B01 demandaient quatre propriétés déclarées. Distinguer désormais cinq propriétés déclarées et quatre obligatoires, vérifier le schéma de FieldError et maintenir les réponses historiques exactes. La revue r2 confirme le refus des champs inattendus et d’un tableau rendu obligatoire. Les 49 cas Action, 25 Projet et 7 Brouillon passent, dont actionResponseContracts et projectResponseContracts.
+
+Branche story/039, base 7700bd5, candidat f839b680. Sous JDK 25 avec PostgreSQL jetable, commande groupée gradlew.bat --offline --no-build-cache -x installWeb test avec --tests sur ActionResourceTest, ProjectResourceTest, ModelDraftResourceTest, UpgradedMutationTest et DefaultGatewayTest. 115 tests réussis, aucune omission, code 0 en 47 secondes. Voir build/039-integration2.log, build/039-integration2-xml et [suivi](suivi.md) pour le résultat global. Activité tracée par le [registre](missions.json), durée par agent non mesurée.
+Finale autorisée en révision 7. Build complet réussi, 195 tests, aucun échec ni omission. Prompt clôturé sous task-002-done.md après contrôle de son empreinte. Les exemples 002 et 004 suivent le même renommage.

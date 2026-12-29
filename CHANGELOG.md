@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- [Story 039](docs/functional/039.md) — Décrivez les types et propriétés de votre projet dans un brouillon par API, puis relisez-le sans modifier les données actives.
 - [Story 070](docs/functional/070.md) — Retrouvez dans Jenkins le résultat de votre branche puis celui de master après fusion. Vérifiez la révision active avant d’ouvrir TEST.
 - [Story 062](docs/functional/062.md) — Dans Story tracking, comparez le plan au travail réalisé et distinguez le verdict du cycle de la validation de la révision avant de décider de la suite.
 - [Story 035](docs/functional/035.md) — Vous pouvez choisir les agents d’un projet, vérifier leurs rôles et confirmer tout changement de version du profil. Les projets existants conservent leurs réglages.

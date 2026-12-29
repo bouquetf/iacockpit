@@ -78,14 +78,19 @@ public class UpgradedMutationTest extends MutationAssertions {
                 """);
         }
         var migrated = Flyway.configure().dataSource(dataSource).schemas(schema).load().migrate();
-        assertEquals(2, migrated.migrationsExecuted);
-        assertEquals("1.5.0", migrated.targetSchemaVersion);
+        assertEquals(3, migrated.migrationsExecuted);
+        assertEquals("1.6.0", migrated.targetSchemaVersion);
         QuarkusTransaction.requiringNew().run(() -> {
             assertEquals(schema, db.createNativeQuery("select current_schema()").getSingleResult());
             assertEquals("{\"revision\":7}", db.createNativeQuery(
                 "select response_body from idempotency_keys where key = 'historic'").getSingleResult());
             assertEquals("Historic", db.createNativeQuery("select title from actions where revision = 7").getSingleResult());
             assertEquals(0L, db.createNativeQuery("select count(*) from mutation_events").getSingleResult());
+            assertEquals("jsonb", db.createNativeQuery("""
+                select data_type from information_schema.columns
+                where table_schema = current_schema() and table_name = 'model_drafts' and column_name = 'document'
+                """).getSingleResult());
+            assertEquals(0L, db.createNativeQuery("select count(*) from model_drafts").getSingleResult());
         });
     }
 }

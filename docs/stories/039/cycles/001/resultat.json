@@ -1,0 +1,31 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "api.inputproblem.schema-expectations",
+    "db.upgrade.outdated-target",
+    "modeling.isolation.distinct-rights-evidence"
+  ],
+  "reasons": [],
+  "audit": "20261229-121449-7700bd5",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B02",
+    "B03"
+  ],
+  "cloturees": [],
+  "nouvelles": [
+    "002",
+    "003",
+    "004"
+  ],
+  "restantes": [
+    "001",
+    "002",
+    "003",
+    "004"
+  ],
+  "decision": "CONTINUER"
+}

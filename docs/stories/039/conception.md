@@ -1,0 +1,5 @@
+# Brouillons de domaine
+
+Pour C1 à C3 de la [story](story.md), introduire le module de modélisation prévu par l’architecture. Une table par type obligerait à redéployer pour chaque domaine. Conserver un document JSONB par brouillon et une clé de projet relationnelle dans la prochaine migration Flyway disponible (après V1.5.0). Le retrait des routes laisse les données en place. Aucune publication, relation ou interface graphique dans ce lot.
+
+POST /api/v1/projects/{projectId}/model-drafts via la passerelle, permission de création et accès au projet dans la transaction, clé de rejeu conformément aux conventions. GET sur /{draftId} limité au même projet. Générer les identifiants une fois. Vérifier name et types, puis les propriétés de chaque type (name, kind, required, options) et les valeurs des choix. Comparer les noms après suppression des espaces périphériques et sans tenir compte de la casse. Rendre les erreurs localisables par index, conserver les statuts et en-têtes existants. Actualiser le client généré à partir du contrat.

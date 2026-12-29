@@ -1,0 +1,26 @@
+{
+  "git": {
+    "racine": ".worktrees/039",
+    "branche": "story/039",
+    "head": "7700bd50af7a67611b3de50504ccb72feba6478d"
+  },
+  "audits": [],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "ordre": [
+    "001"
+  ],
+  "disponibles": [
+    "001"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "9c0ec81dd373ead2f8aac8726f9d14bb5922d06d10462f392b7a5a7a346cc265"
+    }
+  }
+}
