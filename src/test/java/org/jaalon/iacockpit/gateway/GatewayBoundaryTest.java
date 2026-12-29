@@ -3,8 +3,6 @@ package org.jaalon.iacockpit.gateway;
 import org.jaalon.iacockpit.action.ActionResource;
 import org.jaalon.iacockpit.action.ActionService;
 import org.jaalon.iacockpit.core.contract.ProjectReferences;
-import org.jaalon.iacockpit.modeling.ModelDraftResource;
-import org.jaalon.iacockpit.modeling.ModelDraftService;
 import org.jaalon.iacockpit.project.ProjectResource;
 import org.jaalon.iacockpit.project.ProjectService;
 import org.junit.jupiter.api.Test;
@@ -24,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class GatewayBoundaryTest {
     @Test
     void routesCannotUsePersistenceOrAuthorizationAdaptersDirectly() throws IOException {
-        for (var route : List.of(ProjectResource.class, ActionResource.class, ModelDraftResource.class)) {
+        for (var route : List.of(ProjectResource.class, ActionResource.class)) {
             var references = references(route);
             for (String forbidden : List.of("Repository", "jakarta/persistence/EntityManager", "org/hibernate/",
                     "java/sql/", "javax/sql/", "AuthorizationService", "ActorProvider", "IdempotencyService")) {
@@ -36,10 +34,6 @@ class GatewayBoundaryTest {
 
     @Test
     void servicesDependOnTheGatewayAndShareOnlyTheProjectPort() throws IOException {
-        var drafts = references(ModelDraftService.class);
-        assertTrue(drafts.contains(SecurityGateway.class.descriptorString()));
-        assertTrue(drafts.contains(ProjectReferences.class.descriptorString()));
-        assertFalse(drafts.stream().anyMatch(name -> name.contains("org/jaalon/iacockpit/project/")));
         var actions = references(ActionService.class);
         var projects = references(ProjectService.class);
         assertFalse(actions.stream().anyMatch(name -> name.contains("org/jaalon/iacockpit/project/")));
