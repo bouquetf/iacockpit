@@ -41,10 +41,12 @@ lock(resource: "ci-${params.REPOSITORY}-${params.REF}") {
                         def outcome
                         stage(stepName) {
                             echo "Running ${stepName}"
+                            echo hostAdmission.reportLink(stepName)
                             def key = "027 ${env.NODE_NAME} ${env.JOB_NAME} ${env.BUILD_NUMBER} ${params.ATTEMPT} ${stepName}"
                             currentBuild.description = "${key} ${params.SHA}"
                             withEnv(["REQUEST=${key}", "STEP=${stepName}"]) {
-                                outcome = sh(returnStdout: true, script: '''#!/bin/sh
+                                try {
+                                    outcome = sh(returnStdout: true, script: '''#!/bin/sh
 set -eu
 cd /home/jenkins/mail
 for i in $(seq 1 30); do
@@ -53,8 +55,9 @@ for i in $(seq 1 30); do
 done
 cd inbox
 printf '%s %s\\n' "$REQUEST" "$(date +%s)" > pending
-mv -f pending request
 trap 'rm -f request' EXIT
+trap 'exit 1' HUP INT TERM
+mv -f pending request
 while :; do
     if test -f reply; then
         read -r identity response < reply
@@ -66,6 +69,37 @@ while :; do
     sleep 1
 done
 ''').trim()
+                                } finally {
+                                    catchError(buildResult: 'SUCCESS', catchInterruptions: false) {
+                                        def file = "${params.ATTEMPT}-${env.BUILD_NUMBER}-${stepName}.json"
+                                        // The broker publishes before replying, but may still be collecting on cancellation.
+                                        int retries = outcome == null ? 30 : 0
+                                        while (true) {
+                                            sh '''#!/bin/sh
+file="$ATTEMPT-$BUILD_NUMBER-$STEP.json"
+source="/home/jenkins/mail/inbox/$file"
+marker="$ATTEMPT-$BUILD_NUMBER-$STEP.started.json"
+if test -f "/home/jenkins/mail/inbox/$marker" && test ! -L "/home/jenkins/mail/inbox/$marker"; then
+    mv -f "/home/jenkins/mail/inbox/$marker" "$marker"
+fi
+if test -f "$source" && test ! -L "$source"; then
+    mv -f "$source" "$file"
+fi
+'''
+                                            if (fileExists(file)) {
+                                                archive includes: file
+                                                break
+                                            }
+                                            if (retries == 0) break
+                                            retries--
+                                            sleep time: 1, unit: 'SECONDS'
+                                        }
+                                        def marker = "${params.ATTEMPT}-${env.BUILD_NUMBER}-${stepName}.started.json"
+                                        if (outcome == null && fileExists(marker)) {
+                                            archive includes: marker
+                                        }
+                                    }
+                                }
                             }
                             def fields = parseReply(outcome, stepName)
                             outcome = fields[0]

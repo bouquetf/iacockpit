@@ -459,6 +459,14 @@ Après un rebase ou un squash, les anciens SHA peuvent rester divergents. Compar
 
 ## Validation Jenkins avant fusion
 
+Dans **iacockpit-branches**, plusieurs branches partagent le même historique. Repérez la référence complète et le SHA après le numéro de build, puis l’identifiant de tentative après **Admitted**. Pour la branche principale, ouvrez **iacockpit-master**. Une fois le build terminé, le lien **Build checks - java** dans le journal de l’étape Java ouvre directement sa section. Les autres étapes exécutées proposent le même raccourci. Les anciens builds ne sont pas recalculés.
+
+Depuis l’historique du job Jenkins, ouvrez le build de la branche et du SHA demandés, puis **Build checks**. Comparez **Attempt**, **requested SHA** et **Tested SHA**. Dans **Checks in execution order**, suivez par exemple **java - FAIL**. Sous le module et la suite, retrouvez le nom du test, le message et la trace expurgée. **Diagnostic JSON** ouvre la pièce archivée. **Back to build** revient au build.
+
+Dans **Metrics**, les durées sont en millisecondes et le nombre d’échecs inclut les erreurs. La couverture porte sur les sondes des classes Java de production chargées et les fonctions des modules web source chargés. **Static warnings (quick)** concerne le contrôle rapide. **Reference** identifie le dernier build complet comparable de la branche et du profil, pour une autre tentative avec les mêmes phases. **change** donne la différence entre la valeur actuelle et cette référence. Distinguez zéro, **unavailable** et **not comparable**.
+
+**Metadata only** n’atteste aucun test. **Incomplete report** totalise uniquement les résultats disponibles. La synthèse reste consultable après nettoyage de l’agent. Si la rétention des archives a expiré, **Artifact expired or unavailable** remplace le détail. Consultez alors les preuves conservées avec `ci.evidence` comme indiqué ci-dessous. Le [guide de lecture des résultats](../functional/063.md) détaille les mesures et les relances. La consultation ne modifie pas la décision de promotion.
+
 Créer une PR distincte par story. Indiquer clairement son numéro cible dans le titre, par exemple `[#031] Sécuriser les mutations de la passerelle`. Vérifier cette correspondance avant la fusion.
 
 Pour chaque livraison par PR, y compris les clôtures, conserver une séparation entre l’autorisation de publier la branche et celle de fusionner la PR.

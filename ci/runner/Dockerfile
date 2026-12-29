@@ -5,6 +5,10 @@ ENV JAVA_HOME=/opt/java/openjdk PATH="/opt/java/openjdk/bin:${PATH}"
 ENV HOME=/tmp/home GRADLE_USER_HOME=/tmp/home/gradle npm_config_cache=/tmp/home/npm CI=true
 COPY wrapper.sha256 /opt/
 FROM tools AS acquire
+ADD --checksum=sha256:9db3c9d5d74fa870b261b64a3082412e1bd6e22e9fa98f4737b1bff8af9cc64d https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13.jar /opt/coverage/agent.jar
+ADD --checksum=sha256:514c23df6cfd015d7d83c10a792e35ab68a7b7e82f3d6a3a4481762c132e33a9 https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.core/0.8.13/org.jacoco.core-0.8.13.jar /opt/coverage/core.jar
+COPY Coverage.java /opt/coverage/
+RUN cd /opt/coverage && jar xf agent.jar jacocoagent.jar && javac -cp core.jar Coverage.java && chmod 444 *.jar
 ADD --checksum=sha256:5790e99b92fb0d3c423aebe524222fbb7b835e7088bafcc4f241f93f73845b00 https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.28.0/openapi-generator-cli-7.28.0.jar /opt/generator.jar
 RUN chmod 444 /opt/generator.jar
 WORKDIR /trusted
@@ -21,6 +25,7 @@ RUN sha256sum web/package-lock.json web/package.json web/openapitools.json web/e
 RUN sed -i 's/^distributionBase=.*/distributionBase=PROJECT/' gradle/wrapper/gradle-wrapper.properties && \
     mkdir /opt/locks && cd /tmp/home/gradle && find wrapper -type f -name '*.ok' -exec cp --parents {} /opt/locks/ \;
 FROM tools
+COPY --from=acquire /opt/coverage /opt/coverage
 COPY --from=acquire /opt/dependencies.sha256 /opt/
 COPY --from=acquire /trusted/gradlew /opt/bootstrap/
 COPY --from=acquire /trusted/gradle/wrapper /opt/bootstrap/gradle/wrapper

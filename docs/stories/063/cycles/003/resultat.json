@@ -1,0 +1,34 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "ci.jenkins.axe-incomplete-unreported",
+    "ci.jenkins.console-canary-unverified",
+    "ci.jenkins.missing-qualification"
+  ],
+  "reasons": [],
+  "audit": "2026-12-28-0157-0178e43",
+  "verdict": "NO GO",
+  "constats": [
+    "A01",
+    "S01",
+    "V02"
+  ],
+  "cloturees": [
+    "001",
+    "005",
+    "006"
+  ],
+  "nouvelles": [
+    "007",
+    "008",
+    "009"
+  ],
+  "restantes": [
+    "007",
+    "008",
+    "009"
+  ],
+  "decision": "CONTINUER"
+}

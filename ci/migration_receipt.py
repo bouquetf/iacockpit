@@ -5,7 +5,7 @@ import re
 from types import SimpleNamespace
 
 from . import deployment, deployment_runtime, evidence, promotion, review
-from .client import build_result, matches, parameters, positive_id
+from .client import admission_owner, build_result, matches, parameters, positive_id
 from .migration_inventory import LEGACY, PERMANENT, TARGETS, expected, require
 from .runner import browser
 from .source import MASTER, valid_sha
@@ -76,7 +76,7 @@ def check_run(controller, home, row, failed):
     builds = controller.query("/job/" + row["job"] +
                               "/api/json?tree=allBuilds[number,displayName,result,building,duration,description,"
                               "actions[parameters[name,value]]]")["allBuilds"]
-    owner, = [build for build in builds if build["displayName"] == "Admitted " + attempt]
+    owner, = [build for build in builds if admission_owner(build, row)]
     require(owner["number"] == number and build_result(owner) == row["result"]
             and matches(owner, parameters(row)), "Unexpected admission owner")
     console = controller.get(path + "consoleText")

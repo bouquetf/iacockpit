@@ -1,0 +1,69 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/063",
+    "head": "0178e4379410b3e75679900dbd180ee581db6d3c"
+  },
+  "audits": [
+    "2026-12-27-2149-0178e43"
+  ],
+  "attempt": 2,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "001",
+  "objective": "Reprendre les corrections validées ou la revue de clôture de 002 pour 028, sans livraison",
+  "ordre": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005"
+  ],
+  "disponibles": [
+    "001",
+    "002",
+    "003",
+    "004"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "e68ac11a4daef2249cd0cd879ebbd30ca2dc5d0c00a618aa83b00af7ec4f663b"
+    },
+    "002": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_robustesse",
+      "empreinte": "8fa7d4793aa7ce4638905f4c4d21765dec282cd267cc21d4b6f80ead12d75d1f"
+    },
+    "003": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_regression",
+      "empreinte": "49dc4d7746dc0472c8ecf674724c2970e329e783ae57ce8f8ea4132d8de6c91a"
+    },
+    "004": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_securite",
+      "empreinte": "9552720676ed1245b45c623979452e4b3e423ce420d1fd5e3e8208508cd73ea7"
+    },
+    "005": {
+      "priorite": 1,
+      "dependances": [
+        "002",
+        "003",
+        "004"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_accessibilite",
+      "empreinte": "a9615f77002146db0994850644e85a04739c79280e0adba4f60dc91e5a974c31"
+    }
+  }
+}

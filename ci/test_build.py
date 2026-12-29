@@ -3,6 +3,7 @@
 import base64
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, redirect_stdout
+import dataclasses
 import hashlib
 import http.client
 import io
@@ -18,19 +19,21 @@ import time
 import unittest
 from unittest.mock import Mock, call, patch
 
-from .broker import Broker, Mailbox
+from .broker import Broker, Lane, Mailbox, Request
 from .evidence import inspect_log, summary, verify_manifest
-from .isolation import Sandbox, java_reports, owned
+from .isolation import Sandbox, bounded, java_reports, owned
 from .measure import fixture, git, peak
 from .registry import Registry
 from .runner.prepare import TRUST
 from .runner.probe import STAGES, command, docker
 from .service import background_watch
-from .source import Config
+from .source import Config, MASTER
 from .test_broker import check_disclosure, copy_fixture
-from .test_cluster import Cluster
+from .test_cluster import BRANCH_JOB, MASTER_JOB, Cluster
 
 IMAGE = os.environ.get("CI_RUNNER_IMAGE", "sha256:d8a2fb2886d44af48daeef20f29233fdc7f37db98d4bc71b7d41f91bc44a01a4")
+
+REPORT_MARKER = b"REPORT_CANARY"
 
 MODULE_TEST = b"""
 dependencies {
@@ -110,6 +113,11 @@ tasks.test {
         put("src/main/java/Broken.java", b"invalid")
     elif defect == "red":
         replace("src/test/java/org/jaalon/iacockpit/action/ActionStateTest.java", b"assertTrue", b"assertFalse")
+    elif defect in ("report-green", "report-red"):
+        assertion = b"assertTrue(ActionState.OPEN.canTransitionTo(ActionState.IN_PROGRESS));"
+        statement = (b'System.out.println("' + REPORT_MARKER + b'");\n        ' + assertion
+                     if defect == "report-green" else b'fail("<script>' + REPORT_MARKER + b'</script>");')
+        replace("src/test/java/org/jaalon/iacockpit/action/ActionStateTest.java", assertion, statement)
     elif defect == "missing":
         replace("gradle.properties", b"3.40.2", b"3.40.999")
     elif defect in ("skipped", "gateway-green", "gateway-red"):
@@ -177,6 +185,86 @@ def installation(timeout=1800):
         broker = create_broker(cluster)
         with serving(broker):
             yield cluster, broker
+
+
+class SubmissionTests(unittest.TestCase):
+    def setUp(self):
+        message = f"027 agent1 main 42 {'a' * 32} java {int(time.time())}"
+        self.request = Request.parse("agent1", message)
+        self.lane = Lane(Mock(browser=None), "agent1")
+        self.lane.mail.container = "agent"
+        self.lane.mail.read = Mock(return_value=message)
+        self.lane.mail.reply = Mock()
+        data = dict(attempt=self.request.attempt, build=42, phase="source")
+        self.evidence = Mock(data=data, stages=[dict(status="PASS"), dict(status="BLOCKED")])
+        self.lane.session = Sandbox("owner", self.evidence)
+        self.lane.session.runner = "runner"
+        self.lane.session.client = "a" * 64
+        self.enterContext(patch.object(Request, "active"))
+        self.enterContext(patch("ci.isolation.cleanup"))
+        self.enterContext(patch("ci.broker.report.collect", return_value={}))
+        self.enterContext(patch("ci.broker.report.projection", return_value=b"{}"))
+        self.process = self.enterContext(patch("ci.isolation.subprocess.Popen"))
+        client = self.process.return_value.__enter__.return_value
+        client.stdout = io.BytesIO(b"Runner started java\n")
+        client.wait.return_value = 1
+
+    def test_no_submission_on_launch_failure(self):
+        self.process.side_effect = OSError()
+        with patch.object(self.lane.mail, "publish") as publish:
+            self.lane.handle(self.request, Event())
+        publish.assert_called_once_with(self.request, b"{}")
+        self.assertEqual(self.evidence.record.call_args.args[1], "BLOCKED")
+
+    def test_docker_refusal_before_cancellation_does_not_confirm_start(self):
+        stop = Event()
+        client = self.process.return_value.__enter__.return_value
+        client.stdout = io.BytesIO(b"Error response from daemon: container is not running\n")
+        client.wait.side_effect = lambda timeout: stop.set() or 1
+        with patch.object(self.lane.mail, "publish") as publish:
+            self.lane.handle(self.request, stop)
+        self.process.assert_called_once()
+        client.wait.assert_called_once()
+        self.assertEqual(self.evidence.record.call_args.args[1], "BLOCKED")
+        publish.assert_called_once_with(self.request, b"{}")
+
+    def test_only_matching_preamble_is_removed_before_enforcing_output_limit(self):
+        client = self.process.return_value.__enter__.return_value
+        args = command("java", self.lane.session.client)
+        for prefix in (b"", b"Runner started web\n", b"legacy\nRunner started java\n", b"Runner started java\n"):
+            with self.subTest(prefix=prefix):
+                started = Mock()
+                client.stdout = io.BytesIO(prefix + b"output")
+                matches = prefix == b"Runner started java\n"
+                expected = b"output" if matches else prefix + b"output"
+                self.assertEqual(bounded("runner", args, len(expected), Mock(), on_started=started), (1, expected))
+                self.assertEqual(started.call_count, int(matches))
+        client.stdout = io.BytesIO(b"Runner started java\n" + b"x" * 33)
+        with self.assertRaisesRegex(ValueError, "Output limit"):
+            bounded("runner", args, 32, Mock(), on_started=Mock())
+
+    def test_submission_is_independent_of_the_final_projection(self):
+        with patch("ci.broker.docker") as send:
+            self.lane.handle(self.request, Event())
+        marker, projection = send.call_args_list
+        self.assertEqual(marker.args[-1], f"{self.request.attempt}-42-java.started")
+        self.assertEqual(json.loads(marker.kwargs["data"]), dict(
+            version=1, job="main", build=42, attempt=self.request.attempt, step="java"))
+        self.assertEqual(projection.args[-1], f"{self.request.attempt}-42-java")
+        self.assertEqual(self.evidence.record.call_args.args[1], "FAIL")
+
+    def test_marker_failure_does_not_change_the_verdict(self):
+        self.process.return_value.__enter__.return_value.wait.return_value = 0
+        with (patch("ci.broker.docker", side_effect=[OSError("REPORT_CANARY"), ""]) as send,
+              patch("ci.isolation.inspect_log", return_value=("verified", {})),
+              patch("ci.isolation.java_reports", return_value={"modules": {}}),
+              patch("ci.broker.success_issue", return_value=None),
+              redirect_stdout(io.StringIO()) as log):
+            self.lane.handle(self.request, Event())
+        self.assertNotIn("REPORT_CANARY", log.getvalue())
+        self.assertEqual(send.call_count, 2)
+        self.assertEqual(self.evidence.record.call_args.args[1], "PASS")
+        self.assertEqual(self.lane.mail.reply.call_args.args[1], "PASS")
 
 
 class ModuleReportTests(unittest.TestCase):
@@ -457,6 +545,142 @@ class QualificationSamplingTests(unittest.TestCase):
 
 
 class BuildTests(unittest.TestCase):
+    def test_output_disclosure_guard(self):
+        output = self.enterContext(redirect_stdout(io.StringIO()))
+        cluster = Mock(url="http://local")
+        row = dict(url=cluster.url + "/job/main/1/", result="FAILURE", job="main")
+        folder = Mock()
+        report = Mock()
+        folder.rglob.return_value = [report]
+        report.read_bytes.return_value = b"{}"
+        for status, console in ((403, "Forbidden"), (200, " \n"), (200, "log " + REPORT_MARKER.decode())):
+            cluster.request.return_value = status, None, console
+            with self.assertRaises(AssertionError) as failure:
+                self.check_outputs(cluster, folder, row, (REPORT_MARKER,))
+            check_disclosure(str(failure.exception).encode(), (REPORT_MARKER,))
+        cluster.request.assert_called_with("/job/main/1/consoleText")
+        cluster.request.return_value = 200, None, "Finished: FAILURE"
+        report.read_bytes.return_value = REPORT_MARKER
+        with self.assertRaisesRegex(AssertionError, "^Private marker disclosed$"):
+            self.check_outputs(cluster, folder, row, (REPORT_MARKER,))
+        report.read_bytes.return_value = b"{}"
+        self.check_outputs(cluster, folder, row, (REPORT_MARKER,))
+        check_disclosure(output.getvalue().encode(), (REPORT_MARKER,))
+
+    def report_page(self, cluster, row):
+        path = row["url"].removeprefix(cluster.url)
+        build = cluster.get(path + "api/json?tree=displayName,artifacts[fileName]")
+        check_disclosure(json.dumps(build).encode(), (REPORT_MARKER,))
+        self.assertEqual(build["displayName"],
+                         f"#{path.split('/')[3]} {row['ref']} {row['sha']} - Admitted {row['id']}")
+        overview = cluster.request(path)[2]
+        check_disclosure(overview.encode(), (REPORT_MARKER,))
+        self.assertIn("Build checks", overview)
+        endpoint = path + "build-checks/"
+        self.assertIn(cluster.request(endpoint, authenticated=False)[0], (401, 403))
+        code, _, page = cluster.request(endpoint)
+        self.assertEqual(code, 200)
+        check_disclosure(page.encode(), (REPORT_MARKER,))
+        self.assertIn(row["id"], page)
+        self.assertIn(row["ref"], page)
+        self.assertIn(row["sha"], page)
+        status, _, console = cluster.request(path + "logText/progressiveHtml?start=0")
+        self.assertEqual(status, 200)
+        for stage in STAGES:
+            self.assertIn(f"id='{stage}'", page)
+            if row["result"] == "SUCCESS" or stage == "quick" or (row["result"] == "FAILURE" and stage == "java"):
+                self.assertIn(path + "build-checks/#" + stage, console)
+        self.assertTrue(build["artifacts"])
+        for item in build["artifacts"]:
+            artifact = path + "artifact/" + item["fileName"]
+            self.assertIn(cluster.request(artifact, authenticated=False)[0], (401, 403))
+            code, _, content = cluster.request(artifact)
+            self.assertEqual(code, 200)
+            check_disclosure(content.encode(), (REPORT_MARKER,))
+            self.assertEqual(json.loads(content)["attempt"], row["id"])
+        return page
+
+    def test_build_checks_history(self):
+        with installation() as (cluster, broker):
+            registry = broker.registry
+            repo = registry.config.repository
+            baseline = witness(repo, "report-green")
+            target = git(repo, "commit-tree", TRUST + "^{tree}", "-m", "root")
+            sha = git(repo, "commit-tree", baseline + "^{tree}", "-p", target, "-m", "build checks")
+            main, review = registry.config.refs
+
+            def finish(admission, expected="SUCCESS"):
+                identifier, state = admission
+                self.assertEqual(state, "queued")
+                row = self.wait_result(registry, identifier)
+                self.assertEqual(row["result"], expected)
+                self.assert_clean(broker.owner)
+                folder = broker.root / identifier
+                self.check_outputs(cluster, folder, row, (REPORT_MARKER,))
+                verdict = verify_manifest(folder, row)["status"]
+                self.assertEqual(verdict, "PASS" if expected == "SUCCESS" else "FAIL")
+                return row, self.report_page(cluster, row)
+
+            for ref in (main, review, MASTER):
+                git(repo, "update-ref", ref, sha)
+            first, page = finish(registry.admit(main, sha))
+            self.assertIn("org.jaalon.iacockpit.action.ActionStateTest", page)
+            self.assertIn("No comparable reference", page)
+            for label in ("Java coverage", "Web coverage"):
+                self.assertRegex(page, label + r" [^<]+ = [0-9]")
+            other, page = finish(registry.admit(review, sha))
+            self.assertIn("No comparable reference", page)
+            self.assertEqual(other["job"], first["job"])
+            self.assertNotEqual(other["ref"], first["ref"])
+            _, page = finish(registry.retry(first["id"]))
+            self.assertIn("Reference #1", page)
+            self.assertIn("retry of " + first["id"], page)
+            with patch.object(registry, "config", dataclasses.replace(registry.config, refs=(main, review, MASTER))):
+                master, page = finish(registry.admit(MASTER, sha))
+                self.assertIn("No comparable reference", page)
+            git(repo, "update-ref", MASTER, target)
+            with patch.object(registry, "config", dataclasses.replace(registry.config, target=MASTER)):
+                _, page = finish(registry.admit(main, sha))
+                self.assertIn("No comparable reference", page)
+                self.assertIn("Target SHA " + target, page)
+                self.assertIn("fast-forward from package", page)
+            broken = witness(repo, "report-red")
+            git(repo, "update-ref", main, broken)
+            red, _ = finish(registry.admit(main, broken), "FAILURE")
+            cluster.compose("stop", "agent1", "agent2")
+            page = self.report_page(cluster, red)
+            self.assertIn("testTransitionsFromOpen()", page)
+            self.assertIn("AssertionFailedError", page)
+            self.assertIn("blocked by java", page)
+            readers = cluster.readers()
+            for job, row in ((BRANCH_JOB, red), (BRANCH_JOB, other), (MASTER_JOB, master)):
+                path = row["url"].removeprefix(cluster.url)
+                self.assertTrue(path.startswith(f"/job/{job}/"))
+                for scope, auth in readers.items():
+                    self.assertEqual(cluster.request(f"/job/{scope}/api/json", authorization=auth)[0], 200)
+                    for suffix in ("", "build-checks/", f"artifact/{row['id']}-{path.split('/')[3]}-java.json"):
+                        status = cluster.request(path + suffix, authorization=auth)[0]
+                        if scope == job:
+                            self.assertEqual(status, 200)
+                        else:
+                            self.assertIn(status, (403, 404))
+            path = red["url"].removeprefix(cluster.url)
+            cluster.inspect_checks(path, red["id"], red["result"], readers[BRANCH_JOB])
+            number = int(path.split("/")[3])
+            cluster.operator_script(f"""
+                def run = jenkins.model.Jenkins.get().getItem('{BRANCH_JOB}').getBuildByNumber({number})
+                assert run.result.toString() == 'FAILURE'
+                run.deleteArtifacts()
+                println('OK expired')
+            """)
+            code, _, expired = cluster.request(path + "build-checks/", authorization=readers[BRANCH_JOB])
+            self.assertEqual(code, 200)
+            check_disclosure(expired.encode(), (REPORT_MARKER,))
+            self.assertIn("Artifact expired or unavailable. Use ci.evidence", expired)
+            self.assertNotIn("Diagnostic JSON", expired)
+            self.assertIn("blocked by java", expired)
+            self.assertEqual(verify_manifest(broker.root / red["id"], red)["status"], "FAIL")
+
     def cancel(self, cluster, row):
         # Only the disposable cluster's operator can stop a build.
         password = (cluster.home / "admin.password").read_bytes()
@@ -548,6 +772,12 @@ class BuildTests(unittest.TestCase):
                 self.cancel(cluster, active)
                 cancelled = self.wait_result(registry, first)
                 self.assertEqual(cancelled["result"], "ABORTED")
+                page = self.report_page(cluster, cancelled)
+                self.assertIn("quick - PASS", page)
+                self.assertIn("java - BLOCKED", page)
+                self.assertIn("build aborted before this stage", page)
+                self.assertIn("web - BLOCKED", page)
+                self.assertNotIn("INTERRUPTED", page)
                 expired = None
                 if expire:
                     time.sleep(61)
@@ -567,6 +797,9 @@ class BuildTests(unittest.TestCase):
                 print("Following quick", agent, first, second, arrivals[0] - admitted, flush=True)
                 finished = self.wait_result(registry, second)
                 self.assertEqual(finished["result"], "SUCCESS")
+                retry_page = self.report_page(cluster, finished)
+                self.assertIn("java - PASS", retry_page)
+                self.assertNotIn("INTERRUPTED", retry_page)
                 if not expire:
                     self.assertLess(arrivals[0] - completed, 60)
                 self.assertLess(arrivals[0] - admitted, 60)
@@ -587,6 +820,8 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(self.assert_interrupted(folder, cancelled, quick), original)
                 self.assertEqual(verify_manifest(broker.root / second, finished), successor)
                 self.assert_clean(broker.owner)
+            if not expire:
+                cluster.inspect_checks(cancelled["url"].removeprefix(cluster.url), first, cancelled["result"])
             print("Cancelled between stages", agent, arrivals[0] - admitted, first, TRUST, second, sha,
                   original["stages"], successor["stages"], successor["components"], replies, flush=True)
 
@@ -640,8 +875,8 @@ class BuildTests(unittest.TestCase):
             run = Sandbox.run
             stopped = Event()
 
-            def lose_agent(session, stage, guard):
-                collected = run(session, stage, guard)
+            def lose_agent(session, stage, guard, **options):
+                collected = run(session, stage, guard, **options)
                 if stage == "package" and collected[0] == "verified":
                     cluster.compose("stop", session.data["agent"])
                     stopped.set()

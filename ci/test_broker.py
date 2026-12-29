@@ -829,6 +829,9 @@ class CombinedTests(unittest.TestCase):
         self.broker.recover()
         self.lane = Lane(self.broker, "agent1")
         self.lane.mail.container = "e" * 64
+        # These assertions count qualification receipts separately from optional diagnostics.
+        self.lane.mail.publish = Mock()
+        self.enterContext(patch("ci.broker.report.collect", return_value={}))
         self.publish = self.enterContext(patch("ci.broker.docker"))
         self.lane.mail.reply = Mock()
         self.stop = Mock()
@@ -863,7 +866,7 @@ class CombinedTests(unittest.TestCase):
             self.archives.append(archive)
             return proof()
 
-        def check(stage, _guard):
+        def check(stage, _guard, *, on_started=None):
             if not self.compatible(self.archives[-1]):
                 return "command failed", dict(exitCode=1), None
             facts = dict(python=proof(), exitCode=0, failed=[], notices=dict(react=0), checks=["Tests 1 passed"],

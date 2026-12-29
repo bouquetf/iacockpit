@@ -26,13 +26,13 @@ from .test_python_checks import proof
 from .test_qualification import squash, stage_results
 
 
-def job_xml(name, mode="build", disabled=False):
+def job_xml(name, mode="build", disabled=False, *, template=None):
     if name in LEGACY:
         text = (JENKINS.parent / "fixtures/metadata.Jenkinsfile").read_text()
         text = text.replace("@REF@", "refs/heads/" + name)
     elif name in TARGETS.values():
         role, = [role for role, value in TARGETS.items() if value == name]
-        text = (JENKINS / "Jenkinsfile").read_text().replace("@ROLE@", role).replace("@JOB@", name)
+        text = (template or (JENKINS / "Jenkinsfile").read_text()).replace("@ROLE@", role).replace("@JOB@", name)
     else:
         text = "echo 'private-marker'"
     text = (text.replace("@REPO@", "iacockpit").replace("@MODE@", mode)
@@ -110,6 +110,19 @@ def write_export(root, report, changes=None, marker="METADATA ONLY test", descri
 
 
 class MigrationTests(unittest.TestCase):
+    def test_previous_active_pipeline_is_recognized_but_requires_upgrade(self):
+        previous = (JENKINS.parent / "fixtures/070.Jenkinsfile").read_text(encoding="utf-8")
+        for job in TARGETS.values():
+            for mode in ("build", "metadata"):
+                with self.subTest(job=job, mode=mode):
+                    xml = job_xml(job, mode, template=previous)
+                    old = pipeline(job, xml)
+                    self.assertEqual(old["mode"], mode)
+                    self.assertNotEqual(old["script"], old["expected"])
+                    edited = job_xml(job, mode, template=previous + "// changed")
+                    self.assertEqual(pipeline(job, edited)["mode"], "unknown")
+                    self.assertEqual(pipeline(job, xml.replace(b"true", b"false"))["mode"], "unknown")
+
     def test_only_original_probes_allow_empty_actions_inserted_by_jenkins(self):
         for name in ("main", "master", "review", TARGETS["master"], "foreign"):
             disk = job_xml(name).replace(b"<properties", b"<keepDependencies>false</keepDependencies><properties")

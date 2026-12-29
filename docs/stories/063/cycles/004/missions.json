@@ -1,0 +1,103 @@
+[
+  {
+    "id": "console634",
+    "role": "story_realisation",
+    "scope": "task-007",
+    "minutes": 20,
+    "paths": [
+      "ci/test_build.py"
+    ]
+  },
+  {
+    "id": "axe634",
+    "role": "story_realisation",
+    "scope": "task-008",
+    "minutes": 20,
+    "paths": [
+      "ci/test_cluster.py"
+    ]
+  },
+  {
+    "id": "security634",
+    "role": "qa_securite",
+    "scope": "task-007",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "console634"
+  },
+  {
+    "id": "access634",
+    "role": "qa_accessibilite",
+    "scope": "task-008",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "axe634"
+  },
+  {
+    "id": "increment634",
+    "role": "qa_increment",
+    "scope": "story-063",
+    "minutes": 15,
+    "paths": []
+  },
+  {
+    "id": "qualify634",
+    "role": "story_realisation",
+    "scope": "task-009",
+    "minutes": 15,
+    "paths": [
+      "build/suite4/qualification"
+    ]
+  },
+  {
+    "id": "trace634",
+    "role": "qa_trace",
+    "scope": "task-009",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "qualify634"
+  },
+  {
+    "id": "execution634",
+    "role": "qa_execution",
+    "scope": "story-063",
+    "minutes": 55,
+    "paths": []
+  },
+  {
+    "id": "audit634",
+    "role": "story_validation",
+    "scope": "story-063",
+    "minutes": 20,
+    "paths": []
+  },
+  {
+    "id": "bilan634",
+    "role": "story_bilan",
+    "scope": "cycle-004-story-063",
+    "minutes": 8,
+    "paths": []
+  },
+  {
+    "id": "gov634",
+    "role": "qa_governance",
+    "scope": "cycle-004-story-063",
+    "minutes": 8,
+    "paths": []
+  },
+  {
+    "id": "synth634",
+    "role": "qa_synthese",
+    "scope": "cycle-004-story-063",
+    "minutes": 10,
+    "paths": []
+  },
+  {
+    "id": "final634",
+    "role": "qa_trace",
+    "scope": "task-009",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "qualify634"
+  }
+]

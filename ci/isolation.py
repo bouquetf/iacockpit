@@ -35,13 +35,25 @@ def cleanup(owner, attempt=None):
                 docker("network", "rm", identifier)
 
 
-def bounded(container, args, limit, guard, *, binary=False):
+def bounded(container, args, limit, guard, *, binary=False, on_started=None):
     errors = subprocess.DEVNULL if binary else subprocess.STDOUT
     with ThreadPoolExecutor(max_workers=1) as pool, subprocess.Popen(
             ["docker", "exec", container, *args], stdout=subprocess.PIPE, stderr=errors) as process:
         if process.stdout is None:
             raise OSError("Missing capture pipe")
-        result = pool.submit(process.stdout.read, limit + 1)
+
+        def capture():
+            prefix = b""
+            if on_started:
+                # Read only the trusted step.sh preamble. Preserve older runners' output verbatim.
+                expected = f"Runner started {args[2]}\n".encode()
+                prefix = process.stdout.read(len(expected))
+                if prefix == expected:
+                    on_started()
+                    prefix = b""
+            return prefix + process.stdout.read(max(0, limit + 1 - len(prefix)))
+
+        result = pool.submit(capture)
         try:
             while not result.done():
                 try:
@@ -194,12 +206,12 @@ class Sandbox:
         self.data["clientSha256"] = self.client
         self.evidence.save()
 
-    def run(self, stage: str, guard):
+    def run(self, stage: str, guard, *, on_started=None):
         guard()
         if stage == "quick" and not python_checks.complete(self.python):
             return "incomplete Python suite", dict(python=self.python), None
         started = time.monotonic()
-        code, output = bounded(self.runner, command(stage, self.client), 4 * MIB, guard)
+        code, output = bounded(self.runner, command(stage, self.client), 4 * MIB, guard, on_started=on_started)
         guard()
         reason, details = inspect_log(stage, code, output)
         package = None

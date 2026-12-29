@@ -30,6 +30,7 @@ gradle.projectsEvaluated {
     def counts = new java.util.concurrent.ConcurrentHashMap()
     mandatory.findAll { it.name == 'test' }.each { task ->
         if (!(task instanceof Test)) throw new GradleException("Expected Test task: ${task.path}")
+        task.jvmArgs '-javaagent:/opt/coverage/jacocoagent.jar=destfile=/tmp/java.exec,includes=org.jaalon.iacockpit.*'
         task.addTestListener([
             beforeSuite: {},
             beforeTest: {},
