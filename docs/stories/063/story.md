@@ -15,7 +15,7 @@ En tant que développeur, je veux ouvrir un build du Jenkins local pour savoir c
 - [ ] Publier les résultats disponibles même après échec ou interruption. Signaler les rapports incomplets et écarter ceux d’une autre tentative hors réutilisation validée. Conserver la synthèse après nettoyage de l’agent et indiquer les pièces expirées. Respecter les droits de lecture du job et neutraliser les secrets et contenus actifs.
 - [ ] Réutiliser les preuves de [#027](../027-done/story.md) sans modifier le verdict de promotion. La consultation fonctionne sans cockpit ni SonarQube. Le suivi après intégration reste couvert par [#059](../059/story.md).
 
-- [ ] Depuis chacun des deux pipelines de [#070](../070/story.md), relier les étapes Jenkins aux rapports du build. Dans le job partagé, afficher la branche réelle et les SHA source et cible. Comparer uniquement les tentatives de la même branche, du même dépôt et de profil comparable.
+- [ ] Depuis chacun des deux pipelines de [#070](../070-done/story.md), relier les étapes Jenkins aux rapports du build. Dans le job partagé, afficher la branche réelle et les SHA source et cible. Comparer uniquement les tentatives de la même branche, du même dépôt et de profil comparable.
 
 ## Tests automatisés
 
@@ -36,4 +36,4 @@ Je peux identifier le contrôle à relancer et vérifier si la correction résou
 ## Dépendances
 
 - [Story #027](../027-done/story.md) — Exploiter le manifeste et les rapports du candidat.
-- [Story #070](../070/story.md) pour le routage des branches dans les deux pipelines.
+- [Story #070](../070-done/story.md) pour le routage des branches dans les deux pipelines.

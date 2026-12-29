@@ -17,7 +17,7 @@ Le développeur veut un retour automatique sur chaque révision soumise. Le rele
 
 ## Convergence du Jenkins permanent
 
-Pour IA Cockpit, [#070](../stories/070/story.md) regroupe les références autorisées dans deux pipelines de confiance. `iacockpit-branches` valide les branches et les PR avec leur cible. `iacockpit-master` valide la révision intégrée et conserve son paquet par empreinte. Les étapes sont visibles dans Jenkins. Une sonde de métadonnées ne qualifie aucune révision.
+Pour IA Cockpit, [#070](../stories/070-done/story.md) regroupe les références autorisées dans deux pipelines de confiance. `iacockpit-branches` valide les branches et les PR avec leur cible. `iacockpit-master` valide la révision intégrée et conserve son paquet par empreinte. Les étapes sont visibles dans Jenkins. Une sonde de métadonnées ne qualifie aucune révision.
 
 [#071](../stories/071/story.md) met à niveau le seul cluster permanent et organise le retrait contrôlé des installations historiques après recette et sauvegarde. Les qualifications du service lui-même peuvent créer des clusters jetables. [#029](../stories/029/story.md) automatise leur nettoyage et celui des ressources temporaires des builds. Les instances TEST suivent leur propre expiration. Le déploiement personnel reste distinct.
 

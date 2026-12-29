@@ -1,6 +1,6 @@
 # Deux pipelines de confiance
 
-Décision de conception du 28 décembre 2026 pour les six critères de la [story](story.md). Base 9a7b13e. La [spécification CI](../../specification/ci-cd-locale.md) conserve les barrières de #027 et la promotion TEST de #028. Cette évolution du routage ne change ni l’API métier ni PostgreSQL.
+Décision de conception du 28 décembre 2026 pour les six critères de la [story](../../story.md). Base 9a7b13e. La [spécification CI](../../../../specification/ci-cd-locale.md) conserve les barrières de #027 et la promotion TEST de #028. Cette évolution du routage ne change ni l’API métier ni PostgreSQL.
 
 ## Observation et admission (C1 à C3)
 

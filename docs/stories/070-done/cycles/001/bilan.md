@@ -30,9 +30,9 @@ Huit fiches P1. Trois tâches existantes enrichies, aucune créée. Réalisation
 
 | Ordre | Travail obligatoire | Relecture |
 |---|---|---|
-| [002](../../story/task-002.md), seule disponible | B01 et B02. Mesurer sortie réelle et réservation avec la même horloge, conserver les seuils et afficher le motif précis dans Jenkins | qa_robustesse |
-| [003](../../story/task-003.md), après 002 | B03 et B04. Accepter master sans autociblage et refuser immédiatement une cible périmée. B05 et M01 à confirmer en testant le mode qualifiant sans reçu et le nettoyage TEST après panne | qa_securite |
-| [004](../../story/task-004.md), après 003 | B06 et B07. Qualifier les deux jobs et leurs paquets exacts, vérifier parcours et budgets puis aligner les guides | qa_execution |
+| [002](../../story/task-002-done.md), seule disponible | B01 et B02. Mesurer sortie réelle et réservation avec la même horloge, conserver les seuils et afficher le motif précis dans Jenkins | qa_robustesse |
+| [003](../../story/task-003-done.md), après 002 | B03 et B04. Accepter master sans autociblage et refuser immédiatement une cible périmée. B05 et M01 à confirmer en testant le mode qualifiant sans reçu et le nettoyage TEST après panne | qa_securite |
+| [004](../../story/task-004-done.md), après 003 | B06 et B07. Qualifier les deux jobs et leurs paquets exacts, vérifier parcours et budgets puis aligner les guides | qa_execution |
 
 La mutualisation des lectures Git peut attendre. Avant migration, rapprocher la file pour éviter les anciens builds sans marqueur au statut indéterminé. Bascule permanente hors périmètre. Aucune documentation fonctionnelle publiée sur ce NO GO. Aucun commit, envoi ni déploiement.
 

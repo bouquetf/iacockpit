@@ -1,6 +1,6 @@
 # Contrôles de la story #070
 
-Base 9a7b13e, #028 intégrée. Numéros des critères selon [la fiche](story.md). Avis de préparation dans le [registre](preparation/missions.json). Le [plan local](../../guides/validation-locale.md) couvre application, qualité et suivi. Demande privée build/070/demande.json et sortie plan.log, sans réemploi. Le calcul ne constitue pas un verdict.
+Base 9a7b13e, #028 intégrée. Numéros des critères selon [la fiche](../../story.md). Avis de préparation dans le [registre](../../preparation/missions.json). Le [plan local](../../../../guides/validation-locale.md) couvre application, qualité et suivi. Demande privée build/070/demande.json et sortie plan.log, sans réemploi. Le calcul ne constitue pas un verdict.
 
 | Critère | Nominal | Défaut à injecter | Preuve obligatoire |
 |---|---|---|---|
