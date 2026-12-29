@@ -1,0 +1,137 @@
+[
+  {
+    "id": "fix063",
+    "role": "story_realisation",
+    "scope": "story-063-006",
+    "paths": [
+      "ci/runner/step.sh",
+      "ci/runner/collect.cjs",
+      "ci/report.py",
+      "ci/test_report.py",
+      "ci/test_build.py"
+    ],
+    "minutes": 25
+  },
+  {
+    "id": "review063",
+    "role": "qa_regression",
+    "scope": "story-063-006",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "fix063"
+  },
+  {
+    "id": "increment063",
+    "role": "qa_increment",
+    "scope": "story-063-006",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "fix063"
+  },
+  {
+    "id": "qaexecution063",
+    "role": "qa_execution",
+    "scope": "story-063-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qastatique063",
+    "role": "qa_statique",
+    "scope": "story-063-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qaincrement063",
+    "role": "qa_increment",
+    "scope": "story-063-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "storyvalidation063",
+    "role": "story_validation",
+    "scope": "story-063-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qagovernance063",
+    "role": "qa_governance",
+    "scope": "story-063-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qatrace063",
+    "role": "qa_trace",
+    "scope": "story-063-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qasynthese063",
+    "role": "qa_synthese",
+    "scope": "story-063-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "storybilan063",
+    "role": "story_bilan",
+    "scope": "story-063-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "storyrelecture063",
+    "role": "story_relecture",
+    "scope": "story-063-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "qaaccessibilite063",
+    "role": "qa_accessibilite",
+    "scope": "story-063-005",
+    "minutes": 40,
+    "paths": []
+  },
+  {
+    "id": "reprise006",
+    "role": "qa_increment",
+    "scope": "story-063-006",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "fix063"
+  },
+  {
+    "id": "reprise005",
+    "role": "qa_accessibilite",
+    "scope": "story-063-005",
+    "minutes": 12,
+    "paths": []
+  },
+  {
+    "id": "reprise001",
+    "role": "story_relecture",
+    "scope": "story-063-001",
+    "minutes": 12,
+    "paths": []
+  },
+  {
+    "id": "reprise003",
+    "role": "qa_governance",
+    "scope": "story-063-003",
+    "minutes": 12,
+    "paths": []
+  },
+  {
+    "id": "bilanreprise63",
+    "role": "story_bilan",
+    "scope": "cycle-003-story-063",
+    "paths": [],
+    "minutes": 6
+  }
+]

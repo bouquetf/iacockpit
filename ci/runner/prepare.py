@@ -21,7 +21,8 @@ def source():
 def prepare():
     context = io.BytesIO()
     with tarfile.open(fileobj=context, mode="w") as archive:
-        for name in ("Dockerfile", "wrapper.sha256", "step.sh", "contract.mjs", "verify.gradle", "source.tar"):
+        for name in ("Dockerfile", "wrapper.sha256", "step.sh", "contract.mjs", "verify.gradle",
+                     "Coverage.java", "source.tar"):
             content = source() if name == "source.tar" else (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
             info = tarfile.TarInfo(name)
             info.size = len(content)

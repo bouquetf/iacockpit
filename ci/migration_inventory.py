@@ -18,6 +18,7 @@ from .source import JOBS
 
 JENKINS = Path(__file__).with_name("jenkins")
 LEGACY = json.loads((JENKINS / "legacy.json").read_bytes())
+PREVIOUS = json.loads((JENKINS / "previous.json").read_bytes())
 TARGETS = JOBS["iacockpit"]
 PERMANENT = "iacockpit-ci"
 SERVICES = {"controller", "agent1", "agent2"}
@@ -61,6 +62,8 @@ def pipeline(name, xml):
         actual = script_hash(definition.findtext("script", ""))
         if actual in LEGACY.get(name, {}):
             mode = "legacy-" + LEGACY[name][actual]["mode"]
+        if actual in PREVIOUS.get(name, {}):
+            mode = PREVIOUS[name][actual]
         for candidate in ("build", "metadata"):
             if actual == expected(candidate).get(name):
                 mode = candidate

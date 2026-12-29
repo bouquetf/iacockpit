@@ -15,9 +15,10 @@ import time
 from threading import Event
 import uuid
 
+from . import report
 from .client import build_result, matches, parameters, positive_id
 from .evidence import Evidence, check_archive_file, manifest_hash, public_reason, recover_evidence, success_issue
-from .isolation import Sandbox, cleanup
+from .isolation import Sandbox, bounded, cleanup
 from .registry import Registry
 from .runner import browser
 from .runner.probe import STAGES, docker
@@ -120,6 +121,20 @@ class Mailbox:
         data = f"{identity} {status} {duration} {digest or '-'} {reason or '-'}\n".encode()
         docker("exec", "-i", "-w", INBOX, self.container, "sh", "-ec",
                "cat > answer && mv -f answer reply", data=data, timeout=5)
+
+    def mark_started(self, request: Request):
+        # The runner entered step.sh. This does not certify that any tests ran.
+        try:
+            marker = dict(version=1, job=request.job, attempt=request.attempt, build=request.build, step=request.step)
+            self.publish(request, json.dumps(marker).encode(), suffix=".started")
+        except Exception:
+            print(request.agent, request.step, "start marker unavailable", flush=True)
+
+    def publish(self, request: Request, content, *, suffix=""):
+        identity = f"{request.attempt}-{request.build}-{request.step}"
+        docker("exec", "-i", "-w", INBOX, self.container, "sh", "-ec",
+               'umask 077; cat > projection && mv -f projection "$1.json"', "publish", identity + suffix,
+               data=content, timeout=5)
 
 
 class Lane:
@@ -239,16 +254,18 @@ class Lane:
         try:
             if not index:
                 self.session.prepare(registry.config, guard)
-            reason, details, package = self.session.run(request.stage, guard)
+            options = {"on_started": lambda: self.mail.mark_started(request)} if self.mail.container else {}
+            reason, details, package = self.session.run(request.stage, guard, **options)
             guard()
             if reason == "verified":
                 reason = success_issue(request.stage, details) or reason
             terminal = request.stage == "package" and (
                 request.combined or not row["target_sha"] or evidence.data["mode"] == "fast-forward")
             if terminal and self.broker.browser and reason == "verified":
-                report = details.get("browser")
-                if (not report or not browser.complete(report, hashlib.sha256(package).hexdigest(), self.broker.browser)
-                        or report["profileSha256"] != browser.profile_hash(browser.scripts())):
+                browser_report = details.get("browser")
+                if (not browser_report
+                        or not browser.complete(browser_report, hashlib.sha256(package).hexdigest(), self.broker.browser)
+                        or browser_report["profileSha256"] != browser.profile_hash(browser.scripts())):
                     reason, details = "package browser checks failed", {}
             status = "PASS" if reason == "verified" else "FAIL"
             if status != "PASS":
@@ -261,6 +278,19 @@ class Lane:
             # Recording the blocked stage can itself fail on the same locked manifest.
             print(request.agent, request.attempt, request.step, public_reason({"reason": reason}), flush=True)
         duration = int((time.monotonic() - start) * 1000)
+        observations = {}
+        if self.mail.container and self.session.runner and request.stage in ("java", "web"):
+            deadline = time.monotonic() + 10
+
+            def reporting_guard():
+                if stop.is_set() or time.monotonic() > deadline:
+                    raise TimeoutError("Report collection interrupted")
+
+            try:
+                observations = report.collect(request.stage, self.session.runner, reporting_guard, bounded, details)
+            except Exception:
+                # Optional diagnostics must never change the recorded promotion result.
+                print(request.agent, request.step, "report unavailable", flush=True)
         if status != "PASS" or request.stage == STAGES[-1]:
             outcome = self.release()
             if outcome:
@@ -274,6 +304,12 @@ class Lane:
             self.last = time.monotonic()
             if status == "PASS" and request.stage == STAGES[-1] and evidence.data["mode"] == "fast-forward":
                 status = "REUSED"
+            if self.mail.container:
+                try:
+                    self.mail.publish(request, report.projection(request, evidence.data, status, duration,
+                                                                reason, details, observations, self.broker.browser))
+                except Exception:
+                    print(request.agent, request.step, "publication unavailable", flush=True)
             if status == "BLOCKED":
                 code = {"merge conflict": "merge-conflict", "cleanup failed": "cleanup-failed"}.get(
                     reason, "runner-or-admission-unavailable")

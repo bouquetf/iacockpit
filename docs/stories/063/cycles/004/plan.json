@@ -1,0 +1,59 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/063",
+    "head": "0178e4379410b3e75679900dbd180ee581db6d3c"
+  },
+  "audits": [
+    "2026-12-27-2149-0178e43",
+    "2026-12-27-2339-0178e43",
+    "2026-12-28-0157-0178e43"
+  ],
+  "attempt": 2,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "003",
+  "objective": "Prouver la confidentialité en console et examiner les résultats axe indéterminés puis qualifier le candidat 009",
+  "ordre": [
+    "007",
+    "008",
+    "009"
+  ],
+  "disponibles": [
+    "007",
+    "008"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005",
+    "006"
+  ],
+  "taches": {
+    "007": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_securite",
+      "empreinte": "ef3cb2313726fff35a08ba51edc2bc86243b44437453543c3794903340aa93f8"
+    },
+    "008": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_accessibilite",
+      "empreinte": "8994d98a318470a62d0c1a6ea80f0db8f5f3cfe359a4c0d0552ca2a17f906208"
+    },
+    "009": {
+      "priorite": 1,
+      "dependances": [
+        "007",
+        "008"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_trace",
+      "empreinte": "fa7bf925954369d16a532151d2aa0ea5cc11ee06227194bc64851753fec6150c"
+    }
+  }
+}

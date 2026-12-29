@@ -1,0 +1,217 @@
+[
+  {
+    "id": "a632",
+    "role": "story_realisation",
+    "scope": "story-063-002",
+    "paths": [
+      "ci/report.py",
+      "ci/test_report.py"
+    ],
+    "minutes": 10
+  },
+  {
+    "id": "r632",
+    "role": "qa_robustesse",
+    "scope": "story-063-002",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a632"
+  },
+  {
+    "id": "inc632",
+    "role": "qa_increment",
+    "scope": "story-063-002",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a632"
+  },
+  {
+    "id": "a633",
+    "role": "story_realisation",
+    "scope": "story-063-003",
+    "paths": [
+      "ci/jenkins/reports.groovy",
+      "ci/jenkins/report_test.groovy",
+      "ci/test_build.py",
+      "ci/broker.py",
+      "ci/jenkins/Jenkinsfile",
+      "ci/isolation.py"
+    ],
+    "minutes": 14
+  },
+  {
+    "id": "r633",
+    "role": "qa_regression",
+    "scope": "story-063-003",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a633"
+  },
+  {
+    "id": "inc633",
+    "role": "qa_increment",
+    "scope": "story-063-003",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a633"
+  },
+  {
+    "id": "a634",
+    "role": "story_realisation",
+    "scope": "story-063-004",
+    "paths": [
+      "ci/python_checks.py",
+      "ci/isolation.py",
+      "ci/report.py",
+      "ci/test_report.py"
+    ],
+    "minutes": 14
+  },
+  {
+    "id": "r634",
+    "role": "qa_securite",
+    "scope": "story-063-004",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a634"
+  },
+  {
+    "id": "inc634",
+    "role": "qa_increment",
+    "scope": "story-063-004",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a634"
+  },
+  {
+    "id": "a635",
+    "role": "story_realisation",
+    "scope": "story-063-005",
+    "paths": [
+      "ci/test_build.py",
+      "ci/test_cluster.py"
+    ],
+    "minutes": 30
+  },
+  {
+    "id": "r635",
+    "role": "qa_accessibilite",
+    "scope": "story-063-005",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a635"
+  },
+  {
+    "id": "inc635",
+    "role": "qa_increment",
+    "scope": "story-063-005",
+    "paths": [],
+    "minutes": 8,
+    "reviews": "a635"
+  },
+  {
+    "id": "audit063",
+    "role": "story_validation",
+    "scope": "story-063-audit",
+    "paths": [],
+    "minutes": 15
+  },
+  {
+    "id": "bilan063",
+    "role": "story_bilan",
+    "scope": "story-063-bilan",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "retry633",
+    "role": "story_realisation",
+    "scope": "story-063-003",
+    "paths": [
+      "ci/isolation.py",
+      "ci/test_build.py",
+      "ci/broker.py",
+      "ci/jenkins/reports.groovy",
+      "ci/jenkins/report_test.groovy",
+      "ci/runner/step.sh"
+    ],
+    "minutes": 12
+  },
+  {
+    "id": "check633",
+    "role": "qa_regression",
+    "scope": "story-063-003",
+    "paths": [],
+    "minutes": 7,
+    "reviews": "retry633"
+  },
+  {
+    "id": "verify633",
+    "role": "qa_increment",
+    "scope": "story-063-003",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "retry633"
+  },
+  {
+    "id": "retry634",
+    "role": "story_realisation",
+    "scope": "story-063-004",
+    "paths": [
+      "ci/python_checks.py",
+      "ci/report.py",
+      "ci/test_report.py",
+      "ci/test_python_checks.py"
+    ],
+    "minutes": 12
+  },
+  {
+    "id": "check634",
+    "role": "qa_securite",
+    "scope": "story-063-004",
+    "paths": [],
+    "minutes": 7,
+    "reviews": "retry634"
+  },
+  {
+    "id": "verify634",
+    "role": "qa_increment",
+    "scope": "story-063-004",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "retry634"
+  },
+  {
+    "id": "exec635",
+    "role": "qa_execution",
+    "scope": "story-063-005",
+    "paths": [],
+    "minutes": 30
+  },
+  {
+    "id": "retry635",
+    "role": "story_realisation",
+    "scope": "story-063-005",
+    "paths": [
+      "ci/test_cluster.py",
+      "ci/test_build.py"
+    ],
+    "minutes": 16
+  },
+  {
+    "id": "check635",
+    "role": "qa_accessibilite",
+    "scope": "story-063-005",
+    "paths": [],
+    "minutes": 7,
+    "reviews": "retry635"
+  },
+  {
+    "id": "verify635",
+    "role": "qa_increment",
+    "scope": "story-063-005",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "retry635"
+  }
+]

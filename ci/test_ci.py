@@ -572,12 +572,17 @@ class MonitorTest(unittest.TestCase):
                 registry.reconcile()
             return registry.history()[0]
 
+        label = f"#2 {row['ref']} {row['sha']} - Admitted {row['id']}"
         for builds in ([rejected], [rejected, dict(owner, displayName="#2")],
+                       [dict(owner, displayName=label.replace("#2", "#1"))],
+                       [dict(owner, displayName=label.replace(row["ref"], "refs/heads/other"))],
+                       [dict(owner, displayName=label.replace(row["sha"], "0" * 40))],
+                       [dict(owner, displayName=label + " extra")],
                        [owner, dict(rejected, displayName=owner["displayName"])]):
             with self.subTest(builds=builds):
                 pending = resume(*builds)
                 self.assertEqual((pending["status"], pending["result"], pending["url"]), ("unknown", None, None))
-        running = resume(owner, rejected)
+        running = resume(dict(owner, displayName=label), rejected)
         self.assertEqual((running["status"], running["result"]), ("running", None))
         self.assertEqual(running["url"], f"{self.client.url}/job/{row['job']}/2/")
         failed = resume(rejected, dict(owner, building=False, result="FAILURE"))
