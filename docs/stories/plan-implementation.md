@@ -12,7 +12,7 @@ Les 71 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 | --- | --- | --- | --- | --- |
 | 1 | Terminée | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
 | 2 | #063 | | | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
-| 3 | #029, #059, #064 | #036 | #040 | Achever la CI/CD locale avec #029. Vérifier la récupération des premières données et définir les relations métier. |
+| 3 | #029, #059 → #072, #064 | #036 | #040 | Après les rapports de #063 et les analyses de #059, réunir les deux pipelines dans Jenkins. Vérifier la récupération des premières données et définir les relations métier. |
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
 | 5 | #067 et vérifier les parcours sur le paquet testé | #038 | #045 | **V0.4** — Faire relire une proposition par un second agent et, séparément, saisir des données dans un formulaire généré. |
 | 6 | #068 et vérifier le parcours complet en TEST | #043 | #046, #047 | **V0.5** — Décrire des candidatures et leurs entretiens, corriger la proposition, publier, saisir et filtrer les fiches. |
@@ -58,6 +58,17 @@ Suivre la [spécification CI](../specification/ci-cd-locale.md#convergence-du-je
 | Ensemble | Q1, Q6, Q9. Contrôler compilation, typage et lint, consigner la revue de conception et les tests de régression ou leurs limites. |
 
 Recommandations distinctes pour #070 et #071 — relever la détection hors arrêt (C1, moins de 60 s), la durée avec reprises (C4, 30 min maximum), les ressources par runner (C5, 4 CPU, 8 Gio de mémoire, 10 Gio temporaires) et la lisibilité à 80 et 120 colonnes (C9). Ce lot ne modifie ni l'interface ni la passerelle du cockpit. L'isolation entre dépôts relève de #067 à #069.
+
+### Tableau de bord Jenkins
+
+Préparer les scénarios de PR de [#072](072/story.md) en parallèle de #029 et #059. Intégrer la vue après #063 et #059 sur le contrôleur de #071. Coordonner la rétention avec #029 et les extensions avec #061. Aucun changement de priorité pour #063.
+
+| Portée de #072 | Obligations des [décisions transversales](../specification/exigences-non-fonctionnelles.md) et preuves |
+| --- | --- |
+| Directe | A1 à A5, A7, A11, E1, E6, E7 sur les parcours ajoutés. S1, S2, S6 sur les accès et rapports. R1 à R5, C6, C8 sur la corrélation, la reprise et la relecture. Voir les tests T1 à T4. |
+| Indirecte | C2, C3, C7, C10, C11 et S4 sur les pipelines existants (T3). Q1, Q6, Q7, Q9 sur les extensions et tests (T5). W1 à W5 et W7 à W9 restent communs à la validation du lot. |
+
+La consultation seule ne comporte aucun enregistrement de formulaire (E5), accès à la passerelle du cockpit (S7) ou nouveau périmètre multi-projets (S3, #067 à #069). Relever séparément les recommandations C1, C4, C5 et C9 de la convergence. Aucun nouveau seuil de qualification.
 
 ## Couverture de la CI multi-projets
 
@@ -171,6 +182,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#069](069/story.md) | Relancer et nettoyer les builds sans affecter les autres projets | #029, #068 | [CI multi-projets](#couverture-de-la-ci-multi-projets) |
 | [#070](070-done/story.md) | Valider les branches et master dans deux pipelines Jenkins | #028 | [Convergence](#convergence-de-jenkins) |
 | [#071](071-done/story.md) | Migrer vers un seul Jenkins permanent et vérifier les builds réels | #070 | [Convergence](#convergence-de-jenkins) |
+| [#072](072/story.md) | Suivre les PR, les builds et la qualité dans Jenkins | #063, #059, #071 | [Tableau de bord](#tableau-de-bord-jenkins) |
 
 ## Diagramme de dépendances
 
@@ -228,6 +240,10 @@ flowchart LR
     S067["067 · Enregistrer les dépôts"]
     S068["068 · Construire par profil"]
     S069["069 · Exploiter les builds simultanés"]
+    S072["072 · Suivre les PR, les builds et la qualité dans Jenkins"]
+    S063 --> S072
+    S059 --> S072
+    S071["071 · Jenkins permanent (terminée)"] --> S072
     S067 --> S068
     S068 --> S069
     S029 --> S069
