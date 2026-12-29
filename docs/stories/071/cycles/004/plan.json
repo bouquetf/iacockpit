@@ -1,0 +1,36 @@
+{
+  "git": {
+    "racine": ".worktrees/closure071",
+    "branche": "closure/071",
+    "head": "8eb77e1ef95d072d574dbf57ff3028b689205c57"
+  },
+  "audits": [
+    "2026-12-29-122036-7700bd5",
+    "2026-12-29-130753-7700bd5",
+    "2026-12-29-134502-7700bd5"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "003",
+  "objective": "Finaliser J04 avec les reçus de migration, de restauration des TEST et de retrait autorisé des 27 volumes",
+  "ordre": [
+    "002"
+  ],
+  "disponibles": [
+    "002"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 1,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "ee47e13b7eeed31ff011e7503183a7ecd65c09c67eab05b72c2b8b66701a6f73"
+    }
+  }
+}

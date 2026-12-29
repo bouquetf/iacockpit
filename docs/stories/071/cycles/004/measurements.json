@@ -1,0 +1,138 @@
+{
+  "starts": [
+    1798554655.0030603,
+    1798555093.0013297
+  ],
+  "scope": "Detection from launcher start after a pause. Resource measurements are samples.",
+  "additional": [
+    {
+      "id": "79dae9410f384cf6b357166aeb6364b3",
+      "sha": "a9cf565ec17a72880e7844b3590a549cce47b2e7",
+      "result": "SUCCESS",
+      "url": "http://127.0.0.1:18080/job/iacockpit-branches/1/"
+    },
+    {
+      "id": "4bddee4fb3b345b6a7499dbef6771aab",
+      "sha": "d2ea0bef7031e9f34c4bca2b1315a14173191a41",
+      "result": "FAILURE",
+      "url": "http://127.0.0.1:18080/job/iacockpit-branches/2/"
+    }
+  ],
+  "intervals": [
+    {
+      "ref": "refs/heads/acceptance/071-green",
+      "agent": "agent1",
+      "start_ms": 1798554656316,
+      "end_ms": 1798554948460
+    },
+    {
+      "ref": "refs/heads/acceptance/071-red",
+      "agent": "agent2",
+      "start_ms": 1798554947175,
+      "end_ms": 1798554994014
+    },
+    {
+      "ref": "refs/heads/master",
+      "agent": "agent2",
+      "start_ms": 1798554656316,
+      "end_ms": 1798554947127
+    },
+    {
+      "ref": "refs/heads/acceptance/071-combined",
+      "agent": "agent1",
+      "start_ms": 1798555093619,
+      "end_ms": 1798555534427
+    },
+    {
+      "ref": "refs/heads/acceptance/071-red",
+      "agent": "agent2",
+      "start_ms": 1798555093805,
+      "end_ms": 1798555231682
+    }
+  ],
+  "results": [
+    {
+      "attempt": "7d30ba8509744705ab3ea72fb3f2bb04",
+      "sha": "8eb77e1ef95d072d574dbf57ff3028b689205c57",
+      "build": 1,
+      "url": "http://127.0.0.1:18080/job/iacockpit-master/1/",
+      "result": "SUCCESS",
+      "stages": [
+        "Admission",
+        "quick",
+        "java",
+        "web",
+        "contract",
+        "build",
+        "package",
+        "Verify evidence"
+      ],
+      "manifest": "26bb724e6ddaf12e39c3771bf53b1b8cc31a21e04f799a235d116970c66c3dd5",
+      "console": "d681d0cdaa1ec3c82858fde43ef9d82df45e0307580919988c53feb932ac992a",
+      "durationMs": 291503,
+      "ref": "refs/heads/master",
+      "detectionMs": 573,
+      "queueToAgentMs": 581,
+      "cases": 45,
+      "audits": 13,
+      "package": "863fdb3d4fc7dc3213659f3262569bfb83f1a831c0255f33398fdb23b9252912"
+    },
+    {
+      "attempt": "820c6a3809be4840b5abb2e570cb7f3d",
+      "sha": "488c26c2f5f979ebf827d64bcffdf8d2a617b93b",
+      "build": 3,
+      "url": "http://127.0.0.1:18080/job/iacockpit-branches/3/",
+      "result": "SUCCESS",
+      "stages": [
+        "Admission",
+        "quick",
+        "java",
+        "web",
+        "contract",
+        "build",
+        "package",
+        "combined-quick",
+        "combined-java",
+        "combined-web",
+        "combined-contract",
+        "combined-build",
+        "combined-package",
+        "Verify evidence"
+      ],
+      "manifest": "e5b6705f8bb20bb4b28763e9de0a5d7ac7cd2a673705da5e011f6529f09c0616",
+      "console": "4848e15c593a45bd3ab44b35e5539839040315a3d78f5b1e4dfbfda07bb7cb7c",
+      "durationMs": 441132,
+      "ref": "refs/heads/acceptance/071-combined",
+      "detectionMs": 202,
+      "queueToAgentMs": 232,
+      "cases": 45,
+      "audits": 13,
+      "package": "098523f4d4cc12051d8806bab9a5ffaaa173804e604c40e3209dd142e91b588b"
+    },
+    {
+      "attempt": "25c5720d42d44685aefda7d325f6df40",
+      "sha": "22e6a14460ad9e104998e19887d49e7c10ff983c",
+      "build": 4,
+      "url": "http://127.0.0.1:18080/job/iacockpit-branches/4/",
+      "result": "FAILURE",
+      "stages": [
+        "Admission",
+        "quick",
+        "java"
+      ],
+      "manifest": "708a4a347bf057f226a351ee28e863fcaf79d4c394a03afb232a320678a91125",
+      "console": "72829371d40c08d92f190f7a20c7933a43ef87074a4896e67d6120479854c915",
+      "durationMs": 138173,
+      "ref": "refs/heads/acceptance/071-red",
+      "detectionMs": 397,
+      "queueToAgentMs": 247
+    }
+  ],
+  "observed": [
+    "app",
+    "browser",
+    "runner"
+  ],
+  "samples": 12,
+  "peak": 2
+}

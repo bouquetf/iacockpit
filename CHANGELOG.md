@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- [Story 071](docs/functional/071.md) — Vous pouvez retrouver les builds de branche et de master dans le même Jenkins local et consulter les anciens résultats sans les confondre avec une validation TEST.
 - [Story 039](docs/functional/039.md) — Décrivez les types et propriétés de votre projet dans un brouillon par API, puis relisez-le sans modifier les données actives.
 - [Story 070](docs/functional/070.md) — Retrouvez dans Jenkins le résultat de votre branche puis celui de master après fusion. Vérifiez la révision active avant d’ouvrir TEST.
 - [Story 062](docs/functional/062.md) — Dans Story tracking, comparez le plan au travail réalisé et distinguez le verdict du cycle de la validation de la révision avant de décider de la suite.

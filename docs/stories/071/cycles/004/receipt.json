@@ -1,0 +1,253 @@
+{
+  "builds": [
+    {
+      "attempt": "820c6a3809be4840b5abb2e570cb7f3d",
+      "sha": "488c26c2f5f979ebf827d64bcffdf8d2a617b93b",
+      "build": 3,
+      "url": "http://127.0.0.1:18080/job/iacockpit-branches/3/",
+      "result": "SUCCESS",
+      "stages": [
+        "Admission",
+        "quick",
+        "java",
+        "web",
+        "contract",
+        "build",
+        "package",
+        "combined-quick",
+        "combined-java",
+        "combined-web",
+        "combined-contract",
+        "combined-build",
+        "combined-package",
+        "Verify evidence"
+      ],
+      "manifest": "e5b6705f8bb20bb4b28763e9de0a5d7ac7cd2a673705da5e011f6529f09c0616",
+      "console": "4848e15c593a45bd3ab44b35e5539839040315a3d78f5b1e4dfbfda07bb7cb7c",
+      "durationMs": 441132,
+      "test": "http://127.0.0.1:49680",
+      "package": "098523f4d4cc12051d8806bab9a5ffaaa173804e604c40e3209dd142e91b588b"
+    },
+    {
+      "attempt": "25c5720d42d44685aefda7d325f6df40",
+      "sha": "22e6a14460ad9e104998e19887d49e7c10ff983c",
+      "build": 4,
+      "url": "http://127.0.0.1:18080/job/iacockpit-branches/4/",
+      "result": "FAILURE",
+      "stages": [
+        "Admission",
+        "quick",
+        "java"
+      ],
+      "manifest": "708a4a347bf057f226a351ee28e863fcaf79d4c394a03afb232a320678a91125",
+      "console": "72829371d40c08d92f190f7a20c7933a43ef87074a4896e67d6120479854c915",
+      "durationMs": 138173
+    },
+    {
+      "attempt": "7d30ba8509744705ab3ea72fb3f2bb04",
+      "sha": "8eb77e1ef95d072d574dbf57ff3028b689205c57",
+      "build": 1,
+      "url": "http://127.0.0.1:18080/job/iacockpit-master/1/",
+      "result": "SUCCESS",
+      "stages": [
+        "Admission",
+        "quick",
+        "java",
+        "web",
+        "contract",
+        "build",
+        "package",
+        "Verify evidence"
+      ],
+      "manifest": "26bb724e6ddaf12e39c3771bf53b1b8cc31a21e04f799a235d116970c66c3dd5",
+      "console": "d681d0cdaa1ec3c82858fde43ef9d82df45e0307580919988c53feb932ac992a",
+      "durationMs": 291503,
+      "test": "http://127.0.0.1:59760",
+      "package": "863fdb3d4fc7dc3213659f3262569bfb83f1a831c0255f33398fdb23b9252912"
+    }
+  ],
+  "changes": {
+    "registry": [
+      "approvals",
+      "attempts",
+      "binding",
+      "deployments",
+      "reviews",
+      "tests",
+      "version"
+    ],
+    "volume": [
+      "mail1",
+      "mail2"
+    ],
+    "network": [
+      "lane1",
+      "lane2",
+      "ui"
+    ],
+    "container": [
+      "agent1",
+      "agent2",
+      "controller"
+    ],
+    "projects": [
+      "ci025-e502c58f961a436b8ce7da6beec042b2",
+      "closure026",
+      "foreign",
+      "iacockpit-ci"
+    ]
+  },
+  "initial": {
+    "fingerprint": "402603ffeca6ded76b3043025faaea2717f23cd0ce4491af6270175d826a9f05",
+    "controllerId": "471224aadba52649518cb0206fbd7fa8e42299d8b8615570571814ee7607a728",
+    "observers": 0,
+    "nodes": [
+      [
+        "Built-In Node",
+        0,
+        false
+      ],
+      [
+        "agent1",
+        1,
+        false
+      ],
+      [
+        "agent2",
+        1,
+        false
+      ]
+    ],
+    "registryVersion": 4,
+    "attempts": 65,
+    "queue": 0,
+    "jobs": {
+      "main": {
+        "mode": "legacy-metadata",
+        "disabled": false,
+        "builds": 0
+      },
+      "master": {
+        "mode": "legacy-metadata",
+        "disabled": false,
+        "builds": 65
+      },
+      "review": {
+        "mode": "legacy-metadata",
+        "disabled": false,
+        "builds": 0
+      }
+    }
+  },
+  "before": {
+    "fingerprint": "6d0005ee3e6b83ffd4899980a064354ab9a27a76fae329714c7c88f920fe47ea",
+    "controllerId": "6ff87d7628cf1d04eca124553762aefc05b49d368b5c07229eab642a8cfbfbd4",
+    "observers": 1,
+    "nodes": [
+      [
+        "Built-In Node",
+        0,
+        false
+      ],
+      [
+        "agent1",
+        1,
+        false
+      ],
+      [
+        "agent2",
+        1,
+        false
+      ]
+    ],
+    "registryVersion": 7,
+    "attempts": 70,
+    "queue": 0,
+    "jobs": {
+      "iacockpit-branches": {
+        "mode": "build",
+        "disabled": false,
+        "builds": 4
+      },
+      "iacockpit-master": {
+        "mode": "build",
+        "disabled": false,
+        "builds": 1
+      },
+      "main": {
+        "mode": "legacy-metadata",
+        "disabled": true,
+        "builds": 0
+      },
+      "master": {
+        "mode": "legacy-metadata",
+        "disabled": true,
+        "builds": 65
+      },
+      "review": {
+        "mode": "legacy-metadata",
+        "disabled": true,
+        "builds": 0
+      }
+    }
+  },
+  "after": {
+    "fingerprint": "4c1c47c7e3464ac3542063cc8fca396922a9b65af7d9582fab9333b8c3372846",
+    "controllerId": "89683435465b33fe8ef3fb528fd6856d436887c219b2b2ee77f817a310972167",
+    "observers": 1,
+    "nodes": [
+      [
+        "Built-In Node",
+        0,
+        false
+      ],
+      [
+        "agent1",
+        1,
+        false
+      ],
+      [
+        "agent2",
+        1,
+        false
+      ]
+    ],
+    "registryVersion": 7,
+    "attempts": 70,
+    "queue": 0,
+    "jobs": {
+      "iacockpit-branches": {
+        "mode": "build",
+        "disabled": false,
+        "builds": 4
+      },
+      "iacockpit-master": {
+        "mode": "build",
+        "disabled": false,
+        "builds": 1
+      },
+      "main": {
+        "mode": "legacy-metadata",
+        "disabled": true,
+        "builds": 0
+      },
+      "master": {
+        "mode": "legacy-metadata",
+        "disabled": true,
+        "builds": 65
+      },
+      "review": {
+        "mode": "legacy-metadata",
+        "disabled": true,
+        "builds": 0
+      }
+    }
+  },
+  "backup": {
+    "capture": "4f0cd9603d13119353c78c03aa07044e6f35d2dffbe5d7a4df7ede3dea694062",
+    "backup": "4f0cd9603d13119353c78c03aa07044e6f35d2dffbe5d7a4df7ede3dea694062",
+    "restore": "4f0cd9603d13119353c78c03aa07044e6f35d2dffbe5d7a4df7ede3dea694062"
+  },
+  "verification": "PASS",
+  "receiptSha256": "b67b4b50ee05f6186bbc1d06f46e327e970a90a5c4ebb8609918fa8f3831dfce"
+}

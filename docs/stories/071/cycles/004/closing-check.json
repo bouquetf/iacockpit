@@ -1,0 +1,22 @@
+{
+  "observers": 1,
+  "attempts": 70,
+  "queue": 0,
+  "rest": "PASS",
+  "acceptance": "PASS",
+  "changes": {
+    "iacockpit-branches": [],
+    "iacockpit-master": [],
+    "main": [],
+    "master": [
+      "config"
+    ],
+    "review": []
+  },
+  "config": [
+    "bfb0dea9a182aeb001de9c49e142e94ba7423658030cf93935379c7604442310",
+    "bfb0dea9a182aeb001de9c49e142e94ba7423658030cf93935379c7604442310",
+    "e430d85025853cf0ad3d1516542d43bfc62e5fb89eb8cc3f64cdc5c0b9ac9b83"
+  ],
+  "stops": 2
+}

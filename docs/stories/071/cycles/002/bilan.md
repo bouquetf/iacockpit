@@ -20,6 +20,6 @@ La [002](task-002.md) reste suspendue après 001. [J04](../../validation/2026-12
 
 ## Reprise proposée
 
-Après choix explicite, sur la [tâche 001](../../story/task-001.md) P1, story_realisation devra reproduire J03 avant inventaire, exiger un PASS final vérifié pour chaque succès géré hors sonde, combinaison comprise si nécessaire. Tester les refus en sauvegarde et simulation, préserver interruptions légitimes et sondes. Faire contrôler par story_relecture avec matrice complète sans échec ni omission.
+Après choix explicite, sur la [tâche 001](../../story/task-001-done.md) P1, story_realisation devra reproduire J03 avant inventaire, exiger un PASS final vérifié pour chaque succès géré hors sonde, combinaison comprise si nécessaire. Tester les refus en sauvegarde et simulation, préserver interruptions légitimes et sondes. Faire contrôler par story_relecture avec matrice complète sans échec ni omission.
 
-La [tâche 002](../../story/task-002.md) P1 exige ensuite le build de confiance du SHA publié, les accords de fusion et de bascule et la vérification des trois builds réels, des deux promotions et du refus du rouge. Décision distincte pour tout retrait.
+La [tâche 002](../../story/task-002-done.md) P1 exige ensuite le build de confiance du SHA publié, les accords de fusion et de bascule et la vérification des trois builds réels, des deux promotions et du refus du rouge. Décision distincte pour tout retrait.

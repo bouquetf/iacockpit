@@ -1,0 +1,52 @@
+{
+  "archives": {
+    "closure026": {
+      "sha256": "f3f8704a8fcec295eb3e3b7d22568a05fa16757e2984dbc127778d62c1039bee",
+      "bytes": 182507520,
+      "entries": 1658,
+      "compared": true
+    },
+    "ci025-e502c58f961a436b8ce7da6beec042b2": {
+      "sha256": "75461dea9235d4819e8c003821e26e46f273e9db962bbf1f0d6ef86e64e00c76",
+      "bytes": 184965120,
+      "entries": 1599,
+      "compared": true
+    },
+    "ci025-83e5867bfd494c36aace368097cb41c9": {
+      "sha256": "f2a7b6f8f5e5b663dfd8415d3cd6c34687cc39dd91c777f3f8e25bdbc12c857c",
+      "bytes": 178155520,
+      "entries": 1528,
+      "compared": true
+    }
+  },
+  "removed": [
+    "closure026_cache1",
+    "closure026_cache2",
+    "closure026_key1",
+    "closure026_key2",
+    "closure026_mail1",
+    "closure026_mail2",
+    "closure026_state",
+    "closure026_work1",
+    "closure026_work2",
+    "ci025-e502c58f961a436b8ce7da6beec042b2_cache1",
+    "ci025-e502c58f961a436b8ce7da6beec042b2_cache2",
+    "ci025-e502c58f961a436b8ce7da6beec042b2_key1",
+    "ci025-e502c58f961a436b8ce7da6beec042b2_key2",
+    "ci025-e502c58f961a436b8ce7da6beec042b2_mail1",
+    "ci025-e502c58f961a436b8ce7da6beec042b2_mail2",
+    "ci025-e502c58f961a436b8ce7da6beec042b2_state",
+    "ci025-e502c58f961a436b8ce7da6beec042b2_work1",
+    "ci025-e502c58f961a436b8ce7da6beec042b2_work2",
+    "ci025-83e5867bfd494c36aace368097cb41c9_cache1",
+    "ci025-83e5867bfd494c36aace368097cb41c9_cache2",
+    "ci025-83e5867bfd494c36aace368097cb41c9_key1",
+    "ci025-83e5867bfd494c36aace368097cb41c9_key2",
+    "ci025-83e5867bfd494c36aace368097cb41c9_mail1",
+    "ci025-83e5867bfd494c36aace368097cb41c9_mail2",
+    "ci025-83e5867bfd494c36aace368097cb41c9_state",
+    "ci025-83e5867bfd494c36aace368097cb41c9_work1",
+    "ci025-83e5867bfd494c36aace368097cb41c9_work2"
+  ],
+  "precheck": "PASS"
+}

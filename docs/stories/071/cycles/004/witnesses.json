@@ -1,0 +1,64 @@
+{
+  "timeline": {
+    "initial": {
+      "foreign": "90b01653addc13f5f2d57ca268545555c3bf498d94528abeb3b937f405f2f15e",
+      "attempts": 65,
+      "legacyDisabled": false,
+      "controllerImage": "sha256:e6a24120502e87e82d9126358356c384b49d0e9722f40d9e7907e7f275d9ce91"
+    },
+    "paused": {
+      "foreign": "90b01653addc13f5f2d57ca268545555c3bf498d94528abeb3b937f405f2f15e",
+      "attempts": 65,
+      "legacyDisabled": false,
+      "controllerImage": "sha256:e6a24120502e87e82d9126358356c384b49d0e9722f40d9e7907e7f275d9ce91"
+    },
+    "new": {
+      "foreign": "90b01653addc13f5f2d57ca268545555c3bf498d94528abeb3b937f405f2f15e",
+      "attempts": 65,
+      "legacyDisabled": true,
+      "controllerImage": "sha256:e44dbb1b289828d032535dd3d831c405e5898010253625ba191187603dccacb8"
+    },
+    "before-restart": {
+      "foreign": "a26de3e94cb03aa59946d0aa017e1d8de83fdbc4e61cbf15793bd84234cbc219",
+      "attempts": 70,
+      "legacyDisabled": true,
+      "controllerImage": "sha256:e44dbb1b289828d032535dd3d831c405e5898010253625ba191187603dccacb8"
+    },
+    "final": {
+      "foreign": "612960647c09073feba094f7d4dc3d5c9d3cec76f2940dc5292a9bb50b8d8a0c",
+      "attempts": 70,
+      "legacyDisabled": true,
+      "controllerImage": "sha256:e44dbb1b289828d032535dd3d831c405e5898010253625ba191187603dccacb8"
+    }
+  },
+  "witnesses": [
+    {
+      "container": "iacockpit-app-1",
+      "created": "2026-12-28T09:45:32.274555567Z",
+      "status": "exited",
+      "finished": "2026-12-29T14:52:16.082148276Z",
+      "volumesCreated": []
+    },
+    {
+      "container": "iacockpit-db-1",
+      "created": "2026-12-20T08:14:23.807150674Z",
+      "status": "exited",
+      "finished": "2026-12-29T14:52:16.074600581Z",
+      "volumesCreated": [
+        "2026-12-20T01:13:36Z"
+      ]
+    },
+    {
+      "container": "iacockpit-ide-postgres-1",
+      "created": "2026-12-20T20:13:30.664705607Z",
+      "status": "exited",
+      "finished": "2026-12-29T14:52:16.077422901Z",
+      "volumesCreated": []
+    }
+  ],
+  "versions": {
+    "jenkins": "2.580.3",
+    "docker": "29.9.2"
+  },
+  "withoutTests": "72e1d288890f91e6218eb2c41f0b8c9959589709acb4eb7e24ee6a7305556dbd"
+}

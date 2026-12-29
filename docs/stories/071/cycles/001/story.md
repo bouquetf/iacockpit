@@ -24,7 +24,7 @@ En tant que mainteneur, je veux retrouver les deux pipelines sur le Jenkins perm
 
 ## Documentation
 
-Publier dans le [guide CI](../../../ci/README.md) la procédure de diagnostic, de sauvegarde, de bascule, de retour arrière et de retrait ciblé. Distinguer installation permanente et qualification temporaire.
+Publier dans le [guide CI](../../../../../ci/README.md) la procédure de diagnostic, de sauvegarde, de bascule, de retour arrière et de retrait ciblé. Distinguer installation permanente et qualification temporaire.
 
 ## Valeur utilisateur
 
@@ -32,4 +32,4 @@ Je peux consulter les résultats sur une seule instance et libérer les ressourc
 
 ## Dépendances
 
-- [Story #070](../070-done/story.md) pour les deux pipelines à installer.
+- [Story #070](../../../070-done/story.md) pour les deux pipelines à installer.
