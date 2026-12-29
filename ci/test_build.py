@@ -284,6 +284,79 @@ def report_peaks(attempt, samples):
           "sampled /tmp KiB", max(s[3] for s in samples), flush=True)
 
 
+class QualificationStartTests(unittest.TestCase):
+    def setUp(self):
+        from . import qualification_metrics as metrics
+
+        self.metrics = metrics
+        self.cluster = Mock(url="http://127.0.0.1:12345", home=Path("."))
+        self.enterContext(patch.object(Path, "read_bytes", return_value=b"synthetic"))
+        self.broker = Mock()
+        registry = self.broker.registry
+        registry.config.refs = ("main", "review")
+        registry.client.url = self.cluster.url
+        self.rows = [
+            dict(ref=ref, sha=sha, id=attempt, admitted=101, status="running", job="branches",
+                 url=f"{self.cluster.url}/job/branches/{index}/")
+            for index, (ref, sha, attempt) in enumerate((
+                ("main", "successor", "a" * 32), ("review", "review", "b" * 32), ("main", "source", "c" * 32)
+            ), 1)
+        ]
+        registry.history.return_value = self.rows[:2]
+        self.observer = self.enterContext(patch.object(metrics, "Registry")).return_value
+        self.observer.history.return_value = self.rows
+        self.watch = self.enterContext(patch.object(metrics, "background_watch"))
+        self.clock = self.enterContext(patch.object(metrics, "time"))
+        self.enterContext(patch("ci.test_build.time", self.clock))
+        self.clock.time.return_value = 100
+        self.clock.monotonic.return_value = 0
+        self.git = self.enterContext(patch.object(metrics, "git", side_effect=["review", "successor", None, None, None]))
+        self.batch = self.enterContext(patch.object(metrics, "measured_batch", return_value=self.rows))
+        intervals = [dict(ref=row["ref"], agent=agent, start_ms=start, end_ms=start + 10)
+                     for row, agent, start in zip(self.rows, ("agent1", "agent2", "agent1"), (1, 2, 12))]
+        self.enterContext(patch.object(metrics, "interval", side_effect=[(item, []) for item in intervals]))
+        self.first = f"Started {self.rows[0]['id']} on agent1 at 1000\n"
+        self.second = f"Started {self.rows[1]['id']} on agent2 at 1001\n"
+
+    def qualify(self):
+        return self.metrics.concurrency(self.cluster, self.broker, BuildTests(), "target", "source")
+
+    def test_running_builds_need_both_attempt_markers_before_third_request(self):
+        def console(path):
+            self.assertEqual(self.git.call_count, 4)
+            if path == "/job/branches/1/consoleText":
+                return 200, None, self.first
+            self.assertEqual(path, "/job/branches/2/consoleText")
+            return 200, None, self.second if self.clock.sleep.called else self.first
+
+        self.cluster.request.side_effect = console
+        self.assertIs(self.qualify(), self.rows[2])
+        self.clock.sleep.assert_called_once()
+        self.assertEqual(self.watch.call_args_list, [call(self.broker.registry), call(self.observer)])
+        self.assertEqual(self.git.call_args.args[1:], ("update-ref", "main", "source", "successor"))
+        self.batch.assert_called_once()
+
+    def test_missing_start_expires_without_submitting_third_request(self):
+        self.cluster.request.return_value = 200, None, self.first
+        self.clock.monotonic.side_effect = [0, 0, 89, 91]
+        with self.assertRaisesRegex(AssertionError, "agent start"):
+            self.qualify()
+        self.assertEqual(self.clock.sleep.call_count, 2)
+        self.assertEqual(self.git.call_count, 4)
+        self.batch.assert_not_called()
+
+    def test_second_marker_after_batch_budget_cannot_release_third_request(self):
+        self.cluster.request.side_effect = [(200, None, self.first), (200, None, self.second)]
+        self.rows[2]["admitted"] = 1899
+        self.clock.time.side_effect = [100, 100, 101, 1899, 1899]
+        self.clock.monotonic.side_effect = [0, 0, 2]
+        with self.assertRaisesRegex(AssertionError, "agent start"):
+            self.qualify()
+        self.assertEqual(self.cluster.request.call_count, 2)
+        self.assertEqual(self.git.call_count, 4)
+        self.batch.assert_not_called()
+
+
 class QualificationSamplingTests(unittest.TestCase):
     def test_isolation_is_checked_for_each_simultaneous_role(self):
         from . import qualification_metrics as metrics
@@ -451,7 +524,7 @@ class BuildTests(unittest.TestCase):
                     arrived.set()
                 return message
 
-            def respond(mail, request, status, duration):
+            def respond(mail, request, status, duration, *args, **kwargs):
                 replies.append((request.attempt, request.stage, status))
                 if request.attempt == first:
                     # Hold the first reply so Jenkins cannot submit java before cancellation.
@@ -459,7 +532,7 @@ class BuildTests(unittest.TestCase):
                     return
                 if request.stage == "quick" and not replayed.is_set():
                     replay.append((mail.agent, read(mail)))
-                reply(mail, request, status, duration)
+                reply(mail, request, status, duration, *args, **kwargs)
 
             with patch.object(Mailbox, "read", receive), patch.object(Mailbox, "reply", respond), serving(broker):
                 self.assertTrue(ready.wait(150))
@@ -486,6 +559,7 @@ class BuildTests(unittest.TestCase):
                         self.assertIn("waiting for prerequisite", summary(folder, cancelled, width)[1])
                 admitted = time.monotonic()
                 self.assertLess(admitted - start, 1800)
+                git(registry.config.repository, "update-ref", "refs/heads/main", sha)
                 second, state = registry.admit("refs/heads/main", sha)
                 self.assertEqual(state, "queued")
                 self.assertTrue(arrived.wait(60))
@@ -584,6 +658,7 @@ class BuildTests(unittest.TestCase):
 
             with (patch.object(Sandbox, "run", lose_agent), patch.object(Sandbox, "close", transient_close),
                   serving(broker)):
+                git(registry.config.repository, "update-ref", "refs/heads/main", sha)
                 identifier, _ = registry.admit("refs/heads/main", sha)
                 folder = broker.root / identifier
                 self.assertTrue(stopped.wait(360))
@@ -712,6 +787,7 @@ class BuildTests(unittest.TestCase):
                 attempts = {}
                 for index, defect in enumerate(batch):
                     sha = TRUST if defect == "historical" else witness(repo, defect)
+                    git(registry.config.repository, "update-ref", registry.config.refs[index % 2], sha)
                     identifier, state = registry.admit(registry.config.refs[index % 2], sha)
                     self.assertEqual(state, "queued")
                     self.assertNotIn(identifier, expected)
@@ -779,6 +855,7 @@ class BuildTests(unittest.TestCase):
 
         def submit(defect):
             sha = witness(registry.config.repository, defect)
+            git(registry.config.repository, "update-ref", registry.config.refs[0], sha)
             attempt, state = registry.admit(registry.config.refs[0], sha)
             self.assertEqual(state, "queued")
             result = self.wait_result(registry, attempt, defect=defect, sha=sha)
@@ -1056,7 +1133,7 @@ class BuildTests(unittest.TestCase):
         end, = re.findall(rf"Completed {row['id']} at (\d+)", console)
         duration = cluster.get(path + "api/json?tree=duration")["duration"]
         self.assertTrue(0 < duration <= 1800000)
-        return dict(job=row["job"], agent=agent, start_ms=int(begin), end_ms=int(end), duration_ms=duration)
+        return dict(job=row["job"], ref=row["ref"], agent=agent, start_ms=int(begin), end_ms=int(end), duration_ms=duration)
 
     def test_targeted_builds_after_observer_restart(self):
         with Cluster(mode="build") as cluster:
@@ -1162,6 +1239,7 @@ class BatchTests(unittest.TestCase):
         stack = self.enterContext(patch("ci.test_build.installation"))
         stack.return_value.__enter__.return_value = (None, broker)
         self.enterContext(patch("ci.test_build.witness", return_value="revision"))
+        self.enterContext(patch("ci.test_build.git"))
         probe = self.enterContext(patch("ci.test_build.docker"))
 
         def inspect(*_args):

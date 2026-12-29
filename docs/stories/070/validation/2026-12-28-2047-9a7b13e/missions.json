@@ -1,0 +1,135 @@
+[
+  {
+    "id": "v701p",
+    "role": "qa_perimetre",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v701m",
+    "role": "qa_metier",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v72n",
+    "role": "qa_navigation",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v72a",
+    "role": "qa_accessibilite",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v72r",
+    "role": "qa_regression",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v72d",
+    "role": "qa_architecture",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v72s",
+    "role": "qa_securite",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v72b",
+    "role": "qa_robustesse",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v72p",
+    "role": "qa_performance",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v73c",
+    "role": "qa_couverture",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v74s",
+    "role": "qa_statique",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v74f",
+    "role": "qa_nonfunctional",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v74e",
+    "role": "qa_execution",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v74n",
+    "role": "qa_navigation",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v74a",
+    "role": "qa_accessibilite",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v76t",
+    "role": "qa_trace",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v76g",
+    "role": "qa_governance",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v76s",
+    "role": "qa_synthese",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  },
+  {
+    "id": "v78p",
+    "role": "qa_planification",
+    "scope": "070 audit 2",
+    "paths": [],
+    "minutes": 8
+  }
+]

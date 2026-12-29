@@ -1,6 +1,7 @@
 {
   "repository": "./candidate",
-  "refs": ["refs/heads/main", "refs/heads/review"],
+  "origin": "https://github.com/bouquetf/iacockpit.git",
+  "refs": ["refs/heads/story/070", "refs/heads/master"],
   "poll_seconds": 2,
   "alias": "iacockpit",
   "port": 18080

@@ -9,7 +9,7 @@ from threading import Barrier, Event
 import unittest
 from unittest.mock import Mock, patch
 
-from ci import deployment, evidence, review, service
+from ci import deployment, evidence, promotion, review, service
 from ci.measure import git
 from ci.registry import Registry
 from ci.test_broker import PromotionFixture
@@ -413,6 +413,161 @@ class DeploymentTests(PromotionFixture, unittest.TestCase):
         self.assertFalse(self.process())
         self.assertFalse(self.runtime.instances)
         self.assertEqual(deployment.history(self.registry)[0]["status"], "FAILED")
+
+    def test_published_target_moves_during_smoke_then_requires_a_new_review(self):
+        self.create(synchronized=True)
+        self.queue()
+        self.assertTrue(self.process())
+        healthy, = deployment.history(self.registry)
+        resources = self.runtime.instances.copy()
+        self.qualify(self.row["ref"], self.row["sha"], self.row["id"], number=43)
+        self.queue()
+        old_review = self.approved
+
+        def advance(_candidate, _url):
+            git(self.origin, "commit", "--allow-empty", "-m", "New target")
+            return True
+
+        self.runtime.smoke.side_effect = advance
+        self.assertFalse(self.process())
+        current, failed = deployment.history(self.registry)
+        self.assertEqual(current, healthy)
+        self.assertEqual(failed["status"], "FAILED")
+        self.assertEqual(self.runtime.instances, resources)
+        self.assertEqual(self.promote(old_review), 2)
+        self.runtime.smoke.side_effect = None
+        self.qualify(self.row["ref"], self.row["sha"], number=44)
+        self.assertEqual(self.promote(old_review), 2)
+        self.queue()
+        self.assertTrue(self.process())
+        self.assertEqual(set(self.runtime.instances), {self.row["id"]})
+
+    def test_published_retry_invalidates_previous_target_review_before_next_scan(self):
+        self.create(synchronized=True)
+        parent = self.row
+        git(self.origin, "commit", "--allow-empty", "-m", "New target")
+        self.qualify(parent["ref"], parent["sha"], number=43)
+        verdict, details = promotion.decision(self.registry, self.row, self.approved)
+        self.assertEqual(verdict, "PASS")
+        git(self.origin, "update-ref", parent["target_ref"], parent["target_sha"])
+        self.registry.retry(parent["id"])
+        git(self.origin, "update-ref", self.row["target_ref"], self.row["target_sha"])
+        promotion.tips(self.registry.config, self.row)
+        with self.subTest("review"):
+            self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "BLOCKED")
+        with self.subTest("previous decision"), self.assertRaises(ValueError):
+            deployment.enqueue_pass(self.registry, self.row, details)
+        self.assertEqual(deployment.history(self.registry), [])
+
+    def test_returning_target_requires_new_evidence_and_review(self):
+        self.create(synchronized=True)
+        self.queue()
+        self.assertTrue(self.process())
+        healthy, = deployment.history(self.registry)
+        first, build, approval = self.row, self.build, self.approved
+        verdict, details = promotion.decision(self.registry, first, approval)
+        self.assertEqual(verdict, "PASS")
+        previous = [(first, build, approval, self.selected)]
+        ref, sha = first["ref"], first["sha"]
+        git(self.origin, "commit", "--allow-empty", "-m", "New target")
+        self.qualify(ref, sha, number=43)
+        self.queue()
+        previous.append((self.row, self.build, self.approved, self.selected))
+        git(self.origin, "update-ref", first["target_ref"], first["target_sha"])
+        promotion.tips(self.registry.config, first)
+        with patch.object(self.registry.client, "query", return_value=build):
+            self.assertEqual(promotion.decision(self.registry, first, approval)[0], "BLOCKED")
+        with self.assertRaises(ValueError):
+            deployment.enqueue_pass(self.registry, first, details)
+        self.qualify(ref, sha, number=44)
+        self.assertIsNone(self.row["parent"])
+        self.assertEqual(self.row["target_sha"], first["target_sha"])
+        with self.registry.transaction(False) as db:
+            self.assertEqual(deployment.current_attempt(db, ref), self.row)
+        self.assertFalse(self.process())
+        current, failed = deployment.history(self.registry)
+        self.assertEqual(current, healthy)
+        self.assertEqual(failed["status"], "FAILED")
+        manifest = self.selected / "manifest.json"
+        original = manifest.read_bytes()
+        for row, build, digest, folder in previous:
+            with patch.object(self.registry.client, "query", return_value=build):
+                self.assertEqual(promotion.decision(self.registry, row, digest)[0], "BLOCKED")
+            self.assertEqual(self.promote(digest), 2)
+            manifest.write_bytes((folder / "manifest.json").read_bytes())
+            self.assertEqual(self.promote(self.approved), 2)
+            manifest.write_bytes(original)
+        self.assertEqual(set(self.runtime.instances), {healthy["attempt"]})
+        self.queue()
+        self.assertTrue(self.process())
+        self.assertEqual(set(self.runtime.instances), {self.row["id"]})
+
+    def test_unavailable_origin_at_activation_preserves_last_healthy_instance(self):
+        self.create(synchronized=True)
+        self.queue()
+        self.assertTrue(self.process())
+        healthy, = deployment.history(self.registry)
+        resources = self.runtime.instances.copy()
+        self.qualify(self.row["ref"], self.row["sha"], self.row["id"], number=43)
+        self.queue()
+
+        def disconnect(_candidate, _url):
+            self.origin.rename(self.home / "unavailable")
+            return True
+
+        self.runtime.smoke.side_effect = disconnect
+        self.assertFalse(self.process())
+        current, failed = deployment.history(self.registry)
+        self.assertEqual(current, healthy)
+        self.assertEqual((failed["status"], failed["cleanup"]), ("FAILED", 0))
+        self.assertEqual(self.runtime.instances, resources)
+
+    def test_cannot_record_a_review_after_target_advances_between_scans(self):
+        self.create(synchronized=True)
+        self.configure_test()
+        git(self.origin, "commit", "--allow-empty", "-m", "New target")
+        self.assertEqual(self.promote(self.approved, "--approve-test"), 2)
+        with self.registry.transaction(False) as db:
+            self.assertIsNone(db.execute("SELECT 1 FROM sqlite_master WHERE name='test_reviews'").fetchone())
+        self.assertEqual(deployment.history(self.registry), [])
+
+    def test_git_outage_preserves_active_and_resumes_retired_cleanup_once(self):
+        self.create(synchronized=True)
+        self.queue()
+        self.assertTrue(self.process())
+        self.qualify(self.row["ref"], self.row["sha"], self.row["id"], number=43)
+        self.queue()
+        with patch.object(self.runtime, "remove", side_effect=OSError()):
+            self.assertFalse(self.process())
+        self.qualify(self.row["ref"], self.row["sha"], self.row["id"], number=44)
+        self.queue()
+        before = deployment.history(self.registry)
+        self.assertEqual([(item["status"], item["cleanup"]) for item in before],
+                         [("RETIRED", 1), ("ACTIVE", 0), ("PENDING", 0)])
+        resources = self.runtime.instances.copy()
+        retired, active = self.runtime.starts
+        self.assertEqual(set(resources), {retired.attempt, active.attempt})
+        unavailable = self.home / "unavailable"
+        self.origin.rename(unavailable)
+        self.registry.reconcile = Mock()
+        with patch.object(self.runtime, "remove", wraps=self.runtime.remove) as remove:
+            for _ in range(2):
+                self.assertEqual(service.scan(self.registry, self.runtime), 1)
+                self.assertEqual(deployment.history(self.registry), before)
+                self.assertEqual(self.runtime.instances, resources)
+                remove.assert_not_called()
+            unavailable.rename(self.origin)
+            git(self.origin, "commit", "--allow-empty", "-m", "Supersede pending promotion")
+            self.assertEqual(service.scan(self.registry, self.runtime), 1)
+            self.assertEqual(service.scan(self.registry, self.runtime), 0)
+            remove.assert_called_once_with(retired)
+        self.assertEqual(self.runtime.starts, [retired, active])
+        self.assertEqual(self.runtime.instances, {active.attempt: resources[active.attempt]})
+        old, current, failed = deployment.history(self.registry)
+        self.assertEqual((old["status"], old["cleanup"]), ("RETIRED", 0))
+        self.assertEqual(current, before[1])
+        self.assertEqual(failed["status"], "FAILED")
+        self.assertFalse(deployment.history(self.registry, pending=True))
 
     def test_incomplete_package_and_altered_manifests_despite_jenkins_success(self):
         self.create()

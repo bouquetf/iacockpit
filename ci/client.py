@@ -1,10 +1,34 @@
 """Local Jenkins API. Never follow links or include response bodies in errors."""
 
 import base64
+import hashlib
 import http.client
 import json
 import re
+import time
 from urllib.parse import urlencode
+
+
+def publish(config, row):
+    """Only this directory is shared read-only with the controller."""
+    home = config.state.parent
+    folder = home.with_name(home.name + ".authorizations")
+    if (folder.resolve(strict=True) != folder or folder.is_relative_to(config.repository)
+            or config.repository.is_relative_to(folder)):
+        raise ValueError("Invalid authorization directory")
+    origin = hashlib.sha256(config.key.encode()).hexdigest()
+    binding = folder / "origin"
+    # The installation-wide post_guard serializes first use and the actual POST.
+    if not binding.exists():
+        with binding.open("x", encoding="ascii") as stream:
+            stream.write(origin)
+    if binding.read_bytes() != origin.encode():
+        raise ValueError("Unexpected installation")
+    ticket = dict(origin=origin, issued=int(time.time() * 1000), job=row["job"], parameters=parameters(row))
+    pending = folder / (row["id"] + ".pending")
+    with pending.open("x", encoding="ascii") as stream:
+        json.dump(ticket, stream)
+    pending.replace(folder / row["id"])
 
 
 def parameters(row):
@@ -61,12 +85,13 @@ def matches(item, expected):
 
 class Jenkins:
     def __init__(self, config, post_guard):
+        self.config = config
         self.post_guard = post_guard
         self.port = config.port
         self.url = f"http://127.0.0.1:{config.port}"
         self.token = config.state.with_name("adapter.token")
 
-    def request(self, path, fields=None):
+    def request(self, path, fields=None, *, admission=None):
         auth = base64.b64encode(b"adapter:" + self.token.read_bytes()).decode()
         headers = {"Authorization": "Basic " + auth}
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
@@ -83,6 +108,8 @@ class Jenkins:
             with self.post_guard() as allowed:
                 if not allowed:
                     return "stopped", None
+                if admission is not None:
+                    publish(self.config, admission)
                 conn.request("POST", path, body, headers)
             response = conn.getresponse()
             if response.status in (400, 401, 403, 404):
@@ -98,7 +125,7 @@ class Jenkins:
             conn.close()
 
     def submit(self, row):
-        return self.request(f"/job/{row['job']}/buildWithParameters", parameters(row))
+        return self.request(f"/job/{row['job']}/buildWithParameters", parameters(row), admission=row)
 
     def query(self, path) -> dict:
         return require_object(self.request(path))
@@ -111,17 +138,25 @@ class Jenkins:
         for row in rows:
             job = row["job"]
             if job not in jobs:
-                path = f"/job/{job}/api/json?tree=allBuilds[number,result,building,{actions}]"
+                path = f"/job/{job}/api/json?tree=allBuilds[number,displayName,result,building,{actions}]"
                 jobs[job] = self.query(path)
             expected = parameters(row)
-            for build in objects(jobs[job], "allBuilds"):
-                if matches(build, expected):
-                    result = build_result(build)
-                    number = positive_id(build.get("number"))
-                    yield row, ("finished" if result else "running"), (
-                        f"{self.url}/job/{job}/{number}/"
-                    ), result
-                    break
+            # Only the controller's claim identifies the owner. A rejected
+            # replay may have the same parameters and a lower build number.
+            owners = []
+            for item in objects(jobs[job], "allBuilds"):
+                if matches(item, expected):
+                    number = positive_id(item.get("number"))
+                    result = build_result(item)
+                    if item.get("displayName") == f"Admitted {row['id']}":
+                        owners.append((number, result))
+            if len(owners) > 1:
+                yield row, "unknown", row["url"], None
+            elif owners:
+                number, result = owners[0]
+                yield row, ("finished" if result else "running"), (
+                    f"{self.url}/job/{job}/{number}/"
+                ), result
             else:
                 for item in objects(queue, "items"):
                     task = require_object(item.get("task"))

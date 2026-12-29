@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from . import evidence as evidence_cli, promotion, review
-from .broker import Broker, Lane, Request
+from .broker import Broker, Lane, Mailbox, Request
 from .client import parameters
 from .evidence import (REPLACE_TIMEOUT, Evidence, inspect_log, read_json, summary, verify_manifest,
                        record_stage, verify_package, verdict, write_json)
@@ -299,6 +299,35 @@ class EvidenceTests(unittest.TestCase):
                 for private in ("Actor", "Broken", "synthetic-token"):
                     self.assertNotIn(private, json.dumps([reason, details]))
 
+    def test_missing_check_uses_explicit_gradle_failure(self):
+        message = b"Execution failed for task ':verifyRunnerStage'"
+        failure = message + b" (registered in initialization script '/opt/verify.gradle').\n"
+        missing = b"> Missing required check: :gateway:checkstyleMain\n"
+        for output in (failure, message + b".\n", b"> Task :verifyRunnerStage FAILED\n" + failure,
+                       b"> Task :verifyRunnerStage\n" + failure):
+            with self.subTest(output=output):
+                reason, details = inspect_log("quick", 1, output + missing)
+                self.assertEqual(reason, "missing required check")
+                self.assertEqual(details["exitCode"], 1)
+                self.assertEqual(details["tasks"], [":verifyRunnerStage"])
+                self.assertEqual(details["failed"], [":verifyRunnerStage"])
+                self.assertNotIn("/opt/", json.dumps(details))
+
+        for stage, code, output, expected in (
+            ("quick", 1, missing, "missing required check"),
+            ("quick", 1, b"example: " + failure + missing, "missing required check"),
+            ("quick", 1, failure.replace(b":verify", b":private:verify") + missing, "missing required check"),
+            ("quick", 1, failure, "command failed"),
+            ("java", 1, failure + missing, "missing required check"),
+            ("quick", 0, failure + missing, "missing evidence"),
+        ):
+            with self.subTest(stage=stage, code=code, output=output):
+                reason, details = inspect_log(stage, code, output)
+                self.assertEqual(reason, expected)
+                self.assertEqual(details["failed"], [])
+                self.assertEqual(details["tasks"], [])
+                self.assertNotIn("private", json.dumps(details))
+
     def test_additional_module_failures(self):
         for module, expected in (("gateway", "gateway failed, consumers unknown"),
                                  ("foundation", "foundation failed, root is a potential consumer")):
@@ -508,14 +537,15 @@ class QualificationBatchTests(unittest.TestCase):
     def add_build(self, index, fail=False, *, agent=None):
         from .snapshot import merge_sha
 
-        job = "review" if index == 1 else "main"
+        ref = "refs/heads/review" if index == 1 else "refs/heads/main"
+        job = "iacockpit-branches"
         if agent is None:
             agent = "agent2" if index == 1 else "agent1"
-        number = 1 if index else 2
+        number = (3, 2, 1)[index]
         attempt = "abc"[index] * 32
         path = f"/job/{job}/{number}/"
         row = dict(id=attempt, sha=attempt[:1] * 40, repo="iacockpit", parent=None, job=job,
-                   ref="refs/heads/" + job, target_ref="refs/heads/master", target_sha=self.target,
+                   ref=ref, target_ref="refs/heads/master", target_sha=self.target,
                    pipeline="027", detected=100.1, admitted=100.2, url=self.cluster.url + path,
                    status="finished", result="FAILURE" if fail else "SUCCESS")
         self.rows.append(row)
@@ -563,6 +593,7 @@ class QualificationBatchTests(unittest.TestCase):
               patch.object(metrics, "git", side_effect=["b" * 40, "c" * 40, None, None, None]),
               patch.object(metrics, "time", time=Mock(return_value=100), monotonic=time.monotonic) as clock,
               patch("ci.test_build.time", clock),
+              patch.object(metrics, "wait_agent_starts"),
               patch.object(metrics, "measured_batch", return_value=self.rows, side_effect=sampling_error),
               redirect_stdout(io.StringIO()) as output):
             def execute():
@@ -612,7 +643,7 @@ class QualificationBatchTests(unittest.TestCase):
         peak.assert_called_once()
         intervals, = peak.call_args.args
         self.assertEqual(len(intervals), 3)
-        self.assertIn(dict(job="review", agent="agent2", start_ms=101000, end_ms=109000,
+        self.assertIn(dict(job="iacockpit-branches", ref="refs/heads/review", agent="agent2", start_ms=101000, end_ms=109000,
                            duration_ms=10000), intervals)
         self.assertEqual(text.count("Attempt PASS"), 3)
         self.assertIn("maxPerBranch 1 maxTotal 2", text)
@@ -625,7 +656,7 @@ class QualificationBatchTests(unittest.TestCase):
     def test_late_acknowledgement_does_not_excuse_invalid_markers(self):
         self.healthy()
         self.rows[1]["admitted"] = 101.2
-        path = "/job/review/1/"
+        path = "/job/iacockpit-branches/2/"
         log = self.logs[path]
         for marker in log.splitlines():
             with self.subTest(marker=marker), patch.dict(self.logs, {path: marker}):
@@ -644,13 +675,13 @@ class QualificationBatchTests(unittest.TestCase):
         self.add_build(0, agent="agent2")
         self.add_build(1)
         self.add_build(2)
-        path = "/job/main/1/"
+        path = "/job/iacockpit-branches/1/"
         self.logs[path] = self.logs[path].replace("109000", "110001")
         self.run_batch("invalid agent occupancy")
 
     def test_healthy_receipts_and_budgets(self):
         self.healthy()
-        build = self.builds["/job/main/2/"]
+        build = self.builds["/job/iacockpit-branches/3/"]
         build["duration"] = promotion.BUDGET
         text = self.run_batch()
         self.assertIn("maxPerBranch 1 maxTotal 2", text)
@@ -701,13 +732,13 @@ class QualificationBatchTests(unittest.TestCase):
         self.assertEqual(text.count("Attempt PASS"), 3)
         self.assertNotIn("maxPerBranch 1 maxTotal 2", text)
         self.run_batch("Qualification interrupted", KeyboardInterrupt())
-        first = self.builds["/job/main/1/"]
-        second = self.builds["/job/main/2/"]
+        first = self.builds["/job/iacockpit-branches/1/"]
+        second = self.builds["/job/iacockpit-branches/3/"]
         with patch.dict(second, description=first["description"]):
             self.run_batch("receipt")
         with patch.dict(second, actions=first["actions"]):
             self.run_batch("mismatched terminal build")
-        path = "/job/main/2/"
+        path = "/job/iacockpit-branches/3/"
         original = self.logs[path]
         with patch.dict(self.logs, {path: original.replace("110000", "108999")}):
             self.run_batch("invalid agent occupancy")
@@ -797,6 +828,8 @@ class CombinedTests(unittest.TestCase):
         self.broker = Broker(self.registry, "ci027-test", "sha256:" + "a" * 64)
         self.broker.recover()
         self.lane = Lane(self.broker, "agent1")
+        self.lane.mail.container = "e" * 64
+        self.publish = self.enterContext(patch("ci.broker.docker"))
         self.lane.mail.reply = Mock()
         self.stop = Mock()
         self.stop.is_set.return_value = False
@@ -818,8 +851,9 @@ class CombinedTests(unittest.TestCase):
 
     def admit(self):
         registry = self.registry
+        git(self.repo, "update-ref", "refs/heads/main", self.source)
         attempt, _ = registry.admit("refs/heads/main", self.source)
-        registry.record(registry.history()[-1], "running", registry.client.url + "/job/main/42/")
+        registry.record(registry.history()[-1], "running", registry.client.url + "/job/iacockpit-branches/42/")
         self.row = registry.history()[-1]
         self.folder = self.broker.root / attempt
         self.action = dict(parameters=[dict(name=k, value=v) for k, v in parameters(self.row).items()])
@@ -840,7 +874,7 @@ class CombinedTests(unittest.TestCase):
         self.enterContext(patch("ci.isolation.Sandbox.run", side_effect=check))
 
     def step(self, step):
-        key = f"027 agent1 main 42 {self.row['id']} {step}"
+        key = f"027 agent1 iacockpit-branches 42 {self.row['id']} {step}"
         message = f"{key} {int(time.time())}"
         self.lane.mail.read = Mock(return_value=message)
         self.registry.client.query = Mock(return_value=dict(building=True, result=None, number=42,
@@ -855,7 +889,15 @@ class CombinedTests(unittest.TestCase):
             self.step("combined-quick")
         for stage in STAGES:
             self.assertEqual(self.step(stage), "PASS")
+        self.publish.assert_not_called()
         self.assertEqual(summary(self.folder, dict(self.row, result="SUCCESS"), 80)[0], "BLOCKED")
+
+    def assert_reference(self, step, status, receipt):
+        self.publish.assert_called_once()
+        args, kwargs = self.publish.call_args
+        self.assertEqual(args[:5], ("exec", "-i", "-u", "0", self.lane.mail.container))
+        self.assertIn("/run/iacockpit-receipt", args[-1])
+        self.assertEqual(kwargs["data"], f"{self.row['id']}-42-{step} {status} {receipt}\n".encode())
 
     def test_fast_forward_reuses_source(self):
         self.admit()
@@ -865,9 +907,76 @@ class CombinedTests(unittest.TestCase):
         self.assertEqual((manifest["testedSha"], manifest["targetSha"]), (self.source, self.base))
         self.assertEqual(manifest["mode"], "fast-forward")
         self.assertEqual(manifest["status"], "PASS")
+        self.assertEqual(self.lane.mail.reply.call_args.args[3], "build-only")
+        self.assert_reference("package", "REUSED", "build-only")
+        self.assertIn("Build only", summary(self.folder, dict(self.row, result="SUCCESS"), 80)[1])
         with self.assertRaises(ValueError):
             self.step("combined-quick")
         self.assertEqual(len(self.archives), 1)
+
+    def check_terminal_package(self, combined, proof):
+        self.broker.browser = "sha256:" + "c" * 64
+        if combined:
+            self.commit("right", "-1")
+        self.admit()
+        if combined:
+            self.finish_source()
+            self.assertEqual(len(self.lane.mail.reply.call_args.args), 3)
+        prefix = "combined-" if combined else ""
+        for stage in STAGES[:-1]:
+            self.assertEqual(self.step(prefix + stage), "PASS")
+        if proof:
+            self.lane.session.run.side_effect = None
+            self.lane.session.run.return_value = ("verified", dict(browser=proof, notices=dict(react=0),
+                                                                 exitCode=0, failed=[]), b"package")
+        with patch("ci.broker.time", wraps=time) as clock:
+            clock.monotonic.side_effect = [1, 2, 3]
+            return self.step(prefix + "package")
+
+    def test_missing_browser_proof_blocks_reused_package(self):
+        self.assertEqual(self.check_terminal_package(False, None), "FAIL")
+
+    def test_missing_browser_proof_blocks_combined_package(self):
+        self.assertEqual(self.check_terminal_package(True, None), "FAIL")
+
+    def test_reused_receipt_matches_source_manifest(self):
+        self.assertEqual(self.check_terminal_package(False, browser_proof(b"package")), "REUSED")
+        self.assertEqual(self.lane.mail.reply.call_args.args[3], evidence_cli.manifest_hash(self.folder))
+        self.assert_reference("package", "REUSED", evidence_cli.manifest_hash(self.folder))
+        self.assert_unconfirmed_qualification()
+
+    def test_combined_receipt_matches_final_manifest(self):
+        self.assertEqual(self.check_terminal_package(True, browser_proof(b"package")), "PASS")
+        self.assertEqual(self.lane.mail.reply.call_args.args[3], evidence_cli.manifest_hash(self.folder / "combined"))
+        self.assert_reference("combined-package", "PASS", evidence_cli.manifest_hash(self.folder / "combined"))
+        self.assert_unconfirmed_qualification()
+
+    def assert_unconfirmed_qualification(self):
+        for width in (80, 120):
+            status, display = summary(self.folder, dict(self.row, result="FAILURE"), width)
+            self.assertEqual(status, "BLOCKED")
+            self.assertIn("Jenkins did not confirm qualification", display)
+            self.assertNotIn("Build only", display)
+
+    def test_reference_failure_prevents_terminal_reply(self):
+        self.publish.side_effect = OSError("Reference unavailable")
+        with self.assertRaisesRegex(OSError, "Reference unavailable"):
+            self.check_terminal_package(False, browser_proof(b"package"))
+        self.assertEqual(self.lane.mail.reply.call_count, len(STAGES) - 1)
+
+    def test_substituted_browser_proof_blocks_receipt(self):
+        self.assertEqual(self.check_terminal_package(False, browser_proof(b"private-marker")), "FAIL")
+        self.assertEqual(self.lane.mail.reply.call_args.kwargs, {"reason": "check-failed"})
+        status, display = summary(self.folder, dict(self.row, result="FAILURE"), 80)
+        self.assertEqual(status, "FAIL")
+        self.assertIn("package browser checks failed", display)
+        self.assertNotIn("private-marker", display)
+
+    def test_substituted_manifest_blocks_receipt_publication(self):
+        with patch("ci.broker.manifest_hash", return_value="f" * 64), self.assertRaises(ValueError):
+            self.check_terminal_package(False, browser_proof(b"package"))
+        self.assertEqual(self.lane.mail.reply.call_count, len(STAGES) - 1)
+        self.publish.assert_not_called()
 
     def test_conflict_blocks_without_disclosing_content(self):
         self.commit("left", "private marker")
@@ -878,6 +987,7 @@ class CombinedTests(unittest.TestCase):
         manifest = verify_manifest(self.folder, self.row)
         self.assertEqual(manifest["status"], "BLOCKED")
         self.assertEqual(manifest["stages"][0]["reason"], "merge conflict")
+        self.assertEqual(self.lane.mail.reply.call_args.kwargs, {"reason": "merge-conflict"})
         self.assertIsNone(manifest["testedSha"])
         self.assertEqual(len(self.archives), 1)
         for file in self.folder.rglob("*.json"):
@@ -961,8 +1071,8 @@ class CombinedTests(unittest.TestCase):
         pending.write_bytes(b"{")
         for field, value in (("id", "b" * 32), ("repo", "other"), ("ref", "refs/heads/review"),
                              ("pipeline", "026"), ("status", "queued"), ("job", "review"),
-                             ("url", None), ("url", self.registry.client.url + "/job/main/0/"),
-                             ("url", "http://127.0.0.1:1/job/main/42/"), ("sha", "invalid"),
+                             ("url", None), ("url", self.registry.client.url + "/job/iacockpit-branches/0/"),
+                             ("url", "http://127.0.0.1:1/job/iacockpit-branches/42/"), ("sha", "invalid"),
                              ("parent", self.row["id"]), ("parent", "invalid"),
                              ("target_ref", "refs/heads/a..b"), ("target_sha", "")):
             with self.subTest(field=field), patch.object(self.registry, "history",
@@ -1140,6 +1250,42 @@ class CombinedTests(unittest.TestCase):
 
 
 class AdmissionTests(unittest.TestCase):
+    def setUp(self):
+        # Broker-only protocol fixtures use synthetic object IDs without a Git object store.
+        self.enterContext(patch("ci.registry.verify_revision"))
+
+    @patch("ci.broker.docker")
+    def test_reply_separates_receipt_and_stop_reason(self, docker):
+        mail = Mailbox("test", "agent1")
+        request = Request.parse("agent1", f"027 agent1 job 42 {'a' * 32} combined-quick 1798050000")
+        digest = "f" * 64
+        package = Request.parse("agent1", f"027 agent1 job 42 {'a' * 32} package 1798050000")
+        for stage, status, receipt, reason in (
+                (request, "PASS", None, None), (package, "PASS", digest, None),
+                (package, "REUSED", digest, None), (package, "PASS", "build-only", None),
+                (request, "BLOCKED", None, "merge-conflict"),
+                (request, "BLOCKED", None, "runner-or-admission-unavailable"),
+                (request, "FAIL", None, "check-failed")):
+            with self.subTest(status=status, reason=reason):
+                mail.reply(stage, status, 123, receipt, reason=reason)
+                expected = f"{stage.attempt}-42-{stage.step} {status} 123 {receipt or '-'} {reason or '-'}\n"
+                self.assertEqual(docker.call_args.kwargs["data"], expected.encode())
+        docker.reset_mock()
+        for status, receipt, reason in (
+                ("PASS", None, "merge-conflict"), ("PASS", digest, None), ("REUSED", None, None),
+                ("BLOCKED", digest, "merge-conflict"), ("BLOCKED", None, "SYNTHETIC_MARKER"),
+                ("BLOCKED", None, None), ("FAIL", None, "merge-conflict"), ("UNKNOWN", None, None)):
+            with self.subTest(status=status, reason=reason), self.assertRaises(ValueError):
+                mail.reply(request, status, 123, receipt, reason=reason)
+        for duration in (-1, True, "123"):
+            with self.subTest(duration=duration), self.assertRaises(ValueError):
+                mail.reply(package, "PASS", duration)
+        with self.assertRaises(ValueError):
+            mail.reply(package, "PASS", 123, "SYNTHETIC_MARKER")
+        with self.assertRaises(ValueError):
+            mail.reply(package, "BLOCKED", 123, reason="merge-conflict")
+        docker.assert_not_called()
+
     def test_job_name_protocol(self):
         for job in ("j", "j" * 64, "master", "main", "review", "A_0-z", "j" * 65, "", "a.b"):
             message = " ".join(("027", "agent1", job, "42", "a" * 32, "quick", "1798050000"))
@@ -1165,7 +1311,7 @@ class AdmissionTests(unittest.TestCase):
                 session = Mock(evidence=evidence, data=evidence.data)
                 session.run.return_value = (reason, details, None)
                 lane.session = session
-                message = f"027 agent1 main 42 {row['id']} quick 1234567890"
+                message = f"027 agent1 iacockpit-branches 42 {row['id']} quick 1234567890"
                 request = Request.parse("agent1", message)
                 lane.mail.read = Mock(return_value=message)
                 lane.mail.reply = Mock()
@@ -1183,7 +1329,10 @@ class AdmissionTests(unittest.TestCase):
                             self.assertEqual(result, "FAIL" if marker else "BLOCKED")
                             self.assertIn(f"quick {status} 125 ms {expected}", display)
                 self.assertEqual(reason, expected)
-                lane.mail.reply.assert_called_once_with(request, status, 125)
+                if marker:
+                    lane.mail.reply.assert_called_once_with(request, status, 125, reason="check-failed")
+                else:
+                    lane.mail.reply.assert_called_once_with(request, status, 125)
                 session.run.assert_called_once()
                 self.assertEqual({p.name for p in evidence.path.iterdir()}, {"quick.json", "manifest.json"})
                 if marker:
@@ -1198,11 +1347,12 @@ class AdmissionTests(unittest.TestCase):
             lane = Lane(broker, "agent1")
             lane.session = Mock(evidence=evidence, data=evidence.data)
             lane.session.run.return_value = ("verified", dict(details, exitCode=1), b"fixture")
-            message = f"027 agent1 main 42 {row['id']} package {int(time.time())}"
+            message = f"027 agent1 iacockpit-branches 42 {row['id']} package {int(time.time())}"
             request = Request.parse("agent1", message)
             lane.mail.read = Mock(return_value=message)
 
-            def reply(received, status, duration):
+            def reply(received, status, duration, *, reason):
+                self.assertEqual(reason, "check-failed")
                 self.assertEqual((received, status), (request, "FAIL"))
                 manifest = verify_manifest(evidence.path, row)
                 stage = manifest["stages"][-1]
@@ -1282,7 +1432,7 @@ class AdmissionTests(unittest.TestCase):
                     self.assertEqual(stage["reason"], "interrupted, retry required" if confirmed
                                      else "waiting for prerequisite")
                 if not confirmed:
-                    request = Request("agent1", "main", 43, "b" * 32, "quick", int(time.time()))
+                    request = Request("agent1", "iacockpit-branches", 43, "b" * 32, "quick", int(time.time()))
                     with patch.object(Request, "active", return_value=row), self.assertRaisesRegex(ValueError, "awaiting"):
                         lane.handle(request, stop)
                 if case == "offline":
@@ -1303,10 +1453,10 @@ class AdmissionTests(unittest.TestCase):
             broker = lane.broker
             registry = broker.registry
             attempt, _ = registry.admit(row["ref"], "b" * 40)
-            registry.record(registry.history()[-1], "running", registry.client.url + "/job/main/43/")
+            registry.record(registry.history()[-1], "running", registry.client.url + "/job/iacockpit-branches/43/")
             second = registry.history()[-1]
             sent = int(time.time())
-            key = f"027 agent1 main 43 {attempt} quick"
+            key = f"027 agent1 iacockpit-branches 43 {attempt} quick"
             message = f"{key} {sent}"
             request = Request.parse("agent1", message)
             original = lane.session
@@ -1323,9 +1473,9 @@ class AdmissionTests(unittest.TestCase):
             ended = dict(building=False, number=42, result="ABORTED", actions=actions(row))
 
             def query(path):
-                if path.startswith("/job/main/43/"):
+                if path.startswith("/job/iacockpit-branches/43/"):
                     return current
-                self.assertTrue(path.startswith("/job/main/42/"))
+                self.assertTrue(path.startswith("/job/iacockpit-branches/42/"))
                 return ended
 
             registry.client.query = Mock(side_effect=query)
@@ -1392,8 +1542,8 @@ class AdmissionTests(unittest.TestCase):
 
             def admit(agent, number, sha):
                 attempt, _ = registry.admit(row["ref"], sha)
-                registry.record(registry.history()[-1], "running", registry.client.url + f"/job/main/{number}/")
-                return registry.history()[-1], f"027 {agent} main {number} {attempt} quick {sent}"
+                registry.record(registry.history()[-1], "running", registry.client.url + f"/job/iacockpit-branches/{number}/")
+                return registry.history()[-1], f"027 {agent} iacockpit-branches {number} {attempt} quick {sent}"
 
             second, message = admit("agent2", 43, "b" * 40)
             other.mail.read = Mock(return_value=message)
@@ -1429,7 +1579,7 @@ class AdmissionTests(unittest.TestCase):
         lane.last = time.monotonic()
         original = Mock()
         lane.session = original
-        message = "027 agent1 main 43 " + "c" * 32 + " quick 1234567890"
+        message = "027 agent1 iacockpit-branches 43 " + "c" * 32 + " quick 1234567890"
         lane.mail.read = Mock(side_effect=["invalid", message, message])
         lane.mail.reply = Mock()
         stop = Mock()
@@ -1442,7 +1592,8 @@ class AdmissionTests(unittest.TestCase):
         stop.wait.side_effect = wait
         lane.serve(stop)
         original.close.assert_called_once()
-        lane.mail.reply.assert_called_once_with(Request.parse("agent1", message), "BLOCKED", 0)
+        lane.mail.reply.assert_called_once_with(Request.parse("agent1", message), "BLOCKED", 0,
+                                                reason="runner-or-admission-unavailable")
 
     @staticmethod
     def admitted_build(folder):
@@ -1450,7 +1601,7 @@ class AdmissionTests(unittest.TestCase):
         registry = Registry(Config.read(path))
         registry.client.submit = Mock(return_value=("queued", None))
         attempt, _ = registry.admit("refs/heads/main", TRUST)
-        registry.record(registry.history()[0], "running", registry.client.url + "/job/main/42/")
+        registry.record(registry.history()[0], "running", registry.client.url + "/job/iacockpit-branches/42/")
         row, = registry.history()
         broker = Broker(registry, "ci026-test", "sha256:" + "a" * 64)
         broker.recover()
@@ -1485,7 +1636,7 @@ class AdmissionTests(unittest.TestCase):
                 broker.registry.reconcile = Mock()
                 lane = Lane(broker, "agent1")
                 lane.session = session
-                message = f"027 agent1 main 42 {row['id']} {stage} 1234567890"
+                message = f"027 agent1 iacockpit-branches 42 {row['id']} {stage} 1234567890"
                 lane.mail.read = Mock(side_effect=[message, message, ""])
                 lane.mail.reply = Mock()
                 stop = Mock()
@@ -1506,7 +1657,9 @@ class AdmissionTests(unittest.TestCase):
                 self.assertEqual(lane.pending_cleanup, row["id"] if persistent else None)
                 self.assertEqual(lane.mail.read.call_count, 3)
                 session.run.assert_called_once()
-                lane.mail.reply.assert_called_once_with(Request.parse("agent1", message), status, 125)
+                lane.mail.reply.assert_called_once_with(
+                    Request.parse("agent1", message), status, 125,
+                    reason="cleanup-failed" if stage == "package" else "check-failed")
                 self.assertIn("cleanup failed", output.getvalue())
                 self.assertNotIn("private marker", output.getvalue())
                 report = read_json(evidence.path / current["report"])
@@ -1588,7 +1741,7 @@ class AdmissionTests(unittest.TestCase):
             registry.record(row, "finished", row["url"], "FAILURE")
             retry, _ = registry.retry(row["id"])
             queued = next(item for item in registry.history() if item["id"] == retry)
-            registry.record(queued, "running", registry.client.url + "/job/main/43/")
+            registry.record(queued, "running", registry.client.url + "/job/iacockpit-branches/43/")
             active = next(item for item in registry.history() if item["id"] == retry)
             fresh = Evidence(broker.root / retry, active, "agent2", 43, broker.image)
             fresh.data.update(testedSha=TRUST, clientSha256=CLIENT, **SOURCE)
@@ -1701,7 +1854,7 @@ class AdmissionTests(unittest.TestCase):
             registry = broker.registry
             registry.record(row, "finished", row["url"], "FAILURE")
             attempt, _ = registry.admit(row["ref"], "b" * 40)
-            registry.record(registry.history()[-1], "finished", registry.client.url + "/job/main/43/", "SUCCESS")
+            registry.record(registry.history()[-1], "finished", registry.client.url + "/job/iacockpit-branches/43/", "SUCCESS")
             original, corrected = registry.history()
             self.assertEqual(corrected["id"], attempt)
             fresh = Evidence(broker.root / corrected["id"], corrected, "agent2", 43, broker.image)
@@ -1781,7 +1934,7 @@ class AdmissionTests(unittest.TestCase):
                     if locked:
                         evidence.record.side_effect = PermissionError("SYNTHETIC_MARKER")
                     lane.last = time.monotonic()
-                    message = f"027 agent1 main 42 {attempt} {step} {int(time.time())}"
+                    message = f"027 agent1 iacockpit-branches 42 {attempt} {step} {int(time.time())}"
                     lane.mail.read = Mock(return_value=message)
                     lane.mail.reply = Mock()
                     stop = Mock()
@@ -1799,7 +1952,8 @@ class AdmissionTests(unittest.TestCase):
                         f"{prefix} BLOCKED {duration} runner or admission unavailable",
                     ])
                     lane.mail.reply.assert_called_once_with(Request.parse("agent1", message), "BLOCKED",
-                                                            0 if locked else duration)
+                                                            0 if locked else duration,
+                                                            reason="runner-or-admission-unavailable")
 
     @patch("ci.broker.cleanup")
     def test_prepare_and_blocked_publication_failures(self, _cleanup):
@@ -1811,7 +1965,7 @@ class AdmissionTests(unittest.TestCase):
             session.prepare.side_effect = lambda *_: evidence.save()
             lane.session = session
             lane.last = time.monotonic()
-            message = f"027 agent1 main 42 {row['id']} quick {int(time.time())}"
+            message = f"027 agent1 iacockpit-branches 42 {row['id']} quick {int(time.time())}"
             lane.mail.read = Mock(return_value=message)
             lane.mail.reply = Mock()
             stop = Mock()
@@ -1835,7 +1989,8 @@ class AdmissionTests(unittest.TestCase):
                 "agent1 request unavailable",
             ])
             check_disclosure(output, ("private", folder))
-            lane.mail.reply.assert_called_once_with(Request.parse("agent1", message), "BLOCKED", 0)
+            lane.mail.reply.assert_called_once_with(Request.parse("agent1", message), "BLOCKED", 0,
+                                                    reason="runner-or-admission-unavailable")
             session.run.assert_not_called()
             session.close.assert_called_once()
             self.assertEqual(manifest.read_bytes(), original)
@@ -1990,12 +2145,12 @@ class AdmissionTests(unittest.TestCase):
             cleanup.assert_called_with(broker.owner)
 
     def test_closed_protocol(self):
-        key = "027 agent1 main 42 " + "a" * 32
+        key = "027 agent1 iacockpit-branches 42 " + "a" * 32
         valid = key + " quick 1800000000"
         self.assertEqual(Request.parse("agent1", valid).stage, "quick")
         for message in (valid.replace("027", "026"), valid.replace("agent1", "agent2"),
                         valid + " extra", valid.replace("quick", "run"),
-                        valid.replace("main", "../job"), valid.replace("42", "0")):
+                        valid.replace("iacockpit-branches", "../job"), valid.replace("42", "0")):
             with self.assertRaises(ValueError):
                 Request.parse("agent1", message)
 
@@ -2006,12 +2161,12 @@ class AdmissionTests(unittest.TestCase):
             registry = Registry(Config.read(path))
             registry.client.submit = Mock(return_value=("queued", None))
             attempt, _ = registry.admit("refs/heads/main", TRUST)
-            key = "027 agent1 main 42 " + attempt + " quick"
+            key = "027 agent1 iacockpit-branches 42 " + attempt + " quick"
             request = Request.parse("agent1", key + " 1800000000")
             with self.assertRaises(ValueError):
                 request.active(registry)
             row, = registry.history()
-            registry.record(row, "running", registry.client.url + "/job/main/42/")
+            registry.record(row, "running", registry.client.url + "/job/iacockpit-branches/42/")
             action = dict(parameters=[dict(name=k, value=v) for k, v in parameters(row).items()])
             build = dict(building=True, result=None, description=key + " " + TRUST,
                          number=42, actions=[action], timestamp=row["detected"] * 1000)
@@ -2035,6 +2190,20 @@ class AdmissionTests(unittest.TestCase):
                 Evidence(target, row, "agent1", 42, broker.image)
 
 
+def simulate_review(document):
+    """Supply synthetic approval inputs exclusively for disposable promotion tests."""
+    for key, value in document["manual"].items():
+        if value is None:
+            document["manual"][key] = "PASS"
+    document["measurements"].update(detectionMs=20, maxPerBranch=1, maxTotal=2, residualResources=0,
+                                    leakedMarkers=0, crossAccess=0, saturationEvents=0)
+    profile = (promotion.CONTROL_ROOT / review.PROFILE).read_bytes().replace(b"\r\n", b"\n")
+    for reports in document["reports"].values():
+        for item in reports.values():
+            item.update(command="synthetic", durationMs=8, complete=True, findings=[],
+                        version=item["version"] or "test", profile=hashlib.sha256(profile).hexdigest())
+
+
 class PromotionFixture:
     @staticmethod
     def package(content):
@@ -2045,13 +2214,11 @@ class PromotionFixture:
             archive.addfile(entry, io.BytesIO(content))
         return stream.getvalue()
 
-    def create(self, target=True, duplicates=None):
+    def create(self, target=True, duplicates=None, *, synchronized=False):
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.repo, config = fixture(self.home)
         if target:
             config.write_text(json.dumps(dict(json.loads(config.read_bytes()), target="refs/heads/master")))
-        self.registry = Registry(Config.read(config))
-        self.registry.client.submit = Mock(return_value=("queued", None))
         for path in (promotion.GATEWAY, "build.gradle.kts"):
             output = self.repo / path
             output.parent.mkdir(exist_ok=True, parents=True)
@@ -2078,15 +2245,24 @@ class PromotionFixture:
             (self.repo / "target.txt").write_text("target")
             git(self.repo, "add", "target.txt")
             git(self.repo, "commit", "-m", "target")
+        if synchronized:
+            self.origin = self.repo
+            self.repo = self.home / "observer"
+            self.repo.mkdir()
+            git(self.repo, "init", "--template=", "-b", "master")
+            config.write_text(json.dumps(dict(repository="observer", origin=str(self.origin),
+                                              refs=["refs/heads/main"])))
+        self.registry = Registry(Config.read(config))
+        self.registry.client.submit = Mock(return_value=("queued", None))
         self.qualify("refs/heads/main", revision)
 
     def qualify(self, ref, revision, parent=None, number=42):
-        target = self.registry.config.target
         attempt, _ = self.registry.admit(ref, revision, parent)
         job = self.registry.config.job(ref)
         self.registry.record(self.registry.history()[-1], "finished",
                              self.registry.client.url + f"/job/{job}/{number}/", "SUCCESS")
         self.row = self.registry.history()[-1]
+        target = self.row["target_ref"]
         self.folder = self.home / "builds" / attempt
         self.folder.parent.mkdir(exist_ok=True)
         self.file = self.home / "reviews" / (attempt + ".json")
@@ -2117,14 +2293,7 @@ class PromotionFixture:
         self.context, self.snapshots = promotion.inputs(self.registry, self.row)
         self.document = review.requirements(self.context, self.snapshots)
         self.assertTrue(all(value is None for value in self.document["manual"].values()))
-        self.document["manual"] = dict.fromkeys(review.MANUAL, "PASS")
-        self.document["measurements"].update(detectionMs=20, maxPerBranch=1, maxTotal=2, residualResources=0,
-                                             leakedMarkers=0, crossAccess=0, saturationEvents=0)
-        profile = (promotion.CONTROL_ROOT / review.PROFILE).read_bytes().replace(b"\r\n", b"\n")
-        for reports in self.document["reports"].values():
-            for item in reports.values():
-                item.update(command="synthetic", durationMs=8, complete=True, findings=[],
-                            version=item["version"] or "test", profile=hashlib.sha256(profile).hexdigest())
+        simulate_review(self.document)
         self.approved = self.save()
 
     def save(self):
@@ -2132,6 +2301,51 @@ class PromotionFixture:
 
 
 class PromotionTests(PromotionFixture, unittest.TestCase):
+    def test_terminal_requires_exact_qualification_receipt(self):
+        self.create()
+        for description in ("METADATA ONLY", "027 BUILD ONLY", "027 verified",
+                            f"027 qualified {self.row['id']} {'a' * 64}"):
+            with self.subTest(description=description), patch.dict(self.build, description=description):
+                self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "BLOCKED")
+        self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "PASS")
+        for width in (80, 120):
+            status, diagnostic = summary(self.folder, dict(self.row, result="FAILURE"), width)
+            self.assertEqual(status, "BLOCKED")
+            self.assertIn("Jenkins did not confirm qualification", diagnostic)
+            self.assertLessEqual(max(map(len, diagnostic.splitlines())), width)
+
+    def test_squashed_master_requires_its_own_archive_and_review(self):
+        self.create(synchronized=True)
+        branch, review_digest = self.row, self.approved
+        branch_package = (self.selected / "package.tar").read_bytes()
+        git(self.origin, "merge", "--squash", "main")
+        git(self.origin, "commit", "-m", "Integrate")
+        integrated = git(self.origin, "rev-parse", "HEAD")
+        self.assertNotEqual(integrated, branch["sha"])
+        self.assertEqual(promotion.decision(self.registry, branch, review_digest)[0], "BLOCKED")
+        self.qualify("refs/heads/master", integrated, number=43)
+        self.assertEqual((self.row["target_ref"], self.row["target_sha"]), ("", ""))
+        self.assertEqual(promotion.decision(self.registry, self.row, review_digest)[0], "BLOCKED")
+        status, details = promotion.decision(self.registry, self.row, self.approved)
+        self.assertEqual(status, "PASS")
+        proof = json.loads(details)
+        self.assertEqual((proof["tested"], proof["parents"], proof["job"], proof["build"]),
+                         (integrated, [branch["target_sha"]], "iacockpit-master", 43))
+        path = self.selected / "package.tar"
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), proof["package"])
+        self.assertNotEqual(path.read_bytes(), branch_package)
+        path.write_bytes(branch_package)
+        self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "BLOCKED")
+
+    def test_unavailable_origin_blocks_decisions_but_preserves_offline_history(self):
+        self.create(synchronized=True)
+        self.origin.rename(self.home / "unavailable")
+        self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "BLOCKED")
+        with patch("sys.argv", ["ci.evidence", "--config", str(self.home / "monitor.json"), self.row["id"]]), \
+                redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(evidence_cli.main(), 0)
+        self.assertIn("Build PASS", output.getvalue())
+
     def test_decision_is_distinct_from_the_build(self):
         self.create()
         status, details = promotion.decision(self.registry, self.row, self.approved)

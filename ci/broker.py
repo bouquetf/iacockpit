@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import dataclass
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -18,6 +19,7 @@ from .client import build_result, matches, parameters, positive_id
 from .evidence import Evidence, check_archive_file, manifest_hash, public_reason, recover_evidence, success_issue
 from .isolation import Sandbox, cleanup
 from .registry import Registry
+from .runner import browser
 from .runner.probe import STAGES, docker
 from .snapshot import MergeConflict
 from .source import Config
@@ -92,10 +94,30 @@ class Mailbox:
         return docker("exec", "-w", INBOX, self.container, "sh", "-ec",
                       "if test -f request && test ! -L request; then head -c 257 request; fi", timeout=5)
 
-    def reply(self, request: Request, status, duration, digest=None):
+    def publish_receipt(self, request: Request, status, receipt):
+        # One executor per agent. Only the broker can replace this reference outside the writable inbox.
+        data = f"{request.attempt}-{request.build}-{request.step} {status} {receipt}\n".encode()
+        docker("exec", "-i", "-u", "0", self.container, "sh", "-ec",
+               "umask 022; cat > /run/iacockpit-receipt.tmp; "
+               "mv -f /run/iacockpit-receipt.tmp /run/iacockpit-receipt", data=data, timeout=5)
+
+    def reply(self, request: Request, status, duration, digest=None, *, reason=None):
+        if type(duration) is not int or duration < 0:
+            raise ValueError("Invalid stage duration")
+        if status in ("PASS", "REUSED"):
+            if reason is not None or (status == "REUSED" and request.step != "package"):
+                raise ValueError("Invalid stage reply")
+            if digest is not None and (request.stage != "package"
+                                       or not re.fullmatch("build-only|[0-9a-f]{64}", digest)):
+                raise ValueError("Invalid stage receipt")
+        else:
+            blocked = reason in ("runner-or-admission-unavailable", "cleanup-failed") or (
+                reason == "merge-conflict" and request.step == "combined-quick")
+            if digest is not None or not ((status == "FAIL" and reason == "check-failed")
+                                          or (status == "BLOCKED" and blocked)):
+                raise ValueError("Invalid stage reply")
         identity = f"{request.attempt}-{request.build}-{request.step}"
-        suffix = " " + digest if digest else ""
-        data = f"{identity} {status} {duration}{suffix}\n".encode()
+        data = f"{identity} {status} {duration} {digest or '-'} {reason or '-'}\n".encode()
         docker("exec", "-i", "-w", INBOX, self.container, "sh", "-ec",
                "cat > answer && mv -f answer reply", data=data, timeout=5)
 
@@ -213,6 +235,7 @@ class Lane:
             if Request.parse(request.agent, self.mail.read()) != request:
                 raise ValueError("Lost agent")
 
+        terminal = False
         try:
             if not index:
                 self.session.prepare(registry.config, guard)
@@ -220,6 +243,13 @@ class Lane:
             guard()
             if reason == "verified":
                 reason = success_issue(request.stage, details) or reason
+            terminal = request.stage == "package" and (
+                request.combined or not row["target_sha"] or evidence.data["mode"] == "fast-forward")
+            if terminal and self.broker.browser and reason == "verified":
+                report = details.get("browser")
+                if (not report or not browser.complete(report, hashlib.sha256(package).hexdigest(), self.broker.browser)
+                        or report["profileSha256"] != browser.profile_hash(browser.scripts())):
+                    reason, details = "package browser checks failed", {}
             status = "PASS" if reason == "verified" else "FAIL"
             if status != "PASS":
                 package = None
@@ -238,15 +268,24 @@ class Lane:
                 if status == "PASS":
                     status, reason, package = "BLOCKED", "cleanup failed", None
         try:
-            evidence.record(request.stage, status, duration, reason, details, package=package)
+            digest = evidence.record(request.stage, status, duration, reason, details, package=package)
             print(request.agent, request.attempt, request.step, status, duration, public_reason({"reason": reason}),
                   flush=True)
             self.last = time.monotonic()
             if status == "PASS" and request.stage == STAGES[-1] and evidence.data["mode"] == "fast-forward":
                 status = "REUSED"
-            if (self.broker.browser and status in ("PASS", "REUSED")
-                    and request.stage == "package" and "browser" in details):
-                self.mail.reply(request, status, duration, manifest_hash(evidence.path))
+            if status == "BLOCKED":
+                code = {"merge conflict": "merge-conflict", "cleanup failed": "cleanup-failed"}.get(
+                    reason, "runner-or-admission-unavailable")
+                self.mail.reply(request, status, duration, reason=code)
+            elif status == "FAIL":
+                self.mail.reply(request, status, duration, reason="check-failed")
+            elif terminal:
+                if self.broker.browser and manifest_hash(evidence.path) != digest:
+                    raise ValueError("Changed qualification manifest")
+                receipt = digest if self.broker.browser else "build-only"
+                self.mail.publish_receipt(request, status, receipt)
+                self.mail.reply(request, status, duration, receipt)
             else:
                 self.mail.reply(request, status, duration)
         except ERRORS:
@@ -271,7 +310,7 @@ class Lane:
                     print(self.mail.agent, "request unavailable", flush=True)
                     if pending_reply is not None:
                         try:
-                            self.mail.reply(pending_reply, "BLOCKED", 0)
+                            self.mail.reply(pending_reply, "BLOCKED", 0, reason="runner-or-admission-unavailable")
                         except ERRORS:
                             pass
                     self.mail.container = None
@@ -316,10 +355,18 @@ class Broker:
                     raise ValueError("Unknown attempt archive")
                 continue
             row = rows[path.name]
-            if not (path / "manifest.json").exists(follow_symlinks=False) and (
-                    row["repo"] != self.registry.config.alias or self.registry.config.job(row["ref"]) != row["job"]
-                    or not (row["url"] or "").startswith(self.registry.client.url + "/job/")):
-                raise ValueError("Unconfirmed interrupted admission")
+            if not (path / "manifest.json").exists(follow_symlinks=False):
+                # Multiple refs now share one job. Confirm the exact reservation
+                # before creating the first manifest for an interrupted build.
+                with self.registry.transaction(False) as db:
+                    confirmed = db.execute(
+                        "SELECT 1 FROM attempts WHERE id=? AND ref=? AND sha=? AND job=? AND url=?",
+                        (row["id"], row["ref"], row["sha"], row["job"], row["url"]),
+                    ).fetchone()
+                if (not confirmed or row["repo"] != self.registry.config.alias
+                        or self.registry.config.job(row["ref"]) != row["job"]
+                        or not (row["url"] or "").startswith(self.registry.client.url + "/job/")):
+                    raise ValueError("Unconfirmed interrupted admission")
             recover_evidence(path, row)
 
     def serve(self, stop):

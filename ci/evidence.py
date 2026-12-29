@@ -73,7 +73,7 @@ def report_context(manifest):
     return context
 
 
-def gradle_tasks(log):
+def gradle_tasks(log, *, missing_quick_check=False):
     outcomes = re.finditer(
         r"^> Task (:[^\n]+)?:(compile(?:Test)?Java|test|checkstyleMain|checkstyleTest|"
         r"verifyModules|verifyRunnerStage|installWeb|buildWeb|copyWeb|build|quarkusBuild)"
@@ -90,6 +90,11 @@ def gradle_tasks(log):
             tasks.add(task)
         if outcome == "FAILED" and len(failed) < 128:
             failed.add(task)
+    # Gradle may report the failure without a FAILED progress line.
+    if missing_quick_check and len(failed) < 128 and re.search(
+            r"^Execution failed for task ':verifyRunnerStage'"
+            r"(?: \(registered in initialization script '/opt/verify\.gradle'\))?\.$", log, re.M):
+        failed.add(":verifyRunnerStage")
     # A long list of successful tasks must never hide a later failure.
     return sorted(tasks | failed), sorted(failed)
 
@@ -162,7 +167,7 @@ def inspect_log(stage: str, code: int, output: bytes):
         reason = "incomplete web suite"
 
     # Never publish raw diagnostics, exception messages or candidate-controlled names.
-    tasks, failed = gradle_tasks(log)
+    tasks, failed = gradle_tasks(log, missing_quick_check=stage == "quick" and reason == "missing required check")
     facts = []
     for match in re.finditer(r"Matching client entries: \d{1,5}|Matching web package: index.html and assets: \d{1,5}"
                              r"|Tests\s+(\d{1,5}) passed|testMigrationApplied\(\)", log):
@@ -306,7 +311,7 @@ class Evidence:
             for later in self.stages[STAGES.index(blocked_by) + 1:]:
                 later["reason"] = "blocked by " + blocked_by
         self.data["status"] = verdict(self.stages)
-        write_json(self.path / "manifest.json", self.data)
+        return write_json(self.path / "manifest.json", self.data)
 
     def record(self, name, status, duration, reason, details, *, package=None):
         stage = self.stages[STAGES.index(name)]
@@ -327,7 +332,7 @@ class Evidence:
                 stream.write(package)
             self.data["components"] = [dict(name="quarkus-app", path=path.name,
                                             sha256=details["packageSha256"])]
-        self.save(blocked_by=name if status != "PASS" else None)
+        return self.save(blocked_by=name if status != "PASS" else None)
 
 
 def check_archive_file(path, limit):
@@ -446,15 +451,22 @@ def verify_identity(data, row, source):
     tree = data["tree"]
     if not valid_sha(tree) or len(tree) != len(requested) or not re.fullmatch("[0-9a-f]{64}", data["sourceSha256"]):
         raise ValueError("Invalid tree or archive digest")
+    # Older source and target archives omit parents. Promotion always compares
+    # the complete list with the commit read from the trusted object store.
+    parents = data["parents"]
+    if not isinstance(parents, list) or any(not valid_sha(sha) or len(sha) != len(requested) for sha in parents):
+        raise ValueError("Invalid commit parents")
     if source and data["mode"] == "merge":
-        parents, tested = [target, requested], merge_sha(tree, target, requested)
+        if parents != [target, requested]:
+            raise ValueError("Unexpected merge parents")
+        tested = merge_sha(tree, target, requested)
     elif source and data["mode"] == "target":
-        parents, tested = [], target
+        tested = target
     elif not source and (data["mode"] == "source" or target and data["mode"] == "fast-forward"):
-        parents, tested = [], requested
+        tested = requested
     else:
         raise ValueError("Unexpected candidate mode")
-    if data["parents"] != parents or data["testedSha"] != tested:
+    if data["testedSha"] != tested:
         raise ValueError("Unexpected tested revision")
 
 
@@ -682,6 +694,13 @@ def summary(folder, row, width):
         status = "BLOCKED"
     if status == "PASS":
         lines.append("SHA256 " + manifest["components"][0]["sha256"])
+        if manifest["pipeline"] == "027":
+            directory = folder / "combined" if combined else folder
+            package = manifest["stages"][-1]
+            if "browser" not in read_json(directory / package["report"], package["sha256"]):
+                lines.append("Build only (no browser qualification)")
+            elif row["result"] != "SUCCESS":
+                lines.append("Jenkins did not confirm qualification")
         if row["result"] != "SUCCESS":
             status = "BLOCKED"
     lines.append("Build " + status)

@@ -75,6 +75,7 @@ def approve_test(registry, row, digest):
     DockerRuntime(registry.config)  # Validate the dedicated host settings without starting Docker.
     document = review.read_review(registry.config.state.parent, row["id"], digest)
     promotion.check(document["context"]["attempt"] == row["id"])
+    promotion.tips(registry.config, row)
     with registry.transaction() as db:
         promotion.check(current_attempt(db, row["ref"]) == row and registry.stops(db) == registry.generation)
         bind_review(db, row["id"], digest)
@@ -91,6 +92,7 @@ def enqueue_pass(registry, row, details, *, automatic=False):
             if not claimed.rowcount:
                 return
         else:
+            promotion.check_observation(db, row, synchronized=registry.config.origin is not None)
             bind_review(db, candidate.attempt, candidate.review_sha256)
             db.execute("UPDATE test_reviews SET status='QUEUED' WHERE attempt=?", (candidate.attempt,))
         db.execute("""CREATE TABLE IF NOT EXISTS deployments (
@@ -183,7 +185,9 @@ def activate(registry, candidate, folder, url):
         row = latest(registry, db, candidate)
         promotion.check(row == checked and evidence.manifest_hash(folder) == candidate.manifest_sha256)
         promotion.check(not db.execute("SELECT 1 FROM deployments WHERE url=?", (url,)).fetchone())
-        promotion.tips(registry.config, row)
+        # recheck just verified the published tips. Catch any intervening
+        # observation without holding the SQLite writer lock across a fetch.
+        promotion.local_tips(registry.config, row)
         db.execute("""UPDATE deployments SET status='RETIRED', cleanup=1, url=NULL
                       WHERE ref=? AND status='ACTIVE'""", (candidate.ref,))
         changed = db.execute("""UPDATE deployments SET status='ACTIVE', url=?, reason=NULL

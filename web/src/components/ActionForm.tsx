@@ -171,9 +171,11 @@ export const ActionForm: React.FC<ActionFormProps> = ({
     },
   })
 
+  // The mutation observer can report failure before React mounts the alert.
+  const hasAlert = !!error
   useLayoutEffect(() => {
-    if (mutation.isError || linkMutation.isError) alertRef.current?.focus()
-  }, [mutation.isError, linkMutation.isError])
+    if (hasAlert && (mutation.isError || linkMutation.isError)) alertRef.current?.focus()
+  }, [hasAlert, mutation.isError, linkMutation.isError])
   const pending = mutation.isPending || linkMutation.isPending
   useLayoutEffect(() => onPendingChange?.(pending), [pending, onPendingChange])
   const blocked = pending || conflict === 'loading' || conflict === 'failed'

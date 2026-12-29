@@ -15,6 +15,7 @@ from .registry import Registry
 from .runner import browser
 from .runner.probe import docker
 from .service import background_watch
+from .source import MASTER
 from .test_build import report_peaks, sample_runner
 
 # GiB per container, with app and browser sharing the retired build runner's budget.
@@ -179,7 +180,11 @@ def check_package(broker, row, source, target, receipt, elapsed, checks):
     checks.assertEqual(row["target_sha"], target)
     checks.assertEqual(row["result"], "SUCCESS")
     checks.assertEqual(manifest["status"], "PASS")
-    if row["sha"] == source:
+    if row["ref"] == MASTER:
+        checks.assertEqual((row["sha"], row["target_ref"], target), (source, "", ""))
+        checks.assertEqual((manifest["phase"], manifest["mode"], manifest["testedSha"]),
+                           ("source", "source", source))
+    elif row["sha"] == source:
         checks.assertEqual(manifest["phase"], "combined")
         checks.assertEqual(manifest["mode"], "merge")
         checks.assertEqual(manifest["parents"], [target, source])
@@ -229,7 +234,7 @@ def agent_interval(cluster, row, path, checks):
     print("agent", agent, "startMs", begin, "queueToAgentMs", queue, flush=True)
     end, = re.findall(rf"Completed {attempt} at (\d+)", console)
     print("endMs", int(end), flush=True)
-    return dict(job=row["job"], agent=agent, start_ms=begin, end_ms=int(end))
+    return dict(job=row["job"], ref=row["ref"], agent=agent, start_ms=begin, end_ms=int(end))
 
 
 @contextmanager
@@ -285,6 +290,40 @@ def interval(cluster, broker, row, target, source, start, checks, markers):
     return sample, errors
 
 
+def wait_agent_starts(cluster, registry, admissions, starts, checks):
+    """Jenkins can report a running build before it holds the branch lock or enters a node."""
+    expected = {row["id"]: (row["ref"], row["sha"]) for row in admissions}
+    checks.assertEqual(len(expected), 2)
+    remaining = min(starts.values()) + 1800 - time.time()
+    deadline = time.monotonic() + min(90, remaining)
+    while time.monotonic() < deadline:
+        registry.reconcile()
+        rows = registry.history()
+        checks.assertEqual({row["id"]: (row["ref"], row["sha"]) for row in rows}, expected)
+        agents = {}
+        for row in rows:
+            checks.assertNotIn(row["status"], ("finished", "rejected", "stopped"))
+            if row["status"] != "running":
+                continue
+            path = row["url"].removeprefix(cluster.url)
+            checks.assertEqual(row["url"], registry.client.url + path)
+            checks.assertRegex(path, rf"^/job/{re.escape(row['job'])}/[1-9]\d*/$")
+            status, _, console = cluster.request(path + "consoleText")
+            checks.assertEqual(status, 200)
+            attempt = row["id"]
+            markers = re.findall(rf"Started {attempt} on (agent[12]) at (\d+)", console)
+            if markers:
+                (agent, _), = markers
+                agents[attempt] = agent
+        if len(agents) == 2:
+            checks.assertEqual(set(agents.values()), {"agent1", "agent2"})
+            if time.monotonic() < deadline:
+                return
+            break
+        time.sleep(0.2)
+    raise TimeoutError("Missing simultaneous agent starts")
+
+
 def concurrency(cluster, broker, checks, target, source):
     config = broker.registry.config
     main, branch = config.refs
@@ -298,13 +337,16 @@ def concurrency(cluster, broker, checks, target, source):
     errors = []
     rows = None
     interrupted = False
+    failure = "Initial admission or agent start verification failed"
     try:
         # Admit both fast-forwards together so their single-pass packages can overlap.
         for ref, sha in ((main, successor), (branch, review)):
             starts[ref, sha] = time.time()
             git(repo, "update-ref", ref, sha)
         with background_watch(broker.registry):
-            checks.wait_admissions(broker.registry, starts)
+            admissions = checks.wait_admissions(broker.registry, starts)
+        wait_agent_starts(cluster, broker.registry, admissions, starts, checks)
+        failure = "Admission, sampling, isolation or cleanup failed"
         observer = Registry(config)
         with background_watch(observer):
             # Replace only the disposable main tip created above, never the shared target.
@@ -316,7 +358,7 @@ def concurrency(cluster, broker, checks, target, source):
         interrupted = True
         errors.append("Qualification interrupted")
     except Exception:
-        errors.append("Admission, sampling, isolation or cleanup failed")
+        errors.append(failure)
     if rows is None:
         rows = broker.registry.history()
     intervals = []

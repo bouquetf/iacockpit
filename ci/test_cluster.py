@@ -2,13 +2,16 @@
 
 import base64
 import copy
+import hashlib
 import http.client
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -16,9 +19,27 @@ from unittest.mock import patch
 from urllib.parse import urlencode
 import uuid
 
+from ci.client import parameters
 from ci.jenkins.credentials import COMPOSE, export_credentials
 from ci.registry import Registry
-from ci.source import Config, JOBS, valid_target
+from ci.source import Config, JOBS, MASTER, valid_target
+
+BRANCH_JOB = "iacockpit-branches"
+MASTER_JOB = "iacockpit-master"
+
+
+def graph_labels(cluster, job, build):
+    """Extract only stage names from individual or bulk FlowNode XML, including compact XML."""
+    if job not in (BRANCH_JOB, MASTER_JOB) or type(build) is not int or build < 1:
+        raise ValueError("Invalid graph identity")
+    script = r"""
+        cd "/var/jenkins_home/jobs/$1/builds/$2"
+        find . -path './workflow*/*.xml' -type f -size -16M \
+            -exec grep -hoE '<(displayName|name)>(Admission|Verify evidence|(combined-)?(quick|java|web|contract|build|package))</(displayName|name)>' {} + |
+            sort -u | head -40
+    """
+    raw = cluster.compose("exec", "-T", "controller", "sh", "-ec", script, "graph", job, str(build))
+    return sorted(set(re.findall(r"<(?:displayName|name)>([^<>\r\n]+)</", raw)))
 
 
 def target_cases():
@@ -37,9 +58,14 @@ class Cluster:
 
     def __init__(self, timeout=1800, hold=0, mode="metadata"):
         self.project = "ci025-" + uuid.uuid4().hex
-        with socket.socket() as sock:
-            sock.bind(("127.0.0.1", 0))
-            self.port = sock.getsockname()[1]
+        for _ in range(10):
+            with socket.socket() as sock:
+                sock.bind(("127.0.0.1", 0))
+                self.port = sock.getsockname()[1]
+                if self.port not in (8080, 15432, 18080):
+                    break
+        else:
+            raise OSError("No disposable controller port")
         self.url = f"http://127.0.0.1:{self.port}"
         self.env = dict(os.environ, CI_MODE=mode, CI_PORT=str(self.port), CI_TIMEOUT=str(timeout), CI_HOLD=str(hold))
         self.command = ["docker", "compose", "-p", self.project, "-f", str(COMPOSE)]
@@ -50,15 +76,12 @@ class Cluster:
         ).strip()
 
     def __enter__(self):
-        for kind in ("container", "network", "volume"):
-            options = ["-a"] if kind == "container" else []
-            args = ["docker", kind, "ls", "-q", *options, "--filter", "name=" + self.project]
-            if subprocess.check_output(args, timeout=20):
-                raise ValueError("Test project already exists")
-        if subprocess.check_output(["docker", "image", "ls", "-q", self.project + "-controller"], timeout=20):
-            raise ValueError("Test image already exists")
+        self.check_empty_project()
         self.directory = tempfile.TemporaryDirectory()
         self.home = Path(self.directory.name) / "credentials"
+        self.authorizations = self.home.with_name(self.home.name + ".authorizations")
+        self.authorizations.mkdir(mode=0o700)
+        self.env["CI_HOME"] = str(self.home)
         try:
             self.compose("up", "-d", "--build")
             export_credentials(self.home, self.command, self.env)
@@ -68,11 +91,21 @@ class Cluster:
             self.close()
             raise
 
+    def check_empty_project(self):
+        for kind in ("container", "network", "volume"):
+            options = ["-a"] if kind == "container" else []
+            args = ["docker", kind, "ls", "-q", *options, "--filter", "name=" + self.project]
+            if subprocess.check_output(args, timeout=20):
+                raise ValueError(f"Unexpected test project {kind}")
+        if subprocess.check_output(["docker", "image", "ls", "-q", self.project + "-controller"], timeout=20):
+            raise ValueError("Unexpected test image")
+
     def close(self):
         try:
             self.compose("down", "--volumes", "--rmi", "local")
         finally:
             self.directory.cleanup()
+            self.check_empty_project()
 
     def __exit__(self, *exc):
         self.close()
@@ -142,6 +175,11 @@ class ClusterTests(unittest.TestCase):
                 }
             )
             mounts = node["Mounts"]
+            if controller:
+                mount, = [item for item in mounts if item["Destination"] == "/opt/authorizations"]
+                self.assertEqual((mount["Type"], mount["RW"]), ("bind", False))
+                self.assertTrue(mount["Source"])
+                mounts = [item for item in mounts if item is not mount]
             self.assertEqual(len(mounts), len(expected))
             for mount in mounts:
                 self.assertEqual(mount["Type"], "volume")
@@ -151,6 +189,9 @@ class ClusterTests(unittest.TestCase):
             )
 
     def check_graph(self, cluster):
+        marker = uuid.uuid4().hex
+        (cluster.authorizations / "marker").write_text(marker)
+        self.assertEqual(cluster.compose("exec", "-T", "controller", "cat", "/opt/authorizations/marker"), marker)
         ids = cluster.compose("ps", "-q").splitlines()
         info = json.loads(subprocess.check_output(["docker", "inspect", *ids]))
         nodes = {n["Config"]["Labels"]["com.docker.compose.service"]: n for n in info}
@@ -175,16 +216,19 @@ class ClusterTests(unittest.TestCase):
                     agent["NetworkSettings"]["Networks"] = bad["agent2"]["NetworkSettings"]["Networks"]
                 self.assert_isolated(cluster.project, bad, cluster.port)
 
-    def result(self, cluster, number, job="main"):
+    def result(self, cluster, number, job=BRANCH_JOB):
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             status, _, data = cluster.request(f"/job/{job}/{number}/api/json")
-            if status == 200 and (result := json.loads(data)["result"]):
-                return result, cluster.request(f"/job/{job}/{number}/consoleText")[2]
+            if status == 200:
+                build = json.loads(data)
+                if not build["building"] and build["result"]:
+                    return build["result"], cluster.request(f"/job/{job}/{number}/consoleText")[2]
             time.sleep(0.5)
         self.fail(f"Build {number} did not finish")
 
     def test_job_configuration_restart(self):
+        from ci.measure import git
         from ci.test_build import create_broker, serving
 
         with Cluster() as cluster:
@@ -197,7 +241,7 @@ class ClusterTests(unittest.TestCase):
             broker = create_broker(cluster)
             registry = broker.registry
             main, review = registry.config.refs
-            jobs = {main: "j", review: "j" * 65}
+            jobs = {"branches": "j", "master": "j" * 65}
 
             def rebuild():
                 (context / "jobs.json").write_text(json.dumps({"iacockpit": jobs}))
@@ -206,37 +250,188 @@ class ClusterTests(unittest.TestCase):
 
             before = registry.config.state.read_bytes()
             for name in ("j" * 65, "", "a.b"):
-                jobs[review] = name
+                jobs["master"] = name
                 with patch.dict(JOBS, {"iacockpit": jobs}), self.assertRaisesRegex(ValueError, "Invalid job name"):
                     Config.read(cluster.home / "monitor.json")
                 rebuild()
                 self.assertTrue("Invalid job name" in cluster.compose("logs", "controller"))
                 self.assertEqual({job["name"] for job in cluster.get("/api/json")["jobs"]},
-                                 {"master", "main", "review"})
-                for existing in ("master", "main", "review"):
+                                 {MASTER_JOB, BRANCH_JOB})
+                for existing in (MASTER_JOB, BRANCH_JOB):
                     self.assertTrue(cluster.get(f"/job/{existing}/api/json")["buildable"])
                 self.assertFalse(cluster.get("/queue/api/json")["items"])
                 self.assertEqual(registry.config.state.read_bytes(), before)
 
-            jobs[review] = "j" * 64
+            jobs["master"] = "j" * 64
             with patch.dict(JOBS, {"iacockpit": jobs}):
                 rebuild()
                 registry = Registry(Config.read(cluster.home / "monitor.json"))
-                self.assertFalse(cluster.get("/job/main/api/json")["buildable"])
-                registry.admit(main, "a" * 40)
-                self.assertEqual(self.result(cluster, 1, jobs[main])[0], "SUCCESS")
+                for previous in (MASTER_JOB, BRANCH_JOB):
+                    self.assertFalse(cluster.get(f"/job/{previous}/api/json")["buildable"])
+                repo = registry.config.repository
+                registry.admit(main, git(repo, "rev-parse", main))
+                self.assertEqual(self.result(cluster, 1, jobs["branches"])[0], "SUCCESS")
                 registry.reconcile()
                 cluster.env["CI_MODE"] = "build"
                 rebuild()
                 broker.registry = Registry(Config.read(cluster.home / "monitor.json"))
-                self.assertEqual(self.result(cluster, 1, jobs[main])[0], "SUCCESS")
+                self.assertEqual(self.result(cluster, 1, jobs["branches"])[0], "SUCCESS")
                 with serving(broker):
-                    # A missing synthetic commit must produce a broker reply, not a timeout.
-                    broker.registry.admit(review, "b" * 40)
-                    result, log = self.result(cluster, 1, jobs[review])
+                    # Remove a synthetic object after authorization but before the broker reads it.
+                    sha = git(repo, "commit-tree", git(repo, "write-tree"), "-m", "temporary")
+                    git(repo, "update-ref", review, sha)
+                    broker.registry.admit(review, sha)
+                    (repo / ".git/objects" / sha[:2] / sha[2:]).rename(root / "missing")
+                    result, log = self.result(cluster, 2, jobs["branches"])
                     self.assertEqual(result, "FAILURE")
                     self.assertIn("quick BLOCKED", log)
+                    self.assertIn("Unverified stage: quick - runner or admission unavailable", log)
                     self.assertNotIn("Running java", log)
+
+    def test_stage_replies_and_offline_diagnostics(self):
+        from ci.broker import Broker, INBOX, docker
+        from ci.evidence import manifest_hash, summary
+        from ci.measure import fixture, git
+        from ci.snapshot import candidate
+        from ci.test_build import serving
+        from ci.test_python_checks import proof
+        from ci.test_runner import browser_proof
+
+        # Keep real admission, Git combination, mailbox, evidence and Pipeline steps.
+        # Only the runner and its package are synthetic.
+        marker = "SYNTHETIC_MARKER"
+
+        def prepare(session, config, guard):
+            data = session.data
+            archive, identity = candidate(config.repository, data["requestedSha"], data["targetSha"],
+                                          data["phase"] == "combined")
+            guard()
+            data.update(identity, sourceSha256=hashlib.sha256(archive).hexdigest(), clientSha256="d" * 64)
+            session.evidence.save()
+
+        def run(stage, guard):
+            guard()
+            facts = dict(python=proof(), exitCode=0, failed=[], notices=dict(react=0), checks=["Tests 1 passed"],
+                         junit=dict(flyway=True, tests=1, suites=1, skipped=0, failures=0, errors=0))
+            if stage == "package" and broker.browser:
+                facts["browser"] = browser_proof(b"package")
+                time.sleep(0.6)
+            return "verified", facts, b"package" if stage == "package" else None
+
+        def substitute(replacement):
+            def transmit(*args, **kwargs):
+                if INBOX in args and "data" in kwargs:
+                    identity, status, duration, digest, reason = kwargs["data"].split()
+                    if digest != b"-":
+                        self.assertEqual(len(digest), 64)
+                        self.assertNotEqual(digest, replacement)
+                        kwargs["data"] = b" ".join((identity, status, duration, replacement, reason)) + b"\n"
+                return docker(*args, **kwargs)
+
+            return patch("ci.broker.docker", side_effect=transmit)
+
+        def inconsistent_reply(*args, **kwargs):
+            if "data" in kwargs:
+                kwargs["data"] = kwargs["data"].replace(b" BLOCKED ", b" PASS ")
+            return docker(*args, **kwargs)
+
+        offline = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        with Cluster(mode="build") as cluster:
+            repo, path = fixture(cluster.home, cluster.port)
+            path.write_text(json.dumps(dict(json.loads(path.read_bytes()), target=MASTER,
+                                            refs=["refs/heads/main", MASTER])))
+            registry = Registry(Config.read(path))
+            broker = Broker(registry, cluster.project, "sha256:" + "a" * 64)
+            ref = registry.config.refs[0]
+
+            def revision(content, *parents):
+                (repo / "value").write_text(content)
+                git(repo, "add", "value")
+                return git(repo, "commit-tree", git(repo, "write-tree"), *parents, "-m", "fixture")
+
+            base = revision("base")
+            source = revision("source", "-p", base)
+            target = revision(marker, "-p", base)
+            git(repo, "update-ref", ref, source)
+            git(repo, "update-ref", MASTER, base)
+            with (serving(broker), patch("ci.isolation.Sandbox.prepare", prepare),
+                  patch("ci.isolation.Sandbox.run", side_effect=run)):
+                self.assertEqual(registry.admit(ref, source)[1], "queued")
+                result, log = self.result(cluster, 1)
+                self.assertEqual(result, "SUCCESS")
+                self.assertIn("package REUSED", log)
+                self.assertIn("(Verify evidence)", log)
+                self.assertIn("BUILD ONLY", cluster.get(f"/job/{BRANCH_JOB}/1/api/json")["description"])
+                self.assertNotIn(marker, log)
+                git(repo, "update-ref", MASTER, target)
+                conflict, state = registry.admit(ref, source)
+                self.assertEqual(state, "queued")
+                result, log = self.result(cluster, 2)
+                self.assertEqual(result, "FAILURE")
+                self.assertIn("Unverified stage: combined-quick - merge conflict", log)
+                self.assertNotIn("Running combined-java", log)
+                self.assertNotIn("(Verify evidence)", log)
+                self.assertNotIn(marker, log)
+                with patch("ci.isolation.Sandbox.prepare", side_effect=OSError(marker)):
+                    self.assertEqual(registry.retry(conflict)[1], "queued")
+                    result, log = self.result(cluster, 3)
+                    self.assertEqual(result, "FAILURE")
+                    self.assertIn("Unverified stage: quick - runner or admission unavailable", log)
+                    self.assertNotIn("Running java", log)
+                    self.assertNotIn("(Verify evidence)", log)
+                    self.assertNotIn(marker, log)
+                    with patch("ci.broker.docker", side_effect=inconsistent_reply):
+                        self.assertEqual(registry.retry(conflict)[1], "queued")
+                        result, log = self.result(cluster, 4)
+                        self.assertEqual(result, "FAILURE")
+                        self.assertIn("Invalid stage reply", log)
+                        self.assertNotIn("Running java", log)
+                        self.assertNotIn(marker, log)
+                git(repo, "update-ref", MASTER, base)
+                broker.browser = "sha256:" + "c" * 64
+                for job, first, status in ((BRANCH_JOB, 5, "REUSED"), (MASTER_JOB, 1, "PASS")):
+                    if job == BRANCH_JOB:
+                        attempt, state = registry.retry(registry.history()[0]["id"])
+                    else:
+                        attempt, state = registry.admit(MASTER, base)
+                    self.assertEqual(state, "queued")
+                    result, log = self.result(cluster, first, job)
+                    self.assertEqual(result, "SUCCESS")
+                    self.assertIn(f"package {status}", log)
+                    self.assertNotIn(marker, log)
+                    digest = manifest_hash(broker.root / attempt)
+                    description = cluster.get(f"/job/{job}/{first}/api/json")["description"]
+                    self.assertEqual(description, f"027 qualified {attempt} {digest}")
+                    agent = json.loads((broker.root / attempt / "manifest.json").read_bytes())["agent"]
+                    self.assertIn(agent, ("agent1", "agent2"))
+                    cluster.compose("exec", "-T", agent, "sh", "-ec",
+                                    "test ! -w /run && test -r /run/iacockpit-receipt && test ! -w /run/iacockpit-receipt")
+                    for number, replacement in enumerate((b"-", b"a" * 64, b"build-only"), first + 1):
+                        with self.subTest(job=job, replacement=replacement), substitute(replacement):
+                            self.assertEqual(registry.retry(attempt)[1], "queued")
+                            result, log = self.result(cluster, number, job)
+                            self.assertEqual(result, "FAILURE")
+                            self.assertIn(f"package {status}", log)
+                            reason = "Missing" if replacement == b"-" else "Invalid"
+                            self.assertIn(f"{reason} qualification receipt", log)
+                            self.assertNotIn(marker, log)
+            registry.reconcile()
+            rows = registry.history()
+            self.assertEqual([row["result"] for row in rows], ["SUCCESS", "FAILURE", "FAILURE", "FAILURE"] * 3)
+            for row in rows:
+                shutil.copytree(broker.root / row["id"], offline / row["id"])
+
+        reasons = ("verified", "merge conflict", "runner or admission unavailable", "runner or admission unavailable")
+        reasons += (("verified",) + ("Jenkins did not confirm qualification",) * 3) * 2
+        for row, reason in zip(rows, reasons, strict=True):
+            folder = offline / row["id"]
+            for report in folder.rglob("*.json"):
+                self.assertNotIn(marker.encode(), report.read_bytes())
+            for width in (80, 120):
+                status, display = summary(folder, row, width)
+                self.assertEqual(status, "PASS" if row["result"] == "SUCCESS" else "BLOCKED")
+                self.assertIn(reason, display)
+                self.assertNotIn(marker, display)
 
     def test_target_admission_before_allocation(self):
         from ci.test_build import create_broker, serving
@@ -247,53 +442,373 @@ class ClusterTests(unittest.TestCase):
                 for number, (target, tip, expected) in enumerate(target_cases(), 1):
                     with self.subTest(mode=mode, target=target, tip=tip):
                         self.assertEqual(valid_target(ref, sha, target, tip), expected)
-                        cluster.submit("main", dict(VERSION="1", REPOSITORY="iacockpit", REF=ref, SHA=sha,
+                        cluster.submit(BRANCH_JOB, dict(VERSION="1", REPOSITORY="iacockpit", REF=ref, SHA=sha,
                                                     ATTEMPT=uuid.uuid4().hex, PARENT="", TARGET_REF=target,
                                                     TARGET_SHA=tip))
                         result, log = self.result(cluster, number)
-                        if not expected:
-                            self.assertEqual(result, "FAILURE", log)
-                            self.assertIn("Invalid admission", log)
-                            self.assertNotIn("[Pipeline] node", log)
-                        elif mode == "metadata":
-                            self.assertEqual(result, "SUCCESS", log)
-                            self.assertIn("Accepted " + sha, log)
-                        else:
-                            # The broker has no admission for this synthetic attempt.
-                            self.assertEqual(result, "FAILURE", log)
-                            self.assertIn("quick BLOCKED", log)
+                        # Even a well-formed request without a host grant must fail closed.
+                        self.assertEqual(result, "FAILURE", log)
+                        self.assertIn("Invalid admission", log)
+                        self.assertNotIn("[Pipeline] node", log)
 
     def test_real_cluster(self):
+        from ci.measure import fixture, git
+
         with Cluster() as cluster:
             self.check_graph(cluster)
             self.assertIn(cluster.request("/api/json", authenticated=False)[0], (401, 403))
             self.assertEqual(cluster.request("/script")[0], 403)
-            self.assertEqual(cluster.request("/job/main/config.xml")[0], 403)
-            fields = dict(VERSION="1", REPOSITORY="iacockpit", REF="refs/heads/main",
-                          SHA="b" * 40, ATTEMPT=uuid.uuid4().hex, PARENT="")
-            cluster.submit("main", fields)
+            self.assertEqual(cluster.request(f"/job/{BRANCH_JOB}/config.xml")[0], 403)
+            repo, path = fixture(cluster.home, cluster.port)
+            registry = Registry(Config.read(path))
+            ref = registry.config.refs[0]
+            git(repo, "commit", "--allow-empty", "-m", "Published")
+            sha = git(repo, "rev-parse", "HEAD")
+            git(repo, "update-ref", ref, sha)
+            self.assertEqual(registry.admit(ref, sha)[1], "queued")
+            fields = parameters(registry.history()[0])
             result, log = self.result(cluster, 1)
             self.assertEqual(result, "SUCCESS", log)
             self.assertIn("Accepted " + fields["SHA"], log)
-            self.assertTrue(cluster.get("/job/main/1/api/json")["description"].startswith("METADATA ONLY"))
+            self.assertIn("(Admission)", log)
+            self.assertTrue(cluster.get(f"/job/{BRANCH_JOB}/1/api/json")["description"].startswith("METADATA ONLY"))
 
             queued = dict(fields, REF="refs/heads/review", ATTEMPT=uuid.uuid4().hex)
-            status, _, _ = cluster.request("/job/review/buildWithParameters?delay=300sec", queued)
+            status, _, _ = cluster.request(f"/job/{BRANCH_JOB}/buildWithParameters?delay=300sec", queued)
             self.assertEqual(status, 201)
             self.assertIn(queued["ATTEMPT"], json.dumps(cluster.get("/queue/api/json")))
             cluster.compose("up", "-d", "--force-recreate")
             cluster.wait_ready()
             self.assertIn(queued["ATTEMPT"], json.dumps(cluster.get("/queue/api/json")))
             self.assertEqual(self.result(cluster, 1)[0], "SUCCESS")
+            marker = f"Admitted {fields['ATTEMPT']}"
+            self.assertEqual(cluster.get(f"/job/{BRANCH_JOB}/1/api/json")["displayName"], marker)
+            self.assertEqual({job["name"] for job in cluster.get("/api/json")["jobs"]},
+                             {MASTER_JOB, BRANCH_JOB})
+            # A replay of exactly the same fields cannot acquire a second claim.
+            cluster.submit(BRANCH_JOB, fields)
+            result, log = self.result(cluster, 2)
+            self.assertEqual(result, "FAILURE", log)
+            self.assertNotIn("[Pipeline] node", log)
+            self.assertNotEqual(cluster.get(f"/job/{BRANCH_JOB}/2/api/json")["displayName"], marker)
+            registry.reconcile()
+            original, = registry.history()
+            self.assertEqual(original["result"], "SUCCESS")
+            self.assertTrue(original["url"].endswith("/1/"))
             invalid = dict(VERSION="2", REPOSITORY="other", REF="refs/heads/review",
                            SHA="x" * 40, ATTEMPT="../path", PARENT=fields["ATTEMPT"])
-            for index, (key, value) in enumerate(invalid.items(), 2):
+            for index, (key, value) in enumerate(invalid.items(), 3):
                 with self.subTest(field=key):
-                    cluster.submit("main", {**fields, key: value})
+                    cluster.submit(BRANCH_JOB, {**fields, key: value})
                     result, log = self.result(cluster, index)
                     self.assertEqual(result, "FAILURE", log)
                     self.assertIn("Invalid admission", log)
                     self.assertNotIn("[Pipeline] node", log)
+
+    def test_authorization_after_executor_wait(self):
+        from ci.broker import Mailbox
+        from ci.measure import fixture, git
+
+        with Cluster(mode="build", timeout=120) as cluster:
+            repo, path = fixture(cluster.home, cluster.port)
+            refs = ["refs/heads/" + name for name in ("left", "right", "waiting")]
+            path.write_text(json.dumps(dict(json.loads(path.read_bytes()), refs=refs)))
+            registry = Registry(Config.read(path))
+            mail = {agent: Mailbox(cluster.project, agent) for agent in ("agent1", "agent2")}
+            for box in mail.values():
+                box.connect()
+            for case in ("valid", "revoked", "expired"):
+                with self.subTest(case=case):
+                    for ref in refs:
+                        git(repo, "commit", "--allow-empty", "-m", case + " " + ref)
+                        git(repo, "update-ref", ref, git(repo, "rev-parse", "HEAD"))
+                    self.check_executor_wait(cluster, registry, mail, case)
+
+    def check_executor_wait(self, cluster, registry, mail, case):
+        from ci import promotion
+        from ci.broker import Request
+        from ci.measure import git
+
+        def submit(ref):
+            sha = git(registry.config.repository, "rev-parse", ref)
+            attempt, status = registry.admit(ref, sha)
+            self.assertEqual(status, "queued")
+            return attempt
+
+        def messages():
+            return {agent: Request.parse(agent, text) for agent, box in mail.items() if (text := box.read())}
+
+        def occupied():
+            nodes = cluster.get("/computer/api/json?tree=computer[displayName,executors[idle]]")["computer"]
+            return {node["displayName"] for node in nodes if any(not e["idle"] for e in node["executors"])}
+
+        # Withhold the first replies. Neither executor can finish until we release it.
+        left, right, waiting = registry.config.refs
+        blockers = {submit(left), submit(right)}
+        deadline = time.monotonic() + 40
+        while time.monotonic() < deadline:
+            held = messages()
+            if {r.attempt for r in held.values()} == blockers:
+                break
+            time.sleep(0.2)
+        else:
+            self.fail(f"Missing blocking requests: {held}")
+        self.assertEqual(occupied(), set(mail))
+        attempt = submit(waiting)
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            queue = cluster.get("/queue/api/json?tree=items[id,inQueueSince,task[url,name]]")["items"]
+            if len(queue) == 1 and queue[0]["task"].get("_class", "").endswith("$PlaceholderTask"):
+                break
+            time.sleep(0.2)
+        else:
+            self.fail(f"No executor request for {attempt}: {queue}")
+        registry.reconcile()
+        rows = {r["id"]: r for r in registry.history()}
+        row = rows[attempt]
+        self.assertEqual(row["status"], "running")
+        path = row["url"].removeprefix(cluster.url)
+        number = int(path.split("/")[-2])
+        self.assertTrue(queue[0]["task"]["url"].endswith(path.lstrip("/")), queue)
+        console = cluster.request(path + "consoleText")[2]
+        reserved = int(re.search(rf"Reserved {attempt} at (\d+)", console)[1])
+        self.assertLessEqual(reserved, queue[0]["inQueueSince"])
+        self.assertNotIn("Running on ", console)
+        owners = {}
+        for agent, request in held.items():
+            owner = rows[request.attempt]
+            self.assertEqual(owner["url"], f"{cluster.url}/job/{request.job}/{request.build}/")
+            log = cluster.request(owner["url"].removeprefix(cluster.url) + "consoleText")[2]
+            start = int(re.search(rf"Started {request.attempt} on {agent} at (\d+)", log)[1])
+            self.assertLessEqual(start, reserved)
+            owners[agent] = dict(ref=owner["ref"], sha=owner["sha"], attempt=request.attempt,
+                                 job=request.job, build=request.build, started=start)
+        self.assertEqual(messages(), held)
+        self.assertEqual(occupied(), set(mail))
+        ticket = cluster.authorizations / attempt
+        if case == "revoked":
+            ticket.unlink()
+        elif case == "expired":
+            # Age only the timestamp, publishing atomically like the host.
+            data = json.loads(ticket.read_bytes())
+            data["issued"] = reserved - 1800001
+            pending = ticket.with_suffix(".pending")
+            pending.write_text(json.dumps(data))
+            pending.replace(ticket)
+        check = 'test ! -e "$1"' if case == "revoked" else 'test "$(sha256sum < "$1" | cut -d" " -f1)" = "$2"'
+        digest = "" if case == "revoked" else hashlib.sha256(ticket.read_bytes()).hexdigest()
+        observed = int(cluster.compose("exec", "-T", "controller", "sh", "-ec", check + "; date +%s%3N",
+                                       "ticket", "/opt/authorizations/" + attempt, digest))
+        self.assertLessEqual(queue[0]["inQueueSince"], observed)
+        self.assertEqual(messages(), held)
+        self.assertEqual(occupied(), set(mail))
+        print("Executor wait", dict(case=case, owners=owners, job=row["job"], build=number,
+                                    ref=row["ref"], sha=row["sha"], attempt=attempt, reserved=reserved,
+                                    queue=queue, observed=observed), flush=True)
+
+        # End the fixture stages with a deterministic failure, without starting a runner.
+        released, other = mail
+        mail[released].reply(held[released], "FAIL", 0, reason="check-failed")
+        received = None
+        deadline = time.monotonic() + 40
+        while time.monotonic() < deadline:
+            current = messages()
+            self.assertEqual(current.get(other), held[other])
+            if released in current and current[released] != held[released]:
+                request = current[released]
+                self.assertEqual((request.job, request.build, request.attempt, request.step),
+                                 (row["job"], number, attempt, "quick"))
+                if received is None:
+                    received = request
+                    self.assertEqual(occupied(), set(mail))
+                    mail[released].reply(request, "FAIL", 0, reason="check-failed")
+                self.assertEqual(request, received)
+            if not cluster.get(path + "api/json?tree=building")["building"]:
+                break
+            time.sleep(0.2)
+        else:
+            self.fail(f"No terminal decision for {attempt}: {current}")
+        mail[other].reply(held[other], "FAIL", 0, reason="check-failed")
+        for request in held.values():
+            self.assertEqual(self.result(cluster, request.build)[0], "FAILURE")
+        result, log = self.result(cluster, number)
+        stages = graph_labels(cluster, row["job"], number)
+        # WorkspaceActionImpl survives even a short assignment missed by polling.
+        script = r"""
+            cd "/var/jenkins_home/jobs/$1/builds/$2"
+            find . -path './workflow*/*.xml' -type f -exec awk '
+                { count += gsub(/<[^/<> ]*WorkspaceActionImpl/, "") }
+                END { if (!NR) exit 1; print count + 0 }
+            ' {} +
+        """
+        counts = cluster.compose("exec", "-T", "controller", "sh", "-ec", script,
+                                 "graph", row["job"], str(number)).splitlines()
+        self.assertTrue(counts, "Missing execution graph")
+        workspaces = sum(map(int, counts))
+        starts = re.findall(rf"Started {attempt} on (agent[12]) at (\d+)", log)
+        reason = "Invalid admission after executor wait"
+        registry.reconcile()
+        finished = registry.history()[-1]
+        self.assertEqual((finished["id"], finished["result"]), (attempt, result))
+        decision = promotion.decision(registry, finished, None)[0]
+        archive = (cluster.home / "builds" / attempt).exists()
+        print("Executor decision", dict(case=case, attempt=attempt, result=result, stages=stages,
+                                        workspaces=workspaces, starts=starts, request=received, archive=archive,
+                                        promotion=decision, refused=reason in log), flush=True)
+        self.assertFalse(archive)
+        self.assertEqual(decision, "BLOCKED")
+        if case == "valid":
+            self.assertEqual(stages, ["Admission", "quick"])
+            self.assertEqual(workspaces, 1)
+            self.assertEqual(len(starts), 1)
+            self.assertEqual(starts[0][0], released)
+            self.assertGreaterEqual(int(starts[0][1]), observed)
+            self.assertIsNotNone(received)
+            self.assertIn("Unverified stage: quick - check failed", log)
+        else:
+            self.assertEqual(workspaces, 0)
+            self.assertEqual(stages, ["Admission"])
+            self.assertNotIn("Running on ", log)
+            self.assertNotIn("Started " + attempt, log)
+            self.assertIsNone(received)
+            self.assertIn(result, ("FAILURE", "ABORTED"))
+            self.assertIn(reason, log)
+
+    def test_synchronized_roles_and_lost_acknowledgement(self):
+        from ci import promotion
+        from ci.measure import fixture, git, interval, peak
+        from ci.service import scan
+        from ci.test_build import BuildTests
+
+        with Cluster(hold=4) as cluster:
+            cluster.compose("up", "-d", "--force-recreate")
+            cluster.wait_ready()
+            jobs = cluster.get("/api/json?tree=jobs[name,buildable]")["jobs"]
+            self.assertCountEqual([job["name"] for job in jobs if job["buildable"]], [BRANCH_JOB, MASTER_JOB])
+            repo, path = fixture(cluster.home, cluster.port)
+            origin = cluster.home.parent / "published"
+            origin.mkdir()
+            git(origin, "init", "--template=", "-b", "master")
+            witness = "error 'Candidate pipeline must not execute'"
+            (origin / "Jenkinsfile").write_text(witness)
+            git(origin, "add", "Jenkinsfile")
+            git(origin, "commit", "-m", "Base")
+            target = git(origin, "rev-parse", "HEAD")
+            branches = ["refs/heads/story/070", "refs/heads/fix/b"]
+            for ref in branches:
+                sha = git(origin, "commit-tree", "HEAD^{tree}", "-p", target, "-m", ref)
+                git(origin, "update-ref", ref, sha)
+            path.write_text(json.dumps(dict(repository=str(repo), origin=str(origin), refs=branches,
+                                            port=cluster.port)))
+            config = Config.read(path)
+            registry = Registry(config)
+            submit = registry.client.submit
+            cli = [sys.executable, "-B", "-m", "ci", "--config", str(path)]
+
+            def wait_for_step(number, message):
+                deadline = time.monotonic() + 15
+                while time.monotonic() < deadline:
+                    status, _, text = cluster.request(f"/job/{BRANCH_JOB}/{number}/consoleText")
+                    if status == 200 and message in text:
+                        return text
+                    time.sleep(0.1)
+                self.fail(f"Build {number} did not reach {message}")
+
+            def drop_response(row):
+                if row["ref"] == MASTER:
+                    # Make the overlap assertion independent of Jenkins queue ordering.
+                    for number in (1, 2):
+                        wait_for_step(number, "Sleeping for")
+                self.assertEqual(submit(row)[0], "queued")
+                raise ConnectionResetError
+
+            with patch.object(registry.client, "submit", side_effect=drop_response):
+                self.assertEqual(scan(registry), 1)
+            resumed = Registry(config)
+            self.assertEqual(scan(resumed), 0)
+            a, b, master = resumed.history()
+            self.assertEqual([r["job"] for r in (a, b, master)], [BRANCH_JOB, BRANCH_JOB, MASTER_JOB])
+            self.assertEqual((master["ref"], master["sha"], master["target_ref"], master["target_sha"]),
+                             (MASTER, target, "", ""))
+            for row in (a, b):
+                self.assertEqual((row["target_ref"], row["target_sha"]), (MASTER, target))
+            retry = subprocess.check_output([*cli, "retry", a["id"]], text=True, timeout=60)
+            self.assertTrue(retry.startswith("queued "))
+            for number, job in ((1, BRANCH_JOB), (2, BRANCH_JOB), (1, MASTER_JOB), (3, BRANCH_JOB)):
+                result, log = self.result(cluster, number, job)
+                self.assertEqual(result, "SUCCESS", log)
+                self.assertNotIn(witness, log)
+                self.assertEqual(graph_labels(cluster, job, number), ["Admission"])
+            resumed.reconcile()
+            rows = resumed.history()
+            self.assertEqual(len(rows), 4)
+            self.assertEqual(rows[-1]["parent"], a["id"])
+            self.assertEqual(retry.split(), ["queued", rows[-1]["id"]])
+            for row in rows:
+                self.assertEqual(git(repo, "show", row["sha"] + ":Jenkinsfile"), witness)
+                self.assertEqual(promotion.decision(resumed, row, None)[0], "BLOCKED")
+            intervals = [interval(cluster, row) for row in rows]
+            print("Jenkins agent occupancy", intervals, flush=True)
+            self.assertEqual(peak(intervals[:2]), 2)
+            self.assertEqual(peak(intervals), 2)
+            self.assertGreaterEqual(intervals[-1]["start_ms"], intervals[0]["end_ms"])
+
+            # Exercise each guard independently, without a previous claim masking it.
+            def unused(row, **changes):
+                ticket = json.loads((cluster.authorizations / row["id"]).read_bytes())
+                ticket.update(changes)
+                fields = dict(parameters(row), ATTEMPT=uuid.uuid4().hex)
+                ticket["parameters"] = fields
+                (cluster.authorizations / fields["ATTEMPT"]).write_text(json.dumps(ticket))
+                return fields
+
+            before = resumed.history()
+            refs = git(repo, "show-ref")
+            for number, job, fields in ((2, MASTER_JOB, unused(a)), (4, BRANCH_JOB, unused(master)),
+                                        (5, BRANCH_JOB, dict(unused(a), SHA="d" * 40)),
+                                        (6, BRANCH_JOB, dict(unused(a), REF="refs/heads/unknown")),
+                                        (7, BRANCH_JOB, unused(a, origin="0" * 64)),
+                                        (8, BRANCH_JOB, unused(a, issued=1)),
+                                        (9, BRANCH_JOB, dict(unused(a), TARGET_SHA="e" * 40)),
+                                        (10, BRANCH_JOB, dict(unused(a), PARENT="a" * 32))):
+                cluster.submit(job, fields)
+                result, log = self.result(cluster, number, job)
+                self.assertEqual(result, "FAILURE", log)
+                self.assertIn("Invalid admission", log)
+                self.assertNotIn("[Pipeline] node", log)
+
+            self.assertEqual(resumed.history(), before)
+            self.assertEqual(git(repo, "show-ref"), refs)
+            # Revoke the second authorization while the branch is held.
+            self.assertEqual(resumed.retry(a["id"])[1], "queued")
+            wait_for_step(11, "Sleeping for")
+            child, status = resumed.retry(a["id"])
+            self.assertEqual(status, "queued")
+            self.assertNotIn("[Pipeline] node", wait_for_step(12, "[Pipeline] lock"))
+            (cluster.authorizations / child).unlink()
+            self.assertEqual(self.result(cluster, 11)[0], "SUCCESS")
+            result, log = self.result(cluster, 12)
+            self.assertEqual(result, "FAILURE", log)
+            self.assertIn("Invalid admission after branch reservation", log)
+            self.assertNotIn("[Pipeline] node", log)
+
+            # Only master moves. Both branch pairs and the integrated revision need fresh attempts.
+            next_target = git(origin, "commit-tree", "HEAD^{tree}", "-p", target, "-m", "New target")
+            git(origin, "update-ref", MASTER, next_target, target)
+            before = len(resumed.history())
+            for _ in range(2):
+                subprocess.run([*cli, "scan"], check=True, timeout=60)
+            fresh = resumed.history()[before:]
+            self.assertEqual([(r["ref"], r["sha"], r["target_sha"]) for r in fresh],
+                             [(a["ref"], a["sha"], next_target), (b["ref"], b["sha"], next_target),
+                              (MASTER, next_target, "")])
+            with self.assertRaisesRegex(ValueError, "Unpublished target"):
+                resumed.retry(a["id"])
+            expected = {r["id"]: (r["job"], r["sha"]) for r in fresh}
+            finished = BuildTests().wait_batch(resumed, expected, 90)
+            self.assertTrue(all(r["result"] == "SUCCESS" for r in finished.values()))
+            status = subprocess.check_output([*cli, "status"], text=True, timeout=60)
+            self.assertEqual([json.loads(line) for line in status.splitlines()], [dict(r) for r in resumed.history()])
 
 
 if __name__ == "__main__":

@@ -32,7 +32,8 @@ def fixture(root, port=18080):
     git(repo, "init", "--template=", "-b", "excluded")
     config = root / "monitor.json"
     settings = json.loads(Path(__file__).with_name("example.json").read_bytes())
-    config.write_text(json.dumps(dict(settings, port=port)))
+    settings.pop("origin")
+    config.write_text(json.dumps(dict(settings, port=port, refs=["refs/heads/main", "refs/heads/review"])))
     return repo, config
 
 
@@ -43,7 +44,7 @@ def interval(cluster, row):
     end = re.findall(rf"Accepted {row['sha']} at (\d+)", log)
     if status != 200 or len(start) != 1 or len(end) != 1:
         raise ValueError("Missing or repeated agent interval")
-    return dict(job=row["job"], agent=start[0][0], start_ms=int(start[0][1]), end_ms=int(end[0]))
+    return dict(job=row["job"], ref=row["ref"], agent=start[0][0], start_ms=int(start[0][1]), end_ms=int(end[0]))
 
 
 def peak(intervals):
@@ -51,11 +52,11 @@ def peak(intervals):
     maximum = 0
     for item in sorted(intervals, key=lambda i: i["start_ms"]):
         start, end = item["start_ms"], item["end_ms"]
-        active = {job: data for job, data in active.items() if data["end_ms"] > start}
-        if (item["job"] in active or any(other["agent"] == item["agent"] for other in active.values())
+        active = {ref: data for ref, data in active.items() if data["end_ms"] > start}
+        if (item["ref"] in active or any(other["agent"] == item["agent"] for other in active.values())
                 or not 0 < end - start < 1800000):
             raise ValueError("Invalid agent occupancy")
-        active[item["job"]] = item
+        active[item["ref"]] = item
         maximum = max(maximum, len(active))
     return maximum
 
@@ -109,9 +110,9 @@ def measure():
                         ["docker", "stats", "--no-stream", "--format", "{{.Name}} {{.CPUPerc}} {{.MemUsage}}", *ids],
                         text=True, timeout=30
                     ))
-        for job in ("main", "review"):
+        for job in {registry.config.job(ref) for ref in registry.config.refs}:
             builds = cluster.get(f"/job/{job}/api/json?tree=allBuilds[number]")["allBuilds"]
-            if len(builds) != 4:
+            if len(builds) != 8:
                 raise ValueError("Unexpected Jenkins build count")
         print(json.dumps(dict(peak=peak(intervals), successes=len(intervals))))
         cleanup = time.monotonic()

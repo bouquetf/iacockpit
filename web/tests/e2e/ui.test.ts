@@ -684,7 +684,7 @@ test('save an action only after confirming the selected link can be discarded', 
   await expect(page.getByText('No actions yet for this project.', { exact: true })).toBeVisible();
 });
 
-test('retry a lost project link response by keyboard at 412px', async ({ page }) => {
+test('retry a lost project link response by keyboard at 412px', async ({ page }, info) => {
   const source = await create(page, 'projects', { name: 'Link replay source' });
   const target = await create(page, 'projects', { name: 'Replay target' });
   const action = await create(page, 'actions', { title: 'Review', primaryProjectId: source.id });
@@ -716,8 +716,41 @@ test('retry a lost project link response by keyboard at 412px', async ({ page })
   const confirm = button('Confirm Link');
   const confirmation = page.getByRole('status').filter({ hasText: 'Action linked to the selected project.' });
   await expect(confirm).toBeFocused();
+  const observation = await confirm.evaluateHandle(button => {
+    const events: { event: string, pending: boolean, alert: boolean, active: string }[] = [];
+    const record = (event: string) => {
+      const alert = document.querySelector('[role="alert"]');
+      const active = document.activeElement;
+      events.push({
+        event, pending: button.hasAttribute('disabled'), alert: !!alert,
+        active: active === button ? 'confirm' : alert && active === alert ? 'alert' :
+          active === document.body ? 'body' : 'other',
+      });
+    };
+    const focus = () => record('focus');
+    const observer = new MutationObserver(() => record('render'));
+    observer.observe(document.body, { childList: true, subtree: true, attributeFilter: ['disabled'] });
+    document.addEventListener('focusin', focus);
+    record('before');
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('focusin', focus);
+      record('check');
+      return events;
+    };
+  });
   await page.keyboard.press('Enter');
   const alert = page.getByRole('alert');
+  try {
+    await expect(alert).toBeVisible();
+  } finally {
+    const events = await observation.evaluate(finish => finish());
+    await observation.dispose();
+    await info.attach('link-focus', {
+      body: JSON.stringify({ retry: info.retry, status: attempts[0]?.status ?? null, events }),
+      contentType: 'application/json',
+    });
+  }
   await expect(alert).toBeFocused();
   await expect(confirmation).toHaveCount(0);
   await expect(select).toHaveValue(target.id);

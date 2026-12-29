@@ -1,0 +1,124 @@
+[
+  {
+    "id": "a701",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "minutes": 20,
+    "paths": [
+      "ci/sync.py",
+      "ci/test_sync.py",
+      "ci/source.py"
+    ]
+  },
+  {
+    "id": "r701",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "minutes": 8,
+    "paths": [],
+    "reviews": "a701"
+  },
+  {
+    "id": "i701",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "minutes": 8,
+    "paths": [],
+    "reviews": "a701"
+  },
+  {
+    "id": "a701b",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "minutes": 8,
+    "paths": [
+      "ci/sync.py",
+      "ci/test_sync.py"
+    ]
+  },
+  {
+    "id": "r701b",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "minutes": 6,
+    "paths": [],
+    "reviews": "a701b"
+  },
+  {
+    "id": "i701b",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "minutes": 6,
+    "paths": [],
+    "reviews": "a701b"
+  },
+  {
+    "id": "a702",
+    "role": "story_realisation",
+    "scope": "task-002",
+    "minutes": 55,
+    "paths": [
+      "ci"
+    ]
+  },
+  {
+    "id": "r702",
+    "role": "story_relecture",
+    "scope": "task-002",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a702"
+  },
+  {
+    "id": "i702",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "a702"
+  },
+  {
+    "id": "a702b",
+    "role": "story_realisation",
+    "scope": "task-002",
+    "minutes": 20,
+    "paths": [
+      "ci/client.py",
+      "ci/registry.py",
+      "ci/jenkins",
+      "ci/test_ci.py",
+      "ci/test_cluster.py",
+      "ci/test_broker.py"
+    ]
+  },
+  {
+    "id": "r702b",
+    "role": "story_relecture",
+    "scope": "task-002",
+    "minutes": 8,
+    "paths": [],
+    "reviews": "a702b"
+  },
+  {
+    "id": "i702b",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "minutes": 8,
+    "paths": [],
+    "reviews": "a702b"
+  },
+  {
+    "id": "v701",
+    "role": "story_validation",
+    "scope": "validation-070-001",
+    "minutes": 50,
+    "paths": []
+  },
+  {
+    "id": "b701",
+    "role": "story_bilan",
+    "scope": "bilan-070-001",
+    "minutes": 8,
+    "paths": []
+  }
+]

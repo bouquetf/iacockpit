@@ -1,0 +1,66 @@
+{
+  "git": {
+    "racine": ".worktrees/070",
+    "branche": "story/070",
+    "head": "9a7b13e6b45c4e80c31c3ef6788a1855d1164934"
+  },
+  "audits": [
+    "2026-12-28-1628-9a7b13e",
+    "2026-12-28-2047-9a7b13e"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "002",
+  "objective": "Traiter B08 B09 B10 puis requalifier B06 sur les octets corrigés et auditer avec UI",
+  "ordre": [
+    "005",
+    "006",
+    "007",
+    "004"
+  ],
+  "disponibles": [
+    "005",
+    "006",
+    "007"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "003"
+  ],
+  "taches": {
+    "004": {
+      "priorite": 1,
+      "dependances": [
+        "003",
+        "005",
+        "006",
+        "007"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "qa_execution",
+      "empreinte": "e218762cb8ccff1c9cd12bfd072f07fdc6bf8a7910e6c6abd9ee6a3831bc0f14"
+    },
+    "005": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_robustesse",
+      "empreinte": "8a63636111a8af85740deaa7d90c33f140ae762420a23e156dd34bc164ab9e26"
+    },
+    "006": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_securite",
+      "empreinte": "8fe484dcb7d67f5eb795ceeef229f832afbd4ed9d446e8cb9e2a5ea6d269ad48"
+    },
+    "007": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_accessibilite",
+      "relecture": "qa_accessibilite",
+      "empreinte": "bd8f21a81a34480a5418631d5f18b8b154ac998adc5e1781a70941e9f55e6178"
+    }
+  }
+}
