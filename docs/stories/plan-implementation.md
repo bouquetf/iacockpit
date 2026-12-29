@@ -2,7 +2,7 @@
 
 Les stories #001, #025, #030, #056, [#057](057-done/story.md) et [#066](066-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
-La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). La [PR nº 27](https://github.com/bouquetf/iacockpit/pull/27) a intégré [#027](027-done/story.md). La [PR nº 31](https://github.com/bouquetf/iacockpit/pull/31) a intégré [#032](032-done/story.md). La [PR nº 37](https://github.com/bouquetf/iacockpit/pull/37) a intégré [#033](033-done/story.md). La [PR nº 40](https://github.com/bouquetf/iacockpit/pull/40) a intégré [#034](034-done/story.md). La [PR nº 49](https://github.com/bouquetf/iacockpit/pull/49) a intégré [#028](028-done/story.md). La [PR nº 54](https://github.com/bouquetf/iacockpit/pull/54) a intégré [#062](062-done/story.md). La [PR nº 57](https://github.com/bouquetf/iacockpit/pull/57) a intégré [#035](035-done/story.md). La [PR n° 63](https://github.com/bouquetf/iacockpit/pull/63) a intégré [#070](070-done/story.md). La [PR nº 65](https://github.com/bouquetf/iacockpit/pull/65) a intégré [#039](039-done/story.md). **Priorité à [#071](071/story.md)**. #058 peut avancer en parallèle.
+La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). La [PR nº 27](https://github.com/bouquetf/iacockpit/pull/27) a intégré [#027](027-done/story.md). La [PR nº 31](https://github.com/bouquetf/iacockpit/pull/31) a intégré [#032](032-done/story.md). La [PR nº 37](https://github.com/bouquetf/iacockpit/pull/37) a intégré [#033](033-done/story.md). La [PR nº 40](https://github.com/bouquetf/iacockpit/pull/40) a intégré [#034](034-done/story.md). La [PR nº 49](https://github.com/bouquetf/iacockpit/pull/49) a intégré [#028](028-done/story.md). La [PR nº 54](https://github.com/bouquetf/iacockpit/pull/54) a intégré [#062](062-done/story.md). La [PR nº 57](https://github.com/bouquetf/iacockpit/pull/57) a intégré [#035](035-done/story.md). La [PR n° 63](https://github.com/bouquetf/iacockpit/pull/63) a intégré [#070](070-done/story.md). La [PR nº 65](https://github.com/bouquetf/iacockpit/pull/65) a intégré [#039](039-done/story.md). Les PR [67](https://github.com/bouquetf/iacockpit/pull/67), [68](https://github.com/bouquetf/iacockpit/pull/68) et [69](https://github.com/bouquetf/iacockpit/pull/69) ont intégré [#071](071-done/story.md). Le [bilan de recette](071-done/cycles/004/bilan.md) conserve les deux réserves facultatives. **Priorité à [#058](058/story.md)**.
 
 ## Ordre d’implémentation recommandé
 
@@ -10,7 +10,7 @@ Les 71 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 
 | Vague | Livraison et qualité | Agents IA | Plateforme et métier | Résultat à essayer |
 | --- | --- | --- | --- | --- |
-| 1 | #071, #058 | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
+| 1 | #058 | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
 | 2 | #063 | | | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
 | 3 | #029, #059, #064 | #036 | #040 | Achever la CI/CD locale avec #029. Vérifier la récupération des premières données et définir les relations métier. |
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
@@ -30,7 +30,7 @@ Les 71 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 | Espace | Déclenchement | Données et décision |
 | --- | --- | --- |
 | DEV | Travail isolé par story, contrôles locaux #056 à #058, planification #066 et inspections #060 | Données techniques. Une PR par story. |
-| TEST | #025 détecte la révision, #026 construit, #027 vérifie le candidat, #028 déploie automatiquement le même paquet après succès complet. #070 sépare les pipelines de branche et de master. #071 prévoit leur installation sur le Jenkins permanent. #029 assure reprise et nettoyage. | Données synthétiques par branche. Consulter URL, SHA et rapports, essayer le parcours puis décider de la fusion. |
+| TEST | #025 détecte la révision, #026 construit, #027 vérifie le candidat, #028 déploie automatiquement le même paquet après succès complet. #070 sépare les pipelines de branche et de master. #071 les a réunis sur le Jenkins permanent. #029 assure reprise et nettoyage. | Données synthétiques par branche. Consulter URL, SHA et rapports, essayer le parcours puis décider de la fusion. |
 | PERSONNEL | [#064](064/story.md) vérifie la récupération. [#065](065/story.md) installe localement un paquet validé du SHA intégré de `master` sur décision distincte. | Données réelles persistantes hors de portée de Jenkins et de TEST. Vérifier la sauvegarde avant mise à jour et préparer le retour arrière. |
 
 Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-jenkins-avant-fusion) sur la révision exacte et attendre une approbation humaine fraîche. Un changement de candidat impose une nouvelle validation et une nouvelle décision. Après intégration, si le SHA diffère, vérifier le nouveau build avant toute promotion personnelle. #003 étend la restauration de #064 aux modèles publiés, profils, historiques et contextes après #049.
@@ -39,7 +39,7 @@ Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-je
 
 - **Validation locale** — La [PR nº 25](https://github.com/bouquetf/iacockpit/pull/25) a intégré le [planificateur local de #066](066-done/story.md). Après #058, intégrer ses décisions aux inspections dans #060.
 
-- **CI/CD** — Installer les pipelines de #070 avec #071. Préparer en parallèle le nettoyage récurrent de #029. Coordonner #063 (rapports Jenkins) et #059 (historique SonarQube) sans bloquer le déploiement par le suivi historique. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
+- **CI/CD** — Les pipelines de #070 sont en service sur le Jenkins permanent depuis #071. Préparer le nettoyage récurrent de #029. Coordonner #063 (rapports Jenkins) et #059 (historique SonarQube) sans bloquer le déploiement par le suivi historique. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
 - **Usage personnel** — Mener #064 en parallèle de #029. Réunir leurs résultats pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
 - **Projets et agents** — Mener #036 et #040 en parallèle. #037 attend #036.
 - **Premier outil métier** — #043 réunit #038 et #041. #045 peut avancer dès #042 sur un modèle publié d’essai, puis #046 et #047 en parallèle. Valider ensemble #043, #045 et #046 avant de présenter le parcours conversationnel complet. #044 attend #042 et #043.
@@ -47,7 +47,7 @@ Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-je
 
 ## Convergence de Jenkins
 
-Suivre la [spécification CI](../specification/ci-cd-locale.md#convergence-du-jenkins-permanent) et les [obligations transversales](../specification/exigences-non-fonctionnelles.md). Pour les PR de transition, utiliser une installation isolée de confiance capable de qualifier le SHA publié. Conserver cette possibilité jusqu'à la recette de #071. Ne jamais accepter une sonde comme preuve de construction.
+Suivre la [spécification CI](../specification/ci-cd-locale.md#convergence-du-jenkins-permanent) et les [obligations transversales](../specification/exigences-non-fonctionnelles.md). Vérifier le SHA publié sur une installation de confiance avec les pipelines qualifiés par #071. Ne jamais accepter une sonde comme preuve de construction.
 
 | Fiche | Portée directe et preuves attendues |
 | --- | --- |
@@ -170,7 +170,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#068](068/story.md) | Construire un dépôt avec son propre profil de CI | #067 | [CI multi-projets](#couverture-de-la-ci-multi-projets) |
 | [#069](069/story.md) | Relancer et nettoyer les builds sans affecter les autres projets | #029, #068 | [CI multi-projets](#couverture-de-la-ci-multi-projets) |
 | [#070](070-done/story.md) | Valider les branches et master dans deux pipelines Jenkins | #028 | [Convergence](#convergence-de-jenkins) |
-| [#071](071/story.md) | Migrer vers un seul Jenkins permanent et vérifier les builds réels | #070 | [Convergence](#convergence-de-jenkins) |
+| [#071](071-done/story.md) | Migrer vers un seul Jenkins permanent et vérifier les builds réels | #070 | [Convergence](#convergence-de-jenkins) |
 
 ## Diagramme de dépendances
 
@@ -229,7 +229,6 @@ flowchart LR
     S067["067 · Enregistrer les dépôts"]
     S068["068 · Construire par profil"]
     S069["069 · Exploiter les builds simultanés"]
-    S071["071 · Migration du Jenkins permanent"]
     S067 --> S068
     S068 --> S069
     S029 --> S069
