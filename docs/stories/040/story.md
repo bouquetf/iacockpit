@@ -29,4 +29,4 @@ Le modèle exprime les liens réels entre mes objets.
 
 ## Dépendances
 
-- [Story #039](../039/story.md) — Décrire les types de mon domaine.
+- [Story #039](../039-done/story.md) — Décrire les types de mon domaine.
