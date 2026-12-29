@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 from . import deployment, evidence, migration, promotion
 from .client import parameters
 from .measure import fixture, git
-from .migration_backup import bundle, history, ledger, tree_hash
+from .migration_backup import archived_pipeline, bundle, history, ledger, tree_hash
 from .migration_inventory import (Controller, JENKINS, LEGACY, NETWORKS, PERMANENT, SERVICES, TARGETS,
                                   VOLUMES, digest, observers, pipeline)
 from .migration_receipt import acceptance, check_restart
@@ -80,11 +80,14 @@ def run_log(build):
     return f"Started by test\nFinished: {build['result']}\n".encode()
 
 
-def write_export(root, report, changes=None, marker="METADATA ONLY test"):
-    for job in report["controller"]["jobs"].values():
+def write_export(root, report, changes=None, marker="METADATA ONLY test", descriptions=None):
+    def description(name, build):
+        return (descriptions or {}).get((name, build["number"]), marker if build["metadata"] else "test")
+
+    for name, job in report["controller"]["jobs"].items():
         for build in job["builds"]:
             build["logSha256"] = hashlib.sha256(run_log(build)).hexdigest()
-            build["descriptionDigest"] = digest(marker if build["metadata"] else "test")
+            build["descriptionDigest"] = digest(description(name, build))
     (root / "inventory.json").write_text(json.dumps(report))
     with tarfile.open(root / "state.tar", "w") as archive:
         files = {"config.xml": b"<hudson/>", "queue.xml": b"<queue><items/></queue>"}
@@ -92,9 +95,9 @@ def write_export(root, report, changes=None, marker="METADATA ONLY test"):
             files[f"jobs/{name}/config.xml"] = job_xml(name)
             for build in report["controller"]["jobs"][name]["builds"]:
                 base = f"jobs/{name}/builds/{build['number']}/"
-                description = marker if build["metadata"] else "test"
+                text = description(name, build)
                 files[base + "build.xml"] = (f"<flow-build><result>{build['result']}</result>"
-                                             f"<description>{description}</description></flow-build>").encode()
+                                             f"<description>{text}</description></flow-build>").encode()
                 files[base + "log"] = run_log(build)
         files.update(changes or {})
         for name, content in files.items():
@@ -107,6 +110,18 @@ def write_export(root, report, changes=None, marker="METADATA ONLY test"):
 
 
 class MigrationTests(unittest.TestCase):
+    def test_only_original_probes_allow_empty_actions_inserted_by_jenkins(self):
+        for name in ("main", "master", "review", TARGETS["master"], "foreign"):
+            disk = job_xml(name).replace(b"<properties", b"<keepDependencies>false</keepDependencies><properties")
+            loaded = disk.replace(b"<keepDependencies>", b"<actions/><keepDependencies>")
+            expected = pipeline(name, loaded)["config"]
+            with self.subTest(name=name):
+                matched = archived_pipeline(name, disk, expected)["config"] == expected
+                self.assertEqual(matched, name in LEGACY)
+                for extra in (b"<actions><entry/></actions>", b"<actions id='1'/>", b"<!-- changed -->"):
+                    changed = loaded.replace(b"<actions/>", extra)
+                    self.assertNotEqual(archived_pipeline(name, changed, expected)["config"], expected)
+
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.source = self.root / "source"
@@ -210,6 +225,106 @@ class MigrationTests(unittest.TestCase):
             bundle(self.source)
         with self.assertRaisesRegex(ValueError, "Missing build proof"):
             migration.simulate(self.source, tree_hash(self.source), report, ledger(self.home))
+
+    def legacy_runs(self, retry=False):
+        attempt = self.admit()
+        if retry:
+            self.registry.retry(attempt)
+        with self.registry.transaction() as db:
+            db.execute("UPDATE attempts SET job='master', ref=?, pipeline='026'", (MASTER,))
+        job = self.live.return_value["jobs"]["master"]
+        self.assertEqual(job["mode"], "legacy-metadata")
+        self.assertEqual(LEGACY["master"][job["script"]]["revision"], "bec5aea")
+        for number, row in enumerate(self.registry.history(), 1):
+            self.registry.record(row, "finished", f"http://127.0.0.1:18080/job/master/{number}/", "SUCCESS")
+            job["builds"].append(dict(number=number, building=False, result="SUCCESS", metadata=False))
+
+    def export_legacy(self, project=PERMANENT, change=None):
+        files = {}
+        descriptions = {}
+        for number, row in enumerate(self.registry.history(), 1):
+            run = ET.Element("flow-build")
+            ET.SubElement(run, "result").text = row["result"]
+            ET.SubElement(run, "description").text = (
+                f"{row['repo']} {row['ref']} {row['sha']} {row['id']} {row['parent'] or ''}")
+            execution = ET.SubElement(run, "execution", {
+                "class": "org.jenkinsci.plugins.workflow.cps.CpsFlowExecution"})
+            ET.SubElement(execution, "sandbox").text = "true"
+            ET.SubElement(execution, "script").text = ET.fromstring(job_xml("master")).findtext("definition/script")
+            ET.SubElement(execution, "result").text = row["result"]
+            ET.SubElement(execution, "done").text = "true"
+            ET.SubElement(execution, "loadedScripts", {"class": "linked-hash-map"})
+            if change:
+                change(run)
+            descriptions["master", number] = run.findtext("description")
+            files[f"jobs/master/builds/{number}/build.xml"] = ET.tostring(run)
+        return write_export(self.source, self.inspect(project), files, descriptions=descriptions)
+
+    def test_permanent_legacy_metadata_restores_without_a_pass(self):
+        self.legacy_runs(retry=True)
+        report = self.export_legacy()
+        backup, restored = self.root / "backup", self.root / "restored"
+        fingerprint = migration.copy_bundle(self.source, backup)
+        self.assertEqual(migration.copy_bundle(backup, restored, fingerprint), fingerprint)
+        self.assertEqual(bundle(restored), (fingerprint, report))
+        self.assertEqual(len(report["registry"]["attempts"]), 2)
+        for entry in report["registry"]["attempts"]:
+            self.assertIsNone(entry["proof"])
+            self.assertIsNone(entry["verdict"])
+
+        def omit_parent(run):
+            description = run.find("description")
+            description.text = description.text.rsplit(" ", 1)[0] + " "
+
+        self.export_legacy(change=omit_parent)
+        with self.assertRaisesRegex(ValueError, "Missing build proof"):
+            migration.copy_bundle(self.source, self.root / "invalid")
+        self.assertFalse((self.root / "invalid").exists())
+
+    def test_legacy_metadata_requires_exact_execution_and_description(self):
+        self.legacy_runs()
+        changes = {
+            "wrong root": lambda run: setattr(run, "tag", "build"),
+            "missing execution": lambda run: run.remove(run.find("execution")),
+            "duplicate execution": lambda run: run.append(copy.deepcopy(run.find("execution"))),
+            "wrong class": lambda run: run.find("execution").set("class", "other"),
+            "missing script": lambda run: run.find("execution").remove(run.find("execution/script")),
+            "duplicate script": lambda run: run.find("execution").append(copy.deepcopy(run.find("execution/script"))),
+            "nested script content": lambda run: ET.SubElement(run.find("execution/script"), "other"),
+            "changed script": lambda run: setattr(run.find("execution/script"), "text", "echo 'other'"),
+            "unsafe": lambda run: setattr(run.find("execution/sandbox"), "text", "false"),
+            "incomplete": lambda run: setattr(run.find("execution/done"), "text", "false"),
+            "failed": lambda run: setattr(run.find("execution/result"), "text", "FAILURE"),
+            "loaded script": lambda run: ET.SubElement(run.find("execution/loadedScripts"), "entry"),
+            "indirect scripts": lambda run: run.find("execution/loadedScripts").set("reference", "../other"),
+            "indirect script": lambda run: run.find("execution/script").set("reference", "../other"),
+            "missing loadedScripts": lambda run: run.find("execution").remove(run.find("execution/loadedScripts")),
+            "duplicate loadedScripts": lambda run: ET.SubElement(run.find("execution"), "loadedScripts"),
+            "loadedScripts text": lambda run: setattr(run.find("execution/loadedScripts"), "text", "other"),
+            "duplicate description": lambda run: run.append(copy.deepcopy(run.find("description"))),
+            "nested description": lambda run: ET.SubElement(run.find("description"), "extra"),
+            "wrong description": lambda run: setattr(run.find("description"), "text", "other"),
+            "trimmed": lambda run: setattr(run.find("description"), "text", run.findtext("description").rstrip()),
+        }
+        for label, change in changes.items():
+            with self.subTest(label=label):
+                self.export_legacy(change=change)
+                with self.assertRaises(ValueError):
+                    bundle(self.source)
+
+    def test_legacy_metadata_is_scoped_to_permanent_master_026(self):
+        self.legacy_runs()
+        self.export_legacy("closure026")
+        with self.assertRaises(ValueError):
+            bundle(self.source)
+        for repo, ref, pipeline_id in (("other", MASTER, "026"), ("iacockpit", "refs/heads/main", "026"),
+                                       ("iacockpit", MASTER, "027")):
+            with self.subTest(repo=repo, ref=ref, pipeline=pipeline_id):
+                with self.registry.transaction() as db:
+                    db.execute("UPDATE attempts SET repo=?, ref=?, pipeline=?", (repo, ref, pipeline_id))
+                self.export_legacy()
+                with self.assertRaises(ValueError):
+                    bundle(self.source)
 
     def export_run(self, result, *, interrupted=False, metadata=False):
         self.admit()
