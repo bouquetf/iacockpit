@@ -18,16 +18,19 @@ final class ProfileManifest {
 
     private ProfileManifest() {}
 
-    static ProjectProfile.Manifest parse(byte[] data) {
-        if (data.length > LIMIT) throw new IllegalArgumentException();
+    static Yaml yaml() {
         var options = new LoaderOptions();
         options.setAllowDuplicateKeys(false);
         options.setMaxAliasesForCollections(0);
         options.setNestingDepthLimit(8);
         options.setCodePointLimit(LIMIT);
+        return new Yaml(new SafeConstructor(options));
+    }
+
+    static ProjectProfile.Manifest parse(byte[] data) {
+        if (data.length > LIMIT) throw new IllegalArgumentException();
         try {
-            var yaml = new Yaml(new SafeConstructor(options));
-            Object document = yaml.load(new ByteArrayInputStream(data));
+            Object document = yaml().load(new ByteArrayInputStream(data));
             var node = MAPPER.valueToTree(document);
             if (!SCHEMA.validate(node).isEmpty()) throw new IllegalArgumentException();
             var manifest = MAPPER.treeToValue(node, ProjectProfile.Manifest.class);
