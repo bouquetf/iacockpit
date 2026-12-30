@@ -1,0 +1,59 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/064",
+    "head": "a9f96ce1eb9c588b4b57bbc43f0b67fb801ff3ec"
+  },
+  "audits": [
+    "20261230-0043-a9f96ce"
+  ],
+  "attempt": 2,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "001",
+  "objective": "Lever B01 à B04, reproduire chaque défaut, vérifier refus et cas nominal, restauration isolée et audit intégral",
+  "ordre": [
+    "002",
+    "003",
+    "004",
+    "005"
+  ],
+  "disponibles": [
+    "002",
+    "003",
+    "004",
+    "005"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_regression",
+      "empreinte": "d8b00e185a445166ec8333d7a289b683f71f79dd33ac6a7f1d24396eb535b4aa"
+    },
+    "003": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_robustesse",
+      "empreinte": "42aca9f9158887390883420dc56e497d1984f4379bbb2eaddb9e36b76f73d6c8"
+    },
+    "004": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_regression",
+      "empreinte": "6e30ed59b67182271e8d0a1bbd955a1ec123622fce97a93d580d60df3eb7816a"
+    },
+    "005": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_robustesse",
+      "empreinte": "ae7af238c034e57cfdfc65f22987cf3dc17bdf9c9105ee33fc938f2c75c920d0"
+    }
+  }
+}

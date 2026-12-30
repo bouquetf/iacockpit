@@ -1,0 +1,184 @@
+{
+  "candidate": "0dd820cba1193182ba132638428d03d886e3ab27fe2e7fd82518395304d7a496",
+  "suites": [
+    {
+      "module": "test_complete_stories",
+      "tests": 5,
+      "elapsed_ms": 3722,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "e0bb06d0e91dbcef377e30097b18430cca0d2f5131686a567ef9735aa25317c9"
+    },
+    {
+      "module": "test_deploy_local",
+      "tests": 16,
+      "elapsed_ms": 561,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "5d216eab1aa92b2c5f8bf2ea41980bf8398e86a4b1a5893fcdbaaed7861ef9e2"
+    },
+    {
+      "module": "test_diagnostics",
+      "tests": 9,
+      "elapsed_ms": 23368,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "cf2057e7a67447e59fe9c0ae52151e5f204f0faaeed7df68836defb8639075e5"
+    },
+    {
+      "module": "test_inspect_index",
+      "tests": 16,
+      "elapsed_ms": 45872,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "da84a88442129f3db7aca63b01ad5c1fb82fdb22d49874babd01df553f830114"
+    },
+    {
+      "module": "test_inspection_adapter",
+      "tests": 8,
+      "elapsed_ms": 22827,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "2dd275df1f2abc18759d4996d9b9c2d09b13067d5b4684ea93b8a1806e1c1cd2"
+    },
+    {
+      "module": "test_inspection_equivalence",
+      "tests": 17,
+      "elapsed_ms": 52162,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "0c70191f40e02125e070889a5798a93ccf6ec8b132ffd609e1cc23373bb2a406"
+    },
+    {
+      "module": "test_linear_history",
+      "tests": 1,
+      "elapsed_ms": 3128,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "16d1c32c8c359320bcd5c82b7bee1f474bc3fe615fd466d73cfdde36744af7ab"
+    },
+    {
+      "module": "test_qodana_report",
+      "tests": 23,
+      "elapsed_ms": 941,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "6c68e3f30f13c2dbca265db6a5d5710112c9daefb2b14fa5af6d1c8494ff0d07"
+    },
+    {
+      "module": "test_recovery",
+      "tests": 33,
+      "elapsed_ms": 17662,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "5e010fafd46796a0180470e2b790e67eb0b65318119f596f6ebb3f52b501de24"
+    },
+    {
+      "module": "test_recovery_contracts",
+      "tests": 12,
+      "elapsed_ms": 1835,
+      "exit": 1,
+      "subtest_failures": 8,
+      "sha256": "941ad4b14d0aae9a036778448125745f3d77d771d5abb43841a5398fdfcc2906"
+    },
+    {
+      "module": "test_tracking",
+      "tests": 21,
+      "elapsed_ms": 1717,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "f81146734c6df742befe1d78e6b9ea6d5ba70d8a34a61daf12b8e89a29df133e"
+    },
+    {
+      "module": "test_validation_evidence",
+      "tests": 8,
+      "elapsed_ms": 1189,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "881645a90914347ebd8bbb1fa5afe41b9999c9c2def4b36d1e4adf68a0a59f28"
+    },
+    {
+      "module": "test_validation_metrics",
+      "tests": 4,
+      "elapsed_ms": 652,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "b6f817a9b00fe0a2e7b8dec4c3f8197114070930fd01be024d9cc4c1f44a096d"
+    },
+    {
+      "module": "test_validation_plan",
+      "tests": 22,
+      "elapsed_ms": 7484,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "8c6050ad85a38bef15135f7a5f395510d27e62df9dd3fac9af5f265c61ad9829"
+    },
+    {
+      "module": "test_validation_summary",
+      "tests": 17,
+      "elapsed_ms": 45480,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "0761641603d6f4c711fcdf9076f3f20276c2e67d7853875e134f8677d67757e1"
+    },
+    {
+      "module": "test_verify_integration",
+      "tests": 5,
+      "elapsed_ms": 9325,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "f18de398a1e8e11670acd816b67cd1606f910fc6a0eee4256fcdb39160659bb6"
+    },
+    {
+      "module": "test_workflow",
+      "tests": 7,
+      "elapsed_ms": 186,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "03b5923860c75bd52ef02ccbe676a17d71381f0d02016669954b05509f15ada9"
+    },
+    {
+      "module": "test_workspace_check",
+      "tests": 10,
+      "elapsed_ms": 6608,
+      "exit": 0,
+      "subtest_failures": 0,
+      "sha256": "2b2ab75c928596d1336fa400b3f5ce0e134433ae1e01cf0027a6b310e28e4c62"
+    }
+  ],
+  "command": "python -B -m unittest discover -s tools -p <module>.py",
+  "expected_restore_exit": 1,
+  "observed_restore_exit": 0,
+  "failed_mutations": [
+    "('format',), value=True",
+    "('format',), value=1.0",
+    "('created',), value=42",
+    "('application',), value='sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+    "('excluded',), value='logs'",
+    "('catalog', '.', 'directory'), value=1",
+    "('schema', 'postgres'), value=170001",
+    "('database', 'tables', 'actions', 'rows'), value=True"
+  ],
+  "drill": {
+    "candidate": "0dd820cba1193182ba132638428d03d886e3ab27fe2e7fd82518395304d7a496",
+    "before": {
+      "containers": [],
+      "volumes": []
+    },
+    "after": {
+      "containers": [],
+      "volumes": []
+    },
+    "witness": "unchanged",
+    "elapsed_ms": 34984,
+    "exit": 0,
+    "result": "Concurrent mutation blocked\nGeneration A verified after restart [synthetic ID]\nGeneration B interrupted after dump\nTEST read and deletion denied, branch cleanup verified\nRecovered A without source, all owned resources removed\n",
+    "harness_sha256": "314e73e4e5a41626d480e43383325c9652c675e6153ea20c1bdc134b89c1132a",
+    "additional_observations": [
+      "volume create lost response reconciled without affecting witness",
+      "container create lost response reconciled without affecting witness",
+      "Deferred volume visible after last check, no pending hint, targeted cleanup verified",
+      "Witness intact after simulated inspection outage"
+    ]
+  }
+}

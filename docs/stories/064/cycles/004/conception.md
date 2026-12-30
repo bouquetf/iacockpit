@@ -1,0 +1,12 @@
+# Choix local du 30 décembre 2026
+
+La commande de tools/deploy_local.py vérifie une liste de dump. Une liste valide ne suffit pas à établir la récupération. Étendre l’outillage Python local, sans changement de la passerelle ni du schéma. La mise à jour personnelle complète reste en #065.
+
+1. Identifier PostgreSQL 17 et l’image installée par inspection locale, sans reprendre les secrets. Déclarer les montages de compose.yaml et les migrations prises en charge. Refuser toute source persistante inconnue, y compris côté candidat avant remplacement (CA5).
+2. Sous verrou commun, capturer un dump complet et le catalogue /catalog en lecture seule, y compris ses révisions Git. Bloquer les mutations des tables pendant la capture et vérifier la stabilité du catalogue externe autour du point de cohérence. Rejeter une capture instable. Comparer les contenus déterministes, inclure historique Flyway et identifiants (CA1).
+3. Dans un répertoire privé hors espace de travail, conserver des générations distinctes avec manifeste daté, format, version, inventaire, exclusions et empreintes. Aucun montage dans TEST, aucune copie dans Jenkins. Un administrateur de l’hôte ou du démon Docker reste de confiance. Écarter une copie brute du volume actif et toute restauration sur place (CA2).
+4. CLI de bureau, aide et erreurs textuelles. Recharger sur PostgreSQL vierge isolé et restaurer les fichiers, comparer puis redémarrer et comparer encore. Vérifier les huit tables dont actions, action_project_links, mutation_events et les profils. Publier atomiquement la référence vérifiée seulement après succès. Interruption ou refus laisse la génération antérieure utilisable. Permettre une récupération sur un autre poste sans accès à la source. Retour arrière par abandon de la nouvelle copie, aucune bascule de données (CA3–4).
+
+Décision limitée à cette version. Voir [matrice](qualite.md) et [protocole](non-fonctionnel.md).
+
+Après revue p3 et p4, garder la session SQL ouverte avec verrous SHARE pendant dump, comparaison et copie. Vérifier la session et trois inventaires (avant, copie, après), la séquence d’audit et les identités. Isoler les comparaisons des appels système. Vérifier dès les temporaires le chemin réel et les droits privés hors TEST, Jenkins et volumes. Vérifier les refus de lecture et suppression dans la limite du nettoyage réel. Un échec de B ne peut autoriser B via A. Conserver le premier démarrage sans app si la base est vierge.
