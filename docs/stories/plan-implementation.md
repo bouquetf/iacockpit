@@ -14,6 +14,8 @@ Les stories #001, #025, #030, #056, [#057](057-done/story.md) et [#066](066-done
 
 La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). La [PR nº 27](https://github.com/bouquetf/iacockpit/pull/27) a intégré [#027](027-done/story.md). La [PR nº 31](https://github.com/bouquetf/iacockpit/pull/31) a intégré [#032](032-done/story.md). La [PR nº 37](https://github.com/bouquetf/iacockpit/pull/37) a intégré [#033](033-done/story.md). La [PR nº 40](https://github.com/bouquetf/iacockpit/pull/40) a intégré [#034](034-done/story.md). La [PR nº 49](https://github.com/bouquetf/iacockpit/pull/49) a intégré [#028](028-done/story.md). La [PR nº 54](https://github.com/bouquetf/iacockpit/pull/54) a intégré [#062](062-done/story.md). La [PR nº 57](https://github.com/bouquetf/iacockpit/pull/57) a intégré [#035](035-done/story.md). La [PR n° 63](https://github.com/bouquetf/iacockpit/pull/63) a intégré [#070](070-done/story.md). La [PR nº 65](https://github.com/bouquetf/iacockpit/pull/65) a intégré [#039](039-done/story.md). Les PR [67](https://github.com/bouquetf/iacockpit/pull/67), [68](https://github.com/bouquetf/iacockpit/pull/68) et [69](https://github.com/bouquetf/iacockpit/pull/69) ont intégré [#071](071-done/story.md). Le [bilan de recette](071-done/cycles/004/bilan.md) conserve les deux réserves facultatives. La [PR n° 72](https://github.com/bouquetf/iacockpit/pull/72) a intégré [#058](058-done/story.md). Le [bilan des inspections](058-done/cycles/007/bilan.md) détaille les vérifications à faire avant utilisation sur les sources du projet. La [PR n° 76](https://github.com/bouquetf/iacockpit/pull/76) a intégré [#063](063-done/story.md). Le [complément de recette](063-done/cycles/004/requalification.md) précise les contrôles et les limites des rapports Jenkins.
 
+La [PR n° 78](https://github.com/bouquetf/iacockpit/pull/78) a intégré [#040](040-done/story.md). Le [bilan du cycle 002](040-done/cycles/002/bilan.md) détaille les validations et les [limites connues](040-done/limites.md).
+
 ## Ordre d’implémentation recommandé
 
 Les 71 fiches conservent leurs identifiants. Les vagues indiquent des priorités, les flèches un ordre de réalisation dans une même vague. Seuls les prérequis du catalogue conditionnent le démarrage. Les jalons sont des objectifs d’usage, sans date de livraison ni publication automatique.
@@ -22,7 +24,7 @@ Les 71 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 | --- | --- | --- | --- | --- |
 | 1 | Terminée | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
 | 2 | Terminée | | | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
-| 3 | #029, #059 → #072, #064 | #036 | #040 | Après les rapports de #063 et les analyses de #059, réunir les deux pipelines dans Jenkins. Vérifier la récupération des premières données et définir les relations métier. |
+| 3 | #029, #059 → #072, #064 | #036 | [#040 terminée](040-done/story.md) | Après les rapports de #063 et les analyses de #059, réunir les deux pipelines dans Jenkins. Vérifier la récupération des premières données. Les brouillons prennent en charge les relations métier. |
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
 | 5 | #067 et vérifier les parcours sur le paquet testé | #038 | #045 | **V0.4** — Faire relire une proposition par un second agent et, séparément, saisir des données dans un formulaire généré. |
 | 6 | #068 et vérifier le parcours complet en TEST | #043 | #046, #047 | **V0.5** — Décrire des candidatures et leurs entretiens, corriger la proposition, publier, saisir et filtrer les fiches. |
@@ -51,7 +53,7 @@ Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-je
 
 - **CI/CD** — Les pipelines de #070 sont en service sur le Jenkins permanent depuis #071. Préparer le nettoyage récurrent de #029. Pour #059, compléter les rapports Jenkins de #063 par l’historique SonarQube sans bloquer le déploiement. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
 - **Usage personnel** — Mener #064 en parallèle de #029. Réunir leurs résultats pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
-- **Projets et agents** — Mener #036 et #040 en parallèle. #037 attend #036.
+- **Projets et agents** — #037 attend #036. La publication du modèle (#041) peut commencer depuis l’intégration de #040.
 - **Premier outil métier** — #043 réunit #038 et #041. #045 peut avancer dès #042 sur un modèle publié d’essai, puis #046 et #047 en parallèle. Valider ensemble #043, #045 et #046 avant de présenter le parcours conversationnel complet. #044 attend #042 et #043.
 - **Intégration** — Isoler les worktrees, ports, bases et volumes. Réserver les numéros de migrations et coordonner OpenAPI et le client généré. Rejouer les contrôles sur la base actualisée. Après le MVP, les connaissances et la délégation peuvent avancer séparément.
 
@@ -160,7 +162,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#037](037/story.md) | Suivre une session interactive isolée | #034, #036 | Critères de la fiche |
 | [#038](038/story.md) | Faire coopérer deux agents avant ma décision | #037 | Critères de la fiche |
 | [#039](039-done/story.md) | Décrire les types de mon domaine | #031, #032 | MOD-01 |
-| [#040](040/story.md) | Définir les relations et leurs cardinalités | #039 | MOD-01 |
+| [#040](040-done/story.md) | Définir les relations et leurs cardinalités | #039 | MOD-01 |
 | [#041](041/story.md) | Publier une définition approuvée | #040 | MOD-01, CONC-01 |
 | [#042](042/story.md) | Manipuler des objets selon le modèle publié | #041 | MOD-01 |
 | [#043](043/story.md) | Transformer une conversation en modèle vérifié | #038, #041 | MOD-01 |
@@ -226,7 +228,6 @@ flowchart LR
     S036["036 · Retrouver les consignes réellement utilisées"]
     S037["037 · Suivre une session interactive isolée"]
     S038["038 · Faire coopérer deux agents avant ma décision"]
-    S040["040 · Définir les relations et leurs cardinalités"]
     S041["041 · Publier une définition approuvée"]
     S042["042 · Manipuler des objets selon le modèle publié"]
     S043["043 · Transformer une conversation en modèle vérifié"]
@@ -312,7 +313,6 @@ flowchart LR
     S002 --> S024
     S036 --> S037
     S037 --> S038
-    S040 --> S041
     S041 --> S042
     S038 --> S043
     S041 --> S043
