@@ -1,0 +1,9 @@
+# Contrat de preuve proposé pour 073
+
+Le gabarit de revue actuel accepte des compteurs seuls. La sonde de qualification imprime des observations sans les associer à la revue. Pour CA1–3, intégrer au JSON approuvé un bloc versionné, rejoué hors ligne par un module pur. Lier le contexte vérifié complet de la phase sélectionnée à une empreinte de l’installation calculée côté hôte. Aucun chemin ni identifiant privé dans le diagnostic. La confiance reste celle de la collecte et de l’approbation indépendantes existantes. L’empreinte seule ne prouve pas l’origine physique des relevés.
+
+Comparer les tentatives, les intervalles et les observations par rôle. Exiger une paire avec le candidat, contrôler les deux sens et recalculer les pics, l’accès croisé et la saturation. Distinguer absence, preuve partielle ou incohérente et mesure valide, puis appliquer les refus de #027. Conserver les autres mesures, la lecture des archives historiques et le contrôle de l’approbation. Vérifier également le consommateur hors ligne des preuves exportées. Pas de migration ni réécriture. En cas de retour arrière suspendre la promotion et conserver les dossiers.
+
+CA4. Proposer une nouvelle tentative avec branche témoin autorisée sur la même installation, après accord distinct. L’identité de l’arbre documentaire ne dispense d’aucune preuve. Aucune automatisation de collecte active, aucune bascule de service. Les consignes de reprise sont dans le guide opérateur.
+
+Préparation en lecture seule le 30 décembre à partir de 01 h 47, moins de 3 min, base 89fad75. [Missions](preparation/missions.json) p1 confirme le niveau 1 et les lecteurs indirects, d1 recommande la liaison au propriétaire et au registre, n1 confirme les limites et unités de #027. Profils génériques distincts, modèles et coûts non exposés. Lecture des sources seulement. Le parent consolide architecture, préparation et stratégie. Aucun autre espace sollicité.
