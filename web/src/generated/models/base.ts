@@ -9,5 +9,6 @@ export * from './ProfileAgent';
 export * from './ProjectCreateRequest';
 export * from './ProjectStatus';
 export * from './PropertyKind';
+export * from './RelationExample';
 export * from './TrackingEvidence';
 export * from './TrackingPlan';

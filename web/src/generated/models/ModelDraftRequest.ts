@@ -12,6 +12,11 @@
  * Do not edit the class manually.
  */
 
+import type { RelationDefinition } from './RelationDefinition';
+import {
+    RelationDefinitionFromJSON,
+    RelationDefinitionToJSON
+} from './RelationDefinition';
 import type { TypeDefinition } from './TypeDefinition';
 import {
     TypeDefinitionFromJSON,
@@ -32,6 +37,10 @@ export interface ModelDraftRequest {
      *
      */
     types: Array<TypeDefinition>;
+    /**
+     *
+     */
+    relations?: Array<RelationDefinition>;
 }
 
 /**
@@ -54,6 +63,7 @@ export function ModelDraftRequestFromJSONTyped(json: any, ignoreDiscriminator: b
 
         'name': json['name'],
         'types': ((json['types'] as Array<any>).map(TypeDefinitionFromJSON)),
+        'relations': json['relations'] == null ? undefined : ((json['relations'] as Array<any>).map(RelationDefinitionFromJSON)),
     };
 }
 
@@ -70,5 +80,6 @@ export function ModelDraftRequestToJSONTyped(value?: ModelDraftRequest | null, i
 
         'name': value['name'],
         'types': ((value['types'] as Array<any>).map(TypeDefinitionToJSON)),
+        'relations': value['relations'] == null ? undefined : ((value['relations'] as Array<any>).map(RelationDefinitionToJSON)),
     };
 }

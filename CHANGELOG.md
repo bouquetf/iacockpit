@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- [Story 040](docs/functional/040.md) — Définissez dans un brouillon les liens entre vos types et le nombre de cibles autorisées. Si un exemple enfreint une limite, l’API indique lequel corriger.
 - [Story 063](docs/functional/063.md) — Dans Jenkins, ouvrez Build checks pour retrouver la révision testée, comprendre un échec et comparer les mesures au dernier build comparable.
 - [Story 058](docs/functional/058.md) — Vérifiez votre environnement Java 25 et, avec des rapports approuvés, repérez les erreurs qui restent dans les fichiers préparés pour le commit. Le contrôle est manuel et nécessite une validation locale avant usage sur vos sources.
 - [Story 071](docs/functional/071.md) — Vous pouvez retrouver les builds de branche et de master dans le même Jenkins local et consulter les anciens résultats sans les confondre avec une validation TEST.

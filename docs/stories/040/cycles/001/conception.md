@@ -1,0 +1,11 @@
+# Relations dans le brouillon de modèle
+
+[MOD-01](../../specification/specification.md) et [référence](../../reference/specification-cockpit-local.md). Périmètre C1 à C3 de la [story](story.md). Comme en [039](../../functional/039.md), le client est HTTP. Les écrans, la proposition par agent, la publication et les fiches actives relèvent des étapes ultérieures.
+
+Dans modeling, conserver POST projet/model-drafts et GET par identifiant, les contrôles de passerelle et de projet, la transaction et le JSONB. Un tableau facultatif relations contient des définitions nommées, uniques dans le brouillon. source et target désignent les noms de types soumis, comparés comme en 039 après strip, sans distinction de casse. Résoudre uniquement ces noms vers les UUID du document créé. Renvoyer id, name, sourceTypeId, targetTypeId, min, max si borné et les exemples éventuels. Aucun accès aux types d'un autre document.
+
+Par source, min obligatoire et max facultatif sont des entiers JSON non négatifs sur 32 bits, bornes inclusives. Omettre max pour une relation sans plafond. Les examples facultatifs décrivent chacun un objet source fictif par un libellé source et une liste targets de libellés de cibles distinctes du type déclaré. Une source ne figure qu'une fois par relation. Ces libellés locaux ne sont pas des références à des données actives. Refuser les doublons, libellés invalides et valeurs mal typées. Vérifier les tableaux avant conversion Jackson.
+
+Pour deux entretiens et max égal à 1, répondre 400 InputProblem avec chemin de l'exemple et motif explicite. Pour une extrémité absente ou inaccessible, même erreur indexée sans écho ni recherche externe. Corriger à 2, réutiliser la clé après refus et obtenir 201, Location et ETag. GET 200 et rejeu restituent les identifiants. Une autre borne valide après succès entraîne 409 avec la même clé.
+
+L'absence de relations conserve la forme sérialisée 039, y compris pour l'empreinte d'idempotence. Éviter table supplémentaire et migration V1.8.0, les liens ne vivent que dans ce document. Avant retour à un ancien lecteur, conserver les documents enrichis et vérifier leur compatibilité en copie. Aucun effacement ni restauration automatique. Régénérer le client depuis le schéma du paquet. Aucune nouvelle dépendance.

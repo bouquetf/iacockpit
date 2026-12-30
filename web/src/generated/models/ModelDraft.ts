@@ -12,6 +12,11 @@
  * Do not edit the class manually.
  */
 
+import type { DraftRelation } from './DraftRelation';
+import {
+    DraftRelationFromJSON,
+    DraftRelationToJSON
+} from './DraftRelation';
 import type { DraftType } from './DraftType';
 import {
     DraftTypeFromJSON,
@@ -44,6 +49,10 @@ export interface ModelDraft {
      *
      */
     types: Array<DraftType>;
+    /**
+     *
+     */
+    relations?: Array<DraftRelation>;
 }
 
 /**
@@ -72,6 +81,7 @@ export function ModelDraftFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         'revision': json['revision'],
         'name': json['name'],
         'types': ((json['types'] as Array<any>).map(DraftTypeFromJSON)),
+        'relations': json['relations'] == null ? undefined : ((json['relations'] as Array<any>).map(DraftRelationFromJSON)),
     };
 }
 
@@ -91,5 +101,6 @@ export function ModelDraftToJSONTyped(value?: ModelDraft | null, ignoreDiscrimin
         'revision': value['revision'],
         'name': value['name'],
         'types': ((value['types'] as Array<any>).map(DraftTypeToJSON)),
+        'relations': value['relations'] == null ? undefined : ((value['relations'] as Array<any>).map(DraftRelationToJSON)),
     };
 }

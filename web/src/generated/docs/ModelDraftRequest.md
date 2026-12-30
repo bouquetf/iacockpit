@@ -8,6 +8,7 @@
 | ------------ | ------------- |
 | `name` | string |
 | `types` | [Array&lt;TypeDefinition&gt;](TypeDefinition.md) |
+| `relations` | [Array&lt;RelationDefinition&gt;](RelationDefinition.md) |
 
 ## Example
 
@@ -18,6 +19,7 @@ import type { ModelDraftRequest } from ''
 const example = {
   "name": null,
   "types": null,
+  "relations": null,
 } satisfies ModelDraftRequest
 
 console.log(example)

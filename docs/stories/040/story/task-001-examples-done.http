@@ -1,0 +1,19 @@
+### Use an isolated project. Change max to 2 after the first rejection.
+POST {{baseUrl}}/api/v1/projects/{{projectId}}/model-drafts
+Content-Type: application/json
+Idempotency-Key: {{creationKey}}
+
+{
+  "name": "Recruitment",
+  "types": [
+    {"name":"Application","properties":[{"name":"Title","kind":"text","required":true}]},
+    {"name":"Interview","properties":[{"name":"Date","kind":"date","required":true}]}
+  ],
+  "relations": [
+    {"name":"Interviews","source":"Application","target":"Interview","min":0,"max":1,
+     "examples":[{"source":"A","targets":["First","Second"]}]}
+  ]
+}
+
+### Read the draft returned by the corrected request.
+GET {{baseUrl}}/api/v1/projects/{{projectId}}/model-drafts/{{draftId}}

@@ -11,6 +11,7 @@
 | `revision` | number |
 | `name` | string |
 | `types` | [Array&lt;DraftType&gt;](DraftType.md) |
+| `relations` | [Array&lt;DraftRelation&gt;](DraftRelation.md) |
 
 ## Example
 
@@ -24,6 +25,7 @@ const example = {
   "revision": null,
   "name": null,
   "types": null,
+  "relations": null,
 } satisfies ModelDraft
 
 console.log(example)

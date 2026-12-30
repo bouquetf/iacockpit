@@ -1,0 +1,141 @@
+[
+  {
+    "id": "task-002-story_realisation",
+    "role": "story_realisation",
+    "scope": "task-002",
+    "minutes": 15,
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/modeling/ModelDraftResourceTest.java",
+      "web/src/modelDraftConverters.test.ts"
+    ]
+  },
+  {
+    "id": "task-002-story_relecture",
+    "role": "story_relecture",
+    "scope": "task-002",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "task-002-story_realisation"
+  },
+  {
+    "id": "task-002-qa_increment",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "minutes": 12,
+    "paths": [],
+    "reviews": "task-002-story_realisation"
+  },
+  {
+    "id": "task-002-qa_execution",
+    "role": "qa_execution",
+    "scope": "task-002",
+    "minutes": 25,
+    "paths": [],
+    "reviews": "task-002-story_realisation"
+  },
+  {
+    "id": "audit-002-story_validation",
+    "role": "story_validation",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_perimetre",
+    "role": "qa_perimetre",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_metier",
+    "role": "qa_metier",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_regression",
+    "role": "qa_regression",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_architecture",
+    "role": "qa_architecture",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_robustesse",
+    "role": "qa_robustesse",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_securite",
+    "role": "qa_securite",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_couverture",
+    "role": "qa_couverture",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_statique",
+    "role": "qa_statique",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_execution",
+    "role": "qa_execution",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_trace",
+    "role": "qa_trace",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_governance",
+    "role": "qa_governance",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "audit-002-qa_synthese",
+    "role": "qa_synthese",
+    "scope": "audit-002",
+    "minutes": 25,
+    "paths": []
+  },
+  {
+    "id": "bilan-002-story_bilan",
+    "role": "story_bilan",
+    "scope": "bilan-002",
+    "minutes": 6,
+    "paths": []
+  }
+]

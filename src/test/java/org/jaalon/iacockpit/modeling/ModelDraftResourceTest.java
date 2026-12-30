@@ -18,8 +18,12 @@ import org.jaalon.iacockpit.gateway.policy.AuthorizationService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.security.MessageDigest;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
@@ -90,6 +94,60 @@ class ModelDraftResourceTest {
         return given().contentType("application/json").header("Idempotency-Key", key).body(body).post(collection);
     }
 
+    private String recruitment(int max) {
+        return """
+            {"name":"Recruitment","types":[
+              {"name":"Application","properties":[{"name":"Title","kind":"text","required":true}]},
+              {"name":"Interview","properties":[{"name":"Date","kind":"date","required":true}]}],
+              "relations":[{"name":"Interviews","source":"Application","target":"Interview","min":0,"max":%d,
+                "examples":[{"source":"A","targets":["First","Second"]}]}]}
+            """.formatted(max);
+    }
+
+    @Test
+    void correctsAnExampleThenReloadsAndReplaysTheSameRelation() throws Exception {
+        String collection = project() + "/model-drafts";
+        String key = UUID.randomUUID().toString();
+        String before = snapshot();
+        var rejected = post(collection, key, recruitment(1)).then().statusCode(400)
+            .contentType("application/problem+json").extract();
+        assertEquals(List.of("relations[0].examples[0].targets"), rejected.jsonPath().getList("errors.path"));
+        assertEquals("Target count must be at most 1.", rejected.path("errors[0].message"));
+        assertFalse(rejected.asString().contains("Second"));
+        assertEquals(before, snapshot());
+
+        var created = post(collection, key, recruitment(2)).then().statusCode(201).extract();
+        var draft = mapper.readTree(created.asString());
+        var relation = draft.at("/relations/0");
+        var relationId = UUID.fromString(relation.required("id").asText());
+        assertNotEquals(UUID.fromString(draft.required("id").asText()), relationId);
+        assertEquals("Interviews", relation.required("name").asText());
+        assertEquals(draft.at("/types/0/id"), relation.required("sourceTypeId"));
+        assertEquals(draft.at("/types/1/id"), relation.required("targetTypeId"));
+        assertEquals(0, relation.required("min").intValue());
+        assertEquals(2, relation.required("max").intValue());
+        assertEquals(mapper.readTree(recruitment(2)).at("/relations/0/examples"), relation.required("examples"));
+        String path = collection + "/" + draft.required("id").asText();
+        assertTrue(created.header("Location").endsWith(path));
+        assertEquals("\"0\"", created.header("ETag"));
+        var read = given().get(path).then().statusCode(200).extract();
+        assertEquals(created.header("ETag"), read.header("ETag"));
+        assertEquals(draft, mapper.readTree(read.asString()));
+        var stored = (String) db.createNativeQuery("select cast(document as text) from model_drafts where id = ?1")
+            .setParameter(1, UUID.fromString(draft.required("id").asText())).getSingleResult();
+        assertEquals(draft, mapper.readTree(stored));
+        var after = snapshot();
+        var replay = post(collection, key, recruitment(2)).then().statusCode(201).extract();
+        assertEquals(created.header("Location"), replay.header("Location"));
+        assertEquals(created.header("ETag"), replay.header("ETag"));
+        assertEquals(draft, mapper.readTree(replay.asString()));
+        post(collection, key, recruitment(3)).then().statusCode(409);
+        post(collection, key, recruitment(1)).then().statusCode(400);
+        assertEquals(after, snapshot());
+        assertEquals(0L, db.createNativeQuery("select count(*) from audit_log where details like '%Second%'")
+            .getSingleResult());
+    }
+
     @Test
     void persistsNewTypesOnceAndKeepsProjectsIsolated() throws Exception {
         String project = project();
@@ -105,6 +163,13 @@ class ModelDraftResourceTest {
         String before = given().get(project).then().statusCode(200).extract().asString();
         var created = post(collection, key, request).then().statusCode(201).extract();
         var draft = mapper.readTree(created.asString());
+        assertFalse(draft.has("relations"));
+        record OriginalRequest(String name, List<ModelDraftRequest.TypeDefinition> types) {}
+        var originalRequest = mapper.readValue(request, OriginalRequest.class);
+        var originalHash = MessageDigest.getInstance("SHA-256").digest(mapper.writeValueAsBytes(originalRequest));
+        assertEquals(HexFormat.of().formatHex(originalHash),
+            db.createNativeQuery("select request_hash from idempotency_keys where key = ?1")
+                .setParameter(1, key).getSingleResult());
         assertEquals(projectId, draft.get("projectId").asText());
         var expected = mapper.readTree(request);
         assertEquals(expected.get("name"), draft.get("name"));
@@ -176,11 +241,12 @@ class ModelDraftResourceTest {
             .setParameter(1, "%" + marker + "%").getSingleResult());
     }
 
-    @Test
-    void rechecksDraftAndProjectPermissionsEvenForReplays() {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void rechecksDraftAndProjectPermissionsEvenForReplays(boolean withRelations) {
         String collection = project() + "/model-drafts";
         String key = UUID.randomUUID().toString();
-        String request = definition();
+        String request = withRelations ? recruitment(2) : definition();
         String before = snapshot();
         access.checkProjectAccess(() -> post(collection, key, request));
         assertEquals(before, snapshot());
@@ -217,6 +283,14 @@ class ModelDraftResourceTest {
             assertEquals(mapper.readTree(createdA.asString()), mapper.readTree(readA.asString()));
 
             before = snapshot();
+            String foreign = createdB.path("types[0].name");
+            String keyA = UUID.randomUUID().toString();
+            var unknown = invalidTarget(collectionA, keyA, "Missing");
+            var outside = invalidTarget(collectionA, keyA, foreign);
+            assertEquals(unknown, outside);
+            assertFalse(outside.contains(foreign));
+            assertFalse(outside.contains(draftB));
+            assertEquals(before, snapshot());
             assertDraftForbidden(given().get(collectionB + "/" + draftB), draftB);
             assertDraftForbidden(post(collectionB, UUID.randomUUID().toString(), definition()), draftB);
             assertDraftForbidden(post(collectionB, keyB, requestB), draftB);
@@ -232,6 +306,14 @@ class ModelDraftResourceTest {
         assertEquals(before, snapshot());
     }
 
+    private String invalidTarget(String collection, String key, String target) {
+        String request = recruitment(2).replace("\"target\":\"Interview\"", "\"target\":\"" + target + "\"");
+        var response = post(collection, key, request).then().statusCode(400)
+            .contentType("application/problem+json").extract();
+        assertEquals(List.of("relations[0].target"), response.jsonPath().getList("errors.path"));
+        return response.asString();
+    }
+
     private static void assertDraftForbidden(Response response, String draftId) {
         assertEquals(403, response.statusCode());
         assertNull(response.header("ETag"));
@@ -244,11 +326,12 @@ class ModelDraftResourceTest {
         }
     }
 
-    @Test
-    void interruptedCreationRollsBackAndCanBeRetried() {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void interruptedCreationRollsBackAndCanBeRetried(boolean withRelations) {
         String collection = project() + "/model-drafts";
         String key = UUID.randomUUID().toString();
-        String request = definition();
+        String request = withRelations ? recruitment(2) : definition();
         String before = snapshot();
         doThrow(new jakarta.ws.rs.ServiceUnavailableException()).when(audit).recordEvent(any(), anyLong(), anyString());
         post(collection, key, request).then().statusCode(503);
@@ -261,25 +344,73 @@ class ModelDraftResourceTest {
         post(collection, key, request).then().statusCode(201);
     }
 
-    @Test
-    void competingPayloadsCannotOverwriteTheWinner() throws Exception {
-        String collection = project() + "/model-drafts";
-        String key = UUID.randomUUID().toString();
+    private List<Response> concurrentPosts(String collection, String key, List<String> requests) throws Exception {
         var barrier = new CyclicBarrier(2);
-        var requests = List.of(definition(), definition());
-        try (var pool = Executors.newFixedThreadPool(2)) {
+        var pool = Executors.newFixedThreadPool(2);
+        try {
             var calls = requests.stream().map(request -> pool.submit(() -> {
                 barrier.await(10, TimeUnit.SECONDS);
                 return post(collection, key, request);
             })).toList();
-            var first = calls.getFirst().get(15, TimeUnit.SECONDS);
-            var second = calls.getLast().get(15, TimeUnit.SECONDS);
-            assertEquals(List.of(201, 409), java.util.stream.Stream.of(first, second)
-                .map(Response::statusCode).sorted().toList());
-            var winner = first.statusCode() == 201 ? first : second;
-            assertEquals(winner.asString(), post(collection, key,
-                requests.get(first.statusCode() == 201 ? 0 : 1)).then().statusCode(201).extract().asString());
+            return List.of(calls.getFirst().get(15, TimeUnit.SECONDS), calls.getLast().get(15, TimeUnit.SECONDS));
+        } finally {
+            pool.shutdownNow();
+            assertTrue(pool.awaitTermination(5, TimeUnit.SECONDS), "Concurrent POST workers did not stop");
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void competingPayloadsCannotOverwriteTheWinner(boolean withRelations) throws Exception {
+        String collection = project() + "/model-drafts";
+        String key = UUID.randomUUID().toString();
+        var requests = withRelations ? List.of(recruitment(2), recruitment(3)) : List.of(definition(), definition());
+        var responses = concurrentPosts(collection, key, requests);
+        assertEquals(List.of(201, 409), responses.stream().map(Response::statusCode).sorted().toList());
+        int winner = responses.getFirst().statusCode() == 201 ? 0 : 1;
+        assertEquals(responses.get(winner).asString(), post(collection, key, requests.get(winner))
+            .then().statusCode(201).extract().asString());
+    }
+
+    @Test
+    void simultaneousIdenticalPostsCreateOneDraftWithRelationsAndOneSetOfEffects() throws Exception {
+        String project = project();
+        UUID projectId = UUID.fromString(project.substring(project.lastIndexOf('/') + 1));
+        String collection = project + "/model-drafts";
+        String key = UUID.randomUUID().toString();
+        String request = recruitment(2);
+        var responses = concurrentPosts(collection, key, List.of(request, request));
+        var first = responses.getFirst().then().statusCode(201).extract();
+        var second = responses.getLast().then().statusCode(201).extract();
+        assertEquals(first.asString(), second.asString());
+        var draft = mapper.readTree(first.asString());
+        UUID draftId = UUID.fromString(draft.required("id").asText());
+        assertEquals(projectId.toString(), draft.required("projectId").asText());
+        var relation = draft.at("/relations/0");
+        assertNotEquals(draftId, UUID.fromString(relation.required("id").asText()));
+        assertEquals(draft.at("/types/0/id"), relation.required("sourceTypeId"));
+        assertEquals(draft.at("/types/1/id"), relation.required("targetTypeId"));
+        assertTrue(first.header("Location").endsWith(collection + "/" + draftId));
+        assertEquals(first.header("Location"), second.header("Location"));
+        assertEquals("\"0\"", first.header("ETag"));
+        assertEquals(first.header("ETag"), second.header("ETag"));
+
+        assertEquals(1L, db.createNativeQuery("select count(*) from model_drafts where project_id = ?1")
+            .setParameter(1, projectId).getSingleResult());
+        var stored = (String) db.createNativeQuery("""
+            select cast(document as text) from model_drafts where project_id = ?1 and id = ?2
+            """).setParameter(1, projectId).setParameter(2, draftId).getSingleResult();
+        assertEquals(draft, mapper.readTree(stored));
+        assertEquals(1L, db.createNativeQuery("""
+            select count(*) from idempotency_keys where key = ?1 and response_status = 201 and response_body = ?2
+            """).setParameter(1, key).setParameter(2, first.asString()).getSingleResult());
+        assertEquals(1L, db.createNativeQuery("""
+            select count(*) from audit_log where resource = ?1 and action = 'CREATE'
+            """).setParameter(1, "model-draft/" + draftId).getSingleResult());
+        assertEquals(1L, db.createNativeQuery("""
+            select count(*) from mutation_events
+            where resource_id = ?1 and resource_kind = 'MODEL_DRAFT' and operation = 'CREATE'
+            """).setParameter(1, draftId).getSingleResult());
     }
 
     @Test
