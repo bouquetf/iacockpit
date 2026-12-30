@@ -14,6 +14,14 @@ iaflow plan deploy
 
 Le plan doit désigner [project-deploy](../../.agents/skills/project-deploy/SKILL.md), master et la cible locale. Si le déclencheur devient manuel, attendre une demande spécifique. En cas d’incident, consulter `iaflow plan rollback` et le [skill de reprise](../../.agents/skills/project-rollback/SKILL.md). Une configuration incorrecte ou désactivée interdit la mise en service.
 
+## Contrôle après Jenkins
+
+Après chaque résultat terminal de livraison, y compris un échec ou une annulation, le coordinateur lance `python -B tools/check_local.py` sur le poste de confiance avant le bilan Jenkins. Répéter après fusion et après mise en service. Ce contrôle en lecture seule compare le dernier reçu, les étiquettes, l’image et la révision servie à master. Il vérifie PostgreSQL, la sonde et l’accueil. Les parcours fonctionnels restent à vérifier séparément.
+
+Un code non nul impose de signaler l’écart et de garder le déploiement en attente ou bloqué. Si la base est arrêtée, vérifier le propriétaire et le volume existant, puis obtenir l’accord de reprise avant de redémarrer uniquement la base existante avec `docker compose start db`. Attendre sa bonne santé. Pour une application arrêtée ou dépassée, préparer la décision ci-dessous sur le dernier master intégré avec ses preuves. Une PR en attente ou un build en échec ne fournit jamais une version à installer. Conserver les accords de fusion et de mise en service distincts.
+
+La politique Compose `unless-stopped` relance les conteneurs après une interruption de Docker, sauf arrêt volontaire. Elle prend effet à la création des conteneurs. Elle ne met pas à jour l’image. Ne pas recréer la base pour appliquer cette politique pendant une livraison.
+
 ## Préparer la décision
 
 1. Déclarer la mission dans le registre du cycle avec le rôle `iaflow_deployer`, un identifiant unique, le SHA et la cible dans `scope`, `paths: []` et un budget en minutes. Vérifier le registre avec `python -B tools/workflow.py --missions CHEMIN`. Réserver les opérations Git au parent. Sans délégation disponible, signaler la reprise par le coordinateur.

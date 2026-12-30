@@ -28,4 +28,6 @@ Read [.iaflow/project.yaml](.iaflow/project.yaml) and run `iaflow doctor`, `iafl
 
 ## Deployment after integration
 
+After every terminal Jenkins delivery build, including failures, run `python -B tools/check_local.py` from the trusted host before reporting the result. Repeat after integration and rollout. Report local availability and revision separately. Follow [the local runbook](docs/guides/deploiement-local.md) for any discrepancy and keep deployment pending or blocked until verified. Never deploy a branch candidate.
+
 After every confirmed master integration, invoke iaflow_deployer with the [deployment skill](.agents/skills/iaflow-deploy/SKILL.md) and [local runbook](docs/guides/deploiement-local.md). Preserve verified promotion evidence before cleanup. Report running state separately from Git integration. Require distinct explicit deployment approval for the local target, master SHA and package digest. Never block required closure or cleanup while awaiting a deployment decision.

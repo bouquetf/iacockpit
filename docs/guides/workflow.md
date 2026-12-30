@@ -459,6 +459,8 @@ Après un rebase ou un squash, les anciens SHA peuvent rester divergents. Compar
 
 ## Validation Jenkins avant fusion
 
+À chaque résultat terminal, exécuter le [contrôle local après Jenkins](deploiement-local.md#contrôle-après-jenkins) avant de rendre le bilan, même si la fusion est bloquée. Après intégration, reprendre le déploiement approuvé et vérifier la version en service.
+
 Dans **iacockpit-branches**, plusieurs branches partagent le même historique. Repérez la référence complète et le SHA après le numéro de build, puis l’identifiant de tentative après **Admitted**. Pour la branche principale, ouvrez **iacockpit-master**. Une fois le build terminé, le lien **Build checks - java** dans le journal de l’étape Java ouvre directement sa section. Les autres étapes exécutées proposent le même raccourci. Les anciens builds ne sont pas recalculés.
 
 Depuis l’historique du job Jenkins, ouvrez le build de la branche et du SHA demandés, puis **Build checks**. Comparez **Attempt**, **requested SHA** et **Tested SHA**. Dans **Checks in execution order**, suivez par exemple **java - FAIL**. Sous le module et la suite, retrouvez le nom du test, le message et la trace expurgée. **Diagnostic JSON** ouvre la pièce archivée. **Back to build** revient au build.
