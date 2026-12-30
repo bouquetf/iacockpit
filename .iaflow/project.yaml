@@ -32,6 +32,11 @@ validation:
 deployment:
   enabled: true
   trigger: after-merge
+  reconciliation:
+    after-ci: true
+    after-merge: true
+    ensure-running: true
+    ensure-current: true
   approval: required
   environment: local
   checks: [promotion, database, image, readiness, homepage, functional]
