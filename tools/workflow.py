@@ -10,7 +10,7 @@ from pathlib import Path, PureWindowsPath
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".agents/skills"
 PROFILES = ROOT / ".codex/agents"
-WORKFLOW = """story-orchestrator-fr story-plan-fr story-prepare-fr story-design-fr
+WORKFLOW = """iaflow-pr-review story-orchestrator-fr story-plan-fr story-prepare-fr story-design-fr
 story-quality-fr story-nfr-fr story-loop-fr story-task-fr validation-workflow-fr
 validation-tasks-fr story-bilan-fr story-docs story-delivery-fr story-cleanup-fr iaflow-deploy project-build project-deploy project-rollback
 tasks-en story-en specification-en
@@ -45,7 +45,7 @@ def check_missions(rows, profiles):
                         or re.search(r"\.(test|spec)\.", path.name), "Tests only")
         if "reviews" in row:
             author = seen.get(row["reviews"])
-            require(not writer and (role.startswith("qa_") or role == "story_relecture")
+            require(not writer and (role.startswith("qa_") or role in {"story_relecture", "iaflow_pr_reviewer"})
                     and author and author["paths"] and author["scope"] == row["scope"],
                     "Review needs a separate earlier author in the same scope")
         seen[key] = row
@@ -97,8 +97,11 @@ def verify():
     for path in PROFILES.glob("*.toml"):
         spec = tomllib.loads(path.read_text(encoding="utf-8-sig"))
         require(spec["name"] == path.stem and spec["developer_instructions"].strip(), str(path))
+        if path.stem == "iaflow_pr_reviewer":
+            require(spec.get("sandbox_mode") == "read-only", "PR reviewer must be read-only")
         profiles.add(path.stem)
     require("iaflow_deployer" in profiles, "Missing deployment agent")
+    require("iaflow_pr_reviewer" in profiles, "Missing independent PR reviewer")
     for name in WORKFLOW:
         path = SKILLS / name / "SKILL.md"
         text = path.read_text(encoding="utf-8-sig")

@@ -16,6 +16,12 @@ Run `python -B tools/linear_history.py` from the trusted repository root on setu
 
 ## Jenkins and human approval before merging
 
+For an authorized independent PR review, assign `iaflow_pr_reviewer` with [iaflow-pr-review](.agents/skills/iaflow-pr-review/SKILL.md) in a fresh read-only session. The coordinator saves the reading pack outside Git, links it for human review and records only the actual reply.
+
+Follow the [independent attestation handoff](docs/guides/attestation-independante.md). If a mandatory receipt is missing, publish the blocked review and ask the human how to proceed in the same turn. After independent verification, ask the human to finalize the review separately. Confirm the dashboard actually holds each pending question, including with older clients. Never treat a reply as a receipt or a merge decision.
+
+On terminal PR CI, run the [parallel review](docs/guides/workflow.md#revue-parallèle-après-jenkins) in the same turn. Invite human inspection while starting authorized independent analysis. Do not mark the session stopped after collecting evidence. Reconcile interrupted reviews before relaunching. Present the report and ask only for the next eligible decision.
+
 Open a separate pull request for each story. Include its target story number in the title (for example, [#031] Secure gateway mutations). After committing and pushing a story, verify the remote branch SHA and run the trusted Jenkins build on that exact revision. Follow [the release gate](docs/guides/workflow.md#validation-jenkins-avant-fusion). Wait for a terminal status and verify the build evidence. Report the result and stop for fresh user approval before merging the PR. Approval to push or open a PR is insufficient. Never enable auto-merge. Recheck the PR head and target before merging. A new candidate invalidates the previous result and approval.
 
 ## After each integration
