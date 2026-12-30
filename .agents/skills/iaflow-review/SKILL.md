@@ -44,3 +44,21 @@ Record recommended checks separately. Optional widths are exploratory.
 An issue confined to a non-required width does not block by itself.
 Check whether it also violates another requirement. Without a policy,
 follow existing project requirements.
+
+## Outcome and closure
+
+Verify that any reused evidence still covers unchanged inputs, environment,
+scope and policy. Require the complete mandatory audit on the stabilized
+candidate. Track unchanged prerequisites by reference with the responsible
+party and the signal for resumption. A wait alone needs no human decision.
+For an agreed single PR, review the final guide, plan and closure changes
+alongside code and tests. Verify the exact source and target again after
+each integration. A change to either tip invalidates CI, receipts and
+revision-bound approvals. Confirm closure only after verifying integration.
+Keep publication, review finalization, merge and deployment decisions distinct.
+
+Use iaflow dashboard report --run RUN --story STORY for a scoped draft.
+Compare local, published, tested and target revisions. Recheck the independent
+review separately from validation. Finalize only with current evidence.
+Report missing authority as an external wait with a named resumption signal.
+Never derive a receipt from a mandate plan, report or service readiness.

@@ -105,22 +105,92 @@ def read_plan(path):
     return plan, diagnostics_policy(plan)
 
 
+def documented_pause(result):
+    return (result.get("decision") == "PAUSE" and result.get("validationGlobale") is False
+            and result.get("humanDecisionRequired") is True
+            and "audit" in result and result["audit"] is None
+            and "verdict" in result and result["verdict"] is None)
+
+
+def has_text(path):
+    return path.is_file() and not path.is_symlink() and bool(read(path).strip())
+
+
+def formal_cycles(folders):
+    history = []
+    for folder in folders:
+        marker = folder / "documentation.json"
+        if not marker.exists():
+            history.append(folder)
+            continue
+        require(history and has_text(marker) and not folder.is_symlink()
+                and folder.resolve() == folder.absolute(), "Invalid documentation folder")
+        previous = history[-1]
+        require(json.loads(read(marker)) == {"kind": "documentation", "after": previous.name}
+                and (previous / "plan.json").is_file() and (previous / "resultat.json").is_file()
+                and documented_pause(json.loads(read(previous / "resultat.json"))),
+                "Documentation must reference a recorded partial pause")
+        require(all(p == marker or (p.suffix == ".md" and p.name != "bilan.md" and has_text(p))
+                    for p in folder.iterdir())
+                and all(has_text(folder / name) for name in ("bilan-partiel.md", "transmis.md", "suivi.md")),
+                "Documentation must contain only notes, a partial report, tracking and handoff")
+    return history
+
+
+def preflight(story, operation=None):
+    """Check managed skills and dependency evidence on a freshly observed remote base."""
+    document = read(story / "story.md")
+    section = re.search(r"(?ms)^## Dépendances[^\n]*\n(.*?)(?=^## |\Z)", document)
+    require(section, "Missing dependency section")
+    required = set(re.findall(r"#([0-9]{3})\b", section[1]))
+    rules = Path(__file__).resolve().parents[1] / "references/integration.json"
+    policy = json.loads(read(rules)).get(story.name, {})
+    required.update(policy.get("additional", []))
+    if operation:
+        operations = policy.get("operations", {})
+        require(operation in operations, "Unknown operation for this story")
+        required.update(operations[operation])
+    required.difference_update(policy.get("informational", []))
+    command = ["iaflow", "preflight", "--json"]
+    for number in sorted(required):
+        require(re.fullmatch(r"[0-9]{3}", number), "Invalid prerequisite")
+        command.extend(["--proof", f"docs/stories/{number}-done/story.md"])
+    result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8")
+    if result.returncode:
+        raise ValueError(result.stdout or result.stderr or "Workflow preflight failed")
+    data = json.loads(result.stdout)
+    require(data["status"] == "ready", "Workflow update required")
+    if required:
+        remote = subprocess.check_output(
+            ["git", "ls-remote", "--exit-code", "origin", "refs/heads/master"], text=True).split()
+        require(remote == [data["baseSha"], "refs/heads/master"],
+                "Remote master changed. Refresh origin/master and check dependencies again")
+    return dict(workflow=data["installed"], prerequisites=sorted(required), base=data.get("baseSha"))
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["plan", "debut", "bilan"])
+    parser.add_argument("action", choices=["plan", "debut", "bilan", "synthese", "preflight"])
     parser.add_argument("story")
     parser.add_argument("--audit", help="Nom du dossier de validation de cette vague")
     parser.add_argument("--nouvelle", action="store_true", help="Relance explicitement demandée après restitution")
     parser.add_argument("--facultatives", action="store_true", help="Restes vérifiés comme facultatifs")
     parser.add_argument("--accord", help="Last completed cycle approved by the user")
     parser.add_argument("--objectif", help="Scope chosen by the user for the next cycle")
+    parser.add_argument("--lot", nargs="+", help="Task IDs covered by one outcome")
+    parser.add_argument("--operation", help="Check operation-specific prerequisites")
     args = parser.parse_args()
+    require(not args.operation or args.action in ("debut", "preflight"), "Unexpected operation")
+    require(not args.lot or args.action == "debut", "A batch can only be set at cycle start")
     approval = args.accord is not None or args.objectif is not None or args.nouvelle
     require(not approval or args.action == "debut", "Approval is only valid when starting a cycle")
     m = re.fullmatch(r"(?:story-)?(\d{1,3})", args.story)
     require(m, "Identifiant de story invalide")
     story = Path("docs/stories") / m[1].zfill(3)
     require(not story.with_name(story.name + "-done").exists(), "Story already integrated")
+    if args.action == "preflight":
+        print(json.dumps(preflight(story, args.operation), indent=2))
+        return
     current = inventory(story)
     if args.action == "plan":
         print(json.dumps(current, ensure_ascii=False, indent=2))
@@ -131,16 +201,25 @@ def main():
                     head=git("rev-parse","HEAD"))
     require(Path(identity["racine"]).resolve() == Path.cwd(), "Partir de la racine du worktree")
     cycles = story / "cycles"
-    history = sorted((p for p in cycles.glob("*") if p.is_dir() and p.name.isdigit()), key=lambda p:int(p.name))
+    folders = sorted((p for p in cycles.glob("*") if p.is_dir() and p.name.isdigit()), key=lambda p:int(p.name))
+    history = formal_cycles(folders)
     last = history[-1] if history else None
     opened = last and not (last / "resultat.json").exists()
     if args.action == "debut":
-        require(not approval or (last and not opened), "No completed cycle awaiting approval")
+        operation = args.operation
+        initial = args.lot and not last and args.accord is None and not args.nouvelle
+        require(not (opened and args.lot), "Cannot change an open batch")
+        require(initial or not approval or (last and not opened), "No completed cycle awaiting approval")
         if opened:
+            require((last / "plan.json").is_file(), "Missing cycle plan, reconcile the folder before resuming")
             old, _ = read_plan(last / "plan.json")
             require(old["git"] == identity, "Reprise impossible sans vérifier le changement de cible Git")
+            previous = old.get("operation")
+            require(not operation or operation == previous, "Cannot change an open operation")
+            preflight(story, previous)
             print("REPRISE", last)
             return
+        evidence = preflight(story, operation)
         attempt = 1
         scope = {}
         if last:
@@ -148,8 +227,15 @@ def main():
                     "Obtain user approval first, then supply --accord " + last.name + " and --objectif")
             scope = dict(approvedAfter=last.name, objective=args.objectif.strip())
             previous = json.loads(read(last/"resultat.json"))
-            require((last/"bilan.md").is_file(), "Rédiger le bilan avant toute nouvelle vague")
-            require((last/"transmis.md").is_file(), "Present the report before starting another cycle")
+            partial = documented_pause(previous) and has_text(last / "bilan-partiel.md")
+            require(has_text(last / "bilan.md") or partial, "Write the report before starting another cycle")
+            require(has_text(last / "transmis.md"), "Present the report before starting another cycle")
+            if partial:
+                initial, _ = read_plan(last / "plan.json")
+                require(initial["git"] == identity, "Check the paused cycle Git identity before restarting")
+            if last != folders[-1]:
+                require(partial, "Missing partial report for documentation handoff")
+                scope["documentation"] = [p.name for p in folders[folders.index(last) + 1:]]
             if previous["decision"] in {"RENDRE", "RENDRE_AVEC_RESERVES", "INCOHERENCE"}:
                 require(args.nouvelle, "Validation terminée ou incohérente. Rendre la main.")
             else:
@@ -159,12 +245,48 @@ def main():
                 require(not args.nouvelle, "Cannot reset an active cycle budget")
                 attempt = previous.get("attempt", 1) + 1
                 require(attempt <= MAX_CYCLES, "Cycle budget exhausted")
-        dest = cycles / f"{int(last.name)+1 if last else 1:03d}"
+        if args.lot:
+            require(args.objectif and args.objectif.strip(), "Missing batch objective")
+            selected = set(args.lot)
+            require(len(selected) == len(args.lot) and selected <= set(current["ordre"]),
+                    "Expected distinct open task IDs")
+            for number in selected:
+                require(set(current["taches"][number]["dependances"]) <= selected.union(current["terminees"]),
+                        "Missing dependency for " + number)
+            scope.update(objective=args.objectif.strip(), lot=[n for n in current["ordre"] if n in selected])
+        dest = cycles / f"{int(folders[-1].name)+1 if last else 1:03d}"
         audits = [p.name for p in (story/"validation").glob("*") if p.is_dir()]
         dest.mkdir(parents=True, exist_ok=False)
-        save(dest/"plan.json", dict(git=identity, audits=audits, attempt=attempt,
+        save(dest/"plan.json", dict(git=identity, operation=operation, preflight=evidence, audits=audits, attempt=attempt,
                                    diagnosticsPolicy=DIAGNOSTICS_POLICY, **scope, **current))
         print("DEBUT", dest)
+        return
+    if args.action == "synthese":
+        require(last, "No cycle to summarize")
+        plan, _ = read_plan(last / "plan.json")
+        outcome = {} if opened else json.loads(read(last / "resultat.json"))
+        scope = plan.get("lot", plan["ordre"])
+        print(f"# Story {story.name} · cycle {last.name} (draft)")
+        print(plan.get("objective", ""))
+        print("Revision at start", plan["git"]["head"])
+        if plan["git"] != identity:
+            print("Warning: checkout changed since cycle start")
+        print("Scope", ", ".join(scope))
+        print("Recorded decision", outcome.get("decision", "pending"))
+        print("Recorded verdict", outcome.get("verdict") or "none")
+        print("Open now", ", ".join(current["ordre"]) or "—")
+        print("\n## Task receipts")
+        for number in scope:
+            task = plan["taches"][number]
+            receipt = f"task-{number}.md"
+            evidence = f"[{receipt}](./{receipt})" if has_text(last / receipt) else "missing receipt"
+            state = "closed" if number in current["terminees"] else "open" if number in current["ordre"] else "missing"
+            print(f"- {number} · {state} · {task.get('responsable') or '—'} · {task.get('relecture') or '—'} · {evidence}")
+        print("\n## Evidence")
+        for item in sorted(last.iterdir()):
+            if (item.is_file() and re.fullmatch(r"[\w-]+[.](?:md|json)", item.name)
+                    and not item.name.startswith(("task-", "bilan", "transmis"))):
+                print(f"- [{item.name}](./{item.name})")
         return
     require(opened, "Aucun cycle ouvert")
     before, policy = read_plan(last / "plan.json")
@@ -177,6 +299,9 @@ def main():
     verdict = re.search(r"\b(NO GO|GO avec réserves|GO)$", title)
     require(verdict, "Verdict absent ou ambigu dans le titre")
     closed = sorted(set(before["ordre"]) & set(current["terminees"]))
+    if "lot" in before:
+        newly_done = set(current["terminees"]) - set(before["terminees"])
+        require(newly_done <= set(before["lot"]), "Closure outside the approved batch")
     created = sorted(set(current["ordre"]) - set(before["ordre"]))
     missing = set(before["ordre"]) - set(closed) - set(current["ordre"])
     require(not missing, f"Tâches disparues {missing}")

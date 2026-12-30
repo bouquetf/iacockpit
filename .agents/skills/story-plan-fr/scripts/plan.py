@@ -5,6 +5,8 @@ from pathlib import Path
 
 
 def layers(root):
+    rules = Path(__file__).resolve().parents[2] / "story-loop-fr/references/integration.json"
+    policies = json.loads(rules.read_text(encoding="utf-8"))
     graph = {}
     completed = set()
     for path in sorted(root.glob("*/story.md")):
@@ -22,6 +24,9 @@ def layers(root):
         if not section:
             raise ValueError(f"Missing dependency section in {path}")
         graph[key] = set(re.findall(r"#(\d{3})\b", section[1]))
+        policy = policies.get(key, {})
+        graph[key].update(policy.get("additional", []))
+        graph[key].difference_update(policy.get("informational", []))
     if not graph and not completed:
         raise ValueError("No story found")
     for deps in graph.values():

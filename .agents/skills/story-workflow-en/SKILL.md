@@ -29,7 +29,7 @@ Normalize the identifier to three digits (`1` → `001`). The source story is `d
 - Never incorporate, overwrite, commit, or delete pre-existing user changes. Never use `git add -A`, `git add .`, a destructive Git command, or forced worktree removal.
 - Process each task in order. Rename `task-YYY.md` to `task-YYY-done.md` (and its associated files) only after its test criteria pass.
 - Stop and ask the user to intervene if `questions.md` exists, a decision is blocking, a test fails without a safe resolution, or a Git/PR operation cannot be performed safely.
-- After a successful task, present the tests and changes and invite the user to test the result. Wait for their feedback before moving on to the next task.
+- Only in interactive mode, after a successful task, present the tests and changes and invite the user to test the result. Wait for their feedback before moving on to the next task.
 - Never remove the worktree before the pull request is confirmed merged. A review request, commit, or push does not mean the PR has been integrated.
 
 ## Targeting an open worktree through IntelliJ MCP
@@ -71,7 +71,7 @@ For each `task-YYY.md` task that does not yet have the `-done` suffix, in depend
 2. Implement the task and required tests. Do not weaken, disable, or delete tests to bypass a failure.
 3. Run the exact commands in the task's completion criteria. For a bug, verify the failing behavior before the fix when possible, then confirm it is fixed.
 4. If a test fails, do not rename the task. Analyze the failure and fix it if it remains within scope; otherwise, explain the facts and invite the user to unblock the situation. Keep the worktree and wait.
-5. Once tests pass, rename the task and its associated files with `-done` in accordance with `tasks-en`. Present the summary and test results, then invite the user to test the result and wait for their feedback before continuing.
+5. Once tests pass, rename the task and its associated files with `-done` in accordance with `tasks-en`. Present the summary and test results. Only in interactive mode, invite the user to test the result and wait for their feedback before continuing.
 6. If the user requests a correction, address it and repeat the necessary validation before continuing. If another decision is required, stop and ask for it.
 
 ## Step 4 - Document the story and prepare delivery
@@ -80,7 +80,7 @@ After the final task passes tests and user review, with all tasks closed and que
 
 When all generated tasks are marked `-done` and no unfinished task or open question remains:
 
-Keep `docs/stories/<id>/` until the merge into `master`.
+In an authorized batch, continue between tasks without waiting. Keep the original story path until delivery preparation.
 
 1. Run `../commit-message/SKILL.md` on the final story changes and present the recommended message along with a summary of changes and tests. Do not create the final commit on the user's behalf.
 2. Invite the user to review the solution and request any desired adjustments. Wait for their approval before publication. If adjustments are requested, make them, run the necessary validations, and present the diff and message again.
@@ -91,7 +91,7 @@ Keep `docs/stories/<id>/` until the merge into `master`.
 
 1. Wait for the user to confirm integration, or check the pull request state with an available tool. Do not infer that it is merged from a push or approval alone.
 
-After the delivery PR merges into `master`, follow [story-delivery-fr](../story-delivery-fr/SKILL.md) and run `python -B tools/complete_stories.py NNN` before cleanup.
+For new deliveries, prepare closure in the functional PR using [story-delivery-fr](../story-delivery-fr/SKILL.md) and `python -B tools/complete_stories.py --prepare-on <origin-master-sha> NNN` before final CI. Verify integration on master before releasing dependencies. Keep the separate closure process for existing deliveries without closure.
 
 2. After each PR merges into master, including follow-ups and closure, always follow [story-cleanup-fr](../story-cleanup-fr/SKILL.md) and report GitHub history checks, branches and worktrees. After each merge, assign `iaflow_deployer` using the [local runbook](../../../docs/guides/deploiement-local.md). Preserve the promoted package before cleanup and require separate deployment approval.
 
