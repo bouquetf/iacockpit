@@ -12,8 +12,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import ProxyHandler, build_opener
 
+import recovery
+from recovery import local_state
+
 ROOT = Path(__file__).resolve().parents[1]
-STATE = Path.home() / ".iacockpit" / "local"
+STATE = recovery.STATE
 URL = "http://127.0.0.1:8080"
 RUNTIME = "eclipse-temurin@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a"
 
@@ -24,6 +27,8 @@ def require(condition, reason):
 
 
 def run(*args, timeout=60):
+    if args[0] == "docker":
+        return recovery.pg.docker(*args[1:], timeout=timeout)
     return subprocess.check_output(args, cwd=ROOT, timeout=timeout).decode().strip()
 
 
@@ -98,13 +103,14 @@ def prepare(directory, revision, digest, package):
 ADD package.tar /opt/
 WORKDIR /opt/quarkus-app
 LABEL org.opencontainers.image.revision="{revision}" io.iacockpit.package="{digest}"
-ENTRYPOINT ["java","-Dquarkus.http.host=0.0.0.0","-Djava.util.logging.manager=org.jboss.logmanager.LogManager","-jar","quarkus-run.jar"]
+ENTRYPOINT {json.dumps(recovery.LOCAL_ENTRYPOINT, separators=(",", ":"))}
 """
     (directory / "Dockerfile").write_text(dockerfile, encoding="utf-8")
     tag = f"iacockpit-local:{revision}-{digest}"
     run("docker", "build", "--network=none", "--pull=false", "-t", tag, str(directory), timeout=300)
     image = json.loads(run("docker", "image", "inspect", tag))[0]
     labels = image["Config"]["Labels"]
+    require(not image["Config"].get("Volumes"), "Unexpected image volumes")
     require(labels["org.opencontainers.image.revision"] == revision and labels["io.iacockpit.package"] == digest,
             "Image identity mismatch")
     compose = run("git", "--no-replace-objects", "show", revision + ":compose.yaml")
@@ -137,32 +143,9 @@ def check_app(app, image, url):
                     "Smoke test failed")
 
 
-def local_state():
-    require(not any(os.getenv(key) for key in ("DOCKER_HOST", "DOCKER_CONTEXT", "COMPOSE_REMOVE_ORPHANS"))
-            and os.getenv("IACOCKPIT_PORT", "8080") == "8080", "Unexpected environment override")
-    endpoint = json.loads(run("docker", "context", "inspect"))[0]["Endpoints"]["docker"]["Host"]
-    require(endpoint.startswith(("npipe:////./pipe/", "unix:///")), "Expected local Docker")
-    db = inspect("iacockpit-db-1")
-    require(db["State"]["Health"]["Status"] == "healthy" and any(
-        m.get("Name") == "iacockpit_db-data" and m["Destination"] == "/var/lib/postgresql/data"
-        for m in db["Mounts"]), "Existing healthy database required")
-    ids = run("docker", "ps", "-aq", "--filter", "name=^/iacockpit-app-1$")
-    app = inspect("iacockpit-app-1") if ids else None
-    if app:
-        labels = app["Config"]["Labels"]
-        require(labels.get("com.docker.compose.project") == "iacockpit"
-                and labels.get("com.docker.compose.service") == "app", "Unexpected app owner")
-    return db["Id"], app
-
-
-def backup(db, directory):
-    path = directory / "postgres.dump"
-    with path.open("xb") as output:
-        subprocess.run(["docker", "exec", db, "pg_dump", "-Fc", "-U", "iacockpit", "iacockpit"],
-                       stdout=output, check=True, timeout=180)
-    with path.open("rb") as source:
-        subprocess.run(["docker", "exec", "-i", db, "pg_restore", "--list"],
-                       stdin=source, stdout=subprocess.DEVNULL, check=True, timeout=90)
+def backup(db, previous, directory, image):
+    config = json.loads(recovery.pg.docker(*compose(directory)[1:], "config", "--format", "json"))
+    return recovery.backup(STATE, db, previous, release=(config, image, directory / "package.tar"))
 
 
 def deploy(folder, revision, approval):
@@ -176,10 +159,7 @@ def deploy(folder, revision, approval):
         print("Plan only")
         return
     require(approval == digest, "Package not approved")
-    STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
-    lock = STATE / "deploy.lock"
-    lock.mkdir()
-    try:
+    with recovery.operator(STATE):
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
         dest = STATE / stamp
         dest.mkdir(mode=0o700)
@@ -190,7 +170,7 @@ def deploy(folder, revision, approval):
                 directory = Path(tmp)
                 image = prepare(directory, revision, digest, package)
                 record.update(image=image)
-                backup(db, dest)
+                record.update(backup=backup(db, previous, directory, image))
                 current_db, current = local_state()
                 require(current_db == db and (current and current["Id"]) == (previous and previous["Id"]),
                         "Deployment target changed")
@@ -203,8 +183,6 @@ def deploy(folder, revision, approval):
         finally:
             (dest / "receipt.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
             print(dest / "receipt.json", record["status"])
-    finally:
-        lock.rmdir()
 
 
 ROLLOUT = ("up", "-d", "--no-deps", "--no-build", "--pull", "never",
