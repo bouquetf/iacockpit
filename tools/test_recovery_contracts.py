@@ -355,11 +355,32 @@ class DeploymentReceiptTests(fixtures.InstalledContainers, RecoveryCase):
         self.assert_receipt("failed", backed_up=True)
 
     def test_installed_database_redirect_blocks_capture_and_replacement(self):
+        self.db["Config"]["Env"].append("PGHOST=other")
+        self.assert_redirect_rejected("database connection")
+
+    def test_installed_host_override_blocks_capture_and_replacement(self):
+        self.app["HostConfig"]["ExtraHosts"] = ["DB:192.0.2.10"]
+        self.assert_redirect_rejected("database host")
+
+    def test_candidate_host_mapping_blocks_capture_and_replacement(self):
+        self.config["services"]["app"]["extra_hosts"] = {"db": "192.0.2.10"}
+        self.assert_redirect_rejected("database host")
+
+    def test_unrelated_hosts_allow_replacement(self):
+        self.app["HostConfig"]["ExtraHosts"] = ["other:192.0.2.10"]
+        self.config["services"]["app"]["extra_hosts"] = {"other": "192.0.2.10"}
+        self.apply()
+        self.rollout.assert_called_once()
+
+    def test_candidate_host_override_blocks_capture_and_replacement(self):
+        self.config["services"]["app"]["extra_hosts"] = ["db=192.0.2.10"]
+        self.assert_redirect_rejected("database host")
+
+    def assert_redirect_rejected(self, reason):
         previous = self.capture()
         reference = self.pointer.read_bytes()
-        self.db["Config"]["Env"].append("PGHOST=other")
         with patch.object(recovery, "capture", wraps=recovery.capture) as capture, \
-                self.assertRaisesRegex(store.RecoveryError, "database connection"):
+                self.assertRaisesRegex(store.RecoveryError, reason):
             self.apply()
         capture.assert_not_called()
         self.rollout.assert_not_called()
