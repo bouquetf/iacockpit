@@ -2,13 +2,7 @@
 
 ## Fiabilisation des preuves de promotion
 
-[#073](073/story.md) peut avancer en parallèle de la clôture #040 sur la base intégrant #027 et #071. Vérifier le contrat puis la décision et la procédure de reprise dans une seule tâche. Sérialiser toute évolution concurrente du vérificateur de promotion. La [matrice](073/non-fonctionnel.md) détaille les obligations et exclusions propres à #073.
-
-```mermaid
-flowchart LR
-    S027 --> S073
-    S071 --> S073
-```
+La [PR n° 80](https://github.com/bouquetf/iacockpit/pull/80) a intégré [#073](073-done/story.md) après #027 et #071. Le [bilan](073-done/cycles/001/bilan.md) conserve les réserves facultatives et la [matrice](073-done/non-fonctionnel.md) détaille les contrôles de concurrence et de saturation.
 
 Les stories #001, #025, #030, #056, [#057](057-done/story.md) et [#066](066-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
@@ -193,7 +187,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#070](070-done/story.md) | Valider les branches et master dans deux pipelines Jenkins | #028 | [Convergence](#convergence-de-jenkins) |
 | [#071](071-done/story.md) | Migrer vers un seul Jenkins permanent et vérifier les builds réels | #070 | [Convergence](#convergence-de-jenkins) |
 | [#072](072/story.md) | Suivre les PR, les builds et la qualité dans Jenkins | #063, #059, #071 | [Tableau de bord](#tableau-de-bord-jenkins) |
-| [#073](073/story.md) | Vérifier les mesures avant promotion | #027, #071 | [Preuves de promotion](#fiabilisation-des-preuves-de-promotion) |
+| [#073](073-done/story.md) | Vérifier les mesures avant promotion | #027, #071 | [Preuves de promotion](#fiabilisation-des-preuves-de-promotion) |
 
 ## Diagramme de dépendances
 
