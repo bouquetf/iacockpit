@@ -315,7 +315,7 @@ class QualificationTests(unittest.TestCase):
         document = json.loads(self.cli("ci.evidence", "--requirements", attempt))
         self.assertEqual(document["context"]["testedSha"], manifest["testedSha"])
         # Exercise the genuine approval channel with a synthetic reviewer, never a delivery decision.
-        simulate_review(document)
+        simulate_review(document, self.cluster.home)
         content = json.dumps(document, sort_keys=True).encode()
         digest = hashlib.sha256(content).hexdigest()
         reviews = self.cluster.home / "reviews"

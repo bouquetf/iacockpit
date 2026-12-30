@@ -11,15 +11,13 @@ from .client import build_result, matches, parameters, positive_id
 from .evidence import manifest_hash, public_reason, verified_passes
 from .isolation import owned
 from .measure import git, peak
+from .observations import LIMITS, saturated
 from .registry import Registry
 from .runner import browser
 from .runner.probe import docker
 from .service import background_watch
 from .source import MASTER
 from .test_build import report_peaks, sample_runner
-
-# GiB per container, with app and browser sharing the retired build runner's budget.
-LIMITS = {"runner": (8, 10), "app": (5, 8), "browser": (3, 2)}
 
 
 def sample_resources(owner, samples):
@@ -36,8 +34,7 @@ def sample_resources(owner, samples):
         reading = sample_runner(identifier)
         if reading is None:
             continue
-        memory, temporary = LIMITS[role]
-        if reading[2] >= memory * 2 ** 30 or reading[3] >= temporary * 2 ** 20:
+        if saturated(role, reading[2], reading[3]):
             print("Resource saturation on", attempt, role, flush=True)
             raise ValueError(f"Resource saturation on {attempt} {role}")
         samples.setdefault((attempt, role, identifier), []).append(reading)

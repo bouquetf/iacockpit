@@ -11,6 +11,7 @@ import tarfile
 from tools import diagnostics
 from tools.diagnostics import coverage
 
+from . import observations
 from .evidence import archive_file
 from .snapshot import MIB
 
@@ -56,8 +57,7 @@ def requirements(context, snapshots):
     if context["incompleteAxe"] == 0:
         manual["incompleteAxe"] = NO_INCOMPLETE
     return dict(context=context.copy(), reports=reports, manual=manual,
-                measurements=dict.fromkeys(("detectionMs", "maxPerBranch", "maxTotal", "residualResources",
-                                            "leakedMarkers", "crossAccess", "saturationEvents")))
+                observations=observations.template(context), measurements=dict.fromkeys(observations.MEASURES))
 
 
 def moves(old, new):
@@ -98,6 +98,8 @@ def normalized(data, expected, renamed):
 
 def compare(document, context, snapshots):
     spec = requirements(context, snapshots)
+    if isinstance(document, dict) and "observations" not in document:
+        raise observations.Missing("Missing observations")
     require(isinstance(document, dict) and document.keys() == spec.keys())
     require(json.dumps(document["context"], sort_keys=True) == json.dumps(context, sort_keys=True))
     reports = document["reports"]
@@ -112,12 +114,7 @@ def compare(document, context, snapshots):
     axe = NO_INCOMPLETE if context["incompleteAxe"] == 0 else "PASS"
     require(manual["incompleteAxe"] in (axe, "FAIL"))
     failed = any(manual[key] == "FAIL" for key in ("focusAndContrast", "incompleteAxe"))
-    measures = document["measurements"]
-    require(isinstance(measures, dict) and measures.keys() == spec["measurements"].keys())
-    require(all(type(value) is int and value >= 0 for value in measures.values()))
-    require(measures["maxPerBranch"] > 0 and measures["maxTotal"] >= measures["maxPerBranch"])
-    if (measures["maxPerBranch"] > 1 or measures["maxTotal"] > 2
-            or any(measures[key] for key in ("residualResources", "leakedMarkers", "crossAccess", "saturationEvents"))):
+    if not observations.passed(document, context):
         failed = True
     new = snapshots["candidate"][1]
     old = snapshots["reference"][1] if "reference" in snapshots else {}
@@ -148,3 +145,16 @@ def read_review(root, attempt, approved):
         raw = stream.read(REVIEW_LIMIT + 1)
     require(len(raw) <= REVIEW_LIMIT and hashlib.sha256(raw).hexdigest() == approved)
     return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=diagnostics.unique_object)
+
+
+def verify_collection(root, attempt, block):
+    directory = root / "observations"
+    require(not directory.is_symlink() and not directory.is_junction())
+    try:
+        with archive_file(directory / (attempt + ".json"), REVIEW_LIMIT) as stream:
+            raw = stream.read(REVIEW_LIMIT + 1)
+    except FileNotFoundError:
+        raise observations.Missing("Missing host observations") from None
+    require(len(raw) <= REVIEW_LIMIT)
+    collected = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=diagnostics.unique_object)
+    observations.require(observations.digest(collected) == observations.digest(block))

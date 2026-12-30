@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import deploy_local as deploy
+from ci.test_observations import simulate_observations, synthetic_context
 
 
 class DeploymentTests(unittest.TestCase):
@@ -23,18 +24,29 @@ class DeploymentTests(unittest.TestCase):
         self.directory.mkdir()
         self.digest = deploy.sha256(b"package")
         (self.directory / "package.tar").write_bytes(b"package")
-        (self.root / "draft.json").write_bytes(b"review")
         result = dict(id=attempt, sha=self.source, testedSha=self.source, target=self.base,
                       result="SUCCESS", manifest="PASS", status="finished", job="review")
         (self.root / "result.json").write_text(json.dumps(result))
         manifest = dict(attempt=attempt, job="review", build=1, testedSha=self.source, targetSha=self.base,
+                        pipeline="027", version=3, requestedSha=self.source, ref="refs/heads/main", phase="source",
+                        tools={}, agent="agent1", parent=None, mode="fast-forward", parents=[self.base],
+                        tree="c" * 40, sourceSha256="a" * 64, previousSha256=None,
                         targetRef="refs/heads/master", components=[
                             dict(name="quarkus-app", path="package.tar", sha256=self.digest)])
         raw = json.dumps(manifest).encode()
         (self.directory / "manifest.json").write_bytes(raw)
+        context = dict(synthetic_context(), **deploy.report_context(manifest), policy="errors-v1",
+                       packageSha256=self.digest, manifestSha256=deploy.sha256(raw), referenceExemption=None)
+        document = dict(context=context)
+        simulate_observations(document, self.root)
+        draft = json.dumps(document).encode()
+        (self.root / "draft.json").write_bytes(draft)
         proof = dict(attempt=attempt, pipeline="027", job="review", build=1, tested=self.source,
-                     requestedSha=self.source, reference=self.base, review=deploy.sha256(b"review"),
-                     manifest=deploy.sha256(raw), package=self.digest)
+                     requestedSha=self.source, reference=self.base, review=deploy.sha256(draft),
+                     phase="source", policy="errors-v1", exemption=None, parents=[self.base],
+                     durationMs=context["durationMs"], timestampMs=context["timestampMs"],
+                     observationsSha256=deploy.observations.digest(document["observations"]),
+                     measurements=document["measurements"], manifest=deploy.sha256(raw), package=self.digest)
         (self.root / "promotion.txt").write_text(json.dumps(proof) + "\nPromotion PASS\n")
         stack.enter_context(redirect_stdout(StringIO()))
         stack.enter_context(patch.object(deploy, "STATE", self.root))
@@ -75,6 +87,7 @@ class DeploymentTests(unittest.TestCase):
 
     def test_changed_evidence(self):
         for path in [self.root / "draft.json", self.root / "promotion.txt",
+                     next((self.root / "observations").glob("*.json")),
                      self.directory / "package.tar", self.directory / "manifest.json"]:
             with self.subTest(path=path):
                 data = path.read_bytes()
@@ -82,6 +95,46 @@ class DeploymentTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.apply()
                 path.write_bytes(data)
+        self.prepare.assert_not_called()
+
+    def test_export_rejects_different_requested_sha_with_matching_digests(self):
+        manifest = self.directory / "manifest.json"
+        draft = self.root / "draft.json"
+        report = self.root / "promotion.txt"
+        metadata = json.loads(manifest.read_bytes())
+        document = json.loads(draft.read_bytes())
+        proof = json.loads(report.read_text().splitlines()[0])
+        metadata["requestedSha"] = "d" * 40
+        manifest.write_bytes(json.dumps(metadata).encode())
+        proof["manifest"] = deploy.sha256(manifest.read_bytes())
+        document["context"].update(requestedSha=metadata["requestedSha"], manifestSha256=proof["manifest"])
+        simulate_observations(document, self.root)
+        draft.write_bytes(json.dumps(document).encode())
+        proof["review"] = deploy.sha256(draft.read_bytes())
+        proof["observationsSha256"] = deploy.observations.digest(document["observations"])
+        report.write_text(json.dumps(proof) + "\nPromotion PASS\n")
+        with self.assertRaisesRegex(ValueError, "observations"):
+            self.apply()
+        self.prepare.assert_not_called()
+
+    def test_export_requires_replay_even_with_matching_digests(self):
+        draft = self.root / "draft.json"
+        report = self.root / "promotion.txt"
+        document = json.loads(draft.read_bytes())
+        proof = json.loads(report.read_text().splitlines()[0])
+        block = document["observations"]
+        block["isolation"].pop()
+        next((self.root / "observations").glob("*.json")).write_text(json.dumps(block))
+        proof["observationsSha256"] = deploy.observations.digest(block)
+        for case in ("partial", "legacy"):
+            if case == "legacy":
+                del document["observations"]
+                del proof["observationsSha256"]
+            draft.write_bytes(json.dumps(document).encode())
+            proof["review"] = deploy.sha256(draft.read_bytes())
+            report.write_text(json.dumps(proof) + "\nPromotion PASS\n")
+            with self.subTest(case=case), self.assertRaisesRegex(ValueError, "observations"):
+                self.apply()
         self.prepare.assert_not_called()
 
     def test_concurrent_operator(self):

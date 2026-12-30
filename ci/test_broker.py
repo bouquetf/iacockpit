@@ -25,6 +25,7 @@ from .runner.probe import STAGES, command
 from .snapshot import candidate, snapshot, validate_path
 from .source import Config
 from .test_python_checks import proof
+from .test_observations import simulate_observations
 from .test_runner import browser_proof
 
 CLIENT = "d" * 64
@@ -2193,13 +2194,12 @@ class AdmissionTests(unittest.TestCase):
                 Evidence(target, row, "agent1", 42, broker.image)
 
 
-def simulate_review(document):
+def simulate_review(document, home):
     """Supply synthetic approval inputs exclusively for disposable promotion tests."""
     for key, value in document["manual"].items():
         if value is None:
             document["manual"][key] = "PASS"
-    document["measurements"].update(detectionMs=20, maxPerBranch=1, maxTotal=2, residualResources=0,
-                                    leakedMarkers=0, crossAccess=0, saturationEvents=0)
+    simulate_observations(document, home)
     profile = (promotion.CONTROL_ROOT / review.PROFILE).read_bytes().replace(b"\r\n", b"\n")
     for reports in document["reports"].values():
         for item in reports.values():
@@ -2268,6 +2268,7 @@ class PromotionFixture:
         target = self.row["target_ref"]
         self.folder = self.home / "builds" / attempt
         self.folder.parent.mkdir(exist_ok=True)
+        (self.folder.parent / "owner").write_text("a" * 32)
         self.file = self.home / "reviews" / (attempt + ".json")
         self.file.parent.mkdir(exist_ok=True)
         for combined in ([False, True] if target else [False]):
@@ -2290,13 +2291,14 @@ class PromotionFixture:
             self.selected = record.path
         self.action = dict(parameters=[dict(name=k, value=v) for k, v in parameters(self.row).items()])
         digest = hashlib.sha256((self.selected / "manifest.json").read_bytes()).hexdigest()
-        self.build = dict(number=number, building=False, result="SUCCESS", duration=10000, actions=[self.action],
+        self.build = dict(number=number, building=False, result="SUCCESS", duration=10000, timestamp=90,
+                          actions=[self.action],
                           description=f"027 qualified {attempt} {digest}")
         self.registry.client.query = Mock(return_value=self.build)
         self.context, self.snapshots = promotion.inputs(self.registry, self.row)
         self.document = review.requirements(self.context, self.snapshots)
         self.assertTrue(all(value is None for value in self.document["manual"].values()))
-        simulate_review(self.document)
+        simulate_review(self.document, self.home)
         self.approved = self.save()
 
     def save(self):
@@ -2367,9 +2369,11 @@ class PromotionTests(PromotionFixture, unittest.TestCase):
             self.assertEqual(promotion.decision(self.registry, self.row, self.approved)[0], "BLOCKED")
             context, _ = promotion.inputs(self.registry, self.row)
             with patch.dict(self.document, context=context):
+                simulate_observations(self.document, self.home)
                 status, details = promotion.decision(self.registry, self.row, self.save())
                 self.assertEqual(status, "PASS")
                 self.assertTrue(json.loads(details)["recommendations"]["durationOverTarget"])
+            simulate_observations(self.document, self.home)
             self.save()
         for ref, sha in ((self.row["target_ref"], self.row["sha"]), (self.row["ref"], self.row["target_sha"])):
             with self.subTest(ref=ref):
@@ -2537,11 +2541,15 @@ class PromotionTests(PromotionFixture, unittest.TestCase):
             with self.assertRaises(ValueError):
                 review.compare(self.document, self.context, self.snapshots)
             with patch.dict(self.document, context=clear):
+                simulate_observations(self.document)
                 self.assertEqual(review.compare(self.document, clear, self.snapshots)[0], "PASS")
         with patch.dict(self.document["manual"], screenReader="N/A"), self.assertRaises(ValueError):
             review.compare(self.document, self.context, self.snapshots)
-        for key, value in (("maxTotal", 3), ("maxPerBranch", 2), ("residualResources", 1),
-                           ("leakedMarkers", 1), ("crossAccess", 1), ("saturationEvents", 1)):
+        for key, value in (("maxTotal", 3), ("maxPerBranch", 2), ("crossAccess", 1), ("saturationEvents", 1)):
+            with self.subTest(key=key), patch.dict(self.document["measurements"], {key: value}):
+                with self.assertRaises(ValueError):
+                    review.compare(self.document, self.context, self.snapshots)
+        for key, value in (("residualResources", 1), ("leakedMarkers", 1)):
             with self.subTest(key=key), patch.dict(self.document["measurements"], {key: value}):
                 self.assertEqual(review.compare(self.document, self.context, self.snapshots)[0], "FAIL")
         warning = dict(path="web/src/new.ts", severity="weak", rule="weak", symbol="value", context="SYNTHETIC_MARKER")
