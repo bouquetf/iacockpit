@@ -78,8 +78,8 @@ public class UpgradedMutationTest extends MutationAssertions {
                 """);
         }
         var migrated = Flyway.configure().dataSource(dataSource).schemas(schema).load().migrate();
-        assertEquals(3, migrated.migrationsExecuted);
-        assertEquals("1.6.0", migrated.targetSchemaVersion);
+        assertEquals(4, migrated.migrationsExecuted);
+        assertEquals("1.7.0", migrated.targetSchemaVersion);
         QuarkusTransaction.requiringNew().run(() -> {
             assertEquals(schema, db.createNativeQuery("select current_schema()").getSingleResult());
             assertEquals("{\"revision\":7}", db.createNativeQuery(
@@ -91,6 +91,11 @@ public class UpgradedMutationTest extends MutationAssertions {
                 where table_schema = current_schema() and table_name = 'model_drafts' and column_name = 'document'
                 """).getSingleResult());
             assertEquals(0L, db.createNativeQuery("select count(*) from model_drafts").getSingleResult());
+            assertEquals(0L, db.createNativeQuery("select count(*) from instruction_journal").getSingleResult());
+            assertEquals("jsonb", db.createNativeQuery("""
+                select data_type from information_schema.columns
+                where table_schema = current_schema() and table_name = 'instruction_journal' and column_name = 'journal'
+                """).getSingleResult());
         });
     }
 }
