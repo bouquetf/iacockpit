@@ -114,7 +114,9 @@ class Collector:
                 begin = number(current["timestampMs"])
                 require(self.started <= begin <= item["startMs"])
                 require(all(window["startMs"] <= begin for window in self.monitoring.values()))
-                require(item["endMs"] <= begin + number(current["durationMs"]))
+                finish = begin + number(current["durationMs"])
+                require(item["endMs"] <= finish)
+                require(all(window["endMs"] >= finish for window in self.monitoring.values()))
                 block["attempts"].append(dict(item, containers=[]))
             for (attempt, role, identifier), samples in self.containers.items():
                 require(attempt in (context["attempt"], peer_context["attempt"]))

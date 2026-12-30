@@ -14,7 +14,7 @@ from .test_observations import simulate_observations, synthetic_context
 
 class CollectionTests(unittest.TestCase):
     def setUp(self):
-        self.context = dict(synthetic_context(), targetRef=MASTER, targetSha="f" * 40,
+        self.context = dict(synthetic_context(), durationMs=120, targetRef=MASTER, targetSha="f" * 40,
                             packageSha256="a" * 64, manifestSha256="b" * 64, pipeline="027", testedSha="b" * 40)
         document = {"context": self.context}
         simulate_observations(document)
@@ -68,6 +68,16 @@ class CollectionTests(unittest.TestCase):
         for console in (start, end + start, start + end + end, start.replace(row["id"], "f" * 32) + end):
             with self.assertRaises(observations.Incomplete):
                 host_collection.agent_interval(row, 7, console)
+
+    def test_monitoring_must_cover_both_jenkins_finishes_after_agent_completion(self):
+        for context in (self.context, self.peer):
+            with self.subTest(attempt=context["attempt"]):
+                with patch.dict(context, durationMs=121):
+                    collector = self.collector()
+                    for event in self.stream():
+                        collector.observe(event)
+                    with self.assertRaises(observations.Incomplete):
+                        collector.finish(self.context, self.peer)
 
     def test_batch_matches_v1_and_can_be_verified_after_independent_deposit(self):
         original = deepcopy(self.events)
