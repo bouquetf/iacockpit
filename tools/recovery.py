@@ -127,8 +127,21 @@ def check_installed_mounts(container):
         require_volume_root((mount.get("VolumeOptions") or {}).get("Subpath"))
 
 
+def check_database_environment(environment):
+    reason = "Unknown installed database connection"
+    require(isinstance(environment, list) and environment, reason)
+    seen = set()
+    for pair in environment:
+        require(isinstance(pair, str), reason)
+        key, separator, value = pair.partition("=")
+        require(separator and re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*", key) and key not in seen
+                and key not in pg.CONNECTION_OVERRIDES and (key != "PGDATA" or value == pg.DATA), reason)
+        seen.add(key)
+
+
 def installed(db, app):
     item = pg.inspect(db)
+    check_database_environment(item["Config"].get("Env"))
     check_installed_mounts(item)
     mount, = item["Mounts"]
     labels = item["Config"]["Labels"]
