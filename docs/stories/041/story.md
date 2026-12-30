@@ -29,4 +29,4 @@ Je peux distinguer la définition active d’une proposition.
 
 ## Dépendances
 
-- [Story #040](../040/story.md) — Définir les relations et leurs cardinalités.
+- [Story #040](../040-done/story.md) — Définir les relations et leurs cardinalités.
