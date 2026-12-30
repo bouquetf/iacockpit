@@ -207,10 +207,6 @@ def main():
     opened = last and not (last / "resultat.json").exists()
     if args.action == "debut":
         operation = args.operation
-        if story.name == "059" and "B03" in (args.lot or []):
-            require(operation in (None, "B03"), "Conflicting operation")
-            operation = "B03"
-        evidence = preflight(story, operation) if operation else preflight(story)
         initial = args.lot and not last and args.accord is None and not args.nouvelle
         require(not (opened and args.lot), "Cannot change an open batch")
         require(initial or not approval or (last and not opened), "No completed cycle awaiting approval")
@@ -218,8 +214,12 @@ def main():
             require((last / "plan.json").is_file(), "Missing cycle plan, reconcile the folder before resuming")
             old, _ = read_plan(last / "plan.json")
             require(old["git"] == identity, "Reprise impossible sans vérifier le changement de cible Git")
+            previous = old.get("operation")
+            require(not operation or operation == previous, "Cannot change an open operation")
+            preflight(story, previous)
             print("REPRISE", last)
             return
+        evidence = preflight(story, operation)
         attempt = 1
         scope = {}
         if last:
@@ -257,7 +257,7 @@ def main():
         dest = cycles / f"{int(folders[-1].name)+1 if last else 1:03d}"
         audits = [p.name for p in (story/"validation").glob("*") if p.is_dir()]
         dest.mkdir(parents=True, exist_ok=False)
-        save(dest/"plan.json", dict(git=identity, preflight=evidence, audits=audits, attempt=attempt,
+        save(dest/"plan.json", dict(git=identity, operation=operation, preflight=evidence, audits=audits, attempt=attempt,
                                    diagnosticsPolicy=DIAGNOSTICS_POLICY, **scope, **current))
         print("DEBUT", dest)
         return

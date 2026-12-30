@@ -234,6 +234,17 @@ class LoopTest(unittest.TestCase):
             self.cmd("debut")
         self.assertFalse((self.root / "cycles/003").exists())
 
+    def test_resume_rechecks_the_original_operation(self):
+        story = self.root.with_name("059")
+        self.root.rename(story)
+        for options in (["--operation", "B03"], []):
+            with contextlib.chdir(self.workspace), patch("cycle.preflight", return_value={}) as check, \
+                 patch("sys.argv", ["cycle.py", "debut", "059", *options]), \
+                 patch("subprocess.check_output", side_effect=[str(self.workspace), "main", self.head]), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                cycle.main()
+                check.assert_called_once_with(Path("docs/stories/059"), "B03")
+
     def test_external_blocker(self):
         self.cmd("debut")
         self.assertEqual(self.audit("blocked","NO GO","- Blocage externe : oui")["decision"], "PAUSE")
