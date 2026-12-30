@@ -139,6 +139,14 @@ def check_database_environment(environment):
         seen.add(key)
 
 
+def check_database_host(extra_hosts):
+    # Docker uses host:address, Compose also accepts host=address and mappings.
+    for entry in extra_hosts or ():
+        host = re.split(r"[:=]", entry, maxsplit=1)[0]
+        require(host.lower().rstrip(".") != "db" and not re.search(r"\s", host),
+                "Unexpected database host override")
+
+
 def installed(db, app):
     item = pg.inspect(db)
     check_database_environment(item["Config"].get("Env"))
@@ -152,6 +160,7 @@ def installed(db, app):
     check_volume(DB_VOLUME)
     if not app:
         return None
+    check_database_host(app["HostConfig"].get("ExtraHosts"))
     check_installed_mounts(app)
     mount, = app["Mounts"]
     require(mount["Destination"] == "/catalog" and not mount["RW"], "Expected read-only catalog")
@@ -174,6 +183,7 @@ def candidate(config, image):
     require(set(services) == {"app", "db"} and not config.get("configs") and not config.get("secrets"),
             "Unknown candidate sources")
     app, db = services["app"], services["db"]
+    check_database_host(app.get("extra_hosts"))
     for service in (db, app):
         require(not any(service.get(key) for key in ("volumes_from", "tmpfs", "devices")),
                 "Unexpected storage configuration")
