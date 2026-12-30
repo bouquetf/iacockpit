@@ -26,6 +26,7 @@ from .measure import fixture, git, peak
 from .registry import Registry
 from .runner.prepare import TRUST
 from .runner.probe import STAGES, command, docker
+from .sampling import sample_runner
 from .service import background_watch
 from .source import Config, MASTER
 from .test_broker import check_disclosure, copy_fixture
@@ -325,41 +326,21 @@ class ModuleReportTests(unittest.TestCase):
 
 
 class RunnerSamplingTests(unittest.TestCase):
-    @patch("ci.test_build.time.sleep")
-    @patch("ci.test_build.subprocess.run", return_value=subprocess.CompletedProcess([], 1))
+    @patch("ci.sampling.time.sleep")
+    @patch("ci.sampling.subprocess.run", return_value=subprocess.CompletedProcess([], 1))
     def test_failed_probe_during_removal(self, _probe, sleep):
-        with patch("ci.test_build.docker", side_effect=["abc", ""]) as status:
+        with patch("ci.sampling.docker", side_effect=["abc", ""]) as status:
             self.assertIsNone(sample_runner("abc"))
             status.assert_called_with("ps", "-aq", "--filter", "id=abc", timeout=1)
             sleep.assert_called_once()
 
-    @patch("ci.test_build.time.sleep")
-    @patch("ci.test_build.subprocess.run", return_value=subprocess.CompletedProcess([], 1))
+    @patch("ci.sampling.time.sleep")
+    @patch("ci.sampling.subprocess.run", return_value=subprocess.CompletedProcess([], 1))
     def test_failed_probe_on_persistent_runner(self, _probe, sleep):
-        with patch("ci.test_build.docker", return_value="abc"):
+        with patch("ci.sampling.docker", return_value="abc"):
             with self.assertRaisesRegex(AssertionError, "Runner measurements unavailable"):
                 sample_runner("abc")
             self.assertEqual(sleep.call_count, 4)
-
-
-def sample_runner(runner):
-    script = """
-        cut -d' ' -f1 /proc/uptime
-        awk '/^usage_usec / {print $2}' /sys/fs/cgroup/cpu.stat
-        cat /sys/fs/cgroup/memory.current
-        df -k --output=used /tmp | tail -1
-    """
-    probe = subprocess.run(["docker", "exec", runner, "sh", "-ec", script], capture_output=True, timeout=5)
-    if probe.returncode:
-        # Docker can reject exec before the broker's removal is visible in ps.
-        for attempt in range(5):
-            if attempt:
-                time.sleep(0.25)
-            if not docker("ps", "-aq", "--filter", "id=" + runner, timeout=1):
-                return None
-        raise AssertionError("Runner measurements unavailable")
-    timestamp, cpu, memory, temporary = probe.stdout.split()
-    return float(timestamp), int(cpu), int(memory), int(temporary)
 
 
 def report_peaks(attempt, samples):

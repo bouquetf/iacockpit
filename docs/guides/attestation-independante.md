@@ -4,6 +4,26 @@ Le coordinateur organise les contrôles. Un opérateur habilité ou un service i
 
 ## Préparer une qualification réelle
 
+### Banc de collecte et lecture indépendante
+
+Sur l’installation de confiance, employer le lecteur intégré compatible avec le format de la cible. Un ancien canevas sans `observations`, `timestampMs` ou `installationSha256` ne permet pas de préparer l’essai. Régénérer le canevas avec les originaux et un lecteur compatible dans une copie distincte. Ne jamais compléter des mesures passées par déduction.
+
+1. Obtenir le mandat et réserver un banc neuf. Désigner les deux références publiées et autorisées avec leur SHA et le SHA de master. Synchroniser les trois références sur le clone dédié et vérifier les pointes distantes. Préparer une source d’événements indépendante avant admission. L’observateur permanent et la référence master ne servent pas de témoin.
+2. Construire `ci.observation_host.ReadRegistry(config, query_client)` avec un client de consultation fourni par l’hôte. Le registre v7 s’ouvre en lecture seule, sans création ni migration. Exécuter `check_batch(registry, target, candidate, witness, baseline)`. Les branches sont des couples (référence complète, SHA). Le dernier argument est le canevas de compatibilité du lecteur, jamais une preuve du futur build. Ce contrôle vérifie les pointes locales, le format et le registre vide. Il ne valide ni les droits ni l’état des sondes.
+3. Démarrer `ci.observation_host.observe_batch(registry, target, candidate, witness, baseline, events)` avant les admissions. Cette fonction inclut le précontrôle précédent. La fonction de confiance `events()` doit établir la surveillance de l’hôte et du moteur, puis signaler sa disponibilité à l’opérateur. Seules les deux tentatives prévues sont admises. Utiliser une horloge Unix commune en millisecondes. Alimenter le flux avec les données originales ci-dessous et interrompre l’essai dès la première saturation, perte de visibilité ou sortie du mandat.
+
+| Événement | Origine |
+|---|---|
+| interval | `agent_interval(row, build, console)` lit les marqueurs uniques de début et fin de l’agent. |
+| sample | `sample_events(owner, attempts)` interroge uniquement les conteneurs du propriétaire et des deux tentatives. Répéter pour chaque rôle, au moins deux points par conteneur. |
+| isolation | La sonde indépendante du banc fournit les quatre résultats de lecture des témoins privés au même instant pour chaque rôle. Ne pas déduire un refus de l’absence de réponse. |
+| monitor | Les deux superviseurs indépendants fournissent les fenêtres contiguës, leur complétude et les saturations observées, depuis avant les admissions jusqu’à la fin des deux exécutions. |
+
+4. Le collecteur rapproche les deux dossiers Jenkins, les pointes et l’installation. L’exploitant conserve les originaux et dépose séparément le bloc validé conformément au [guide CI](../../ci/README.md#relevés-de-concurrence-et-de-saturation). Les compteurs de nettoyage et de confidentialité, les diagnostics comparés et les vérifications manuelles applicables restent distincts.
+5. Sur l’hôte indépendant, construire `HostAuthority(resolve_live, exports, config)`. Le résolveur authentifié de l’hôte retourne le mandat actif et révocable lié aux pointes en direct. Le répertoire privé en lecture seule contient l’export indépendant nommé par tentative, hors du clone et du registre. Interdire tout accès en écriture au candidat, au producteur et au coordinateur. Ne jamais construire ce résolveur à partir des entrées de la PR. `observe(request, registry, authority)` retourne un diagnostic et ne signe aucun reçu.
+
+Les services d’identité, les sondes d’isolation et de saturation de l’hôte et le canal de remise doivent être fournis et habilités indépendamment. Les tests hors ligne couvrent le protocole. Ils ne constituent pas une habilitation. Sans ces services, conserver le blocage explicite et ne pas consommer un nouveau build.
+
 Conserver le circuit existant pendant la qualification. Les essais synthétiques valident la logique locale de concordance et de reprise. Ils ne démontrent ni la séparation des administrateurs, ni la persistance après perte de l’hôte, ni la rotation réelle des identités.
 
 | Étape | Preuve à réunir | Condition pour poursuivre |
