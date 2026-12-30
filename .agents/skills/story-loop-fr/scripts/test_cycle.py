@@ -87,7 +87,7 @@ class LoopTest(unittest.TestCase):
             check.return_value.stdout = "missing proof"
             with self.assertRaisesRegex(ValueError, "missing proof"):
                 cycle.preflight(story)
-            self.assertIn("docs/stories/029-done/story.md", check.call_args.args[0])
+            self.assertNotIn("docs/stories/029-done/story.md", check.call_args.args[0])
             self.assertIn("docs/stories/027-done/story.md", check.call_args.args[0])
             check.return_value.returncode = 0
             check.return_value.stdout = '{"status":"ready","baseSha":"abc","installed":"0.8.1"}'
@@ -95,7 +95,11 @@ class LoopTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Remote master changed"):
                 cycle.preflight(story)
             remote.return_value = "abc refs/heads/master"
-            self.assertEqual(["027", "029"], cycle.preflight(story)["prerequisites"])
+            self.assertEqual(["027"], cycle.preflight(story)["prerequisites"])
+            self.assertEqual(["027", "029"], cycle.preflight(story, "B03")["prerequisites"])
+            self.assertIn("docs/stories/029-done/story.md", check.call_args.args[0])
+            with self.assertRaisesRegex(ValueError, "Unknown operation"):
+                cycle.preflight(story, "unknown")
 
     def test_preflight_excludes_informational_reference(self):
         story = self.root.with_name("074")

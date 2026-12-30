@@ -137,7 +137,7 @@ def formal_cycles(folders):
     return history
 
 
-def preflight(story):
+def preflight(story, operation=None):
     """Check managed skills and dependency evidence on a freshly observed remote base."""
     document = read(story / "story.md")
     section = re.search(r"(?ms)^## Dépendances[^\n]*\n(.*?)(?=^## |\Z)", document)
@@ -146,6 +146,10 @@ def preflight(story):
     rules = Path(__file__).resolve().parents[1] / "references/integration.json"
     policy = json.loads(read(rules)).get(story.name, {})
     required.update(policy.get("additional", []))
+    if operation:
+        operations = policy.get("operations", {})
+        require(operation in operations, "Unknown operation for this story")
+        required.update(operations[operation])
     required.difference_update(policy.get("informational", []))
     command = ["iaflow", "preflight", "--json"]
     for number in sorted(required):
@@ -174,7 +178,9 @@ def main():
     parser.add_argument("--accord", help="Last completed cycle approved by the user")
     parser.add_argument("--objectif", help="Scope chosen by the user for the next cycle")
     parser.add_argument("--lot", nargs="+", help="Task IDs covered by one outcome")
+    parser.add_argument("--operation", help="Check operation-specific prerequisites")
     args = parser.parse_args()
+    require(not args.operation or args.action in ("debut", "preflight"), "Unexpected operation")
     require(not args.lot or args.action == "debut", "A batch can only be set at cycle start")
     approval = args.accord is not None or args.objectif is not None or args.nouvelle
     require(not approval or args.action == "debut", "Approval is only valid when starting a cycle")
@@ -183,7 +189,7 @@ def main():
     story = Path("docs/stories") / m[1].zfill(3)
     require(not story.with_name(story.name + "-done").exists(), "Story already integrated")
     if args.action == "preflight":
-        print(json.dumps(preflight(story), indent=2))
+        print(json.dumps(preflight(story, args.operation), indent=2))
         return
     current = inventory(story)
     if args.action == "plan":
@@ -200,7 +206,11 @@ def main():
     last = history[-1] if history else None
     opened = last and not (last / "resultat.json").exists()
     if args.action == "debut":
-        evidence = preflight(story)
+        operation = args.operation
+        if story.name == "059" and "B03" in (args.lot or []):
+            require(operation in (None, "B03"), "Conflicting operation")
+            operation = "B03"
+        evidence = preflight(story, operation) if operation else preflight(story)
         initial = args.lot and not last and args.accord is None and not args.nouvelle
         require(not (opened and args.lot), "Cannot change an open batch")
         require(initial or not approval or (last and not opened), "No completed cycle awaiting approval")
