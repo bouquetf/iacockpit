@@ -135,6 +135,26 @@ class ManifestTests(RecoveryCase):
                 self.docker.assert_any_call("restart", self.inventory.containers[name]["Id"])
                 self.assertEqual(self.copy_contents(), before)
 
+    def test_catalog_drift_only_after_restart_prevents_publication(self):
+        before = self.copy_contents()
+        self.inventory.removed.clear()
+        pg.snapshot.reset_mock()
+
+        def catalog_after_restart(container, path):
+            files = fixtures.catalog(container, path)
+            if any(command.args == ("restart", container) for command in self.docker.call_args_list):
+                del files["profile"]
+            return files
+
+        pg.catalog.side_effect = catalog_after_restart
+        with self.assertRaisesRegex(store.RecoveryError, "Restored catalog mismatch"):
+            self.capture()
+        self.assertEqual(pg.snapshot.call_count, 4)
+        self.assertEqual(self.inventory.snapshot(), self.before)
+        self.assertEqual([kind for kind, _ in self.inventory.removed], ["container", "volume"])
+        self.assertEqual(self.copy_contents(), before)
+        self.assertEqual(store.latest(self.root)[0], self.directory)
+
     def test_missing_manifest_fields_refused_before_creation(self):
         def omissions(item):
             for key, value in item.items():
@@ -253,7 +273,7 @@ class DeploymentReceiptTests(fixtures.InstalledContainers, RecoveryCase):
 
     def setUp(self):
         super().setUp()
-        db, self.app = self.installed_containers()
+        self.db, self.app = self.installed_containers()
         self.entrypoint = recovery.LOCAL_ENTRYPOINT
         self.labels = {"org.opencontainers.image.revision": VERSION["revision"],
                        "io.iacockpit.package": VERSION["package"]}
@@ -262,7 +282,7 @@ class DeploymentReceiptTests(fixtures.InstalledContainers, RecoveryCase):
         self.config["services"]["app"]["image"] = self.image
         self.docker.side_effect = self.command
         self.enterContext(patch.object(deploy, "STATE", self.state))
-        self.enterContext(patch.object(deploy, "local_state", return_value=(db["Id"], self.app)))
+        self.enterContext(patch.object(deploy, "local_state", return_value=(self.db["Id"], self.app)))
         self.enterContext(patch.object(deploy, "deployment_plan",
                                        return_value=dict(environment="local", trigger="after-merge")))
         self.enterContext(patch.object(deploy, "verify", return_value=(self.package, self.temp / "package.tar")))
@@ -333,6 +353,20 @@ class DeploymentReceiptTests(fixtures.InstalledContainers, RecoveryCase):
             self.apply()
         self.rollout.assert_called_once()
         self.assert_receipt("failed", backed_up=True)
+
+    def test_installed_database_redirect_blocks_capture_and_replacement(self):
+        previous = self.capture()
+        reference = self.pointer.read_bytes()
+        self.db["Config"]["Env"].append("PGHOST=other")
+        with patch.object(recovery, "capture", wraps=recovery.capture) as capture, \
+                self.assertRaisesRegex(store.RecoveryError, "database connection"):
+            self.apply()
+        capture.assert_not_called()
+        self.rollout.assert_not_called()
+        self.check.assert_not_called()
+        self.assert_receipt("failed", backed_up=False)
+        self.assertEqual(self.pointer.read_bytes(), reference)
+        self.assertEqual(store.latest(self.root)[0], previous)
 
     def test_mismatched_installed_package_blocks_replacement_and_preserves_previous_copy(self):
         previous = self.capture()

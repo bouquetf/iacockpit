@@ -14,7 +14,12 @@ from recovery_store import RecoveryError, create_file, inventory, matches, requi
 DATA = "/var/lib/postgresql/data"
 IMAGE = "postgres:17"
 OWNER = "io.iacockpit.recovery"
-PSQL = ("psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-U", "iacockpit", "-d", "iacockpit")
+# A libpq service or host address can redirect even a client with an explicit host.
+REDIRECTS = ("PGHOSTADDR", "PGSERVICE", "PGSERVICEFILE")
+CONNECTION_OVERRIDES = {*REDIRECTS, "PGHOST", "PGPORT", "PGUSER", "PGDATABASE"}
+CLIENT_ENV = ("env", *(arg for key in REDIRECTS for arg in ("-u", key)))
+LOCAL_DATABASE = ("-h", "/var/run/postgresql", "-p", "5432", "-U", "iacockpit", "-d", "iacockpit")
+PSQL = (*CLIENT_ENV, "psql", "-XqAt", "-v", "ON_ERROR_STOP=1", *LOCAL_DATABASE)
 TIMES = "created_at:timestamptz updated_at:timestamptz"
 COLUMNS = {
     "actions": "id:uuid title:varchar description:text state:varchar primary_project_id:uuid "
@@ -155,7 +160,7 @@ def locked(db):
 
 def dump(db, path):
     with create_file(path) as output:
-        docker("exec", db, "pg_dump", "-Fc", "-U", "iacockpit", "iacockpit", stdout=output, timeout=180)
+        docker("exec", db, *CLIENT_ENV, "pg_dump", "-Fc", *LOCAL_DATABASE, stdout=output, timeout=180)
 
 
 def catalog(app, path):
@@ -166,8 +171,8 @@ def catalog(app, path):
 
 def ready(db):
     # The image's initialization server accepts only Unix sockets.
-    docker("exec", db, "sh", "-ec",
-           "until pg_isready -h 127.0.0.1 -U iacockpit; do sleep 1; done", timeout=60)
+    docker("exec", db, *CLIENT_ENV, "sh", "-ec",
+           "until pg_isready -h 127.0.0.1 -p 5432 -U iacockpit -d iacockpit; do sleep 1; done", timeout=60)
 
 
 def image_id():
@@ -319,8 +324,8 @@ def restored(directory, data, *, keep=False, operation=None):
     validate_database(data)
     with fresh(keep=keep, operation=operation) as db:
         with (directory / "postgres.dump").open("rb") as source:
-            docker("exec", "-i", db, "pg_restore", "--exit-on-error", "-U", "iacockpit",
-                   "-d", "iacockpit", stdin=source, timeout=180)
+            docker("exec", "-i", db, *CLIENT_ENV, "pg_restore", "--exit-on-error", *LOCAL_DATABASE,
+                   stdin=source, timeout=180)
         docker("exec", db, "mkdir", "/catalog")
         with (directory / "catalog.tar").open("rb") as source:
             docker("exec", "-i", db, "tar", "-C", "/catalog", "--no-same-owner", "-xf", "-", stdin=source)

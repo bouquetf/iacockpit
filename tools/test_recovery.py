@@ -333,7 +333,9 @@ class StorageTests(TemporaryCase):
 class InstalledContainers:
     def installed_containers(self):
         database = {"Config": {"Labels": {"com.docker.compose.project": "iacockpit",
-                                          "com.docker.compose.service": "db"}},
+                                          "com.docker.compose.service": "db"},
+                               "Env": ["PGDATA=" + pg.DATA, "PG_MAJOR=17", "POSTGRES_USER=iacockpit",
+                                       "POSTGRES_DB=iacockpit"]},
                     "HostConfig": {"Mounts": [dict(Type="volume", Target=pg.DATA, VolumeOptions={})]},
                     "Mounts": [dict(Type="volume", Name=recovery.DB_VOLUME, Destination=pg.DATA, RW=True)]}
         app = {"Config": {"Env": [f"{key}={value}" for key, value in recovery.APP_SETTINGS.items()],
@@ -499,6 +501,31 @@ class MountTests(InstalledContainers, unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "read-only"):
             recovery.installed("db", app)
 
+    def test_database_redirects_rejected_with_or_without_an_installed_app(self):
+        database, app = self.installed_containers()
+        env = database["Config"]["Env"]
+        for key in ("PGHOST", "PGHOSTADDR", "PGPORT", "PGSERVICE", "PGSERVICEFILE", "PGDATABASE", "PGUSER"):
+            with self.subTest(key=key), patch.dict(database["Config"], Env=[*env, key + "=" + SECRET]):
+                for installed_app in (app, None):
+                    with self.assertRaisesRegex(store.RecoveryError, "database connection") as caught:
+                        recovery.installed("db", installed_app)
+                    self.assertNotIn(SECRET, recovery.diagnostic(caught.exception))
+        pg.docker.assert_not_called()
+
+    def test_installed_database_requires_unambiguous_environment_and_data_path(self):
+        database, app = self.installed_containers()
+        config = database["Config"]
+        del config["Env"]
+        with self.assertRaisesRegex(store.RecoveryError, "database connection"):
+            recovery.installed("db", app)
+        for env in (None, {}, [], [None], ["PGHOST"], ["=invalid"], [" PGHOST=other"],
+                    ["PGDATA=/other"], ["PGDATA="], ["PGDATA=" + pg.DATA] * 2):
+            with self.subTest(env=env), patch.dict(config, Env=env), \
+                    self.assertRaisesRegex(store.RecoveryError, "database connection"):
+                recovery.installed("db", app)
+        with patch.dict(config, Env=["POSTGRES_USER=iacockpit"]):
+            self.assertEqual(recovery.installed("db", app), recovery.CATALOG_VOLUME)
+
     def test_installed_overrides_must_be_covered(self):
         _, app = self.installed_containers()
         env = app["Config"]["Env"]
@@ -527,6 +554,33 @@ class MountTests(InstalledContainers, unittest.TestCase):
 
 
 class CoverageTests(TemporaryCase):
+    def test_postgres_clients_use_local_endpoints(self):
+        self.docker.side_effect = None
+        self.docker.return_value = "transaction"
+        with patch.object(pg, "endpoint", return_value="local"), patch.object(pg.subprocess, "Popen") as process:
+            process.return_value.__enter__.return_value.returncode = 0
+            with pg.locked("db"):
+                pg.dump("db", self.root / "postgres.dump")
+        data = dict(schema=dict(postgres="170001", migrations=pg.MIGRATIONS),
+                    database=database_snapshot("1|t"), catalog=catalog("app", self.root / "catalog.tar"))
+        with patch.object(pg, "fresh", return_value=nullcontext("target")), patch.object(pg, "schema"), \
+                patch.object(pg, "snapshot", return_value=data["database"]), patch.object(pg, "catalog", catalog):
+            pg.restore(self.root, data)
+        commands = [process.call_args.args[0], *(entry.args for entry in self.docker.call_args_list)]
+        for client, count in (("psql", 3), ("pg_dump", 1), ("pg_restore", 1), ("sh", 1)):
+            calls = [args for args in commands if client in args]
+            self.assertEqual(len(calls), count)
+            for args in calls:
+                self.assertEqual(tuple(args[args.index("env"):args.index(client)]),
+                                 ("env", "-u", "PGHOSTADDR", "-u", "PGSERVICE", "-u", "PGSERVICEFILE"))
+                if client == "sh":
+                    self.assertIn("pg_isready -h 127.0.0.1 -p 5432 -U iacockpit -d iacockpit", args[-1])
+                    continue
+                self.assertEqual(args[args.index("-h") + 1], "/var/run/postgresql")
+                self.assertEqual(args[args.index("-p") + 1], "5432")
+                self.assertEqual(args[args.index("-U") + 1], "iacockpit")
+                self.assertEqual(args[args.index("-d") + 1], "iacockpit")
+
     def test_only_empty_database_allows_missing_app(self):
         release = (configuration(), "image", self.package())
         name = recovery.CATALOG_VOLUME
