@@ -443,6 +443,22 @@ Sans intégration native, ouvrir le SKILL.md de chaque étape et transmettre au 
 
 ## Clôture après fusion
 
+## Précontrôle et budget du mandat IAFlow 0.9.0
+
+Dans chaque worktree, contrôler `iaflow version`, `iaflow doctor` et `iaflow preflight --json`. Après une simulation compatible et un mandat explicite de migration, exécuter `iaflow preflight --apply --json`. Contrôler séparément les extensions locales et les chemins des guides. Ne pas publier des modifications de migration avec une PR déjà testée. Avant `debut`, actualiser `origin/master` depuis la racine de confiance et employer `cycle.py preflight NNN`. Le contrôle attend le dossier archivé sur la même cible distante. Pour #059, B03 nécessite #029 en plus de #027. Pour #074, #065 est une référence informative.
+
+Le coordinateur dérive la demande du mandat réel, de son budget et du journal. Exemple de simulation documentaire dans un worktree dédié.
+
+```json
+{"outcome":"Vérifier le guide","scope":["docs/guides"],"changed":["docs/guides/workflow.md"],"risk":"documentation","mandatory":["links"],"budgetMinutes":30,"elapsedMinutes":5,"corrections":0,"next":"review","publication":[],"blockers":[]}
+```
+
+Envoyer ce JSON sur l'entrée standard de `iaflow mandate` au cadrage, puis de `iaflow mandate --base SHA` avec la base complète du candidat avant chaque étape. Un code non nul suspend l'action. Déclarer explicitement les impacts sensibles dans `impacts` même si les noms des fichiers ne les révèlent pas. Les niveaux documentation, fix, feature, structural et critical précisent les contrôles supplémentaires. Conserver les obligations du projet, les seuils et le [plan de validation](validation-locale.md). Reporter l'inventaire réel, les motifs et le budget consommé dans le reçu existant.
+
+Pour une opération soumise à attestation, utiliser le [précontrôle indépendant](attestation-independante.md), renseigner `attestationRequired` et transmettre uniquement son statut réel dans `service`. L'indisponibilité du service bloque cette opération. Une réponse de disponibilité ne remplace jamais le reçu. Les autorisations de push et d'ouverture de PR sont distinctes. La finalisation, la fusion, le retrait distant et le déploiement restent des décisions séparées.
+
+Après mise à jour des lecteurs, transmettre les SHA locaux et distants vérifiés dans `localSha` et `remoteSha` de `delivery.updated`. Omettre toute nouvelle CI si aucune exécution n'a eu lieu. Générer une trame avec `iaflow dashboard report --run RUN --story NNN`. Vérifier les révisions, la revue et les attentes avant restitution. Ce brouillon ne déclenche ni fusion ni publication.
+
 ## Un mandat par résultat
 
 Avant de démarrer, définir le résultat observable, les tâches, les exclusions, les preuves et les conditions d'arrêt. Par exemple, `python -B .agents/skills/story-loop-fr/scripts/cycle.py debut 001 --lot 001 002 --objectif "Vérifier la reprise après interruption"`. Le lot suit les dépendances. Les règles de reprise après bilan restent applicables. Ne jamais élargir le lot à la reprise d'un cycle ouvert.

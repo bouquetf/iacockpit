@@ -78,6 +78,35 @@ class LoopTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside"):
             self.audit("new", "GO")
 
+    def test_preflight_separates_local_closure_from_remote_proof(self):
+        story = self.root.with_name("059")
+        story.mkdir()
+        (story / "story.md").write_text("## Dépendances\n#027", encoding="utf-8")
+        with patch("cycle.subprocess.run") as check, patch("cycle.subprocess.check_output") as remote:
+            check.return_value.returncode = 1
+            check.return_value.stdout = "missing proof"
+            with self.assertRaisesRegex(ValueError, "missing proof"):
+                cycle.preflight(story)
+            self.assertIn("docs/stories/029-done/story.md", check.call_args.args[0])
+            self.assertIn("docs/stories/027-done/story.md", check.call_args.args[0])
+            check.return_value.returncode = 0
+            check.return_value.stdout = '{"status":"ready","baseSha":"abc","installed":"0.8.1"}'
+            remote.return_value = "def refs/heads/master"
+            with self.assertRaisesRegex(ValueError, "Remote master changed"):
+                cycle.preflight(story)
+            remote.return_value = "abc refs/heads/master"
+            self.assertEqual(["027", "029"], cycle.preflight(story)["prerequisites"])
+
+    def test_preflight_excludes_informational_reference(self):
+        story = self.root.with_name("074")
+        story.mkdir()
+        (story / "story.md").write_text("## Dépendances\n#064 independently of #065", encoding="utf-8")
+        with patch("cycle.subprocess.run") as check, patch("cycle.subprocess.check_output") as remote:
+            check.return_value.returncode = 0
+            check.return_value.stdout = '{"status":"ready","baseSha":"abc","installed":"0.8.1"}'
+            remote.return_value = "abc refs/heads/master"
+            self.assertEqual(["064"], cycle.preflight(story)["prerequisites"])
+
     def test_quality_assignments(self):
         for label in ("Relecture", "Relecture indépendante", "Relecteur"):
             for separator, quote in ((" · ", "`"), ("\n- ", "")):
@@ -211,7 +240,7 @@ class LoopTest(unittest.TestCase):
     def cmd(self, *args):
         buf = io.StringIO()
         git = [str(self.workspace), "main", self.head]
-        with contextlib.chdir(self.workspace), \
+        with contextlib.chdir(self.workspace), patch("cycle.preflight", return_value={}), \
              patch("sys.argv", ["cycle.py", args[0], "story-1", *args[1:]]), \
              patch("subprocess.check_output", side_effect=git), contextlib.redirect_stdout(buf):
             cycle.main()

@@ -56,3 +56,9 @@ alongside code and tests. Verify the exact source and target again after
 each integration. A change to either tip invalidates CI, receipts and
 revision-bound approvals. Confirm closure only after verifying integration.
 Keep publication, review finalization, merge and deployment decisions distinct.
+
+Use iaflow dashboard report --run RUN --story STORY for a scoped draft.
+Compare local, published, tested and target revisions. Recheck the independent
+review separately from validation. Finalize only with current evidence.
+Report missing authority as an external wait with a named resumption signal.
+Never derive a receipt from a mandate plan, report or service readiness.

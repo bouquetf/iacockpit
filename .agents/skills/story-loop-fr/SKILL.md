@@ -38,6 +38,12 @@ Ne pas réutiliser un agent ayant écrit le code pour le valider. Attendre la fi
 
 Une série comprend au plus deux cycles, y compris après interruption. Après deux NO GO, rendre la main même si les identifiants changent. Une cause récurrente, une absence de clôture au deuxième essai ou un blocage externe sont explicités dans resultat.json. Ne jamais relancer automatiquement avec --nouvelle. Après PAUSE attendre une demande humaine, consigner le changement concret et transmettre le bilan. Une nouvelle série dispose de son propre budget. Si le budget utilisateur est inférieur, s’arrêter plus tôt.
 
+## Précontrôle et mandat
+
+À la reprise et avant chaque ouverture, vérifier `iaflow preflight --json` dans le worktree exact. Prévisualiser les mises à jour et appliquer `--apply` seulement dans le mandat de migration. Contrôler aussi les scripts spécifiques au projet. La commande `cycle.py debut` vérifie les prérequis sur la base de suivi et compare son SHA à celui du serveur. Aucun démarrage sur une simple clôture locale. Reprendre uniquement dans le mandat en cours après disparition du blocage.
+
+Pour un lot, préparer la demande JSON du [guide](../../../docs/guides/workflow.md) hors Git. Réévaluer avec `iaflow mandate --base SHA` sur l’entrée standard avant changement de phase ou publication. Utiliser les contrôles retournés en complément du plan de validation. Un refus suspend le périmètre concerné. Sur CI soumise à attestation, vérifier la disponibilité du service indépendant avant les opérations concernées. Ne jamais fabriquer une réponse READY.
+
 ## Un mandat par résultat
 
 Avant de démarrer, définir le résultat observable, les tâches, les exclusions, les preuves et les conditions d'arrêt. Par exemple, `python -B .agents/skills/story-loop-fr/scripts/cycle.py debut 001 --lot 001 002 --objectif "Vérifier la reprise après interruption"`. Le lot suit les dépendances. Les règles de reprise après bilan restent applicables. Ne jamais élargir le lot à la reprise d'un cycle ouvert.

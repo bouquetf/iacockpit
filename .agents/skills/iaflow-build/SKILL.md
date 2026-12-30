@@ -52,3 +52,9 @@ For affected UI journeys, use the project's validation.viewports policy.
 Check required CSS pixel widths in order and record results per width.
 Report recommended checks separately. Leave optional widths out of routine
 runs. Without a policy, follow existing project requirements.
+
+Before a bounded delivery step, rerun iaflow mandate --base SHA with the
+approved inventory, actual changes, elapsed time and corrections used.
+Treat a pause or error as a stop for that scope. Never infer approval from a
+continue result. Preserve project checks and run one focused correction at
+most. Record localSha and remoteSha only after upgrading all journal readers.

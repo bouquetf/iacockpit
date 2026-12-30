@@ -137,9 +137,36 @@ def formal_cycles(folders):
     return history
 
 
+def preflight(story):
+    """Check managed skills and dependency evidence on a freshly observed remote base."""
+    document = read(story / "story.md")
+    section = re.search(r"(?ms)^## Dépendances[^\n]*\n(.*?)(?=^## |\Z)", document)
+    require(section, "Missing dependency section")
+    required = set(re.findall(r"#([0-9]{3})\b", section[1]))
+    rules = Path(__file__).resolve().parents[1] / "references/integration.json"
+    policy = json.loads(read(rules)).get(story.name, {})
+    required.update(policy.get("additional", []))
+    required.difference_update(policy.get("informational", []))
+    command = ["iaflow", "preflight", "--json"]
+    for number in sorted(required):
+        require(re.fullmatch(r"[0-9]{3}", number), "Invalid prerequisite")
+        command.extend(["--proof", f"docs/stories/{number}-done/story.md"])
+    result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8")
+    if result.returncode:
+        raise ValueError(result.stdout or result.stderr or "Workflow preflight failed")
+    data = json.loads(result.stdout)
+    require(data["status"] == "ready", "Workflow update required")
+    if required:
+        remote = subprocess.check_output(
+            ["git", "ls-remote", "--exit-code", "origin", "refs/heads/master"], text=True).split()
+        require(remote == [data["baseSha"], "refs/heads/master"],
+                "Remote master changed. Refresh origin/master and check dependencies again")
+    return dict(workflow=data["installed"], prerequisites=sorted(required), base=data.get("baseSha"))
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["plan", "debut", "bilan", "synthese"])
+    parser.add_argument("action", choices=["plan", "debut", "bilan", "synthese", "preflight"])
     parser.add_argument("story")
     parser.add_argument("--audit", help="Nom du dossier de validation de cette vague")
     parser.add_argument("--nouvelle", action="store_true", help="Relance explicitement demandée après restitution")
@@ -155,6 +182,9 @@ def main():
     require(m, "Identifiant de story invalide")
     story = Path("docs/stories") / m[1].zfill(3)
     require(not story.with_name(story.name + "-done").exists(), "Story already integrated")
+    if args.action == "preflight":
+        print(json.dumps(preflight(story), indent=2))
+        return
     current = inventory(story)
     if args.action == "plan":
         print(json.dumps(current, ensure_ascii=False, indent=2))
@@ -170,6 +200,7 @@ def main():
     last = history[-1] if history else None
     opened = last and not (last / "resultat.json").exists()
     if args.action == "debut":
+        evidence = preflight(story)
         initial = args.lot and not last and args.accord is None and not args.nouvelle
         require(not (opened and args.lot), "Cannot change an open batch")
         require(initial or not approval or (last and not opened), "No completed cycle awaiting approval")
@@ -216,7 +247,7 @@ def main():
         dest = cycles / f"{int(folders[-1].name)+1 if last else 1:03d}"
         audits = [p.name for p in (story/"validation").glob("*") if p.is_dir()]
         dest.mkdir(parents=True, exist_ok=False)
-        save(dest/"plan.json", dict(git=identity, audits=audits, attempt=attempt,
+        save(dest/"plan.json", dict(git=identity, preflight=evidence, audits=audits, attempt=attempt,
                                    diagnosticsPolicy=DIAGNOSTICS_POLICY, **scope, **current))
         print("DEBUT", dest)
         return

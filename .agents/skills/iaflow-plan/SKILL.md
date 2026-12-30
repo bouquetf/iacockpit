@@ -52,3 +52,10 @@ For affected UI journeys, read validation.viewports from iaflow capabilities
 or a project plan. Plan evidence at each required CSS pixel width in the
 declared order. Keep recommended widths advisory and optional widths
 exploratory. Without a policy, follow existing project requirements.
+
+Run iaflow preflight --json on entry and resume. Check dependency proofs on
+a refreshed remote-tracking base, matching baseSha against the actual target.
+Preview updates first and use --apply only within an authorized migration.
+For bounded delivery, prepare an iaflow mandate request with outcome, scope,
+changed paths, risk, impacts, mandatory checks, budget and actual permissions.
+Use an independent service preflight when the project requires attestation.
