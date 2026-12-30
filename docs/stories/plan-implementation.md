@@ -194,6 +194,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#071](071-done/story.md) | Migrer vers un seul Jenkins permanent et vérifier les builds réels | #070 | [Convergence](#convergence-de-jenkins) |
 | [#072](072/story.md) | Suivre les PR, les builds et la qualité dans Jenkins | #063, #059, #071 | [Tableau de bord](#tableau-de-bord-jenkins) |
 | [#073](073/story.md) | Vérifier les mesures avant promotion | #027, #071 | [Preuves de promotion](#fiabilisation-des-preuves-de-promotion) |
+| [#074](074/story.md) | Sauvegarder une instance locale personnalisée | #064 | Port local configurable après #064, sans bloquer #065 |
 
 ## Diagramme de dépendances
 
@@ -259,6 +260,7 @@ flowchart LR
     S029 --> S069
     S029 --> S065
     S064 --> S065
+    S064 --> S074["074 · Sauvegarder une instance locale personnalisée"]
     S064 --> S003
     S046 --> S002
     S038 --> S002
