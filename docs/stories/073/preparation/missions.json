@@ -1,0 +1,23 @@
+[
+  {
+    "id": "p1",
+    "role": "story_planning",
+    "scope": "073",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "d1",
+    "role": "design_contract",
+    "scope": "073",
+    "paths": [],
+    "minutes": 7
+  },
+  {
+    "id": "n1",
+    "role": "qa_nonfunctional",
+    "scope": "073",
+    "paths": [],
+    "minutes": 6
+  }
+]

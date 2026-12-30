@@ -1,5 +1,15 @@
 # Plan d’implémentation des stories
 
+## Fiabilisation des preuves de promotion
+
+[#073](073/story.md) peut avancer en parallèle de la clôture #040 sur la base intégrant #027 et #071. Vérifier le contrat puis la décision et la procédure de reprise dans une seule tâche. Sérialiser toute évolution concurrente du vérificateur de promotion. La [matrice](073/non-fonctionnel.md) détaille les obligations et exclusions propres à #073.
+
+```mermaid
+flowchart LR
+    S027 --> S073
+    S071 --> S073
+```
+
 Les stories #001, #025, #030, #056, [#057](057-done/story.md) et [#066](066-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
 
 La [PR n° 7](https://github.com/bouquetf/iacockpit/pull/7) a intégré [#026](026-done/story.md) et [#031](031-done/story.md). La [PR nº 27](https://github.com/bouquetf/iacockpit/pull/27) a intégré [#027](027-done/story.md). La [PR nº 31](https://github.com/bouquetf/iacockpit/pull/31) a intégré [#032](032-done/story.md). La [PR nº 37](https://github.com/bouquetf/iacockpit/pull/37) a intégré [#033](033-done/story.md). La [PR nº 40](https://github.com/bouquetf/iacockpit/pull/40) a intégré [#034](034-done/story.md). La [PR nº 49](https://github.com/bouquetf/iacockpit/pull/49) a intégré [#028](028-done/story.md). La [PR nº 54](https://github.com/bouquetf/iacockpit/pull/54) a intégré [#062](062-done/story.md). La [PR nº 57](https://github.com/bouquetf/iacockpit/pull/57) a intégré [#035](035-done/story.md). La [PR n° 63](https://github.com/bouquetf/iacockpit/pull/63) a intégré [#070](070-done/story.md). La [PR nº 65](https://github.com/bouquetf/iacockpit/pull/65) a intégré [#039](039-done/story.md). Les PR [67](https://github.com/bouquetf/iacockpit/pull/67), [68](https://github.com/bouquetf/iacockpit/pull/68) et [69](https://github.com/bouquetf/iacockpit/pull/69) ont intégré [#071](071-done/story.md). Le [bilan de recette](071-done/cycles/004/bilan.md) conserve les deux réserves facultatives. La [PR n° 72](https://github.com/bouquetf/iacockpit/pull/72) a intégré [#058](058-done/story.md). Le [bilan des inspections](058-done/cycles/007/bilan.md) détaille les vérifications à faire avant utilisation sur les sources du projet. La [PR n° 76](https://github.com/bouquetf/iacockpit/pull/76) a intégré [#063](063-done/story.md). Le [complément de recette](063-done/cycles/004/requalification.md) précise les contrôles et les limites des rapports Jenkins.
@@ -183,6 +193,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#070](070-done/story.md) | Valider les branches et master dans deux pipelines Jenkins | #028 | [Convergence](#convergence-de-jenkins) |
 | [#071](071-done/story.md) | Migrer vers un seul Jenkins permanent et vérifier les builds réels | #070 | [Convergence](#convergence-de-jenkins) |
 | [#072](072/story.md) | Suivre les PR, les builds et la qualité dans Jenkins | #063, #059, #071 | [Tableau de bord](#tableau-de-bord-jenkins) |
+| [#073](073/story.md) | Vérifier les mesures avant promotion | #027, #071 | [Preuves de promotion](#fiabilisation-des-preuves-de-promotion) |
 
 ## Diagramme de dépendances
 

@@ -308,7 +308,47 @@ La troisième commande vérifie l’identité Git et Jenkins et génère un cane
 - Pour `reports.reference` (parent cible) et `reports.candidate` (SHA testé), recueillir les diagnostics de javac 25, Checkstyle 10.26.1, TypeScript 5.9.3, ESLint 10.17.0 et, si disponible, JetBrains **Project Default**. En l’absence d’inspection IDE, omettre la clé `jetbrains` des deux inventaires de rapports. Les quatre autres restent requis. Vérifier les versions réellement installées, JDK 25 et Gradle 9.9.4 inclus. Renseigner la version IDE, la commande identique des deux côtés, `durationMs` positif, l’empreinte `profile` SHA-256 minuscule de la configuration et `findings` au format #056. Pour JetBrains, hacher `.idea/inspectionProfiles/Project_Default.xml` de confiance avec fins de ligne LF. Aucune équivalence implicite, aucun résultat SonarQube de substitution. Contrôler chaque liste `covered` contre les chemins réellement analysés avant de renseigner `complete`. Une liste vide d’alertes doit aussi être justifiée par les exports originaux.
 - Dans `manual`, le contrôle de confiance, automatisable, confronte chaque champ au plan de validation et au diff réel. Pour `nativeZoom200`, `screenReader` et `focusAndContrast`, inscrire `PASS` ou `FAIL` après observation. Si aucune exigence ni aucun risque essentiel résiduel ne requiert cette manipulation, documenter la justification et les preuves alternatives dans le plan, puis inscrire exactement `No manual check required by the reviewed validation plan`. Ce choix engage le relecteur qui approuve le condensat. Le programme contrôle la valeur et l’intégrité de la revue, sans déterminer les risques à sa place. Une observation requise manquante reste vide et bloque la promotion. Un échec reste un échec.
 - Pour `incompleteAxe`, examiner chaque résultat incomplet et inscrire `PASS` ou `FAIL`. Seule leur absence vérifiée dispense de cette revue, avec le motif exact prérempli. Sans cible configurée, seule la référence est exemptée. Avec `errors-v1`, toute erreur du candidat bloque et les avertissements restent informatifs. Pour intégrer sur une cible donnée, configurer cette cible avant admission.
-- Pour `measurements`, reporter les mesures indépendantes des sondes sur la même installation et le candidat concerné. Mesurer `detectionMs` depuis la modification de la référence hors arrêt, avec un objectif indicatif inférieur à 60 000. Vérifier `maxPerBranch` égal à 1 et `maxTotal` entre 1 et 2. Compter ressources résiduelles, marqueurs divulgués, accès croisés et saturations. Arrêter à la première saturation. Ces quatre compteurs doivent être nuls. Conserver les mesures brutes séparément. Ne pas déduire une mesure absente du seul succès Jenkins.
+- Pour `measurements`, mesurer `detectionMs` depuis la modification de la référence hors arrêt, avec un objectif indicatif inférieur à 60 000. Conserver les contrôles de nettoyage et de confidentialité qui justifient `residualResources` et `leakedMarkers`, tous deux nuls. Reporter les quatre autres compteurs issus du rejeu ci-dessous.
+
+#### Relevés de concurrence et de saturation
+
+Prévoir la collecte **avant** le build, sur la même installation, avec une branche témoin autorisée et après accord distinct. Couvrir tout le lot, y compris les autres tentatives simultanées. Utiliser une horloge commune en millisecondes Unix, les identités du registre, les marqueurs de début et fin sur les agents et les relevés indépendants de l’hôte. Vérifier les propriétaires, les étiquettes des conteneurs, les réseaux et les contrôles d’isolement de #027. Arrêter à la première saturation. La sonde jetable `--concurrency` illustre les contrôles. Son résumé et le succès Jenkins ne constituent pas les relevés du candidat.
+
+Après vérification du build, le collecteur de confiance rapproche les originaux du gabarit `--requirements`. Il conserve dans `observations/<tentative>.json` à côté de `reviews/` le bloc `observations` seul, en UTF-8, avec les mêmes protections que la revue. Le relecteur vérifie les identités des témoins, leurs builds et les mesures brutes, puis incorpore ce bloc sans modification dans la revue. Ne jamais fabriquer le fichier hôte à partir d’une déclaration du candidat. Conserver séparément les originaux privés. Aucun secret, contenu de marqueur ou chemin local dans ce bloc.
+
+Le [contrat v1](observations.py) exige les champs suivants, sans doublon ni champ supplémentaire. Les nombres sont des entiers positifs ou nuls. Conserver `version` et `contextSha256` préremplis. Cette empreinte couvre tout le contexte vérifié du passage retenu, notamment le paquet, le manifeste, la fenêtre Jenkins et `installationSha256` calculé sur l’hôte à partir de `builds/owner` et de l’identité du registre. Un changement impose une nouvelle revue.
+
+- `attempts` contient pour chaque exécution `attempt` (32 chiffres hexadécimaux minuscules), `ref` complète, `requestedSha`, `job`, `build`, `agent` (`agent1` ou `agent2`), `startMs`, `endMs` et `containers`. Les intervalles incluent le début et excluent la fin. Deux branches distinctes doivent se chevaucher sur deux agents. Les pics attendus sont `maxPerBranch=1` et `maxTotal=2`.
+- Pour chaque conteneur, conserver `id` complet (64 chiffres hexadécimaux minuscules), `role` et `samples`. Chaque tentative couvre `runner`, `app` et `browser`. Fournir au moins deux relevés par conteneur, avec `atMs` strictement croissant dans l’intervalle, `memoryBytes` en octets et `tmpKiB` en Kio. Plafonds mémoire et /tmp en Gio respectivement de 8 et 10, 5 et 8, 3 et 2. Chaque relevé atteignant au moins un plafond compte pour une saturation.
+- `isolation` couvre `runner`, `app` et `browser` pour une même paire de tentatives candidat et témoin. Deux témoins successifs ne peuvent pas se partager les rôles. Renseigner les identifiants des conteneurs de même rôle `candidate` et `peer`, avec `atMs` compris entre le premier et le dernier relevé de chacun. Consigner les quatre résultats booléens observés. `candidateReadsOwn` et `peerReadsOwn` doivent confirmer la lecture du marqueur propre. Chaque lecture croisée positive dans `candidateReadsPeer` ou `peerReadsCandidate` augmente `crossAccess`, y compris pour les autres témoins.
+- `monitoring.host` et `monitoring.engine` contiennent chacun `startMs`, `endMs`, `complete` et `saturationsMs`. Vérifier une surveillance continue de tout le lot avant d’inscrire `true` et la liste des horodatages des saturations, vide uniquement si aucune n’a été constatée. Ajouter chaque événement aux dépassements des conteneurs pour obtenir `saturationEvents`. Les deux compteurs d’incidents doivent être nuls. Les pics entre relevés restent inconnus.
+
+Le [jeu synthétique](test_observations.py) illustre la forme complète et les refus. Exécuter `python -B -m unittest ci.test_observations` hors ligne. Pour recalculer les quatre compteurs avant approbation, définir `$draft` avec le chemin du brouillon privé contenant le bloc collecté, puis lancer depuis la racine de confiance en PowerShell.
+
+```powershell
+@'
+import json, sys
+from pathlib import Path
+from ci import observations, review
+from tools.diagnostics import unique_object
+
+try:
+    with Path(sys.argv[1]).open("rb") as stream:
+        raw = stream.read(review.REVIEW_LIMIT + 1)
+    if len(raw) > review.REVIEW_LIMIT:
+        raise ValueError
+    draft = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
+    print(json.dumps(observations.replay(draft["observations"], draft["context"])))
+except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, RecursionError):
+    sys.exit("Observation replay blocked")
+'@ | python -B - "$draft"
+```
+
+Le code 0 indique que les compteurs ont été calculés. Vérifier les pics et les incidents avant de reporter ces valeurs dans `measurements`. Ce calcul ne vérifie ni la provenance physique ni la couverture réelle de la collecte. Le stockage hôte et la revue indépendante restent indispensables.
+
+`Missing observations` indique l’absence de relevés. Un lot partiel, incohérent, substitué ou ancien reste également bloqué, même avec des zéros déclarés ou un arbre identique lors d’une clôture documentaire. Conserver les pièces intactes. En cas de retour arrière, suspendre les promotions. Si les relevés manquent, obtenir un accord distinct pour une nouvelle tentative avec témoin, refaire les contrôles puis faire approuver le nouveau dossier. Ne jamais compléter rétroactivement une ancienne attestation.
+
+#### Approbation et conservation
 
 Un service de confiance indépendant du candidat peut vérifier les preuves et fournir le condensat sans revue humaine systématique. Vérifier l'identité, les observations, la couverture et les rapports originaux avant d’approuver le SHA-256 exact de ce fichier. Saisir dans `$approvedDigest` la valeur approuvée reçue séparément. Le stockage hôte et ce canal de revue font partie de la frontière de confiance. La somme protège des substitutions après revue, elle ne garantit pas la véracité d’une déclaration.
 
@@ -322,7 +362,12 @@ if ($status -ne 0 -or $report[-1] -ne 'Promotion PASS') {
     throw 'Promotion check failed or blocked'
 }
 [IO.File]::WriteAllLines((Join-Path $archive 'promotion.txt'), [string[]]$report)
+$observations = Join-Path $archive 'observations'
+New-Item -ItemType Directory -Path $observations -ErrorAction Stop | Out-Null
+Copy-Item -LiteralPath "$env:CI_HOME/observations/$attempt.json" -Destination $observations -ErrorAction Stop
 ```
+
+Conserver aussi les octets exacts de la revue approuvée sous `draft.json`, le résultat `result.json` et le dossier de la tentative avec son manifeste et son paquet. Le lecteur de [l’export local](../tools/deploy_local.py) rapproche ces pièces du rapport et rejoue les observations hors ligne. Il ne peut pas retrouver l’installation originale après sa suppression.
 
 La commande reconstitue chaque passage requis, vérifie les pointes locales et, si configurée, l’origine publiée, le résultat terminal, la durée Jenkins et les durées cumulées (objectif de 1 800 000 ms), les contrôles de modules et de passerelle, les rapports et le paquet du bon dossier. La comparaison `errors-v1` classe les occurrences par outil, y compris les alertes faibles, et accepte un déplacement exact unique. Chaque outil compare les déplacements dans son périmètre de fichiers recalculé à partir de Git. Les empreintes couvrent toujours le dépôt entier. Un déplacement ambigu dans ce périmètre exige une revue. Une erreur nouvelle ou aggravée ou un dépassement de concurrence donne `FAIL` (1). Les délais C1 et C4, le zoom et les avertissements sont indicatifs. Aucune attestation vocale requise. Une preuve obligatoire absente, périmée ou incomparable donne `BLOCKED` (2 pour une tentative identifiée). Les archives historiques restent consultables et sont exclues de la promotion. Uniquement `Promotion PASS` (0) valide l’éligibilité locale à cet instant. Seule la variante `--promotion` peut aussi mettre en file une demande lorsque TEST est configuré. Aucune des deux commandes n’autorise la fusion. Recontrôler les pointes avant toute décision humaine.
 
