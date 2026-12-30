@@ -84,3 +84,35 @@ only their actual reply. Use iaflow-review for the CI handoff and independent
 receipt checks. A reading pack, a model verdict and a human acknowledgment
 of reading are never an attestation, a merge vote or deployment permission.
 No comments on external systems, source edits, approvals or Git writes.
+
+## Critical coverage review
+
+Before requesting an attestation, use a fresh read-only iaflow_pr_reviewer.
+For story alignment, the coordinator uses iaflow_alignment_verifier.
+Reconcile its independent conclusions with the diff and retain disagreements.
+Do not start a second identical coverage pass or delegate from a reviewer.
+Give it the specification, story and accepted changes, exact base and source,
+actual assertions and results, known limits, and the next dependent stories.
+Keep claims from untrusted input separate from verified facts. Reuse an
+existing reading pack only for identical inputs. Append the delta once.
+
+In review.md include one row per applicable acceptance criterion. Cite
+the specification, observable expected result, positive and negative
+assertions, actual execution and revision, gap and consequence. Distinguish
+demonstrated, partial, missing and out of scope. Identify the owning future
+story and the boundary that must still work today. Flag scope creep and
+tests that pass without checking the requirement. Do not count nested
+suites twice, or cite an older run as a current one.
+
+Scale additional checks to the cumulative impact, including untracked files.
+For a pure archive, verify content identity, references and dependencies.
+For behavior, test the affected path and a failure. For data or permission
+changes, test integrity, refusal and recovery in isolation. For CI changes,
+check isolation, concurrency and replay where relevant. Escalate mixed or
+uncertain changes. Reuse unchanged evidence with provenance. Name the
+smallest missing check and the redundant checks omitted. Mandatory project
+requirements still apply. Propose policy changes separately for approval.
+
+Present the conclusions and residual risks to the requester. Ask them to
+accept the assessment only, redirect the review or defer. This response
+never authorizes attestation, promotion, merge or deployment.

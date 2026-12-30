@@ -467,6 +467,48 @@ Après un rebase ou un squash, les anciens SHA peuvent rester divergents. Compar
 
 ## Revue parallèle après Jenkins
 
+### Reprendre les livraisons en attente
+
+Avant de rendre la main et après chaque réponse, comparer les worktrees et les
+commits locaux avec la cible distante, actualiser la vue des PR avec
+`iaflow dashboard sync github` et rapprocher les tentatives Jenkins par paire
+source et cible. Signaler une source inaccessible ou une vue périmée.
+Un succès contre un master local différent ne valide pas la PR.
+
+Quand il reste des livraisons sans activité ni décision, reprendre la première
+action autorisée. Si aucun acteur ne peut produire la preuve attendue, publier
+le blocage et demander dans le même tour qui peut fournir la ressource ou si
+la livraison doit être différée. Identifier le responsable et le signal de
+reprise des attentes externes. Garder les dépendances en attente de leur story.
+Vérifier la question dans le tableau régénéré. Ne pas relancer un build
+identique pour masquer une attente, ni redemander une revue déjà acceptée.
+
+Séparer les modifications validées des migrations et brouillons. Enregistrer
+les lots cohérents par story. Avant de proposer la fermeture d'une PR rejouée,
+comparer ses changements et vérifier les pointes distantes. Traiter séparément
+la fermeture, la suppression des branches, la fusion et le déploiement.
+
+### Décider de la couverture avant la promotion
+
+Pour une story, le coordinateur lance automatiquement [iaflow_alignment_verifier](../../.codex/agents/iaflow_alignment_verifier.toml) en lecture seule dans une session vierge, distincte de l’auteur et du producteur des preuves. Il consigne la mission sans droit d’écriture. Si le client n’a pas encore découvert le profil, charger ses instructions dans une session vierge en lecture seule et déclarer la substitution. Sans isolation, garder la vérification ouverte.
+
+Fournir au vérificateur les deux SHA complets, la fiche et ses critères, les exigences applicables de la spécification, les arbitrages, les stories suivantes et les preuves expurgées. Il lit d’abord les exigences et recherche aussi les critères retirés ou affaiblis par le diff. Le coordinateur reprend ses conclusions dans le dossier de revue de PR, sans demander à deux agents la même analyse. Conserver les désaccords et présenter au demandeur ce qui est démontré, partiel, manquant ou hors périmètre. Renouveler les parties affectées si les exigences ou les preuves changent.
+
+Le relecteur indépendant confronte les assertions aux critères de la story, à la spécification et aux décisions acceptées. Pour chaque critère, citer le comportement observable, le test positif et le refus attendu, la preuve exécutée et sa révision. Signaler les cas partiels, absents ou reportés avec leur impact. Nommer la story suivante qui les porte et le contrat qui doit déjà fonctionner. Une tâche déjà terminée ne justifie pas à elle seule une nouvelle campagne.
+
+| Portée réelle du diff cumulé | Complément utile |
+|---|---|
+| Archivage pur | Comparer les arbres, liens, état du plan et prérequis. Réutiliser les preuves métier inchangées. |
+| Comportement | Vérifier le parcours affecté et un refus significatif. |
+| Données ou droits | Vérifier intégrité, refus sans effet et reprise sur une cible isolée. |
+| Exécution CI | Vérifier la concurrence, la séparation, le nettoyage et les interruptions applicables. |
+
+Cumuler les risques si plusieurs lignes s’appliquent. Un changement de configuration exécutable ou de politique ne relève pas de l’archivage pur. Écarter les doublons en citant la preuve réutilisée et ses limites. Une suite ciblée incluse dans une suite complète ne s’additionne pas à celle-ci. Les contrôles manuels facultatifs peuvent être exclus par le plan revu selon le contrat CI. Les preuves obligatoires, notamment #073 CA4 pour les clôtures, restent exigées.
+
+Après la lecture, utiliser la phase `review.coverage` de la skill `iaflow-review`. Afficher la conclusion, les lacunes, le coût d’une reprise et la recommandation. Sur un ancien client, vérifier la présence de la question dans le suivi puis utiliser la demande liée explicite seulement si nécessaire. Une question déjà ouverte conserve son sens initial. Ne jamais convertir une lettre répondant à une autre question. En cas de redirection, réexaminer les critères concernés. Un changement de révision ou de tentative invalide la décision précédente.
+
+La validation de cette analyse par le demandeur ne vaut ni attestation, ni promotion, ni accord de fusion ou de déploiement. Présenter en même temps les preuves techniques encore nécessaires. Suivre la [procédure d’observation](attestation-independante.md#banc-de-collecte-et-lecture-indépendante) avant de relancer une construction.
+
 Pour chaque revue indépendante autorisée, inscrire `iaflow_pr_reviewer` dans le registre avec un périmètre et une durée, sans chemin d’écriture. Lancer une session distincte de l’auteur en lecture seule et lui confier la [revue de PR générique](../../.agents/skills/iaflow-pr-review/SKILL.md). Indiquer les deux révisions exactes et les contrôles disponibles. Si le profil vient d’être installé et que le client ne le propose pas encore, relancer la découverte des profils ou charger ses instructions dans une nouvelle session en lecture seule.
 
 Le coordinateur vérifie les références et conserve le rapport en français dans `tmp/pr-review/<date>-<cible>/review.md`, avec `explain-diff.md` et les fiches `topics/`. Il met à jour `latest/` après vérification. Il fournit le lien vers la copie datée, présente les constats et demande à l’utilisateur de relire, de demander une correction ou de différer. Si la cible change, conserver ce rapport comme historique et renouveler la lecture. Cette étape consultative ne confère aucune habilitation à signer les preuves.

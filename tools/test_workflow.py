@@ -63,13 +63,14 @@ class GovernanceTests(unittest.TestCase):
     def test_assignment(self):
         check_missions([self.author(), self.review()], self.profiles)
 
-    def test_independent_pr_reader(self):
-        profiles = self.profiles | {"iaflow_pr_reviewer"}
-        reader = self.review() | dict(role="iaflow_pr_reviewer")
-        check_missions([self.author(), reader], profiles)
-        for delta in [dict(id="a"), dict(scope="006"), dict(reviews="x"), dict(paths=["src"])]:
-            with self.subTest(delta=delta), self.assertRaises(ValueError):
-                check_missions([self.author(), reader | delta], profiles)
+    def test_independent_readers(self):
+        for role in ("iaflow_pr_reviewer", "iaflow_alignment_verifier"):
+            profiles = self.profiles | {role}
+            reader = self.review() | dict(role=role)
+            check_missions([self.author(), reader], profiles)
+            for delta in [dict(id="a"), dict(scope="006"), dict(reviews="x"), dict(paths=["src"])]:
+                with self.subTest(role=role, delta=delta), self.assertRaises(ValueError):
+                    check_missions([self.author(), reader | delta], profiles)
 
     def test_invalid_review(self):
         for delta in [dict(id="a"), dict(scope="006"), dict(reviews="x"), dict(paths=["src"]),
