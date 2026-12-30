@@ -1,0 +1,72 @@
+[
+  {
+    "id": "040-story_workspace",
+    "role": "story_workspace",
+    "scope": "040",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "040-story_planning",
+    "role": "story_planning",
+    "scope": "040",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "040-qa_readiness",
+    "role": "qa_readiness",
+    "scope": "040",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "040-qa_strategy",
+    "role": "qa_strategy",
+    "scope": "040",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "040-design_architecture",
+    "role": "design_architecture",
+    "scope": "040",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "040-design_contract",
+    "role": "design_contract",
+    "scope": "040",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "040-design_experience",
+    "role": "design_experience",
+    "scope": "040",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "040-qa_securite",
+    "role": "qa_securite",
+    "scope": "040",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "040-qa_nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "040",
+    "minutes": 6,
+    "paths": []
+  },
+  {
+    "id": "040-qa_architecture",
+    "role": "qa_architecture",
+    "scope": "040",
+    "minutes": 6,
+    "paths": []
+  }
+]

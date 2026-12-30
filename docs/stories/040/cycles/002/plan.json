@@ -1,0 +1,34 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/040",
+    "head": "a9f96ce1eb9c588b4b57bbc43f0b67fb801ff3ec"
+  },
+  "audits": [
+    "2026-12-30-0031-a9f96ce"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "001",
+  "objective": "Vérifier deux créations identiques simultanées et leur unicité SQL, les convertisseurs TypeScript 039 et 040, documenter les limites et revalider la story entière",
+  "ordre": [
+    "002"
+  ],
+  "disponibles": [
+    "002"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 1,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "2cbcd4b1c41c4cf278bd52af1f857958faa59a85eec61b0742a69ae0e0fd3c6d"
+    }
+  }
+}

@@ -12,6 +12,7 @@ docs/ActionProjectLinkRequest.md
 docs/ActionResourceApi.md
 docs/ActionState.md
 docs/DraftProperty.md
+docs/DraftRelation.md
 docs/DraftType.md
 docs/FieldError.md
 docs/InputProblem.md
@@ -32,6 +33,8 @@ docs/ProjectResourceApi.md
 docs/ProjectStatus.md
 docs/PropertyDefinition.md
 docs/PropertyKind.md
+docs/RelationDefinition.md
+docs/RelationExample.md
 docs/TrackingEvidence.md
 docs/TrackingPlan.md
 docs/TrackingSnapshot.md
@@ -45,6 +48,7 @@ models/ActionPlanningDTO.ts
 models/ActionProjectLinkRequest.ts
 models/ActionState.ts
 models/DraftProperty.ts
+models/DraftRelation.ts
 models/DraftType.ts
 models/FieldError.ts
 models/InputProblem.ts
@@ -62,6 +66,8 @@ models/ProjectProfile.ts
 models/ProjectStatus.ts
 models/PropertyDefinition.ts
 models/PropertyKind.ts
+models/RelationDefinition.ts
+models/RelationExample.ts
 models/TrackingEvidence.ts
 models/TrackingPlan.ts
 models/TrackingSnapshot.ts
