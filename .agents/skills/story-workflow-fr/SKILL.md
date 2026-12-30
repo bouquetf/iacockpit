@@ -28,7 +28,7 @@ Normaliser l'identifiant sur trois chiffres (`1` → `001`). La story source est
 - Ne jamais incorporer, écraser, committer ou supprimer des changements préexistants de l'utilisateur. Ne jamais utiliser `git add -A`, `git add .`, de commande Git destructive ou une suppression forcée du worktree.
 - Traiter chaque tâche dans l'ordre. Ne renommer `task-YYY.md` en `task-YYY-done.md` (et ses fichiers associés) qu'après réussite de ses critères de tests.
 - S'arrêter et demander l'intervention de l'utilisateur si `questions.md` existe, si une décision est bloquante, si un test échoue sans résolution sûre, ou si une opération Git/PR n'est pas possible sans risque.
-- Après une tâche réussie, présenter les tests et changements et inviter l'utilisateur à tester le résultat. Attendre son retour avant de passer à la tâche suivante.
+- En mode interactif uniquement, après une tâche réussie, présenter les tests et changements et inviter l'utilisateur à tester le résultat. Attendre son retour avant de passer à la tâche suivante.
 - Ne jamais supprimer le worktree avant que la pull request soit confirmée comme fusionnée. Une demande de révision, un commit ou un push ne signifie pas que la PR est intégrée.
 
 ## Cibler un worktree ouvert via MCP IntelliJ
@@ -70,7 +70,7 @@ Pour chaque tâche `task-YYY.md` encore sans suffixe `-done`, dans l'ordre défi
 2. Implémenter la tâche et les tests requis. Ne pas réduire, désactiver ou supprimer des tests pour contourner un échec.
 3. Exécuter les commandes exactes du critère de fin de la tâche. Pour un bug, vérifier le comportement défaillant avant la correction lorsque cela est possible, puis confirmer qu'il est corrigé.
 4. En cas d'échec, ne pas renommer la tâche. Analyser l'échec et le corriger si cela reste dans le périmètre ; sinon, exposer les faits et inviter l'utilisateur à débloquer la situation. Conserver le worktree et attendre.
-5. Après réussite des tests, renommer la tâche et ses fichiers associés en `-done` conformément à `tasks-fr`. Présenter le résumé et les résultats des tests, puis inviter l'utilisateur à tester le résultat et attendre son retour avant de poursuivre.
+5. Après réussite des tests, renommer la tâche et ses fichiers associés en `-done` conformément à `tasks-fr`. Présenter le résumé et les résultats des tests. En mode interactif uniquement, inviter l'utilisateur à tester le résultat et attendre son retour avant de poursuivre.
 6. Si le retour utilisateur demande une correction, la traiter et refaire les validations avant de continuer. Si une nouvelle décision est requise, s'arrêter et la demander.
 
 ## Étape 4 — Documenter la story et préparer la livraison
@@ -79,7 +79,7 @@ Après les tests et le retour utilisateur sur la dernière tâche, une fois tout
 
 Quand toutes les tâches générées sont marquées `-done` et qu'aucune tâche non terminée ni question ouverte ne subsiste :
 
-Conserver `docs/stories/<id>/` jusqu’à la fusion dans `master`.
+En lot autorisé, poursuivre sans attente entre tâches. Préparer la clôture avant Jenkins selon [story-delivery-fr](../story-delivery-fr/SKILL.md). Vérifier la livraison sur master avant de débloquer les dépendances.
 
 1. Exécuter `../commit-message/SKILL.md` sur les changements finaux de la story et présenter le message recommandé ainsi qu'un résumé des changements et tests. Ne pas créer le commit final à la place de l'utilisateur.
 2. Inviter l'utilisateur à examiner la solution et à demander les ajustements souhaités. Attendre son accord avant de passer à la publication. Si des ajustements sont demandés, les effectuer, exécuter les validations nécessaires et présenter de nouveau le diff et le message.

@@ -14,6 +14,21 @@ Split work by ownership and serialize overlapping edits.
 Resolve material ambiguity before editing.
 Leave dependent stories outside scope.
 
+Agree the outcome, owned paths or components, permitted checks, review,
+documentation, correction allowance, budget and stop conditions before launch.
+Batch related work within existing limits. Include a focused correction after
+review and its recheck. Prepare the environment early and request any required
+external observation as soon as the target and authority are known.
+Keep one live finding per unmet prerequisite with its owner, evidence,
+impacted work and observable resumption signal. Link it from later reports.
+Recheck when inputs, policy or the signal change, or a required gate is due.
+Avoid another audit solely to repeat an unchanged finding.
+
+For new stories where the project permits it, plan one PR for implementation,
+tests, final documentation and conditional closure. Include the agreed plan
+and closure paths in the review scope. Preserve existing closure procedures
+for in-flight work. A session ending cannot close a story.
+
 Define non-functional outcomes in the specification before splitting stories.
 Classify each decision as required, recommended or declined. Give each required
 outcome a stable ID, source, applicable users and conditions, measurable pass

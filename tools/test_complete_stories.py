@@ -43,6 +43,66 @@ class CompletionTest(unittest.TestCase):
             "commit", "-qm", "test: create fixture")
         git("update-ref", "refs/remotes/origin/master", "HEAD")
 
+    def candidate(self):
+        target = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        git("switch", "-q", "-c", "story/001-delivery")
+        self.result.write_text('{"verdict":"GO","decision":"RENDRE","restantes":[],"audit":"delivery"}')
+        index = self.folder / "validation/delivery/index.md"
+        index.parent.mkdir(parents=True, exist_ok=True)
+        index.write_text("# Story 001 GO")
+        for filename in ("bilan.md", "transmis.md"):
+            (self.result.parent / filename).write_text("Reported")
+        self.commit()
+        git("update-ref", "refs/remotes/origin/master", target)
+        return target
+
+    def test_prepare_in_delivery_branch_without_moving_master(self):
+        target = self.candidate()
+        complete(["001"], prepare_on=target)
+        self.assertEqual(layers(self.root), [["002"]])
+        self.assertIn("001-done/story.md", self.other.read_text(encoding="utf-8"))
+        self.assertEqual(subprocess.check_output(["git", "rev-parse", "master"], text=True).strip(), target)
+
+    def test_prepare_rejects_stale_base_other_story_and_partial_handoff(self):
+        target = self.candidate()
+        for ids, base in ((["001"], "0" * 40), (["002"], target), (["001", "002"], target)):
+            with self.assertRaises(ValueError):
+                complete(ids, prepare_on=base)
+        (self.result.parent / "transmis.md").write_text(" ")
+        self.commit()
+        git("update-ref", "refs/remotes/origin/master", target)
+        with self.assertRaises(ValueError):
+            complete(["001"], prepare_on=target)
+        self.assertTrue(self.folder.exists())
+
+    def test_prepare_refuses_reformatted_existing_audit(self):
+        index = self.folder / "validation/delivery/index.md"
+        index.parent.mkdir(parents=True, exist_ok=True)
+        index.write_text("# Story 001 GO ")
+        self.commit()
+        target = self.candidate()
+        with self.assertRaisesRegex(ValueError, "already present"):
+            complete(["001"], prepare_on=target)
+
+    def test_prepare_refuses_inconsistent_evidence(self):
+        target = self.candidate()
+        (self.folder / "validation/delivery/index.md").write_text("# Story 001 NO GO")
+        self.commit()
+        git("update-ref", "refs/remotes/origin/master", target)
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            complete(["001"], prepare_on=target)
+
+    def test_prepare_refuses_non_linear_history(self):
+        target = self.candidate()
+        git("switch", "-q", "-c", "other", target)
+        Path("other").touch()
+        self.commit()
+        git("switch", "-q", "story/001-delivery")
+        git("-c", "user.name=Test", "-c", "user.email=test@example.org", "merge", "-q", "--no-edit", "other")
+        git("update-ref", "refs/remotes/origin/master", target)
+        with self.assertRaisesRegex(ValueError, "linear"):
+            complete(["001"], prepare_on=target)
+
     def test_completed_dependency_and_idempotence(self):
         self.assertEqual(layers(self.root), [["001"], ["002"]])
         complete(["001"])

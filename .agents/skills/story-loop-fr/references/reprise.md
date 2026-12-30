@@ -14,3 +14,12 @@ Avant de relancer des travaux, consulter `python -B tools/validation_plan.py --s
 Si une validation positive est acquise mais que la documentation fonctionnelle manque, reprendre [story-docs](../../story-docs/SKILL.md) avant le bilan, sans ouvrir de nouveau cycle ni modifier les preuves. En reprise, vérifier les documents existants et éviter les doublons. Ne pas intervenir dans un mode de lecture seule.
 
 Après transmission effective, consigner le résumé dans transmis.md. En cas de retour final déjà visible dans l’historique, on peut consigner cette transmission au début de la reprise. Ne jamais fabriquer de confirmation. Si la transmission est incertaine, représenter le bilan. Après chaque bilan, attendre le choix humain. Pour CONTINUER, utiliser par exemple `debut 031 --accord 003 --objectif "Lever le blocage des inspections"` avec le dernier numéro de cycle et le périmètre réellement choisi, sans secret. Après restitution ou pause, ajouter `--nouvelle` uniquement pour une relance explicitement demandée ou une reprise après déblocage documenté. Ne jamais employer cette option pour contourner un verdict positif dans la boucle en cours.
+
+
+## Pause avec bilan partiel et notes hors cycle
+
+Quand le résultat enregistre explicitement une PAUSE sans audit ni verdict, avec `validationGlobale` à faux et `humanDecisionRequired` à vrai, conserver `bilan-partiel.md` et la transmission effective dans `transmis.md`. Le plan initial doit correspondre à la cible Git. Un bilan partiel ne remplace jamais le compte rendu d’un audit.
+
+Si un numéro a servi uniquement à documenter cette pause, vérifier la provenance des pièces avant de déposer un fichier `documentation.json` contenant par exemple `{"kind":"documentation","after":"014"}`. Le dossier contient exclusivement des notes Markdown non vides dont `suivi.md`, `bilan-partiel.md` et `transmis.md`. Ne jamais marquer un cycle interrompu, déplacer un plan ou reconstruire un résultat. Le marqueur ne vaut ni décision ni validation.
+
+Après déblocage documenté et nouvel accord humain, utiliser `--accord` avec le dernier **cycle formel** et préciser `--objectif` et `--nouvelle`. Si 015 documente la pause de 014, le prochain plan sera 016. Il référencera 014 comme origine de l’accord et 015 comme documentation. Les numéros restent réservés et les bilans continuent de comparer les cycles formels.

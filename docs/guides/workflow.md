@@ -443,7 +443,23 @@ Sans intégration native, ouvrir le SKILL.md de chaque étape et transmettre au 
 
 ## Clôture après fusion
 
-Une story conserve son numéro pendant la validation et la revue. Après confirmation de sa livraison dans `master`, suivre [la clôture](../../.agents/skills/story-delivery-fr/SKILL.md) dans un worktree propre sur la dernière révision intégrée. Par exemple, `python -B tools/complete_stories.py 001` déplace `docs/stories/001/` vers [001-done](../stories/001-done/story.md). Les tâches facultatives restent visibles. Le planificateur considère les prérequis livrés comme satisfaits. Ce changement est indépendant de la suppression du worktree.
+## Un mandat par résultat
+
+Avant de démarrer, définir le résultat observable, les tâches, les exclusions, les preuves et les conditions d'arrêt. Par exemple, `python -B .agents/skills/story-loop-fr/scripts/cycle.py debut 001 --lot 001 002 --objectif "Vérifier la reprise après interruption"`. Le lot suit les dépendances. Les règles de reprise après bilan restent applicables. Ne jamais élargir le lot à la reprise d'un cycle ouvert.
+
+Dans ce mandat, enchaîner reproduction, correction, tests ciblés et relecture indépendante. Autoriser une seule reprise ciblée après retour, sans modifier le budget des cycles. Regrouper les contrôles communs au dernier état pertinent. Pour chaque preuve réutilisée, vérifier périmètre, empreintes, environnement et politique avec le plan de validation. Toute incertitude impose un nouveau contrôle. Ne jamais recycler un verdict global, une attestation ou une autorisation pour un autre candidat.
+
+Référencer les preuves communes depuis les reçus. Générer la trame du bilan avec `python -B .agents/skills/story-loop-fr/scripts/cycle.py synthese 001` et compléter en français. Cette lecture ne valide rien. Si le mandat exclut la suite ou nécessite un accès indisponible, rendre un bilan partiel sans verdict et préciser le responsable et le signal de reprise. Sinon garder l'audit global avant livraison.
+
+## Préparer une seule PR pour une nouvelle livraison
+
+Après GO confirmé, bilan transmis, documentation fonctionnelle vérifiée et avant publication, actualiser `origin/master`. Sur la branche dédiée propre `story/NNN` ou `story/NNN-objet` avec les changements déjà commités et rejoués, exécuter `python -B tools/complete_stories.py --prepare-on <SHA-complet-origin/master> NNN`. Actualiser les vagues et le graphe du plan, vérifier les liens et exécuter `python -B tools/workflow.py`. Inclure la clôture dans la PR fonctionnelle avant Jenkins et revue du SHA final. Tout changement de cible impose de revérifier le candidat. Une préparation locale ne débloque aucune dépendance. Vérifier le chemin et la livraison sur master après fusion.
+
+Pour les livraisons existantes sans clôture incluse, suivre [la procédure de reprise](../../.agents/skills/story-delivery-fr/SKILL.md). Garder les PR de clôture ouvertes jusqu'à leur propre intégration.
+
+Dans le cockpit compatible, utiliser `phase.changed` avec `wait.external` ou `wait.dependency`, le responsable dans `actor` et le signal de reprise dans `message`. Sortir de l'attente avec une nouvelle phase à réception de la preuve. Après une session terminée, utiliser `delivery.updated` avec la phase d'attente, puis `wait.cleared` à sa levée. Répéter uniquement la valeur connue d'intégration pour assurer la compatibilité des journaux, sans répéter la CI. Réserver `decision.requested` aux choix réellement disponibles. Un même `decisionGroup` regroupe des questions compatibles d'une session sans partager leurs réponses. Conserver les accords de finalisation, de fusion et de déploiement séparés. Avec un ancien client, omettre `decisionGroup`, expliciter l'attente en texte et vérifier les questions visibles.
+
+Sur les trois prochains lots, relever dans le journal le nombre de demandes distinctes par résultat, les délais entre rapport, question et réponse, les changements de cible après CI et les contrôles répétés à entrées constantes. Rapprocher ces répétitions des défauts détectés avant de proposer la suppression d'un contrôle.
 
 ## Historique linéaire
 

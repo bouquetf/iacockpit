@@ -40,6 +40,44 @@ class LoopTest(unittest.TestCase):
     def task(self, num, dep=None):
         (self.tasks / f"task-{num}.md").write_text(self.task_text(dep), encoding="utf8")
 
+    def test_batch_scope_and_summary(self):
+        self.task("002", "001")
+        self.task("003")
+        for batch in (["002"], ["001", "001"], ["004"]):
+            with self.assertRaises(ValueError):
+                self.cmd("debut", "--lot", *batch, "--objectif", "Outcome")
+        with self.assertRaises(ValueError):
+            self.cmd("debut", "--lot", "001")
+        self.cmd("debut", "--lot", "002", "001", "--objectif", "Outcome")
+        with self.assertRaises(ValueError):
+            self.cmd("debut", "--lot", "003", "--objectif", "Changed")
+        summary = self.cmd("synthese")
+        self.assertIn("Scope 001, 002", summary)
+        self.assertIn("pending", summary)
+        self.assertFalse((self.root / "cycles/001/resultat.json").exists())
+        self.close("003")
+        with self.assertRaisesRegex(ValueError, "outside"):
+            self.audit("one", "NO GO")
+
+    def test_summary_reads_existing_receipt_and_final_result(self):
+        self.cmd("debut", "--lot", "001", "--objectif", "Outcome")
+        self.close("001")
+        (self.root / "cycles/001/task-001.md").write_text("Verified")
+        self.audit("new", "GO")
+        summary = self.cmd("synthese")
+        self.assertIn("Recorded verdict GO", summary)
+        self.assertIn("001 · closed", summary)
+        self.assertIn("[task-001.md](./task-001.md)", summary)
+        self.assertNotIn("missing receipt", summary)
+
+    def test_batch_refuses_new_already_closed_task(self):
+        self.cmd("debut", "--lot", "001", "--objectif", "Outcome")
+        self.close("001")
+        self.task("002")
+        self.close("002")
+        with self.assertRaisesRegex(ValueError, "outside"):
+            self.audit("new", "GO")
+
     def test_quality_assignments(self):
         for label in ("Relecture", "Relecture indépendante", "Relecteur"):
             for separator, quote in ((" · ", "`"), ("\n- ", "")):
@@ -93,6 +131,75 @@ class LoopTest(unittest.TestCase):
             self.cmd("debut")
         self.restart("002", "--nouvelle")
         self.assertEqual(self.audit("third","NO GO","| [N11](N11.md) |")["attempt"], 1)
+
+    def partial_pause(self):
+        self.cmd("debut")
+        folder = self.root / "cycles/001"
+        cycle.save(folder / "resultat.json", dict(decision="PAUSE", validationGlobale=False,
+                                                  audit=None, verdict=None, humanDecisionRequired=True))
+        (folder / "bilan-partiel.md").write_text("Partial report")
+        (folder / "transmis.md").write_text("Sent")
+        return folder
+
+    def notes(self):
+        self.partial_pause()
+        folder = self.root / "cycles/002"
+        folder.mkdir()
+        for name in ("suivi.md", "transmis.md", "bilan-partiel.md", "guide.md"):
+            (folder / name).write_text("Notes")
+        cycle.save(folder / "documentation.json", dict(kind="documentation", after="001"))
+        return folder
+
+    def test_notes_reserve_number_but_do_not_replace_formal_cycle(self):
+        folder = self.notes()
+        before = {p: p.read_bytes() for p in folder.iterdir()}
+        for number, flags in (("002", ["--nouvelle"]), ("001", [])):
+            with self.assertRaises(ValueError):
+                self.restart(number, *flags)
+        self.restart("001", "--nouvelle")
+        plan = json.loads((self.root / "cycles/003/plan.json").read_bytes())
+        self.assertEqual((plan["approvedAfter"], plan["documentation"], plan["attempt"]), ("001", ["002"], 1))
+        self.assertIn("REPRISE", self.cmd("debut"))
+        self.assertEqual(self.audit("new", "NO GO")["decision"], "CONTINUER")
+        self.assertEqual(before, {p: p.read_bytes() for p in folder.iterdir()})
+
+    def test_partial_pause_requires_handoff_and_same_checkout(self):
+        folder = self.partial_pause()
+        (folder / "transmis.md").write_text(" ")
+        with self.assertRaises(ValueError):
+            self.restart("001", "--nouvelle")
+        (folder / "transmis.md").write_text("Sent")
+        self.head = "different"
+        with self.assertRaises(ValueError):
+            self.restart("001", "--nouvelle")
+        self.head = "abc"
+        self.restart("001", "--nouvelle")
+
+    def test_partial_report_cannot_replace_audited_report(self):
+        self.cmd("debut")
+        self.audit("blocked", "NO GO", "- Blocage externe : oui")
+        folder = self.root / "cycles/001"
+        (folder / "bilan-partiel.md").write_text("Partial")
+        (folder / "transmis.md").write_text("Sent")
+        with self.assertRaises(ValueError):
+            self.restart("001", "--nouvelle")
+
+    def test_ambiguous_notes_do_not_hide_interrupted_work(self):
+        folder = self.notes()
+        for name in ("plan.json", "resultat.json", "bilan.md", "proof.bin"):
+            path = folder / name
+            path.write_text("{}")
+            with self.assertRaises(ValueError):
+                self.restart("001", "--nouvelle")
+            path.unlink()
+        marker = folder / "documentation.json"
+        marker.write_text('{"kind":"documentation","after":"009"}')
+        with self.assertRaises(ValueError):
+            self.restart("001", "--nouvelle")
+        marker.unlink()
+        with self.assertRaisesRegex(ValueError, "Missing cycle plan"):
+            self.cmd("debut")
+        self.assertFalse((self.root / "cycles/003").exists())
 
     def test_external_blocker(self):
         self.cmd("debut")
