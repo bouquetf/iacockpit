@@ -1,0 +1,28 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "instructions.concurrent-conflict.unverified",
+    "instructions.repository-recovery.unverified"
+  ],
+  "reasons": [],
+  "audit": "20261230-0020-a9f96ce",
+  "verdict": "NO GO",
+  "constats": [
+    "B01",
+    "B02"
+  ],
+  "cloturees": [
+    "001"
+  ],
+  "nouvelles": [
+    "002",
+    "003"
+  ],
+  "restantes": [
+    "002",
+    "003"
+  ],
+  "decision": "CONTINUER"
+}

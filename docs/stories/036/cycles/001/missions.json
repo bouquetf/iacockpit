@@ -1,0 +1,45 @@
+[
+  {
+    "id": "a1",
+    "role": "fix_backend",
+    "scope": "task-001",
+    "paths": [
+      "workspace/src/main/java/org/jaalon/iacockpit/project",
+      "workspace/src/main/resources",
+      "src/main/resources/db/migration/V1.7.0__instruction_journal.sql",
+      "src/test/java/org/jaalon/iacockpit/project",
+      "src/test/java/org/jaalon/iacockpit/gateway/UpgradedMutationTest.java"
+    ],
+    "minutes": 30
+  },
+  {
+    "id": "r1",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "a1"
+  },
+  {
+    "id": "i1",
+    "role": "qa_increment",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 12,
+    "reviews": "a1"
+  },
+  {
+    "id": "v1",
+    "role": "story_validation",
+    "scope": "036",
+    "paths": [],
+    "minutes": 50
+  },
+  {
+    "id": "b1",
+    "role": "story_bilan",
+    "scope": "036",
+    "paths": [],
+    "minutes": 5
+  }
+]

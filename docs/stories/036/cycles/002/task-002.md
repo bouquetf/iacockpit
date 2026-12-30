@@ -1,0 +1,7 @@
+# Tâche 002 · B01 · NFR-R-003
+
+00 h 50–54 CET, base a9f96ce, candidat 6087ac9ba385eb5335fb2abdaf6e3a13fe69dc700af705463280e62f1a0abada. Contextes vierges a2 fix_backend, r2 qa_robustesse et i2 qa_increment, modèle et coût non communiqués. Seul InstructionJourneyTest.java a changé dans le produit. JDK 25, anglais vérifié. Relecture favorable, aucun écart de mandat ni reprise.
+
+Avant, seul le conflit séquentiel était prouvé. Deux appels synchronisés avec listes inversées donnent exactement un succès et un conflit 409. Ordre des documents et SHA B du gagnant vérifiés, une seule ligne supplémentaire avant et après reprise intégrale. Le gagnant est volontairement indéterminé. Préparation factorisée, sans abstraction supplémentaire. Réserve mineure du relecteur sur la durée de fermeture du pool si un appel reste bloqué.
+
+Commandes depuis la racine via build/iac036/cycle2.ps1 fast puis targeted par le coordinateur. Préfixe commun .\gradlew.bat --offline --no-daemon --max-workers=2. Compilation et style compileJava compileTestJava checkstyleMain checkstyleTest :test --tests '*InstructionTest' --tests '*ProfileTest' --continue --warning-mode all, puis :test --tests '*InstructionJourneyTest'. Codes 0, 27 et 50 s respectivement. XML sous build/iac036/iac036-fast-a352ef94/test et iac036-targeted-93c24993/test. 32 tests rapides et un parcours réellement exécuté, aucune omission, erreur, fuite détectée ni échec. PostgreSQL 17 jetable arrêté. Clôture task-002-done.md sans exemple HTTP.

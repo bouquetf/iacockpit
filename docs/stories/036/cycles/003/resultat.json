@@ -1,0 +1,17 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [],
+  "reasons": [],
+  "audit": "20261230-0208-a9f96ce",
+  "verdict": "GO",
+  "constats": [],
+  "cloturees": [
+    "004",
+    "005"
+  ],
+  "nouvelles": [],
+  "restantes": [],
+  "decision": "RENDRE"
+}

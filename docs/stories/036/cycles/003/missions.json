@@ -1,0 +1,111 @@
+[
+  {
+    "id": "a4",
+    "role": "story_realisation",
+    "minutes": 12,
+    "scope": "task-004",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/project/InstructionRepository.java",
+      "src/test/java/org/jaalon/iacockpit/project/InstructionTest.java",
+      "src/test/java/org/jaalon/iacockpit/project/InstructionJourneyTest.java"
+    ]
+  },
+  {
+    "id": "r4",
+    "role": "qa_couverture",
+    "minutes": 8,
+    "scope": "task-004",
+    "paths": [],
+    "reviews": "a4"
+  },
+  {
+    "id": "i4",
+    "role": "qa_increment",
+    "minutes": 10,
+    "scope": "task-004",
+    "paths": [],
+    "reviews": "a4"
+  },
+  {
+    "id": "a5",
+    "role": "story_realisation",
+    "minutes": 12,
+    "scope": "task-005",
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/project/InstructionRepository.java",
+      "src/test/java/org/jaalon/iacockpit/project/ProfileTest.java"
+    ]
+  },
+  {
+    "id": "r5",
+    "role": "qa_couverture",
+    "minutes": 8,
+    "scope": "task-005",
+    "paths": [],
+    "reviews": "a5"
+  },
+  {
+    "id": "i5",
+    "role": "qa_increment",
+    "minutes": 10,
+    "scope": "task-005",
+    "paths": [],
+    "reviews": "a5"
+  },
+  {
+    "id": "v40",
+    "role": "story_validation",
+    "minutes": 60,
+    "scope": "036",
+    "paths": []
+  },
+  {
+    "id": "b3",
+    "role": "story_bilan",
+    "minutes": 5,
+    "scope": "036",
+    "paths": []
+  },
+  {
+    "id": "rel36",
+    "role": "story_release",
+    "minutes": 15,
+    "scope": "036",
+    "paths": []
+  },
+  {
+    "id": "trace36",
+    "role": "qa_trace",
+    "minutes": 15,
+    "scope": "036",
+    "paths": []
+  },
+  {
+    "id": "rel36b",
+    "role": "story_release",
+    "minutes": 12,
+    "scope": "036",
+    "paths": []
+  },
+  {
+    "id": "trace36b",
+    "role": "qa_trace",
+    "minutes": 12,
+    "scope": "036",
+    "paths": []
+  },
+  {
+    "id": "rel36c",
+    "role": "story_release",
+    "minutes": 10,
+    "scope": "036",
+    "paths": []
+  },
+  {
+    "id": "trace36c",
+    "role": "qa_trace",
+    "minutes": 10,
+    "scope": "036",
+    "paths": []
+  }
+]
