@@ -1,0 +1,46 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/064",
+    "head": "a9f96ce1eb9c588b4b57bbc43f0b67fb801ff3ec"
+  },
+  "audits": [
+    "20261230-0043-a9f96ce",
+    "20261230-0129-a9f96ce"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "002",
+  "objective": "B validation renforcée locale des contrats, incidents Docker, volumes, restauration et limites, tests et documentation uniquement",
+  "ordre": [
+    "006",
+    "007"
+  ],
+  "disponibles": [
+    "006",
+    "007"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005"
+  ],
+  "taches": {
+    "006": {
+      "priorite": 99,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "0c3f0f72e9815b15cafef724adda01538bda4b26fee4f69bdf9e1c8845922592"
+    },
+    "007": {
+      "priorite": 99,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "4c9daf4fb8b07306f0ad9aa71b87a25300f0e2f151beccab08d1ba3c63443c5d"
+    }
+  }
+}

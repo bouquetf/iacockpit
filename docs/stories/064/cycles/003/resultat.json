@@ -1,0 +1,25 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "recovery.restore.invalid-manifest-types"
+  ],
+  "reasons": [],
+  "audit": "20261230-0229-a9f96ce",
+  "verdict": "NO GO",
+  "constats": [
+    "B05"
+  ],
+  "cloturees": [
+    "007"
+  ],
+  "nouvelles": [
+    "008"
+  ],
+  "restantes": [
+    "008",
+    "006"
+  ],
+  "decision": "CONTINUER"
+}
