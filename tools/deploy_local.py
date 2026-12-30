@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 from datetime import datetime, timezone
@@ -13,6 +14,15 @@ from pathlib import Path
 from urllib.request import ProxyHandler, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
+# Direct execution and isolated discovery start with tools/ alone on the search path.
+sys.path.insert(0, str(ROOT))
+try:
+    from ci import observations, review
+    from ci.evidence import report_context
+    from tools.diagnostics import unique_object
+finally:
+    sys.path.pop(0)
+
 STATE = Path.home() / ".iacockpit" / "local"
 URL = "http://127.0.0.1:8080"
 RUNTIME = "eclipse-temurin@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a"
@@ -48,15 +58,38 @@ def deployment_plan():
     return plan
 
 
+def verify_observations(folder, draft, proof, manifest):
+    try:
+        require(len(draft) <= review.REVIEW_LIMIT, "Oversized review")
+        document = json.loads(draft.decode("utf-8-sig"), object_pairs_hook=unique_object)
+        context = document["context"]
+        expected = dict(report_context(manifest), packageSha256=proof["package"], manifestSha256=proof["manifest"],
+                        durationMs=proof["durationMs"], timestampMs=proof["timestampMs"], policy=proof["policy"],
+                        referenceExemption=proof["exemption"])
+        for key in ("build", "phase", "parents", "pipeline", "requestedSha"):
+            require(observations.digest(proof[key]) == observations.digest(expected[key]), "Identity mismatch")
+        require(all(observations.digest(context[key]) == observations.digest(value)
+                    for key, value in expected.items()), "Review mismatch")
+        block = document["observations"]
+        require(observations.passed(document, context)
+                and proof["observationsSha256"] == observations.digest(block)
+                and observations.digest(proof["measurements"]) == observations.digest(document["measurements"]),
+                "Observation mismatch")
+        review.verify_collection(folder, proof["attempt"], block)
+    except (OSError, KeyError, TypeError, ValueError, AttributeError, RecursionError):
+        raise ValueError("Missing or inconsistent promotion observations") from None
+
+
 def verify(folder, revision):
     require(re.fullmatch("[0-9a-f]{40}", revision) and tip() == revision, "Stale master")
     def git(*args):
         return run("git", "--no-replace-objects", *args)
 
-    result = json.loads((folder / "result.json").read_bytes())
+    result = json.loads((folder / "result.json").read_bytes(), object_pairs_hook=unique_object)
     lines = (folder / "promotion.txt").read_text(encoding="utf-8").splitlines()
     require(lines and lines[-1] == "Promotion PASS", "Missing promotion")
-    proof = json.loads(" ".join(lines[:-1]))
+    proof = json.loads(" ".join(lines[:-1]), object_pairs_hook=unique_object)
+    draft = (folder / "draft.json").read_bytes()
     source, base, attempt = result["sha"], result["target"], result["id"]
     require(re.fullmatch("[0-9a-f]{32}", attempt) and re.fullmatch("[0-9a-f]{40}", source),
             "Invalid attempt or source")
@@ -64,14 +97,14 @@ def verify(folder, revision):
             and result["status"] == "finished" and result["job"] == proof["job"]
             and proof["attempt"] == attempt and proof["pipeline"] == "027"
             and source == result["testedSha"] == proof["tested"] == proof["requestedSha"]
-            and base == proof["reference"] and proof["review"] == sha256((folder / "draft.json").read_bytes()),
+            and base == proof["reference"] and proof["review"] == sha256(draft),
             "Inconsistent promotion")
     require(git("show", "-s", "--format=%P", revision) == base
             and git("rev-parse", revision + "^{tree}") == git("rev-parse", source + "^{tree}"),
             "Integrated tree or parent differs")
     directory = folder / attempt
     raw = (directory / "manifest.json").read_bytes()
-    manifest = json.loads(raw)
+    manifest = json.loads(raw, object_pairs_hook=unique_object)
     require(proof["manifest"] == sha256(raw) and manifest["attempt"] == attempt
             and manifest["job"] == proof["job"] and manifest["build"] == proof["build"]
             and manifest["testedSha"] == source and manifest["targetSha"] == base
@@ -81,6 +114,7 @@ def verify(folder, revision):
     require(sha256(package.read_bytes()) == digest and
             {"name": "quarkus-app", "path": "package.tar", "sha256": digest} in manifest["components"],
             "Package mismatch")
+    verify_observations(folder, draft, proof, manifest)
     return digest, package
 
 

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Isolated discovery puts tools/ alone on the import path.
 with patch.object(sys, "path", [str(ROOT), *sys.path]):
     from ci import review
+    from ci.test_observations import simulate_observations, synthetic_context
     from tools import diagnostics, inspection_equivalence
 
 
@@ -160,11 +161,10 @@ class EquivalenceTest(unittest.TestCase):
         self.assertEqual(diagnostics.renames(base, old, new), {"test.py": "new.py"})
         self.assertEqual(review.moves(old, new), {} if edited else {"test.py": "new.py"})
         snapshots = dict(reference=(base, old), candidate=(snapshot["candidate"]["revision"], new))
-        context = dict(incompleteAxe=0)
+        context = synthetic_context()
         document = review.requirements(context, snapshots)
         document["manual"] = {key: value or "PASS" for key, value in document["manual"].items()}
-        document["measurements"] = dict.fromkeys(document["measurements"], 0)
-        document["measurements"].update(maxPerBranch=1, maxTotal=1)
+        simulate_observations(document)
         for side, reports in document["reports"].items():
             path = "test.py" if side == "reference" else "new.py"
             rows = [finding(path=path)] if side == "reference" or retained else []
