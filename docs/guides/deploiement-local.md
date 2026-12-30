@@ -36,7 +36,71 @@ Présenter le SHA complet, l’empreinte du paquet, la cible locale, la courte i
 python -B tools/deploy_local.py DOSSIER_PRIVE SHA_MASTER --apply-local EMPREINTE_PAQUET
 ```
 
-Le script vérifie le plan JSON de la capacité avant toute opération et le compare à nouveau sous verrou et après sauvegarde. Le script sérialise les interventions dans `~/.iacockpit/local`, prépare une image Java 25 à partir du paquet sans recompiler, puis sauvegarde PostgreSQL au format personnalisé et vérifie son catalogue. Protéger ce dossier privé et prévoir assez de place. Ce contrôle ne remplace pas un essai de restauration. Le script revérifie les identités avant de remplacer uniquement `app` avec Compose. Il vérifie l’image, la santé, la page d’accueil et la pointe distante. Conserver le reçu horodaté et compléter le bilan avec une vérification fonctionnelle des fonctionnalités livrées, par exemple ouvrir **Projects** puis **Local chat** sans envoyer de données privées.
+Le script vérifie le plan JSON de la capacité avant toute opération et le compare à nouveau sous verrou et après sauvegarde. Il sérialise les interventions dans `~/.iacockpit/local` et prépare une image Java 25 à partir du paquet sans recompiler. Il vérifie les sources installées, les montages de la configuration Compose résolue et les migrations du paquet. Une source inconnue, un changement de catalogue ou une restauration incomplète bloque le remplacement. Une ancienne copie vérifiée ne permet pas de passer outre.
+
+Seul un premier démarrage sans `app` sur base vierge dispense de la capture. Si Compose désigne un volume nommé pour le catalogue, le script vérifie son existence sans le créer ni le modifier. Il accepte un volume absent ou un volume existant avec le pilote `local` sans options. Tout autre stockage sur ce volume ou toute impossibilité de vérifier son état bloque le remplacement. Le reçu indique `empty-first-start` lorsque la dispense est accordée.
+
+Même au premier démarrage, le contrôle couvre uniquement la base PostgreSQL `iacockpit` du service `db` et le catalogue en lecture seule sous `/catalog`. Il vérifie les variables et commandes de lancement ainsi que les JAR de l’application et des modules `org.jaalon` dans `quarkus-app/lib/main`. Le paquet doit déclarer un seul `application.properties` au format `clé=valeur` et les sept migrations attendues dans `db/migration`. Un autre emplacement Flyway, une source supplémentaire, une configuration inconnue, un doublon ou une somme différente bloque la mise à jour. Faire vérifier la couverture de récupération avant de proposer un paquet qui modifie ces déclarations.
+
+Après vérification de la nouvelle copie, le script revérifie les identités avant de remplacer uniquement `app` avec Compose. Il vérifie l'image, la santé, la page d'accueil et la pointe distante. Conserver le reçu horodaté et compléter le bilan avec une vérification fonctionnelle des fonctionnalités livrées, par exemple ouvrir **Projects** puis **Local chat** sans envoyer de données privées.
+
+## Sauvegarder et vérifier une installation locale
+
+Utiliser Python 3.13 ou supérieur, un contexte Docker local de confiance et l'image `postgres:17` déjà disponible sur le poste. Prévoir de la place pour les générations conservées, trois lectures du catalogue et un volume de restauration. Fermer les éditeurs du catalogue et suspendre toute maintenance de la base. Depuis la racine du dépôt de confiance, lancer la commande suivante pour une copie indépendante du déploiement.
+
+```powershell
+python -B tools/recovery.py backup
+```
+
+Le verrou `~/.iacockpit/local/deploy.lock` est commun aux deux commandes de récupération et à la mise en service. Les écritures applicatives peuvent attendre ou échouer pendant la capture. Les verrous PostgreSQL en mode `SHARE` couvrent les huit tables métier et l'historique Flyway pendant le dump et la lecture du catalogue. Le script contrôle la même transaction, les données, la séquence d'audit et la concordance des trois inventaires de fichiers. Le catalogue est monté en lecture seule dans `app`. Les contrôles détectent les écarts observés entre lectures, sans verrouiller les écritures externes de l'hôte.
+
+Pour une installation existante, laisser le service `app` du projet Compose `iacockpit` en marche avec son image d’origine. Lancer la sauvegarde avant toute reconstruction ou mise à jour. Docker doit pouvoir inspecter cette image par son identifiant complet `sha256`. Le point d’entrée doit correspondre à celui du conteneur.
+
+- Avec la [construction depuis les sources](../functional/030.md), conserver le point d’entrée du `Dockerfile` racine, sans les deux labels de promotion. Le champ `application` du manifeste indique `source` égal à `compose` et `image` contient l’identifiant immuable. Cet identifiant ne prouve ni une révision Git ni une promotion.
+- Avec une image issue du paquet promu, conserver le point d’entrée Java et les labels `org.opencontainers.image.revision` et `io.iacockpit.package`, identiques sur l’image et le conteneur. Le manifeste conserve `revision`, `package` et `image`.
+
+Si l’image est introuvable ou les identités incohérentes, la sauvegarde échoue et le déploiement s’arrête avant remplacement. Conserver les volumes et le conteneur. Vérifier le contexte Docker, retrouver l’image exacte et relancer la sauvegarde. Ne pas ajouter de labels à la main.
+
+La copie couvre la base `iacockpit` de PostgreSQL 17, les migrations de 1.0.0 à 1.6.0 et le contenu autonome de `/catalog`, répertoire Git inclus. Les liens, les arbres de travail Git avec historique externe et les types de fichiers spéciaux sont refusés. Les images, rôles du cluster, variables d'environnement, journaux et instances Jenkins ou TEST restent hors copie. Les fichiers et les lignes de la base restent confidentiels, y compris les informations que vous y avez placées.
+
+Attendre `Verified generation` et un code de sortie nul. Une instance vierge sans réseau ni port publié a alors relu le dump et les fichiers. Le script compare les empreintes des lignes, des identifiants, des liens, des profils, des historiques et des fichiers avant et après redémarrage, puis retire cette instance et son volume. La référence `~/.iacockpit/recovery/verified.json` désigne la génération validée. Son sous-dossier contient `postgres.dump`, `catalog.tar` et `manifest.json` avec la date UTC, la version applicative, le schéma, les inventaires, exclusions et empreintes SHA-256.
+
+Conserver la référence et son sous-dossier ensemble, sous les droits exclusifs de votre compte, hors du dépôt, des volumes, des montages Docker et des espaces [Jenkins et TEST](../specification/ci-cd-locale.md). Ne jamais les joindre à un rapport. Les copies locales sont en clair. Prévoir une seconde copie sur support chiffré de confiance. Les empreintes détectent les altérations accidentelles. Elles ne prouvent pas la provenance. L'administrateur du poste et l'opérateur du démon Docker restent de confiance.
+
+## Reprendre sur un poste vierge
+
+1. Installer les mêmes prérequis, avec une image PostgreSQL 17 compatible, et disposer des scripts de confiance. L'installation source et ses volumes sont inutiles.
+2. Créer un dossier privé vide puis y transférer uniquement `verified.json` et le sous-dossier qu'il désigne. Sur Windows, copier les fichiers en héritant des droits du dossier de destination. Sur Unix, réserver les dossiers au mode `0700` et les fichiers au mode `0600`. La première commande ci-dessous est réservée à une destination neuve.
+
+```powershell
+python -B -c "from pathlib import Path; (Path.home()/'.iacockpit'/'recovery').mkdir(mode=0o700,parents=True)"
+```
+
+3. Après transfert, exécuter la restauration. Le script refuse les pièces manquantes, les empreintes modifiées et les formats incompatibles. Il crée une nouvelle cible à chaque exécution.
+
+```powershell
+python -B tools/recovery.py restore
+```
+
+4. Attendre `Restored generation` et relever l'identifiant complet du conteneur. Le volume nommé `iac064-…` contient la base et le répertoire `/catalog` reste dans le conteneur. L'instance isolée accepte les connexions locales sans mot de passe. Ne jamais lui ajouter de réseau ni publier de port. Pour un contrôle sans afficher de données métier, remplacer `CONTAINER_ID` par l'identifiant obtenu.
+
+```powershell
+docker exec CONTAINER_ID psql -U iacockpit -d iacockpit -c "SELECT count(*) FROM action_project_links"
+docker exec CONTAINER_ID test -d /catalog
+```
+
+La commande conserve la cible récupérée sans remplacer l'application ni ses volumes. La bascule personnelle complète relève de la story #065. Pour abandonner volontairement une cible isolée, conserver la copie vérifiée, confirmer l’identité de la paire et obtenir un accord de suppression distinct.
+
+### Reprendre après une interruption
+
+Noter l’identifiant affiché au démarrage de `backup` ou `restore` et le diagnostic. Le conteneur et son volume portent le nom `iac064-<identifiant>` et le label `io.iacockpit.recovery` de même valeur. Un second label `io.iacockpit.recovery.attempt` identifie cet essai indépendamment du nom. En cas de perte de réponse, le script vérifie à nouveau les ressources et leurs rattachements. Il retire le conteneur puis le volume de l’essai interrompu si leur propriété est certaine. Une génération inachevée n’autorise aucune mise à jour.
+
+Si le diagnostic indique `Cleanup unconfirmed`, conserver le nom et la valeur `attempt` affichés, puis rétablir l’accès au même Docker local. Le script ne reprend pas le nettoyage d’un ancien essai lors d’une nouvelle exécution.
+
+1. Confirmer la fin de l’opération et vérifier le verrou, l’espace disponible et la dernière copie vérifiée. Conserver cette copie intacte.
+2. Vérifier le nom exact, les deux labels et l’identifiant complet du conteneur s’il existe. Vérifier qu’il est isolé et que son seul montage est le volume attendu sur `/var/lib/postgresql/data`. Vérifier que le volume est local, sans options et sans autre utilisateur, y compris parmi les conteneurs arrêtés.
+3. En cas de doute, conserver les ressources. Ne jamais retirer une restauration réussie lors de cette reprise. Après accord explicite de suppression, retirer uniquement le conteneur identifié de l’essai échoué, puis contrôler à nouveau les labels et l’absence de rattachement avant de retirer son volume. Si seul le volume subsiste, appliquer les mêmes contrôles.
+4. Relancer la commande avec une nouvelle cible. Si le processus a été arrêté brutalement sans diagnostic exploitable, préserver toute ressource dont la propriété reste incertaine.
 
 ## Incident et reprise
 
