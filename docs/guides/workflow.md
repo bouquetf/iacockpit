@@ -488,6 +488,17 @@ les lots cohérents par story. Avant de proposer la fermeture d'une PR rejouée,
 comparer ses changements et vérifier les pointes distantes. Traiter séparément
 la fermeture, la suppression des branches, la fusion et le déploiement.
 
+### Revue en projet individuel
+
+Pour #036 et les revues du runner et du collecteur, le demandeur est le seul
+validateur humain. Le coordinateur prépare une vue datée et expurgée des
+révisions, de la provenance des outils, des droits et des effets possibles
+sur les autres branches. Le vérificateur indépendant confronte cette vue aux
+preuves et signale les écarts. Présenter le rapport au demandeur avant toute
+intégration, sans exiger un second lecteur humain. Une pièce manquante reste
+une limite explicite. Cette règle ne remplace ni les mesures de promotion,
+ni un reçu technique indépendant, ni la validation de la révision finale.
+
 ### Décider de la couverture avant la promotion
 
 Pour une story, le coordinateur lance automatiquement [iaflow_alignment_verifier](../../.codex/agents/iaflow_alignment_verifier.toml) en lecture seule dans une session vierge, distincte de l’auteur et du producteur des preuves. Il consigne la mission sans droit d’écriture. Si le client n’a pas encore découvert le profil, charger ses instructions dans une session vierge en lecture seule et déclarer la substitution. Sans isolation, garder la vérification ouverte.
