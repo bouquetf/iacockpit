@@ -157,7 +157,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#034](034-done/story.md) | Dialoguer avec un modèle local sans sortie implicite | #031 | GPU-01, LOCAL-02 |
 | [#035](035-done/story.md) | Choisir des profils de projet et d’agents versionnés | #032 | Critères de la fiche |
 | [#036](036/story.md) | Retrouver les consignes réellement utilisées | #035 | SKL-01 |
-| [#037](037/story.md) | Suivre une session interactive isolée | #034, #036 | Critères de la fiche |
+| [#037](037/story.md) | Suivre une session interactive isolée | #034, #036 | SKL-01 en session locale, du lancement à la reprise (S3, S7, R4) |
 | [#038](038/story.md) | Faire coopérer deux agents avant ma décision | #037 | Critères de la fiche |
 | [#039](039-done/story.md) | Décrire les types de mon domaine | #031, #032 | MOD-01 |
 | [#040](040/story.md) | Définir les relations et leurs cardinalités | #039 | MOD-01 |
