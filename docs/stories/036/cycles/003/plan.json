@@ -1,0 +1,44 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/036",
+    "head": "a9f96ce1eb9c588b4b57bbc43f0b67fb801ff3ec"
+  },
+  "audits": [
+    "20261230-0020-a9f96ce",
+    "20261230-0100-a9f96ce"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "002",
+  "objective": "B - Tester les limites 16 et 17 et les modes Git de profile.yaml sans changement produit",
+  "ordre": [
+    "004",
+    "005"
+  ],
+  "disponibles": [
+    "004",
+    "005"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "003"
+  ],
+  "taches": {
+    "004": {
+      "priorite": 99,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_couverture",
+      "empreinte": "dcb8b453e8913c0b942c89db69404fcaedea31cc564c18bcf1ccd8f81084ed02"
+    },
+    "005": {
+      "priorite": 99,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_couverture",
+      "empreinte": "750f63287e49710bde6d9306573408b7d68cf0cbbb0435d5e3cd5680fd36e475"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+[
+  {
+    "id": "p1",
+    "role": "design_architecture",
+    "scope": "036",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "p2",
+    "role": "design_contract",
+    "scope": "036",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "p3",
+    "role": "qa_nonfunctional",
+    "scope": "036",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "p4",
+    "role": "qa_securite",
+    "scope": "036",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "p5",
+    "role": "qa_architecture",
+    "scope": "036",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "p6",
+    "role": "qa_readiness",
+    "scope": "036",
+    "paths": [],
+    "minutes": 5
+  },
+  {
+    "id": "p7",
+    "role": "qa_strategy",
+    "scope": "036",
+    "paths": [],
+    "minutes": 5
+  }
+]

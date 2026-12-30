@@ -3,6 +3,7 @@
 ## À paraître
 
 - [Story 073](docs/functional/073.md) — Avant une promotion, vérifiez les relevés de concurrence et de saturation du paquet. En cas de blocage, identifiez les mesures manquantes et préparez une nouvelle collecte avec une branche témoin.
+- [Story 036](docs/functional/036.md) — Le service de préparation conserve la version et l’ordre des consignes lues pour chaque tentative. Gardez la révision d’origine disponible et approuvée pour la reprise. La consultation depuis une session d’agent reste à venir.
 - [Story 040](docs/functional/040.md) — Définissez dans un brouillon les liens entre vos types et le nombre de cibles autorisées. Si un exemple enfreint une limite, l’API indique lequel corriger.
 - [Story 063](docs/functional/063.md) — Dans Jenkins, ouvrez Build checks pour retrouver la révision testée, comprendre un échec et comparer les mesures au dernier build comparable.
 - [Story 058](docs/functional/058.md) — Vérifiez votre environnement Java 25 et, avec des rapports approuvés, repérez les erreurs qui restent dans les fichiers préparés pour le commit. Le contrôle est manuel et nécessite une validation locale avant usage sur vos sources.
