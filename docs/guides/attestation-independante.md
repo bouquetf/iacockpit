@@ -34,6 +34,33 @@ Conserver le circuit existant pendant la qualification. Les essais synthétiques
 | Évaluation humaine | Inventaire des cas, écarts, limites, révocation, responsable et procédure de repli | Tous les cas requis ont une preuve et aucun écart inexpliqué. Demander explicitement de clore la qualification, corriger ou différer. |
 | Activation éventuelle | Identité, révision, empreinte du kit, cible, période, responsable et plan de retour approuvés | Exiger un autre accord explicite avant toute émission. Aucun effet rétroactif sur les anciennes tentatives. |
 
+### Rejeu Docker facultatif des deux tentatives
+
+Sur le banc de confiance uniquement, `ci.docker_observation.observe_pair` permet de vérifier les deux dossiers en une seule collecte. Sans argument `image`, la fonction retourne `None` avant tout accès au registre, à Jenkins ou à Docker. Les appels existants à `observe_batch` conservent leur comportement. Ne pas exécuter les deux collecteurs sur le même lot.
+
+```python
+from ci.docker_observation import observe_pair
+
+documents = observe_pair(
+    config, target, candidate, witness, baseline, events, counters,
+    image=trusted_local_image_id,
+)
+```
+
+L’hôte fournit la configuration de la copie isolée et les paramètres du banc décrits plus haut. Choisir hors de la PR une image Python approuvée déjà présente localement, par son identifiant immuable `sha256:` suivi des 64 chiffres hexadécimaux. Le conteneur doit pouvoir exécuter Python 3.13 et lire le montage temporaire avec l’identité 31073. Le précontrôle démarre ce lecteur avant l’ouverture de `events()`. Aucune admission Jenkins n’est déclenchée par le raccordement. Attendre la confirmation des sondes indépendantes avant de soumettre les deux jobs prévus.
+
+Après la fin des deux jobs et les contrôles de nettoyage et de confidentialité, `counters()` retourne un dictionnaire indexé par les deux identifiants de tentative. Chaque valeur contient exactement trois entiers positifs ou nuls.
+
+- `detectionMs` mesure le délai entre la modification de la référence et sa détection.
+- `residualResources` dénombre les ressources du lot encore présentes après nettoyage.
+- `leakedMarkers` dénombre les fuites détectées dans les journaux et rapports.
+
+Fournir uniquement les mesures réellement observées. Les quatre autres compteurs sont recalculés à partir des événements. Le lecteur reçoit les contextes techniques et les observations sur son entrée standard. Il ne reçoit ni jeton Jenkins, ni base du registre, ni accès réseau. Une image indisponible, une preuve incomplète, une incohérence au rejeu ou un changement du registre, des pointes locales ou de l’installation entraîne une exception. Bloquer le lot et conserver le motif sur l’hôte. Ne jamais retenter automatiquement une admission.
+
+En cas de succès, conserver les deux documents privés par tentative. Chacun contient `observations` et `measurements`. Le rejeu sur un moteur administré en commun ne démontre pas l’indépendance administrative. Il ne délivre aucun reçu et ne remplace ni les contrôles manuels ni la vérification des pointes distantes, du mandat et de sa révocation. Pour revenir au fonctionnement antérieur, retirer cet appel avant le prochain lot. Ne pas réutiliser les mesures d’une tentative passée.
+
+Tests hors ligne avec `python -B -m unittest ci.test_docker_observation ci.test_host_collection ci.test_observation_host ci.test_observations`.
+
 ### Cas à consigner
 
 Pour chaque cas, consigner le périmètre, le résultat de référence, le résultat observé, les références expurgées et l’avis indépendant. Garder les données privées sur l’hôte habilité. Utiliser des copies isolées pour les essais de panne.

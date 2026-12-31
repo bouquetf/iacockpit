@@ -132,6 +132,11 @@ class Collector:
 
 
 def collect(registry, target, candidate, witness, events):
+    """Collect just the candidate block for existing callers."""
+    return collect_pair(registry, target, candidate, witness, events)[0]
+
+
+def collect_pair(registry, target, candidate, witness, events):
     """Consume live probes on a fresh isolated registry, without synchronizing Git.
 
     events is a callable opening the approved stream before either admission.
@@ -159,4 +164,5 @@ def collect(registry, target, candidate, witness, events):
     for row in rows:
         promotion.local_tips(registry.config, row)
     require(registry.history() == rows and promotion.installation(registry.config) == collector.installation)
-    return collector.finish(*(contexts[key] for key in collector.pair))
+    ordered = tuple(contexts[key] for key in collector.pair)
+    return collector.finish(*ordered), ordered, rows
