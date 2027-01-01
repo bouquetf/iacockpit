@@ -352,7 +352,9 @@ Le code 0 indique que les compteurs ont été calculés. Vérifier les pics et l
 
 Un service de confiance indépendant du candidat peut vérifier les preuves et fournir le condensat sans revue humaine systématique. Vérifier l'identité, les observations, la couverture et les rapports originaux avant d’approuver le SHA-256 exact de ce fichier. Saisir dans `$approvedDigest` la valeur approuvée reçue séparément. Le stockage hôte et ce canal de revue font partie de la frontière de confiance. La somme protège des substitutions après revue, elle ne garantit pas la véracité d’une déclaration.
 
-Pour la revue avant fusion, utiliser `--promotion-only` pendant que Jenkins, le registre et les références testées sont encore disponibles. Cette option vérifie les mêmes preuves que `--promotion`, sans enregistrer d’approbation TEST ni mettre de déploiement en file. Définir `$archive` avec le chemin absolu du dossier privé existant de cette tentative, hors du worktree et de l’installation jetable.
+Le [profil documentaire confirmé](../docs/guides/workflow.md#validation-jenkins-avant-fusion) sans promotion conserve la revue, les preuves Jenkins et les contrôles du service. Il ne génère ni paquet promu ni reçu de promotion. Un dossier de promotion déjà ouvert conserve ses exigences.
+
+Pour une revue avec promotion avant fusion, utiliser `--promotion-only` pendant que Jenkins, le registre et les références testées sont encore disponibles. Cette option vérifie les mêmes preuves que `--promotion`, sans enregistrer d’approbation TEST ni mettre de déploiement en file. Définir `$archive` avec le chemin absolu du dossier privé existant de cette tentative, hors du worktree et de l’installation jetable.
 
 ```powershell
 $report = @(python -B -m ci.evidence --config "$env:CI_HOME/monitor.json" --promotion-only --review-sha256 $approvedDigest $attempt)
