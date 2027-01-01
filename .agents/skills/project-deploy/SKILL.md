@@ -4,7 +4,7 @@ description: Mettre en service le paquet Jenkins promu sur le Docker local d’I
 ---
 
 L’agent iaflow_deployer applique le [guide local](../../../docs/guides/deploiement-local.md)
-après résolution par IAFlow. Vérifier la provenance du paquet #027 et la cible
+après résolution par IAFlow. Pour une opération documentaire confirmée sans promotion, appliquer la vérification du service existant du guide local. Conserver le SHA réellement servi et justifier chaque contrôle non applicable. Ne pas lancer de déploiement. Pour une promotion, vérifier la provenance du paquet #027 et la cible
 master, présenter le plan et attendre l’accord pour le triplet cible, SHA et
 empreinte. Conserver la base PostgreSQL existante. Utiliser uniquement
 `tools/deploy_local.py` pour la mise en service.

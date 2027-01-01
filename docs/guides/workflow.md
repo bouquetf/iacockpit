@@ -459,6 +459,13 @@ Après un rebase ou un squash, les anciens SHA peuvent rester divergents. Compar
 
 ## Validation Jenkins avant fusion
 
+Le classement documentaire est prospectif. Il doit être appliqué depuis la
+version de confiance du workflow. Un ancien dossier exigeant une attestation
+reste bloqué tant que cette obligation n’a pas été satisfaite. Une modification
+du guide dans le candidat ne peut pas réduire ses propres contrôles. Préparer
+la clôture dans la PR fonctionnelle lorsque le plan l’autorise, afin de ne pas
+déclencher deux qualifications successives pour une seule livraison.
+
 Dans **iacockpit-branches**, plusieurs branches partagent le même historique. Repérez la référence complète et le SHA après le numéro de build, puis l’identifiant de tentative après **Admitted**. Pour la branche principale, ouvrez **iacockpit-master**. Une fois le build terminé, le lien **Build checks - java** dans le journal de l’étape Java ouvre directement sa section. Les autres étapes exécutées proposent le même raccourci. Les anciens builds ne sont pas recalculés.
 
 Depuis l’historique du job Jenkins, ouvrez le build de la branche et du SHA demandés, puis **Build checks**. Comparez **Attempt**, **requested SHA** et **Tested SHA**. Dans **Checks in execution order**, suivez par exemple **java - FAIL**. Sous le module et la suite, retrouvez le nom du test, le message et la trace expurgée. **Diagnostic JSON** ouvre la pièce archivée. **Back to build** revient au build.
@@ -470,10 +477,39 @@ Dans **Metrics**, les durées sont en millisecondes et le nombre d’échecs inc
 Créer une PR distincte par story. Indiquer clairement son numéro cible dans le titre, par exemple `[#031] Sécuriser les mutations de la passerelle`. Vérifier cette correspondance avant la fusion.
 
 Pour chaque livraison par PR, y compris les clôtures, conserver une séparation entre l’autorisation de publier la branche et celle de fusionner la PR.
+**Déterminer les contrôles applicables avant de demander une collecte.**
+Depuis une copie de confiance, relever la cible et la tête de la PR avec
+`git ls-remote`, puis exécuter `python -B -m tools.delivery_scope NUMERO BASE TETE`
+avec le numéro de story à trois chiffres et les deux SHA complets. Archiver
+la sortie avec le diff. Refaire le contrôle si une pointe change. Un échec ou
+une classification incertaine exige le parcours complet.
+
+| Profil | Vérification indépendante requise | Suite |
+|---|---|---|
+| `ARCHIVE` | Déplacement intégral sans changement des fichiers, contrôle du plan et des seules réécritures de liens vers le dossier archivé | Revue documentaire |
+| `STORY_DOCS` | Fiche de la story désignée et plan uniquement. Examiner les critères modifiés, la cohérence des dépendances et la portée fonctionnelle | Revue documentaire |
+| `FULL` | Code, outils, CI, configuration, diff mixte, plusieurs commits ou doute | Qualification et promotion selon les règles complètes |
+
+La **revue documentaire** ne livre aucun paquet. Le périmètre doit être
+confirmé par une relecture indépendante du diff exact. Refuser ce parcours
+si la documentation affecte une entrée de construction, un contrôle, une
+migration ou un comportement livré. Conserver les tests de structure et de
+liens, le résultat Jenkins complet du SHA et de sa cible, les contrôles
+imposés par le dépôt, le rapport de revue et l’accord explicite de fusion.
+Ne pas relancer un témoin de saturation, une recette navigateur ou un
+déploiement au seul motif du déplacement des fichiers. Ne jamais fabriquer de
+reçu, accepter un build dégradé, réutiliser une approbation ou faire passer une
+promotion bloquée pour réussie. Une exigence de reçu déjà ouverte reste
+active pour la tentative concernée, même après reclassement du diff.
+Si un paquet doit être promu, appliquer le parcours complet, même pour une
+PR documentaire. Après intégration, vérifier Jenkins, la version réellement
+servie et l’absence de changement des entrées avant de justifier une absence de
+déploiement selon le [guide local](deploiement-local.md).
+
 
 1. Après le GO et l’autorisation de publication, créer les commits, pousser la branche et comparer le SHA complet de HEAD à celui de la branche distante avec `git ls-remote origin refs/heads/<branche>`. Relever le SHA cible de master. Préparer la PR sans fusion automatique.
 2. Depuis le clone de confiance, suivre le [guide CI](../../ci/README.md#observation-locale-et-reprise). Autoriser le nom publié dans `monitor.json`. L’observateur synchronise l’origine et les pointes dans le clone isolé. Le job `iacockpit-branches` traite la référence réelle avec sa cible master. Le job `iacockpit-master` accepte exclusivement `refs/heads/master` sans cible. Les deux utilisent la définition de confiance, même si le candidat contient un Jenkinsfile. `METADATA ONLY` ou `BUILD ONLY` bloque la livraison.
-3. Suivre la demande en file, son exécution et son statut terminal. Pour une installation locale, consulter `python -B -m ci --config "<configuration>" status` puis `python -B -m ci.evidence --config "<configuration>" --width 120 <tentative>` dans l’installation de confiance. Attendre SUCCESS et un manifeste vérifié PASS. Vérifier le SHA demandé contre le SHA publié. Si le test porte sur un commit synthétique, examiner son arbre et ses parents cible puis source. Une intégration linéaire exige ensuite un nouveau contrôle de la révision effectivement proposée. Obtenir aussi le verdict [Promotion PASS](../../ci/README.md#qualifier-le-paquet-et-décider-localement) sur le même build. En cas d’échec, d’annulation, d’expiration ou de preuve manquante, bloquer la fusion, expliquer le problème et conserver les preuves.
+3. Suivre la demande en file, son exécution et son statut terminal. Pour une installation locale, consulter `python -B -m ci --config "<configuration>" status` puis `python -B -m ci.evidence --config "<configuration>" --width 120 <tentative>` dans l’installation de confiance. Attendre SUCCESS et un manifeste vérifié PASS. Vérifier le SHA demandé contre le SHA publié. Si le test porte sur un commit synthétique, examiner son arbre et ses parents cible puis source. Une intégration linéaire exige ensuite un nouveau contrôle de la révision effectivement proposée. Pour le parcours complet, obtenir aussi le verdict [Promotion PASS](../../ci/README.md#qualifier-le-paquet-et-décider-localement) sur le même build. En cas d’échec, d’annulation, d’expiration ou de preuve manquante, bloquer la fusion, expliquer le problème et conserver les preuves.
 4. Conserver les noms et SHA des branches sources avant tout rejeu, la branche publiée et la cible avant fusion. Présenter à l’utilisateur la PR, la cible et sa révision, le SHA publié, le job, le numéro du build, la tentative, le résultat, les réserves et le lien ou le rapport conservé. Demander explicitement l’autorisation de fusionner cette révision et l’accord distinct de retirer les branches distantes dédiées nommées après intégration, puis arrêter. Un GO local ou un accord antérieur à la validation Jenkins ne vaut pas accord de fusion.
 5. Seulement après accord, revérifier la tête de PR, la cible, la linéarité et les contrôles du candidat combiné. En cas de changement, suspendre, réactualiser, revalider le candidat et redemander l’accord. Utiliser la protection par SHA de la tête de PR lors de la fusion linéaire, puis vérifier le résultat sur master. Aucun déploiement implicite.
 
@@ -533,13 +569,13 @@ Sur l’installation jetable, utiliser [les sondes de qualification](../../ci/RE
 
 Les deux délais partent de l’accusé local d’admission. `queueMs` mesure l’attente jusqu’au démarrage du build Jenkins. `queueToAgentMs` inclut l’attente jusqu’à la prise en charge par l’agent. Si le démarrage précède l’accusé, la mesure correspondante est indisponible.
 
-Avant le build, obtenir un accord distinct pour la [collecte et le rejeu hors ligne](../../ci/README.md#relevés-de-concurrence-et-de-saturation). Sur la même installation, vérifier les trois rôles `runner`, `app` et `browser` avec la même paire de tentatives simultanées du candidat et d’une branche témoin autorisée. Archiver obligatoirement la copie hôte `observations/<tentative>.json` avec le [dossier de promotion](deploiement-local.md#préparer-la-décision). Une clôture documentaire à arbre identique reste soumise à ces contrôles. Si les relevés manquent, conserver les originaux et demander un nouvel accord pour reprendre avec un témoin et refaire la revue.
+Pour une qualification de paquet, avant le build, obtenir un accord distinct pour la [collecte et le rejeu hors ligne](../../ci/README.md#relevés-de-concurrence-et-de-saturation). Sur la même installation, vérifier les trois rôles `runner`, `app` et `browser` avec la même paire de tentatives simultanées du candidat et d’une branche témoin autorisée. Archiver obligatoirement la copie hôte `observations/<tentative>.json` avec le [dossier de promotion](deploiement-local.md#préparer-la-décision). Toute promotion de paquet reste soumise à ces contrôles, même sur une clôture documentaire. La revue documentaire seule ne demande aucune promotion. Si les relevés manquent, conserver les originaux et demander un nouvel accord pour reprendre avec un témoin et refaire la revue.
 
-Après revue indépendante et avant fermeture de Jenkins, exécuter [`--promotion-only` et archiver la sortie complète dans `promotion.txt`](../../ci/README.md#revue-indépendante). Cette commande relit Jenkins, le registre, les références et les preuves sans mettre de déploiement TEST en file. Seul le code 0 avec `Promotion PASS` permet de demander la revue de fusion. `FAIL` signale un contrôle en échec ou une limite dépassée. `BLOCKED` exige une nouvelle collecte ou une vérification des entrées. Après correction, conserver les deux tentatives et consulter chaque identifiant aux largeurs 80 et 120. Seule la commande distincte `--promotion` peut mettre le paquet vérifié en file pour TEST. Vérifier la santé, la version et le bandeau de l’instance active. Un échec conserve la dernière TEST saine. Aucune fusion automatique. Le déploiement personnel nécessite un accord distinct sur la cible, le SHA et l’empreinte.
+Pour la promotion du paquet, après revue indépendante et avant fermeture de Jenkins, exécuter [`--promotion-only` et archiver la sortie complète dans `promotion.txt`](../../ci/README.md#revue-indépendante). Cette commande relit Jenkins, le registre, les références et les preuves sans mettre de déploiement TEST en file. Seul le code 0 avec `Promotion PASS` permet de demander la revue de fusion. `FAIL` signale un contrôle en échec ou une limite dépassée. `BLOCKED` exige une nouvelle collecte ou une vérification des entrées. Après correction, conserver les deux tentatives et consulter chaque identifiant aux largeurs 80 et 120. Seule la commande distincte `--promotion` peut mettre le paquet vérifié en file pour TEST. Vérifier la santé, la version et le bandeau de l’instance active. Un échec conserve la dernière TEST saine. Aucune fusion automatique. Le déploiement personnel nécessite un accord distinct sur la cible, le SHA et l’empreinte.
 
 ## Déploiement après intégration
 
-Après chaque fusion dans master, le coordinateur transmet le paquet promu et ses preuves à `iaflow_deployer`. Suivre le [guide de déploiement local](deploiement-local.md). Le bilan distingue fusion, clôture, nettoyage et état réellement servi.
+Après chaque fusion dans master, mandater `iaflow_deployer`. Pour une promotion, transmettre le paquet promu et ses preuves. Pour une clôture documentaire confirmée sans promotion, transmettre le diff vérifié, les deux SHA, la revue et les preuves Jenkins. Comparer les entrées de construction, le dernier reçu et la version réellement servie. Contrôler la santé et consigner le motif de non-déploiement. Si les entrées diffèrent ou si le service est indisponible, signaler l’écart et appliquer le guide local. Ne jamais présenter le nouveau SHA documentaire comme déployé sans preuve. Suivre le [guide de déploiement local](deploiement-local.md). Le bilan distingue fusion, clôture, nettoyage et état réellement servi.
 
 ## Capacités propres au cockpit
 
