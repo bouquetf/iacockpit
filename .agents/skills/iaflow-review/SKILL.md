@@ -44,3 +44,112 @@ Record recommended checks separately. Optional widths are exploratory.
 An issue confined to a non-required width does not block by itself.
 Check whether it also violates another requirement. Without a policy,
 follow existing project requirements.
+
+## Parallel review after CI
+
+When authorized, use iaflow_pr_reviewer with iaflow-pr-review on the exact
+diff in a fresh read-only session. Publish the reading pack locally and
+show its link and limits to the human before requesting a decision.
+Reuse an existing pack only for identical evidence and revisions.
+The reviewer cannot attest, approve or act on a reply.
+
+On each terminal CI result for a pull request, record delivery.updated with
+the PR, target branch, CI result, evidence reference and a short summary
+including the build and target SHA. Use one stable eventId per attempt.
+Do not repeat the CI field on unrelated updates. A new attempt, revision
+or target needs fresh evidence. Never reuse approval.
+
+In the same turn, invite the user to inspect the diff and evidence and
+start authorized automated analysis without waiting for a reply. Include
+the missing checks and known risks. Use an independent reviewer when
+required and authorized. If unavailable, report the reason and the safe
+next options. Do not stop a session just because CI finished.
+
+Use the CI eventId as causationId for both events below:
+- After actual launch, record phase.changed with phase review.started.
+- Record report.available with evidence, verdict and a message summarizing
+  findings, limits, human observations (or pending), and a recommended next step.
+  Use GO, NO GO or PASS WITH RESERVATIONS. Missing mandatory evidence blocks GO.
+
+Present the report and ask decision.requested for the next eligible action,
+with causationId set to the report eventId, evidence, explicit options and
+a recommendation. For independent attestation use the atomic handoff below
+instead of sending a second request. A new CI attempt invalidates a linked pending decision.
+Human comments are
+not approval. Only record an actual reply to the matching question.
+If interrupted, reconcile dashboard status --json and existing jobs before
+resuming. Handle requested reviews, recover running reviews and present
+reported results without duplicate work. Use session.resumed for a stopped
+session. Never infer approval from a report, a notification or silence.
+
+## Human handoff for independent attestation
+
+When successful PR CI still lacks a mandatory independent receipt, finish the
+authorized checks and invite human inspection in parallel. Do not leave an
+idle report or repeat the same experiment. Present the evidence, exact PR,
+build, source and target revisions, limitations and the missing authority.
+For a shared blocker, ask once on the priority PR and link the other cases.
+Recheck every target after each integration.
+
+Use a v1 report.available with phase review.attestation, verdict NO GO,
+the full source SHA in revision, full target SHA in base, and causationId
+equal to the current terminal delivery.updated eventId. Include a stable
+eventId, a redacted evidence reference and a nonempty message naming the
+attempt. Use base on delivery.updated for the target SHA when available.
+The dashboard records a linked decision.requested in the same write.
+Check dashboard status --json and relay the exact question and options to
+the human in this turn. Never request it twice. On older clients, if the
+report exists without a question, explicitly request the decision using
+the report eventId as causationId. If disabled, ask in conversation.
+
+Only record the actual reply. Ask an authorized independent reviewer to
+verify originals and return a scoped receipt through a separate trusted
+channel. Keep credentials and receipt contents out of the dashboard.
+Verify the reviewer, authority, evidence, attempt, validity and both live
+revisions before checking promotion without side effects. A conversational
+reply cannot be the receipt. Missing, rejected, expired or changed evidence
+blocks progression. Show the reason and the next eligible action. After
+verification, send a new report.available with phase review.finalize, the
+same current CI event and full revisions, a fresh eventId, redacted proof
+of the verified receipt and promotion check, and GO or PASS WITH RESERVATIONS.
+This requests a separate human decision to close only the review. Apply
+the same conversational and legacy fallback rules. A dashboard entry is
+a record of checks, never their execution or a substitute for proof.
+Never infer merge, publication, activation or deployment permission.
+
+Qualify a new service in isolation under a distinct identity. Test durable
+replay protection, revocation, tamper detection and recovery. Obtain explicit
+scope and access before any real-data observation. Compare read-only results
+with independent decisions, resolve discrepancies and ask for human approval
+before enabling issuance. Keep the existing path available for rollback.
+
+## Requester decision on coverage
+
+For a story, the coordinator automatically assigns iaflow_alignment_verifier
+in a fresh read-only session when authorized. Supply the trusted specification,
+story, base, source, successor stories and redacted evidence. If the profile
+is not discovered yet, load its trusted instructions in a fresh read-only
+session and disclose the fallback. If isolation is unavailable, keep the
+check open. Use the independent findings in the PR reading pack, without
+repeating the same analysis. The coordinator checks every criterion is
+accounted for and presents the report before recording the actual reply.
+A changed specification, scope or evidence invalidates reuse.
+
+For an independent critical review, follow iaflow-pr-review and its
+criterion-by-criterion scope check first. Use the same CI trigger and
+reading pack. After review.started record report.available with phase
+review.coverage, the full target in base, full source in revision,
+causationId of the terminal delivery event, verdict, concise findings
+and evidence. Use NO GO for failed CI or missing mandatory evidence.
+The dashboard attaches a linked question. On older clients check status
+and, only if missing, send one decision.requested linked to the report
+with accept assessment only, redirect or defer. Never translate unrelated
+letter choices into another decision. A new attempt or changed input
+requires a fresh assessment. For local work without CI, present the
+report directly, without inventing a build.
+
+Keep the attestation status visible. If a separate mandatory receipt is
+missing, explain the missing authority, evidence and next step in the same
+handoff. Never replace a pending question. After the actual reply, route
+corrections or resume the existing attestation protocol on the same
+attempt. Never turn acceptance of coverage into approval of a receipt.

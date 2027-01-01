@@ -457,6 +457,89 @@ La référence historique du runner #026 est conservée séparément sous le tag
 
 Après un rebase ou un squash, les anciens SHA peuvent rester divergents. Comparer chaque source enregistrée, branche de préparation et tête de PR à la plage réellement intégrée avec [le vérificateur en lecture seule](../../tools/verify_integration.py). Le [workflow de nettoyage](../../.agents/skills/story-cleanup-fr/SKILL.md) détaille les contrôles de contenu et les suppressions conditionnées au SHA. Inclure les branches locales, distantes, de suivi et les worktrees dédiés. Conserver les espaces modifiés, les branches actives et les preuves uniques. Signaler chaque retrait différé et son motif.
 
+## Suivi des intégrations en attente
+
+À chaque publication, fin de build et intégration, le coordinateur actualise les références distantes puis exécute `iaflow dashboard sync github`. Vérifier que la PR figure dans le dernier instantané. Si elle manque, consulter directement sa tête et sa cible. Conserver une entrée par PR, y compris pour la clôture documentaire. La fin du cycle local ne clôt pas une PR ouverte.
+
+1. Comparer la tête publiée à la cible courante avec `git rev-list --left-right --count <cible>...<tête>`. Si seule la tête avance, vérifier la qualification. Si les deux avancent, préparer le rejeu linéaire en espace isolé sans réécrire la branche publiée. Si la tête est déjà incluse, vérifier la PR et son contenu avant nettoyage. Un historique incomplet appelle une nouvelle collecte.
+2. Afficher la dépendance qui empêche la qualification, par exemple un témoin simultané incomplet. Distinguer une attente technique d’une décision humaine. Dès que la dépendance est levée, réexaminer les PR concernées et relancer les contrôles déjà autorisés. Toute modification du service partagé reste soumise au mandat reçu.
+3. Sérialiser les fusions par cible. Après chaque intégration, recalculer la situation des autres PR. Invalider les preuves liées à une ancienne paire cible et tête et redemander l’accord après requalification. Ne jamais activer la fusion automatique GitHub. Les événements du dashboard ne valent pas autorisation.
+
+## Revue parallèle après Jenkins
+
+### Reprendre les livraisons en attente
+
+Avant de rendre la main et après chaque réponse, comparer les worktrees et les
+commits locaux avec la cible distante, actualiser la vue des PR avec
+`iaflow dashboard sync github` et rapprocher les tentatives Jenkins par paire
+source et cible. Signaler une source inaccessible ou une vue périmée.
+Un succès contre un master local différent ne valide pas la PR.
+
+Quand il reste des livraisons sans activité ni décision, reprendre la première
+action autorisée. Si aucun acteur ne peut produire la preuve attendue, publier
+le blocage et demander dans le même tour qui peut fournir la ressource ou si
+la livraison doit être différée. Identifier le responsable et le signal de
+reprise des attentes externes. Garder les dépendances en attente de leur story.
+Vérifier la question dans le tableau régénéré. Ne pas relancer un build
+identique pour masquer une attente, ni redemander une revue déjà acceptée.
+
+Séparer les modifications validées des migrations et brouillons. Enregistrer
+les lots cohérents par story. Avant de proposer la fermeture d'une PR rejouée,
+comparer ses changements et vérifier les pointes distantes. Traiter séparément
+la fermeture, la suppression des branches, la fusion et le déploiement.
+
+### Revue en projet individuel
+
+Pour #036 et les revues du runner et du collecteur, le demandeur est le seul
+validateur humain. Le coordinateur prépare une vue datée et expurgée des
+révisions, de la provenance des outils, des droits et des effets possibles
+sur les autres branches. Le vérificateur indépendant confronte cette vue aux
+preuves et signale les écarts. Présenter le rapport au demandeur avant toute
+intégration, sans exiger un second lecteur humain. Une pièce manquante reste
+une limite explicite. Cette règle ne remplace ni les mesures de promotion,
+ni un reçu technique indépendant, ni la validation de la révision finale.
+
+### Décider de la couverture avant la promotion
+
+Pour une story, le coordinateur lance automatiquement [iaflow_alignment_verifier](../../.codex/agents/iaflow_alignment_verifier.toml) en lecture seule dans une session vierge, distincte de l’auteur et du producteur des preuves. Il consigne la mission sans droit d’écriture. Si le client n’a pas encore découvert le profil, charger ses instructions dans une session vierge en lecture seule et déclarer la substitution. Sans isolation, garder la vérification ouverte.
+
+Fournir au vérificateur les deux SHA complets, la fiche et ses critères, les exigences applicables de la spécification, les arbitrages, les stories suivantes et les preuves expurgées. Il lit d’abord les exigences et recherche aussi les critères retirés ou affaiblis par le diff. Le coordinateur reprend ses conclusions dans le dossier de revue de PR, sans demander à deux agents la même analyse. Conserver les désaccords et présenter au demandeur ce qui est démontré, partiel, manquant ou hors périmètre. Renouveler les parties affectées si les exigences ou les preuves changent.
+
+Le relecteur indépendant confronte les assertions aux critères de la story, à la spécification et aux décisions acceptées. Pour chaque critère, citer le comportement observable, le test positif et le refus attendu, la preuve exécutée et sa révision. Signaler les cas partiels, absents ou reportés avec leur impact. Nommer la story suivante qui les porte et le contrat qui doit déjà fonctionner. Une tâche déjà terminée ne justifie pas à elle seule une nouvelle campagne.
+
+| Portée réelle du diff cumulé | Complément utile |
+|---|---|
+| Archivage pur | Comparer les arbres, liens, état du plan et prérequis. Réutiliser les preuves métier inchangées. |
+| Comportement | Vérifier le parcours affecté et un refus significatif. |
+| Données ou droits | Vérifier intégrité, refus sans effet et reprise sur une cible isolée. |
+| Exécution CI | Vérifier la concurrence, la séparation, le nettoyage et les interruptions applicables. |
+
+Cumuler les risques si plusieurs lignes s’appliquent. Un changement de configuration exécutable ou de politique ne relève pas de l’archivage pur. Écarter les doublons en citant la preuve réutilisée et ses limites. Une suite ciblée incluse dans une suite complète ne s’additionne pas à celle-ci. Les contrôles manuels facultatifs peuvent être exclus par le plan revu selon le contrat CI. Les preuves obligatoires, notamment #073 CA4 pour les clôtures, restent exigées.
+
+Après la lecture, utiliser la phase `review.coverage` de la skill `iaflow-review`. Afficher la conclusion, les lacunes, le coût d’une reprise et la recommandation. Sur un ancien client, vérifier la présence de la question dans le suivi puis utiliser la demande liée explicite seulement si nécessaire. Une question déjà ouverte conserve son sens initial. Ne jamais convertir une lettre répondant à une autre question. En cas de redirection, réexaminer les critères concernés. Un changement de révision ou de tentative invalide la décision précédente.
+
+La validation de cette analyse par le demandeur ne vaut ni attestation, ni promotion, ni accord de fusion ou de déploiement. Présenter en même temps les preuves techniques encore nécessaires. Suivre la [procédure d’observation](attestation-independante.md#banc-de-collecte-et-lecture-indépendante) avant de relancer une construction.
+
+Pour chaque revue indépendante autorisée, inscrire `iaflow_pr_reviewer` dans le registre avec un périmètre et une durée, sans chemin d’écriture. Lancer une session distincte de l’auteur en lecture seule et lui confier la [revue de PR générique](../../.agents/skills/iaflow-pr-review/SKILL.md). Indiquer les deux révisions exactes et les contrôles disponibles. Si le profil vient d’être installé et que le client ne le propose pas encore, relancer la découverte des profils ou charger ses instructions dans une nouvelle session en lecture seule.
+
+Le coordinateur vérifie les références et conserve le rapport en français dans `tmp/pr-review/<date>-<cible>/review.md`, avec `explain-diff.md` et les fiches `topics/`. Il met à jour `latest/` après vérification. Il fournit le lien vers la copie datée, présente les constats et demande à l’utilisateur de relire, de demander une correction ou de différer. Si la cible change, conserver ce rapport comme historique et renouveler la lecture. Cette étape consultative ne confère aucune habilitation à signer les preuves.
+
+Le coordinateur applique [iaflow-review](../../.agents/skills/iaflow-review/SKILL.md) à chaque résultat terminal de PR, y compris un échec. Il enregistre `delivery.updated` une seule fois par tentative avec PR, cible, CI, référence des preuves, numéro de build et SHA cible. Conserver l’identifiant de cet événement. Le champ `ci` est omis lors d’une simple mise à jour de la phase ou du déploiement.
+
+1. Inviter immédiatement l’utilisateur à consulter le diff et les preuves, avec les liens PR et Jenkins, la révision, la cible et les risques. En parallèle, lancer les analyses autorisées et la revue indépendante selon la gouvernance. L’invitation ne demande aucun accord de fusion. Signaler toute impossibilité de lancer la revue et proposer les actions possibles.
+2. Après démarrage réel, publier `phase.changed` avec `phase=review.started` et l’identifiant CI dans `causationId`. En cas de reprise, rapprocher `iaflow dashboard status --json`, les missions et les résultats existants avant de relancer. Pour une session interrompue, publier `session.resumed` avant la phase. Une collecte terminée ne justifie pas `session.stopped`.
+3. Vérifier la concordance des résultats et l’installation de confiance. Pour une tentative simple sur un SHA testé identique au candidat, réunir les pièces dans un nouveau brouillon privé hors dépôt avec `python -B -m tools.review_draft PROPOSITION RELEVE SORTIE --candidate SHA --target CIBLE --attempt TENTATIVE`. La comparaison locale ne valide ni la provenance ni la promotion. Conserver un dossier par tentative. Pour une construction combinée, appliquer directement la [revue CI](../../ci/README.md#revue-indépendante).
+4. Publier `report.available` lié au même événement CI par `causationId`. Donner le verdict, une référence expurgée et un résumé des contrôles, réserves, retours humains reçus ou attendus, état local et prochaine action recommandée. Une preuve obligatoire manquante impose NO GO. Si une seule cause bloque plusieurs PR, présenter une décision commune et lier les rapports concernés.
+5. Présenter le rapport dans la conversation. Vérifier si le dashboard a déjà créé la question liée au rapport. En son absence, enregistrer `decision.requested` avec les choix réellement ouverts. Ne demander une fusion qu'après les contrôles ci-dessous. Seule la réponse explicite à cette question peut devenir `decision.recorded`. Recontrôler tentative, tête et cible avant action. Tout changement impose de refaire les contrôles concernés et de renouveler la demande.
+
+Le tableau de bord analyse les événements enregistrés et signale les revues à lancer. Le coordinateur exécute les missions. Sans coordinateur actif, une revue à lancer reste visible à la reprise. Une observation humaine, un rapport favorable et une notification ne confèrent aucun droit.
+
+### Attestation indépendante et clôture humaine
+
+Quand l’attestation manque après une CI réussie, appliquer le [protocole de qualification et de remise](attestation-independante.md). Le responsable de la coordination publie le rapport et pose la question dans la conversation au même tour. Pour plusieurs PR concernées, présenter une seule demande de coordination sur la PR prioritaire. Chaque vérification reste propre à une tentative.
+
+Utiliser la phase `review.attestation` de `report.available` pour demander la remise. Après contrôle du reçu indépendant et de la promotion en lecture seule, utiliser `review.finalize` pour demander une décision humaine de clôture de la revue. Vérifier la présence de la question dans `iaflow dashboard status --json`. Si le client ne la crée pas, enregistrer explicitement `decision.requested` en la reliant au rapport. Une réponse de clôture ne permet ni fusion ni déploiement.
+
 ## Validation Jenkins avant fusion
 
 Dans **iacockpit-branches**, plusieurs branches partagent le même historique. Repérez la référence complète et le SHA après le numéro de build, puis l’identifiant de tentative après **Admitted**. Pour la branche principale, ouvrez **iacockpit-master**. Une fois le build terminé, le lien **Build checks - java** dans le journal de l’étape Java ouvre directement sa section. Les autres étapes exécutées proposent le même raccourci. Les anciens builds ne sont pas recalculés.

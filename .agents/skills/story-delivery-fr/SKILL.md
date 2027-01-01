@@ -25,6 +25,12 @@ Actualiser les vagues et le graphe du [plan](../../../docs/stories/plan-implemen
 
 Après chaque fusion dans master, y compris une reprise, un correctif sur une story archivée et la clôture, exécuter systématiquement [story-cleanup-fr](../story-cleanup-fr/SKILL.md). Vérifier la linéarité sur GitHub, traiter les worktrees et branches de la story puis restituer les éléments conservés et les blocages éventuels.
 
+## Revue parallèle et décision
+
+En cas d’attestation manquante, suivre la [remise indépendante et la clôture humaine](../../../docs/guides/attestation-independante.md). Publier le rapport bloqué et poser la question immédiatement. Après vérification du reçu par le canal distinct et de la promotion en lecture seule, demander à l’humain de finaliser la revue. Vérifier la présence de chaque question dans le dashboard avant de terminer le tour. Une réponse de clôture ne vaut pas accord de fusion.
+
+À chaque résultat terminal, appliquer la [revue parallèle après Jenkins](../../../docs/guides/workflow.md#revue-parallèle-après-jenkins). Inviter immédiatement à la lecture humaine pendant le lancement des contrôles autorisés. Relier la revue et son rapport à la tentative CI. Rapprocher les preuves en cas de reprise, sans rejouer un travail déjà terminé. Présenter les constats et les choix possibles avant de solliciter une réponse. Une promotion bloquée interdit de proposer la fusion.
+
 ## Déploiement après fusion
 
 Dès confirmation de chaque fusion, avant retrait des espaces, préserver hors worktree le dossier de promotion et son paquet. Mandater `iaflow_deployer` selon [iaflow-deploy](../iaflow-deploy/SKILL.md) et le [guide local](../../../docs/guides/deploiement-local.md). L’accord de fusion ne couvre pas le déploiement. Continuer clôture et nettoyage même si la mise en service attend une décision. Si master avance, reprendre la vérification sur sa nouvelle pointe. Restituer séparément le SHA réellement en service, les preuves et les éventuels blocages.
