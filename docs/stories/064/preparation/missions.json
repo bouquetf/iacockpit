@@ -1,0 +1,37 @@
+[
+  {
+    "id": "p0",
+    "role": "qa_readiness",
+    "paths": [],
+    "minutes": 6,
+    "scope": "064 preparation"
+  },
+  {
+    "id": "p1",
+    "role": "design_architecture",
+    "paths": [],
+    "minutes": 6,
+    "scope": "064 preparation"
+  },
+  {
+    "id": "p2",
+    "role": "qa_nonfunctional",
+    "paths": [],
+    "minutes": 6,
+    "scope": "064 preparation"
+  },
+  {
+    "id": "p3",
+    "role": "qa_architecture",
+    "scope": "064 conception",
+    "minutes": 4,
+    "paths": []
+  },
+  {
+    "id": "p4",
+    "role": "qa_securite",
+    "scope": "064 conception",
+    "minutes": 4,
+    "paths": []
+  }
+]

@@ -1,0 +1,230 @@
+[
+  {
+    "id": "a2",
+    "role": "fix_backend",
+    "scope": "task-002",
+    "paths": [
+      "tools/recovery.py",
+      "tools/deploy_local.py",
+      "tools/test_recovery.py",
+      "tools/test_deploy_local.py",
+      "docs/guides/deploiement-local.md"
+    ],
+    "minutes": 16
+  },
+  {
+    "id": "r2",
+    "role": "qa_regression",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 7,
+    "reviews": "a2"
+  },
+  {
+    "id": "i2",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "a2"
+  },
+  {
+    "id": "a3",
+    "role": "fix_backend",
+    "scope": "task-003",
+    "paths": [
+      "tools/recovery.py",
+      "tools/test_recovery.py",
+      "tools/test_deploy_local.py",
+      "docs/guides/deploiement-local.md"
+    ],
+    "minutes": 16
+  },
+  {
+    "id": "r3",
+    "role": "qa_robustesse",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 7,
+    "reviews": "a3"
+  },
+  {
+    "id": "i3",
+    "role": "qa_increment",
+    "scope": "task-003",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "a3"
+  },
+  {
+    "id": "a4",
+    "role": "fix_backend",
+    "scope": "task-004",
+    "paths": [
+      "tools/recovery.py",
+      "tools/deploy_local.py",
+      "tools/test_recovery.py",
+      "tools/test_deploy_local.py",
+      "docs/guides/deploiement-local.md"
+    ],
+    "minutes": 16
+  },
+  {
+    "id": "r4",
+    "role": "qa_regression",
+    "scope": "task-004",
+    "paths": [],
+    "minutes": 7,
+    "reviews": "a4"
+  },
+  {
+    "id": "i4",
+    "role": "qa_increment",
+    "scope": "task-004",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "a4"
+  },
+  {
+    "id": "a5",
+    "role": "fix_backend",
+    "scope": "task-005",
+    "paths": [
+      "tools/recovery_postgres.py",
+      "tools/recovery.py",
+      "tools/recovery_drill.py",
+      "tools/test_recovery.py",
+      "tools/test_deploy_local.py",
+      "docs/guides/deploiement-local.md"
+    ],
+    "minutes": 16
+  },
+  {
+    "id": "r5",
+    "role": "qa_robustesse",
+    "scope": "task-005",
+    "paths": [],
+    "minutes": 7,
+    "reviews": "a5"
+  },
+  {
+    "id": "i5",
+    "role": "qa_increment",
+    "scope": "task-005",
+    "paths": [],
+    "minutes": 6,
+    "reviews": "a5"
+  },
+  {
+    "id": "v2",
+    "role": "story_validation",
+    "scope": "064 cycle 002",
+    "paths": [],
+    "minutes": 35
+  },
+  {
+    "id": "v2perimetre",
+    "role": "qa_perimetre",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2metier",
+    "role": "qa_metier",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2architecture",
+    "role": "qa_architecture",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2regression",
+    "role": "qa_regression",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2securite",
+    "role": "qa_securite",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2robustesse",
+    "role": "qa_robustesse",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2performance",
+    "role": "qa_performance",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2couverture",
+    "role": "qa_couverture",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2statique",
+    "role": "qa_statique",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2execution",
+    "role": "qa_execution",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2nonfunctional",
+    "role": "qa_nonfunctional",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2trace",
+    "role": "qa_trace",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2governance",
+    "role": "qa_governance",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "v2synthese",
+    "role": "qa_synthese",
+    "scope": "064 audit 002",
+    "paths": [],
+    "minutes": 6
+  },
+  {
+    "id": "b2",
+    "role": "story_bilan",
+    "scope": "064 cycle 002",
+    "paths": [],
+    "minutes": 5
+  }
+]

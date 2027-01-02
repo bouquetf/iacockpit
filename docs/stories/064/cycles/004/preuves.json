@@ -1,0 +1,221 @@
+{
+  "candidate": "9cecf5db1d53cf7053ca15468527d10c2fc1f6949d9de07dfc03fb74b1ace499",
+  "revision": 32,
+  "base": "a9f96ce1eb9c588b4b57bbc43f0b67fb801ff3ec",
+  "reports": {
+    "unit": {
+      "command": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools",
+        "-p",
+        "test_recovery.py"
+      ],
+      "candidate": "9cecf5db1d53cf7053ca15468527d10c2fc1f6949d9de07dfc03fb74b1ace499",
+      "elapsed_ms": 21517,
+      "exit": 0,
+      "result": [
+        "----------------------------------------------------------------------",
+        "Ran 33 tests in 21.217s",
+        "OK"
+      ],
+      "sha256": "5fe141061a7ed71cf057239900d3a919b4c269444a9ea8386b6c15ad101bcf1b"
+    },
+    "contracts": {
+      "command": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools",
+        "-p",
+        "test_recovery_contracts.py"
+      ],
+      "candidate": "9cecf5db1d53cf7053ca15468527d10c2fc1f6949d9de07dfc03fb74b1ace499",
+      "elapsed_ms": 3756,
+      "exit": 0,
+      "result": [
+        "----------------------------------------------------------------------",
+        "Ran 14 tests in 3.439s",
+        "OK"
+      ],
+      "sha256": "a28cacfb8d2dde52b9ac658263ce30eb3490aec368ad3c69ee329e705fc27ed2"
+    },
+    "links": {
+      "command": [
+        "tools/workflow.py",
+        "--story",
+        "064"
+      ],
+      "candidate": "9cecf5db1d53cf7053ca15468527d10c2fc1f6949d9de07dfc03fb74b1ace499",
+      "elapsed_ms": 302,
+      "exit": 0,
+      "result": [
+        "Verified 26 skills and 40 profiles",
+        "Legacy story without NFR mapping. Review requirements manually.",
+        "Planning checks passed"
+      ],
+      "sha256": "7fdfe9cbf783f91f08f6ba7b79b948eef185090ad456694118372230729e7fd1"
+    },
+    "workflow": {
+      "command": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools",
+        "-p",
+        "test_deploy_local.py"
+      ],
+      "candidate": "9cecf5db1d53cf7053ca15468527d10c2fc1f6949d9de07dfc03fb74b1ace499",
+      "elapsed_ms": 586,
+      "exit": 0,
+      "result": [
+        "----------------------------------------------------------------------",
+        "Ran 16 tests in 0.279s",
+        "OK"
+      ],
+      "sha256": "4a5875e2a615b2909d2bdebee6be0b2beceff2a3b7bf7f19adbded2ffe3e100c"
+    },
+    "lint": {
+      "command": [
+        "-W",
+        "error",
+        "-c",
+        "from pathlib import Path; [compile(p.read_bytes(), str(p), 'exec') for p in Path('tools').glob('*.py') if 'recovery' in p.name or 'deploy_local' in p.name]"
+      ],
+      "candidate": "9cecf5db1d53cf7053ca15468527d10c2fc1f6949d9de07dfc03fb74b1ace499",
+      "elapsed_ms": 104,
+      "exit": 0,
+      "result": [],
+      "sha256": "8de96bef6776a0875564695a53da67bb82896afa280bf65baefbebe2f728960b"
+    },
+    "final": {
+      "command": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools"
+      ],
+      "candidate": "9cecf5db1d53cf7053ca15468527d10c2fc1f6949d9de07dfc03fb74b1ace499",
+      "elapsed_ms": 266193,
+      "exit": 0,
+      "result": [
+        "Ran 236 tests in 265.710s",
+        "OK"
+      ],
+      "sha256": "73f421d0170643429934f4e965ecbb1dd30dab84aef0d6f8a8980a4cf77b6f47"
+    },
+    "drill-9cecf5db1d53cf7053ca15468527d10c2fc1f6949d9de07dfc03fb74b1ace499": {
+      "candidate": "9cecf5db1d53cf7053ca15468527d10c2fc1f6949d9de07dfc03fb74b1ace499",
+      "before": {
+        "containers": [],
+        "volumes": []
+      },
+      "after": {
+        "containers": [],
+        "volumes": []
+      },
+      "witness": "unchanged",
+      "elapsed_ms": 39861,
+      "exit": 0,
+      "result": [
+        "Concurrent mutation blocked",
+        "Generation A verified after restart d619467acb5e464aa6beef376d413dac",
+        "Generation B interrupted after dump",
+        "TEST read and deletion denied, branch cleanup verified",
+        "Recovered A without source, all owned resources removed"
+      ],
+      "sha256": "78b410bfb6a0942d0d81a98213cde18f0e573be0a99b9146bc69b4e9c4089871"
+    },
+    "summary": {
+      "version": 1,
+      "verdict": "pass",
+      "action": "resume",
+      "promotion": false,
+      "full": false,
+      "counts": {
+        "calls": 1,
+        "reused": 0,
+        "pending": 0,
+        "required": 1,
+        "tokens": null,
+        "duration_ns": 4254351600
+      },
+      "reports": [
+        "build/validation/comparisons/09a148c6ea90cbb6711fbeb912f8eb0231d7267ae199b29785a86e2f673d0523.json"
+      ],
+      "regressions": [],
+      "policy": "errors-v1",
+      "sha256": "e580880887c0ade836fda36f057661680849bc6540804c08a23c062661aa3462"
+    }
+  },
+  "reference_diagnostics": {
+    "fingerprint": "91bb9fcad3ee05fd85339509732b4c14d7fb317bf88ad5b221d4198f9d43c0ef",
+    "files": 36,
+    "findings": 0
+  },
+  "candidate_diagnostics": {
+    "fingerprint": "db2cc232983931349b4ac55226c40d6668dbe52a7c74510ab0a81085c72f045d",
+    "files": 43,
+    "findings": 0
+  },
+  "inputs": {
+    "tools/complete_stories.py": "3f7c67c701554d029651dd51063eabf59230a9cd4a642640c1cb23d6d13ef90b",
+    "tools/deploy_local.py": "0557b20850773c85843339f0e53df838026a4607a3ff5c8a033c01cda218c1ed",
+    "tools/diagnostics.py": "649a7c4823967523b19a99805aa0b20b1734bd19501e3f90bfd01d2883cdc37b",
+    "tools/inspection_adapter.py": "647a65f5f97653557f3eb120e92e3cccad922a6576c4ab035e8c5b072bafff80",
+    "tools/inspection_equivalence.py": "f1426901a39c7cf7d1d922eca5c2e893bb19eafe5a10a9e4c39da250e292d974",
+    "tools/inspection_inputs.py": "43691ca1ffc984800b18186d6464e1855c42bfb1648478d4a1bb61b0ca1edd95",
+    "tools/inspect_index.py": "4d23843e4a9652bed7ea5290a2ef4d90f5a5bce8d5bc24cea9890254fe9921a6",
+    "tools/linear_history.py": "f927014d31bb9fa48c55c24f7e0b8ecc8b24c2ae3b0d93378ac54ec94f00909b",
+    "tools/qodana_report.py": "67cbfb3456b5ded4f09c5db48b457542ab5d41004f8545dda0f36c8c9c6ff500",
+    "tools/recovery.py": "eac89227fea64359bf50094670e38b262dd8455cd33be3b66e4135d4f853fba4",
+    "tools/recovery_capture_probe.py": "fe826994b61c56905ea4fe3a53dd595665f8a14b4a7625cf370f7a6617a9d7e3",
+    "tools/recovery_drill.py": "4b18c6807f14637d2db7417c992734a8ee35b690bfcee3c7473857ecfb0ebbc1",
+    "tools/recovery_postgres.py": "1ade75259a340685f7eef957191ace078e41ac566c042eac35140f25d44ada5c",
+    "tools/recovery_store.py": "e326687c6b1261bcb32bd9e62fa2c3d8633c1dc18f7b451c3ff8c3b7ee9c0872",
+    "tools/test_complete_stories.py": "3204a5baca8ee17c8584e9062096dbfb6c8fceeb201c5ec5f823439c38d5ac43",
+    "tools/test_deploy_local.py": "1ff1f8bd75550b9b2c4620ddf3405c41bf5de0cbc83a50430eba387989aeac05",
+    "tools/test_diagnostics.py": "8d475cd0e72544e1751fb43e099d7da19a63562d268a0120f80aca93581c0155",
+    "tools/test_inspection_adapter.py": "edfefc1969f117b1d372e73bce8aaa001783e26b40998172104ab5809e4ad4f1",
+    "tools/test_inspection_equivalence.py": "0fc87cca9ce2aa218d9372ddd3c83a53a14c4a30f1c2181eaa08715cd15096c3",
+    "tools/test_inspect_index.py": "2fcb79ee4c703c038b2992734b70c931924410db35d478139598195b37297244",
+    "tools/test_linear_history.py": "8416959425cb78adc6bf6f59ac969fe976c2983eb9a2c8f7c440a9437a129ca9",
+    "tools/test_qodana_report.py": "08e405624365df3a8a298a62c31075d7ddf226e785deed6c4588f3894c8c1914",
+    "tools/test_recovery.py": "91ef5cc67ce3493c8b75c1a5ef5a107b32fae714286cc4823142a865243bafaf",
+    "tools/test_recovery_contracts.py": "a5876955efa9479cb6954cb61aa9abb5cb9d9f3a5bd035e5768feae09670c561",
+    "tools/test_tracking.py": "59576282c74a5f6c2dad7cc518264ba648e67c1cf51dd2f9d26ec1e26f7801bd",
+    "tools/test_validation_evidence.py": "bd627c151a2c44db60d9da7fdb095160d8baf523ba6f26316aa18ccf68cfecfb",
+    "tools/test_validation_metrics.py": "56e03c2c960549e9386ea50c9e67a897566ba79a3d3aef4322bdeffb39bddfe0",
+    "tools/test_validation_plan.py": "8b9c6e9ddc3aba82ff1fb6ab20a3425eb222e6f6d9d793076f8e0aae15ef2683",
+    "tools/test_validation_summary.py": "6689f6f8a5a662b4f4321b0a4aeddf8e814e9ec3c882fdf7c412b5e47ec2471e",
+    "tools/test_verify_integration.py": "5d7913f40d6724230f7b1c8ca5e8cfa64943abef6b094b1888b699a7544709bf",
+    "tools/test_workflow.py": "d9dbfc8c3158aae4cb7da0a943e297eb5f5a408fb95bb8da32e164429a6ef242",
+    "tools/test_workspace_check.py": "33be2b9fc8a89d729a7d25da71f35d79c1e6a53ab4f427a75ee42a295564cb58",
+    "tools/tracking.py": "829ebbb5ddf9295fbc340d1cf3df9aa35db9faae1eb06187eaeb6f53f6952755",
+    "tools/validation_evidence.py": "8286c8fb5d9d9acb5fe0cfc81a842dbdcd5cd9a9032364dd72086dd1f3acf54e",
+    "tools/validation_metrics.py": "02b254f7c1530c03ae79000a99f4fa56ac1368f25678a5b52fb7e0e4e144f49b",
+    "tools/validation_plan.py": "fab8569b10aba66b338c5e6de50b18498661b33cf304036246be8aeb495f8324",
+    "tools/validation_reservations.py": "b07af4ccbe25177f932d2c257f233e1fbf88850570bd0b43297dcf6533071a88",
+    "tools/validation_summary.py": "6421526721f03bd6ce03787d538fb14a50ee17aa40b38637d04ca911d846e132",
+    "tools/verify_integration.py": "314fccfa9d59af3cf70fdce2c01560b708e7de459d6847d3fcffc7145fc8668d",
+    "tools/verify_modules.py": "fceec80f2bcc0741e4fcb9922a2dc998fed046c2d725b2964088de6b3d15cab0",
+    "tools/verify_project_profiles.py": "ddcd174a4576eca16165af383fa8eada0a4cb99d4b18c0324b109f0db5f37f2e",
+    "tools/workflow.py": "1ec43d4c541d97e2659cb698b1b7f332e1e3c79b2ce452ddcd8ef3007590b9be",
+    "tools/workspace_check.py": "3c2eda42b07fbc8113fc0b7aff7707a1482cdd5e0f4e4d53e343560008d661ae",
+    "compose.yaml": "3edb2bc6b763a60027abc297db72f57d1eb9a1e2fa7ce37de7526d6a04a5ac0b",
+    "src/main/resources/db/migration/V1.0.0__Initial_Setup.sql": "ab172acb44f31abafd4e2c8fbd447aabe20c88329f3a342ecad65eecf6364947",
+    "src/main/resources/db/migration/V1.1.0__projects.sql": "3256c1dbdb33dc1b8e40820b9f46b266f436b65229a77cc842281bbabf6945a7",
+    "src/main/resources/db/migration/V1.2.0__actions.sql": "64e2f8cbcf78520cf13ba9be3854bc560548391f10723d9ed8e73c286d8de064",
+    "src/main/resources/db/migration/V1.3.0__idempotency_actor.sql": "2b078f97c4b1cce35d03456d18ce2821110d325995abacf375307d251465a97f",
+    "src/main/resources/db/migration/V1.4.0__mutation_events.sql": "bff71a3e0dc33202929a66e49f645eaba916577eba8c7df9700b310ad14c845f",
+    "src/main/resources/db/migration/V1.5.0__project_profile.sql": "8146476552225629b0dee27f34a01838d74ac8e08a4f98883f0841cf03c3bece",
+    "src/main/resources/db/migration/V1.6.0__model_drafts.sql": "3dad1c083d78c5022ec4db289385484ab00e03494243dc9d3fe227ba5cedba89",
+    "Dockerfile": "eeeac3cfc259c97260a50a34d574e88ff3906593b9a8d211ef5706d2bc4d5b46",
+    "src/main/resources/application.properties": "5faab5d59e168f0dfda0bc9a41621b6c5c73ab23406be6fdefce8bd4c7a2336f"
+  }
+}

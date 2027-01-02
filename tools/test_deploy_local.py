@@ -55,7 +55,8 @@ class DeploymentTests(unittest.TestCase):
                                                     return_value=dict(environment="local", trigger="after-merge")))
         self.run = stack.enter_context(patch.object(deploy, "run", side_effect=self.command))
         self.prepare = stack.enter_context(patch.object(deploy, "prepare", return_value="image"))
-        self.backup = stack.enter_context(patch.object(deploy, "backup"))
+        self.original_backup = deploy.backup
+        self.backup = stack.enter_context(patch.object(deploy, "backup", return_value="verified-generation"))
         self.health = stack.enter_context(patch.object(deploy, "check_app"))
         stack.enter_context(patch.object(deploy, "inspect", return_value={}))
         stack.enter_context(patch.object(deploy, "local_state", return_value=("db", None)))
@@ -173,6 +174,72 @@ class DeploymentTests(unittest.TestCase):
             self.apply()
         self.assertTrue(all(call.args[0] == "git" for call in self.run.call_args_list))
 
+    def test_unconfirmed_recovery_cleanup_blocks_rollout(self):
+        self.backup.side_effect = deploy.recovery.store.RecoveryError("Cleanup unconfirmed")
+        with self.assertRaisesRegex(ValueError, "Cleanup unconfirmed"):
+            self.apply()
+        self.assertEqual(self.receipt()["status"], "failed")
+        self.assertNotIn("backup", self.receipt())
+        self.health.assert_not_called()
+        self.assertTrue(all(call.args[0] == "git" for call in self.run.call_args_list))
+
+    def test_inconsistent_installed_image_prevents_rollout(self):
+        config = dict(Labels={}, Entrypoint=deploy.recovery.COMPOSE_ENTRYPOINT)
+        previous = dict(Id="app", Image="sha256:" + "a" * 64, Config=config)
+        inspected = dict(Id="sha256:" + "b" * 64, Config=config)
+        with patch.object(deploy, "local_state", return_value=("db", previous)), \
+                patch.object(deploy.recovery.pg, "docker", side_effect=["{}", json.dumps([inspected])]) as docker, \
+                patch.object(deploy.recovery, "installed", return_value="catalog"), \
+                patch.object(deploy.recovery, "candidate", return_value="catalog"), \
+                patch.object(deploy.recovery, "check_package"), patch.object(deploy.recovery, "storage"), \
+                patch.object(deploy.recovery, "capture") as capture, \
+                patch.object(deploy, "backup", wraps=self.original_backup):
+            with self.assertRaisesRegex(ValueError, "Inconsistent installed image"):
+                self.apply()
+        docker.assert_called_with("image", "inspect", previous["Image"])
+        capture.assert_not_called()
+        self.assertEqual(self.receipt()["status"], "failed")
+        self.assertTrue(all(call.args[0] == "git" for call in self.run.call_args_list))
+
+    def test_unknown_candidate_storage_prevents_rollout(self):
+        config = {"services": {"app": {}, "db": {}, "extra": {}}}
+        with patch.object(deploy.recovery.pg, "docker", return_value=json.dumps(config)), \
+                patch.object(deploy.recovery, "installed", return_value=None), \
+                patch.object(deploy, "backup", wraps=self.original_backup):
+            with self.assertRaisesRegex(ValueError, "candidate sources"):
+                self.apply()
+        self.assertEqual(self.receipt()["status"], "failed")
+        self.assertTrue(all(call.args[0] == "git" for call in self.run.call_args_list))
+
+    def test_unknown_first_start_volume_prevents_rollout(self):
+        name = deploy.recovery.CATALOG_VOLUME
+        volume = dict(Name=name, Driver="local", Options={"type": "other"})
+        with patch.object(deploy.recovery.pg, "docker", side_effect=["{}", name, json.dumps([volume])]), \
+                patch.object(deploy.recovery, "installed", return_value=None), \
+                patch.object(deploy.recovery, "candidate", return_value=name), \
+                patch.object(deploy.recovery, "check_package"), \
+                patch.object(deploy.recovery.pg, "schema") as schema, \
+                patch.object(deploy, "backup", wraps=self.original_backup):
+            with self.assertRaisesRegex(ValueError, "local application volume"):
+                self.apply()
+        schema.assert_not_called()
+        self.assertEqual(self.receipt()["status"], "failed")
+        self.assertTrue(all(call.args[0] == "git" for call in self.run.call_args_list))
+
+    def test_unsupported_packaged_sources_prevent_rollout(self):
+        config = {"services": {"app": {}, "db": {}}}
+        with patch.object(deploy.recovery.pg, "docker", return_value=json.dumps(config)), \
+                patch.object(deploy.recovery, "installed", return_value=None), \
+                patch.object(deploy.recovery, "candidate") as candidate, \
+                patch.object(deploy.recovery, "check_package", side_effect=ValueError("unsupported")) as package, \
+                patch.object(deploy, "backup", wraps=self.original_backup):
+            with self.assertRaisesRegex(ValueError, "unsupported"):
+                self.apply()
+        candidate.assert_called_once_with(config, "image")
+        package.assert_called_once_with(self.prepare.call_args.args[0] / "package.tar")
+        self.assertEqual(self.receipt()["status"], "failed")
+        self.assertTrue(all(call.args[0] == "git" for call in self.run.call_args_list))
+
     def test_unhealthy_app(self):
         self.health.side_effect = ValueError("unhealthy")
         with self.assertRaisesRegex(ValueError, "unhealthy"):
@@ -188,6 +255,7 @@ class DeploymentTests(unittest.TestCase):
         self.assertIn("--no-build", rollout[0])
         self.assertEqual(rollout[0][-1], "app")
         self.assertEqual(self.receipt()["status"], "healthy")
+        self.assertEqual(self.receipt()["backup"], "verified-generation")
 
 
 class ProjectPlanTests(unittest.TestCase):

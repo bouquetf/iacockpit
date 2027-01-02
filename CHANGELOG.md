@@ -3,6 +3,7 @@
 ## À paraître
 
 - [Story 073](docs/functional/073.md) — Avant une promotion, vérifiez les relevés de concurrence et de saturation du paquet. En cas de blocage, identifiez les mesures manquantes et préparez une nouvelle collecte avec une branche témoin.
+- [Story 064](docs/functional/064.md) — Avant une mise à jour, sauvegardez vos projets, actions et profils, puis vérifiez leur récupération sur une instance isolée. La sauvegarde s’arrête si le nom `db` ne désigne pas clairement la base attendue. Un manifeste incomplet ou mal typé est refusé avant la création de la cible. Conservez la copie vérifiée dans un dossier privé hors de TEST.
 - [Story 040](docs/functional/040.md) — Définissez dans un brouillon les liens entre vos types et le nombre de cibles autorisées. Si un exemple enfreint une limite, l’API indique lequel corriger.
 - [Story 063](docs/functional/063.md) — Dans Jenkins, ouvrez Build checks pour retrouver la révision testée, comprendre un échec et comparer les mesures au dernier build comparable.
 - [Story 058](docs/functional/058.md) — Vérifiez votre environnement Java 25 et, avec des rapports approuvés, repérez les erreurs qui restent dans les fichiers préparés pour le commit. Le contrôle est manuel et nécessite une validation locale avant usage sur vos sources.

@@ -1,0 +1,48 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/064",
+    "head": "a9f96ce1eb9c588b4b57bbc43f0b67fb801ff3ec"
+  },
+  "audits": [
+    "20261230-0043-a9f96ce",
+    "20261230-0129-a9f96ce",
+    "20261230-0229-a9f96ce"
+  ],
+  "attempt": 2,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "003",
+  "objective": "A - Corriger uniquement le manifeste de restauration B05 via 008 puis revalider 006 et la story entière, un cycle, 120 minutes",
+  "ordre": [
+    "008",
+    "006"
+  ],
+  "disponibles": [
+    "008",
+    "006"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005",
+    "007"
+  ],
+  "taches": {
+    "006": {
+      "priorite": 99,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "0c3f0f72e9815b15cafef724adda01538bda4b26fee4f69bdf9e1c8845922592"
+    },
+    "008": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_robustesse",
+      "empreinte": "65706528ad2ff1db6fb25807cb6bc61a511dd2d4be2aa8428cb4df8b6d6a55bc"
+    }
+  }
+}
