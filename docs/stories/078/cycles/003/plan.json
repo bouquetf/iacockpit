@@ -1,0 +1,36 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/078-human-decisions",
+    "head": "5b399bbfd67c598d8cba89ddc20a0cc2013ebf21"
+  },
+  "audits": [
+    "20270102-032315-0b2493b",
+    "20270102-111051-f9afd83"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "002",
+  "objective": "Protect previously completed tasks throughout the mandate",
+  "ordre": [
+    "003"
+  ],
+  "disponibles": [
+    "003"
+  ],
+  "terminees": [
+    "001",
+    "002"
+  ],
+  "taches": {
+    "003": {
+      "priorite": 99,
+      "dependances": [
+        "002"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "45fa66f6a7b9f738fc3ba4c31bd6a891dc01f8d48cdefffa465d628acb20b800"
+    }
+  }
+}

@@ -3,7 +3,7 @@ name: story-workflow-fr
 description: Ancien workflow interactif obsolète. Utiliser story-loop-fr pour exécuter les tâches et valider une story. Consulter uniquement pour retrouver les anciennes étapes de préparation et de livraison.
 ---
 
-> Archive. Ne pas exécuter les étapes ci-dessous automatiquement. Préparer le worktree et le découpage séparément avant story-loop-fr. La livraison reste à la main de l’utilisateur.
+> Archive. Pour toute exécution, suivre [story-orchestrator-fr](../story-orchestrator-fr/SKILL.md) et le [guide des décisions](../../../docs/guides/workflow.md#quand-demander-une-décision). Les pauses décrites ci-dessous concernent uniquement l’ancien parcours.
 
 # Workflow de réalisation d'une story (Français)
 
