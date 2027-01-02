@@ -4,7 +4,9 @@ Les critères C1 à C4 suivent l’ordre de la [story](story.md). La [tâche 001
 
 La tâche 003 protège les tâches terminées dès le lancement. Le [reçu 003](cycles/003/task-003.md) complète les contrôles C2 et C3, en particulier Q9 et R5, par la comparaison entre une vraie création et les dérives de l’inventaire initial. Les preuves de qualification restent propres à chaque révision.
 
-| Exigence du référentiel | Critère et méthode de vérification pour les trois tâches |
+La tâche 004 complète C2 et C3 après la revue de la [PR #103](https://github.com/bouquetf/iacockpit/pull/103). Reproduire sur `73deea8` la perte de référence HTTP après transmission et les bilans positifs sur une story modifiée. Prouver le refus sans nouvelle écriture, la restauration et la compatibilité manuelle. Pour C4, vérifier les nouvelles tentatives sur la tête corrigée.
+
+| Exigence du référentiel | Critère et méthode de vérification pour les quatre tâches |
 |---|---|
 | [NFR-S-002](../../specification/exigences-non-fonctionnelles.md#nfr-s-002) | C2 et C3. Rechercher un marqueur fictif d’environnement dans les fichiers et sorties après réussite et refus. Le texte de l’objectif est public, comme indiqué dans le [guide](../../guides/workflow.md#quand-demander-une-décision). |
 | [NFR-S-006](../../specification/exigences-non-fonctionnelles.md#nfr-s-006) | C2. Utiliser un dépôt Git temporaire sans origine, des données synthétiques et des exemples lus en octets sans appel HTTP. |

@@ -462,7 +462,9 @@ python -B .agents/skills/story-loop-fr/scripts/cycle.py debut 031 --poursuivre 0
 
 La seconde commande exige CONTINUER et `humanDecisionRequired=false`. Une tâche déjà terminée au début du mandat doit garder son numéro, son état et son contenu. Si une régression apparaît, conserver cette tâche et créer une correction sous un nouveau numéro. Par exemple, si 001 est terminée et que 002 vient de se terminer, ajouter 003 au lieu de rouvrir 001.
 
-Le script compare ensuite les tâches ouvertes et terminées à l’inventaire du bilan, y compris le nom et le contenu de leurs exemples HTTP. Un ajout, une suppression, un renommage ou une modification après le bilan bloque la reprise avant la création du plan. Examiner alors la différence en suivant les [règles de reprise](../../.agents/skills/story-loop-fr/references/reprise.md).
+Sous mandat, une modification de la story ou des consignes d’une tâche initiale encore ouverte suspend la poursuite et empêche un bilan positif, même avec des réserves facultatives.
+
+Avant de poursuivre, le script vérifie le plan initial par son empreinte et contrôle à nouveau les exemples HTTP. Il compare les tâches ouvertes et terminées à l’inventaire du bilan, y compris le nom et le contenu de leurs exemples. Un écart bloque la reprise avant la création du plan suivant. Si un ancien bilan ne contient pas l’empreinte du plan, conserver la voie manuelle selon les [règles de reprise](../../.agents/skills/story-loop-fr/references/reprise.md).
 
 Vérifier aussi que toutes les corrections, y compris les nouvelles tâches issues de l’audit, répondent à l’objectif et restent dans les moyens autorisés. Le script contrôle les empreintes et le budget. Il ne juge ni le sens des prompts ni les droits de publication. Après deux cycles au maximum, une nouvelle série exige une demande motivée.
 

@@ -252,6 +252,46 @@ class LoopTest(unittest.TestCase):
         self.close("002")
         self.assertEqual(self.audit("second", "GO")["decision"], "RENDRE")
 
+    def test_continuation_rechecks_initial_http_inventory_after_delivery(self):
+        initial = self.tasks / "task-001-examples.http"
+        initial.write_bytes(b"GET /original\n")
+        self.cmd("debut", "--mandat", "Initial scope")
+        closed = initial.rename(self.tasks / "task-001-examples-done.http")
+        self.close("001")
+        self.task("002", "001")
+        (self.tasks / "task-002-examples.http").write_bytes(b"GET /correction\n")
+        result = self.audit("first", "NO GO")
+        self.assertIs(result["humanDecisionRequired"], False)
+        self.delivered()
+        path = self.root / "cycles/001/plan.json"
+        original = path.read_bytes()
+        plan = json.loads(original)
+        digest = plan.pop("exampleFingerprints")[initial.name]
+        for change in ({}, {"exampleFingerprints": None}, {"exampleFingerprints": {}},
+                       {"exampleFingerprints": {initial.name: "0" * 64}},
+                       {"exampleFingerprints": {closed.name: digest}}):
+            with self.subTest(change=change):
+                path.write_text(json.dumps({**plan, **change}), encoding="utf8")
+                with self.assertRaises(ValueError):
+                    self.cmd("debut", "--poursuivre", "001")
+                self.assertFalse((self.root / "cycles/002").exists())
+        path.write_bytes(original)
+        self.cmd("debut", "--poursuivre", "001")
+        second = json.loads((self.root / "cycles/002/plan.json").read_bytes())
+        self.assertEqual(second["exampleFingerprints"], result["taskInventory"]["exampleFingerprints"])
+        self.assertEqual(second["ordre"], ["002"])
+
+    def test_legacy_report_without_plan_fingerprint_requires_manual_continuation(self):
+        self.cmd("debut", "--mandat", "Initial scope")
+        result = self.audit("first", "NO GO")
+        self.delivered()
+        result.pop("planFingerprint", None)
+        (self.root / "cycles/001/resultat.json").write_text(json.dumps(result), encoding="utf8")
+        with self.assertRaises(ValueError):
+            self.cmd("debut", "--poursuivre", "001")
+        self.assertFalse((self.root / "cycles/002").exists())
+        self.restart()
+
     def test_mandate_pauses_when_an_initial_http_example_changes(self):
         example = self.tasks / "task-001-examples.http"
         example.write_bytes(b"GET /initial\n")
@@ -370,6 +410,23 @@ class LoopTest(unittest.TestCase):
             self.cmd("debut", "--poursuivre", "001")
         self.assertFalse((self.root / "cycles/002").exists())
 
+    def test_optional_task_cannot_hide_a_changed_initial_prompt(self):
+        prompt = self.tasks / "task-001.md"
+        original = prompt.read_bytes()
+        self.cmd("debut", "--mandat", "Initial scope")
+        first = self.root / "cycles/001"
+        (first / "reserves.md").write_text("Optional follow-up")
+        audit = self.root / "validation/optional"
+        audit.mkdir(parents=True)
+        (audit / "index.md").write_text("# Story 001 - GO avec réserves\n", encoding="utf8")
+        prompt.write_bytes(original + b"\nExpanded scope")
+        args = ("bilan", "--audit", "optional", "--facultatives")
+        with self.assertRaisesRegex(ValueError, "Open prompts changed"):
+            self.cmd(*args)
+        self.assertFalse((first / "resultat.json").exists())
+        prompt.write_bytes(original)
+        self.assertEqual(json.loads(self.cmd(*args))["decision"], "RENDRE_AVEC_RESERVES")
+
     def test_story_changed_before_report_needs_a_decision(self):
         self.cmd("debut", "--mandat", "Initial scope")
         (self.root / "story.md").write_text("New scope")
@@ -378,6 +435,20 @@ class LoopTest(unittest.TestCase):
         result = self.audit("first", "NO GO")
         self.assertEqual((result["decision"], result["reasons"]), ("PAUSE", ["story-changed"]))
         self.assertIs(result["humanDecisionRequired"], True)
+
+    def test_changed_story_blocks_both_positive_verdicts_until_restored(self):
+        story = self.root / "story.md"
+        original = story.read_bytes()
+        self.cmd("debut", "--mandat", "Initial scope")
+        self.close("001")
+        story.write_bytes(b"New scope")
+        for name, verdict in (("ready", "GO"), ("optional", "GO avec réserves")):
+            with self.subTest(verdict=verdict):
+                with self.assertRaisesRegex(ValueError, "Story changed"):
+                    self.audit(name, verdict)
+                self.assertFalse((self.root / "cycles/001/resultat.json").exists())
+        story.write_bytes(original)
+        self.assertEqual(json.loads(self.cmd("bilan", "--audit", "ready"))["decision"], "RENDRE")
 
     def test_continuation_rejects_inconsistent_results(self):
         self.cmd("debut", "--mandat", "Fix the blocker")

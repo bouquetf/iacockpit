@@ -1,0 +1,46 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/078-replay-4406f0e",
+    "head": "73deea8bee785b36ffd0f71fcde8028a88496c13"
+  },
+  "audits": [
+    "20270102-032315-0b2493b",
+    "20270102-111051-f9afd83",
+    "20270102-114715-5b399bb"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "003",
+  "objective": "Verify the initial HTTP inventory at continuation and the story scope for every verdict",
+  "mandate": "Verify the initial HTTP inventory at continuation and the story scope for every verdict",
+  "storyFingerprint": "e759074b0880823484a6364d1ad428af73c2aa598fa90f360d7c9b38b82eb42f",
+  "ordre": [
+    "004"
+  ],
+  "disponibles": [
+    "004"
+  ],
+  "terminees": [
+    "001",
+    "002",
+    "003"
+  ],
+  "taches": {
+    "004": {
+      "priorite": 99,
+      "dependances": [
+        "003"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "3d66ae7df22f59448db0e63e08e672c1caff31d1db5c1ff8d6208e4ca4a75cf9"
+    }
+  },
+  "completedFingerprints": {
+    "001": "c4dd3d7a8ef90349bf658884ebfc14d807f20670c9e4b605e4365d3c7b467a50",
+    "002": "8a8420f081056ac878e98311e7549d7a912bb301e618d62c15b1edb8bef86683",
+    "003": "ef97c5804039af06059b50116000d703e758f7f891ba73d3132435d43eb5837e"
+  },
+  "exampleFingerprints": {}
+}

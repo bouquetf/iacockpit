@@ -1,5 +1,9 @@
 # Reprendre après interruption
 
+Sous mandat, vérifier la story et les consignes des tâches initiales encore ouvertes à chaque bilan. Une modification entraîne une pause sur NO GO et interdit la restitution d’un GO, même avec des réserves facultatives. Réconcilier la portée avant de reprendre.
+
+Après transmission, `--poursuivre` revérifie les transitions des exemples HTTP et l’empreinte du plan initial enregistrée au bilan. Un simple reformatage JSON est sans effet. Si le plan a changé ou si un ancien résultat ne contient pas cette empreinte, examiner les pièces et suivre la voie manuelle. Ne pas ajouter d’empreinte rétroactivement.
+
 Sous mandat, préserver dès le lancement les tâches déjà terminées. Leur réouverture, modification ou suppression avant le bilan interdit la poursuite automatique. Seule une tâche ouverte dans le plan peut rejoindre les tâches terminées. Attribuer un nouveau numéro à une régression selon les [règles de conversion](../../validation-tasks-fr/references/regles.md). Si un ancien plan ne permet pas de vérifier l’état initial, examiner les pièces et suivre la voie manuelle sans réécrire le plan.
 
 Avant toute relance, vérifier si le parent ou un agent a signalé `cyber_policy`. Dans ce cas, appliquer la [procédure d’interruption](../../../../docs/guides/workflow.md#interruption-pour-risque-cyber) avant de reprendre les travaux indépendants.

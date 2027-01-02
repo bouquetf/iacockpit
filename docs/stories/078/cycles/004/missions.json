@@ -1,0 +1,9 @@
+[
+  {"id":"a784","role":"story_realisation","scope":"task-004","paths":[".agents/skills/story-loop-fr/scripts/cycle.py",".agents/skills/story-loop-fr/scripts/test_cycle.py"],"minutes":15},
+  {"id":"r784","role":"story_relecture","scope":"task-004","paths":[],"minutes":10,"reviews":"a784"},
+  {"id":"v784","role":"story_validation","scope":"story-078","paths":[],"minutes":12},
+  {"id":"t784","role":"qa_trace","scope":"story-078","paths":[],"minutes":5},
+  {"id":"g784","role":"qa_governance","scope":"story-078","paths":[],"minutes":5},
+  {"id":"b784","role":"story_bilan","scope":"story-078","paths":[],"minutes":5},
+  {"id":"p784","role":"story_release","scope":"story-078","paths":[],"minutes":5}
+]

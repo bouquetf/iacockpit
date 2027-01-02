@@ -113,6 +113,11 @@ def read_plan(path):
     return plan, diagnostics_policy(plan)
 
 
+def plan_fingerprint(plan):
+    # Bind the original names as well as the contents, independent of JSON formatting.
+    return hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
 def story_fingerprint(story):
     return hashlib.sha256((story / "story.md").read_bytes()).hexdigest()
 
@@ -129,6 +134,12 @@ def audit_index(story, plan, name):
 def example_fingerprints(story):
     return {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
             for path in sorted((story / "story").glob("task-*-examples*.http"))}
+
+
+def task_transitions(plan, current):
+    closed = sorted(set(plan["ordre"]) & set(current["terminees"]))
+    created = sorted(set(current["ordre"]) - set(plan["ordre"]) - set(plan["terminees"]))
+    return closed, created
 
 
 def examples_match(plan, examples, closed, created):
@@ -188,6 +199,12 @@ def continuation_scope(last, previous, identity, story, current):
             "Task inventory changed since the report")
     require(completed_match(plan, current["completedFingerprints"]),
             "Missing or inconsistent initial completed task fingerprints")
+    closed, created = task_transitions(plan, current)
+    require(isinstance(plan.get("exampleFingerprints"), dict)
+            and examples_match(plan, current["exampleFingerprints"], closed, created),
+            "Missing or inconsistent initial HTTP example fingerprints")
+    require(previous.get("planFingerprint") == plan_fingerprint(plan),
+            "Missing plan fingerprint or plan changed since the report")
     return dict(continuedAfter=last.name, objective=mandate, mandate=mandate,
                 storyFingerprint=plan["storyFingerprint"])
 
@@ -302,8 +319,7 @@ def main():
     title = lines[0].strip().strip("*")
     verdict = re.search(r"\b(NO GO|GO avec réserves|GO)$", title)
     require(verdict, "Verdict absent ou ambigu dans le titre")
-    closed = sorted(set(before["ordre"]) & set(current["terminees"]))
-    created = sorted(set(current["ordre"]) - set(before["ordre"]) - set(before["terminees"]))
+    closed, created = task_transitions(before, current)
     missing = set(before["ordre"]) - set(closed) - set(current["ordre"])
     require(not missing, f"Tâches disparues {missing}")
     for n in closed:
@@ -331,12 +347,14 @@ def main():
         if not examples_match(before, current["exampleFingerprints"], closed, created):
             require(verdict[1] == "NO GO", "HTTP examples changed since the mandate")
             reasons.append("example-changed")
+    if mandate and before.get("storyFingerprint") != story_fingerprint(story):
+        require(verdict[1] == "NO GO", "Story changed since the mandate")
+        reasons.append("story-changed")
+    if mandate and any(before["taches"][n]["empreinte"] != current["taches"][n]["empreinte"]
+                       for n in set(before["ordre"]).intersection(current["ordre"])):
+        require(verdict[1] == "NO GO", "Open prompts changed since the mandate")
+        reasons.append("prompt-changed")
     if verdict[1] == "NO GO":
-        if mandate and before.get("storyFingerprint") != story_fingerprint(story):
-            reasons.append("story-changed")
-        if mandate and any(before["taches"][n]["empreinte"] != current["taches"][n]["empreinte"]
-                           for n in set(before["ordre"]).intersection(current["ordre"])):
-            reasons.append("prompt-changed")
         if attempt >= MAX_CYCLES:
             reasons.append("cycle-budget")
         if attempt > 1 and prev.get("verdict") == "NO GO":
@@ -363,6 +381,7 @@ def main():
     if mandate:
         result["mandate"] = mandate
     if can_continue:
+        result["planFingerprint"] = plan_fingerprint(before)
         result["auditFingerprint"] = hashlib.sha256(audit).hexdigest()
         result["taskInventory"] = current
     save(last/"resultat.json", result)
