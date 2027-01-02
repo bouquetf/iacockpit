@@ -10,7 +10,7 @@ Run `$story-docs story 001` from the target worktree. Use the actual three-digit
 ## Establish what users can do
 
 1. Read the root project rules, the story under `docs/stories/<id>/` or `<id>-done/`, its acceptance criteria, completed tasks and relevant diff. Check the latest applicable audit and test evidence. On a documentation-only checkout use the implemented behavior and its tests. Resolve mismatches before making claims.
-2. In a loop, require the current cycle's final decision to be `RENDRE` or `RENDRE_AVEC_RESERVES`. In an interactive workflow, wait for the required tests and user review. Skip failed, partial, planning and read-only runs. Describe only delivered behavior. Mention any optional restriction that affects the user. If nothing changes for users, record why in the handoff and leave both files untouched.
+2. In a loop, require the current cycle's final decision to be `RENDRE` or `RENDRE_AVEC_RESERVES`. In an interactive workflow, wait for the required tests and any mandatory or requested user review. Skip failed, partial, planning and read-only runs. Describe only delivered behavior. Mention any optional restriction that affects the user. If nothing changes for users, record why in the handoff and leave both files untouched.
 
 ## Write the two deliverables
 
