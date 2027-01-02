@@ -1,0 +1,7 @@
+# Tâche 003 · B02 · NFR-R-004
+
+00 h 54–57 CET, base a9f96ce, candidat 8130eba2c6646203ae81d421095516e80db866f9e5c8c8e48cfa2ff94e9ea66f. Contextes vierges a3 fix_backend, r3 qa_robustesse et i3 qa_increment, modèle et coût non communiqués. Seul InstructionJourneyTest.java a changé dans le produit. JDK 25, anglais vérifié. Relecture favorable, aucun écart de mandat ni reprise.
+
+Le test prolonge le refus existant. Dépôt fictif indisponible, erreur explicite sans cause sensible, sans lecture et journal inchangé. Après restauration dans finally, même contexte intégral et lectures ordonnées de A malgré HEAD en B, aucune nouvelle ligne. Refus de révocation et d’accès conservés. Méthode dédiée simple, répétition limitée du calcul des chemins attendus. Aucun défaut produit révélé.
+
+Commandes depuis la racine via build/iac036/cycle2.ps1 fast puis targeted par le coordinateur. Préfixe commun .\gradlew.bat --offline --no-daemon --max-workers=2. Compilation et style compileJava compileTestJava checkstyleMain checkstyleTest :test --tests '*InstructionTest' --tests '*ProfileTest' --continue --warning-mode all, puis :test --tests '*InstructionJourneyTest'. Codes 0, 29 et 51 s respectivement. XML sous build/iac036/iac036-fast-c5a9eebd/test et iac036-targeted-52c4033d/test. 32 tests rapides et un parcours réellement exécuté, aucune omission, erreur, fuite détectée ni échec. PostgreSQL 17 jetable arrêté. Clôture task-003-done.md sans exemple HTTP.
