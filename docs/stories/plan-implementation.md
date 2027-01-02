@@ -12,6 +12,8 @@ La [PR n° 78](https://github.com/bouquetf/iacockpit/pull/78) a intégré [#040]
 
 ## Ordre d’implémentation recommandé
 
+Après #073, la [story #087](087-done/story.md) prépare l’émetteur indépendant. La clôture est incluse dans la branche de livraison. Seule l’intégration vérifiée débloque une dépendance.
+
 Les fiches conservent leurs identifiants. Les vagues indiquent des priorités, les flèches un ordre de réalisation dans une même vague. Seuls les prérequis du catalogue conditionnent le démarrage. Les jalons sont des objectifs d’usage, sans date de livraison ni publication automatique.
 
 | Vague | Livraison et qualité | Agents IA | Plateforme et métier | Résultat à essayer |
@@ -192,6 +194,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#073](073-done/story.md) | Vérifier les mesures avant promotion | #027, #071 | [Preuves de promotion](#fiabilisation-des-preuves-de-promotion) |
 | [#074](074/story.md) | Sauvegarder une instance locale personnalisée | #064 | Port local configurable après #064, sans bloquer #065 |
 | [#077](077/story.md) | Mettre à jour IAFlow vers la version 0.10.0 | Aucun | [Guide du workflow](../guides/workflow.md) |
+| [#087](087-done/story.md) | Préparer et réutiliser l’émetteur indépendant | #073 | [Procédure d’exploitation](../guides/emetteur-independant.md) |
 
 ## Diagramme de dépendances
 
@@ -256,6 +259,7 @@ flowchart LR
     S029 --> S069
     S029 --> S065
     S064 --> S065
+    S073["073 · Preuves de promotion (terminée)"] --> S087["087 · Émetteur indépendant réutilisable (clôture préparée)"]
     S077["077 · Mettre à jour IAFlow vers la version 0.10.0"]
     S064 --> S074["074 · Sauvegarder une instance locale personnalisée"]
     S064 --> S003

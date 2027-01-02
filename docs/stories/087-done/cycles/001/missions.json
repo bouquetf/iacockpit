@@ -1,0 +1,74 @@
+[
+  {
+    "id": "a871",
+    "role": "story_realisation",
+    "scope": "task-001",
+    "paths": [
+      "ci/issuer_identity.py",
+      "ci/test_issuer_identity.py"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "r871",
+    "role": "story_relecture",
+    "scope": "task-001",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "a871"
+  },
+  {
+    "id": "a872",
+    "role": "story_realisation",
+    "scope": "task-002",
+    "paths": [
+      "ci/issuer.py",
+      "ci/issuer_policy.py",
+      "ci/test_issuer.py"
+    ],
+    "minutes": 20
+  },
+  {
+    "id": "r872",
+    "role": "story_relecture",
+    "scope": "task-002",
+    "paths": [],
+    "minutes": 10,
+    "reviews": "a872"
+  },
+  {
+    "id": "v87",
+    "role": "story_validation",
+    "scope": "story-087",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "g87",
+    "role": "qa_governance",
+    "scope": "story-087",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "t87",
+    "role": "qa_trace",
+    "scope": "story-087",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "b87",
+    "role": "story_bilan",
+    "scope": "story-087",
+    "paths": [],
+    "minutes": 10
+  },
+  {
+    "id": "p87",
+    "role": "story_release",
+    "scope": "story-087",
+    "paths": [],
+    "minutes": 10
+  }
+]

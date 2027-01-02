@@ -293,6 +293,13 @@ La trace expurgée par test fournit l’identifiant haché, la suite, l’index,
 
 Le serveur et Chromium se partagent les plafonds du runner après construction. Le serveur reçoit 2 CPU, 5 Gio de mémoire et 8 Gio temporaires, Chromium 2 CPU, 3 Gio et 2 Gio temporaires. La base conserve son plafond séparé. Pour décider, conserver les scripts navigateur de confiance utilisés pour `profileSha256`, le bloc Gradle `verifyModules`, `GatewayBoundaryTest.java` et le profil d’inspection de la même installation de confiance. Une modification de ces contrôles nécessite une nouvelle revue.
 
+### Émetteur local
+
+Pour les PR nécessitant une attestation, le coordinateur assure la
+[disponibilité du service](../docs/guides/emetteur-independant.md).
+La préparation ne délivre aucun mandat. Sur l’hôte de confiance, vérifier
+le cycle de vie avec `python -B -m unittest ci.test_issuer_identity ci.test_issuer`.
+
 ### Revue indépendante
 
 Dans un autre terminal de confiance, choisir la tentative du registre. Garder l’inventaire et les exports privés. Protéger `reviews/` comme le registre et ne jamais y copier un verdict du candidat.

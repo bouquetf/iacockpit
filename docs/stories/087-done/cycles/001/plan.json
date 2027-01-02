@@ -1,0 +1,36 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/087-reusable-issuer",
+    "head": "4406f0edffcdc851df7b02df3bf63981b093ad1e"
+  },
+  "audits": [],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "ordre": [
+    "001",
+    "002"
+  ],
+  "disponibles": [
+    "001"
+  ],
+  "terminees": [],
+  "taches": {
+    "001": {
+      "priorite": 99,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "c6f92d9e0d80e2e6207beeed271efb02dd7367964b9716081100a6b16071e3dc"
+    },
+    "002": {
+      "priorite": 99,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "a4ea35a4b2685cc9abe4d5403d29b6018dab3133ec8ac115504ce301226f8bdc"
+    }
+  }
+}

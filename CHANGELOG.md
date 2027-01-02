@@ -3,6 +3,7 @@
 ## À paraître
 
 - [Story 073](docs/functional/073.md) — Avant une promotion, vérifiez les relevés de concurrence et de saturation du paquet. En cas de blocage, identifiez les mesures manquantes et préparez une nouvelle collecte avec une branche témoin.
+- [Story 087](docs/functional/087.md) — Le coordinateur prépare et réutilise automatiquement l’identité de l’émetteur. Une fois l’installation habilitée, il redémarre le service si nécessaire.
 - [Story 064](docs/functional/064.md) — Avant une mise à jour, sauvegardez vos projets, actions et profils, puis vérifiez leur récupération sur une instance isolée. La sauvegarde s’arrête si le nom `db` ne désigne pas clairement la base attendue. Un manifeste incomplet ou mal typé est refusé avant la création de la cible. Conservez la copie vérifiée dans un dossier privé hors de TEST.
 - [Story 036](docs/functional/036.md) — Le service de préparation conserve la version et l’ordre des consignes lues pour chaque tentative. Gardez la révision d’origine disponible et approuvée pour la reprise. La consultation depuis une session d’agent reste à venir.
 - [Story 040](docs/functional/040.md) — Définissez dans un brouillon les liens entre vos types et le nombre de cibles autorisées. Si un exemple enfreint une limite, l’API indique lequel corriger.
