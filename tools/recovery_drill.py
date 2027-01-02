@@ -1,5 +1,9 @@
-"""Exercise recovery with synthetic data only. Requires the local postgres:17 image."""
+"""Exercise recovery with synthetic data only. Requires host Git and the local postgres:17 image."""
+import json
+import os
+import subprocess
 import sys
+import tarfile
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,6 +23,88 @@ VERSION = dict(image="sha256:" + "1" * 64, revision="a" * 40, package="2" * 64)
 P1, P2, ACTION = (str(uuid4()) for _ in range(3))
 MARKER = "synthetic-private-" + uuid4().hex
 REAL_DUMP = pg.dump
+AGENT = dict(resource="project", model="local-chat", harness="local")
+MANIFEST = dict(
+    name="Local modeling", projectId=P1, steps=["proposal", "verification", "publication"],
+    review="required", decision="human-approval",
+    proposer=dict(AGENT, id="model-designer", capability="propose", input="brief",
+                  output="proposal", skill="modeling"),
+    verifier=dict(AGENT, id="model-reviewer", capability="verify", input="proposal",
+                  output="review", skill="verification"),
+)
+# JSON is valid YAML and lets the database and Git share one project-scoped definition.
+PROFILE = json.dumps(MANIFEST).encode()
+
+
+def git(repo, *args, data=b""):
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_ALLOW_PROTOCOL="",
+               GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
+    return subprocess.run(["git", "--no-replace-objects", "--git-dir=" + str(repo),
+                           "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", *args],
+                          cwd=repo, env=env, input=data, capture_output=True, timeout=5, check=True).stdout
+
+
+def object_path(oid):
+    require(store.matches("[0-9a-f]{40}", oid), "Invalid synthetic Git object ID")
+    return f"objects/{oid[:2]}/{oid[2:]}"
+
+
+def install_catalog(db):
+    with tempfile.TemporaryDirectory(prefix="iac064-git-") as temp:
+        repo = Path(temp).resolve()
+        git(repo, "init", "--bare", "--template=", "--object-format=sha1", "-b", "main")
+        blob = git(repo, "hash-object", "-w", "--stdin", data=PROFILE).decode().strip()
+        tree = git(repo, "mktree", "-z", data=f"100644 blob {blob}\tprofile.yaml\0".encode()).decode().strip()
+        revision = git(repo, "commit-tree", tree, "-m", "Synthetic profile").decode().strip()
+        git(repo, "update-ref", "HEAD", revision)
+        # Keep the independent file marker used by recovery_capture_probe.
+        (repo / "profile").write_bytes(MARKER.encode())
+        paths = ("HEAD", "refs/heads/main", object_path(revision), object_path(tree), object_path(blob))
+        with tempfile.TemporaryFile() as stream:
+            with tarfile.open(fileobj=stream, mode="w") as archive:
+                for name in (*paths, "profile"):
+                    archive.add(repo / name, arcname=name)
+            stream.seek(0)
+            pg.docker("exec", db, "mkdir", "/catalog")
+            pg.docker("exec", "-i", db, "tar", "-C", "/catalog", "-xf", "-", stdin=stream)
+        return revision, paths
+
+
+def check_restored_catalog(db, revision, paths):
+    profile = json.loads(pg.sql(db, f"SELECT profile FROM projects WHERE id='{P1}'"))
+    require(profile == dict(revision=revision, manifest=MANIFEST), "Recovered project profile mismatch")
+    with tempfile.TemporaryDirectory(prefix="iac064-git-") as temp:
+        repo = Path(temp).resolve()
+        snapshot = repo / "restored.tar"
+        pg.catalog(db, snapshot)
+        # Read only the expected loose objects and refs, never Git configuration or hooks.
+        with tarfile.open(snapshot, "r:") as archive:
+            for name in paths:
+                item = archive.getmember("./" + name)
+                require(item.isfile() and item.size <= 16384, "Unexpected Git entry")
+                path = repo / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with archive.extractfile(item) as source:
+                    path.write_bytes(source.read())
+        require(git(repo, "rev-parse", "HEAD").decode().strip() == revision
+                and git(repo, "cat-file", "-t", revision) == b"commit\n", "Recovered Git revision mismatch")
+        request = ("cat-file", "blob", revision + ":profile.yaml")
+        require(git(repo, *request) == PROFILE, "Recovered Git profile mismatch")
+        print("Recovered project profile from Git after restart")
+        # Damage only the disposable host copy. The commit and its tree still exist.
+        blob = git(repo, "rev-parse", revision + ":profile.yaml").decode().strip()
+        (repo / object_path(blob)).unlink()
+        status = git(repo, "cat-file", "--batch-check=%(objectname) %(objecttype)",
+                     data=f"{revision}\n{blob}\n".encode())
+        require(status == f"{revision} commit\n{blob} missing\n".encode(),
+                "Expected a readable commit and a missing profile blob")
+        try:
+            git(repo, *request)
+        except subprocess.CalledProcessError:
+            print("Missing Git profile object rejected")
+        else:
+            raise ValueError("Missing Git profile object accepted")
 
 
 def populate(db):
@@ -34,9 +120,11 @@ def populate(db):
         pg.sql(db, body.decode() + f"""
             INSERT INTO flyway_schema_history VALUES ({rank},'{name[1:6]}','{name}',{checksum},true);
         """)
+    revision, paths = install_catalog(db)
+    profile = json.dumps(dict(revision=revision, manifest=MANIFEST))
     pg.sql(db, f"""
         INSERT INTO projects(id,name,status,owner_id,profile) VALUES
-            ('{P1}','One','ACTIVE','local','{{"name":"sample"}}'), ('{P2}','Two','ACTIVE','local',NULL);
+            ('{P1}','One','ACTIVE','local','{profile}'), ('{P2}','Two','ACTIVE','local',NULL);
         INSERT INTO actions(id,title,state,primary_project_id,revision,owner_id)
             VALUES ('{ACTION}','{MARKER}','IN_PROGRESS','{P1}',2,'local');
         INSERT INTO action_project_links(action_id,project_id)
@@ -50,11 +138,7 @@ def populate(db):
         INSERT INTO idempotency_keys(key,method,path,response_status,actor_id)
             VALUES ('k','POST','/example',201,'local');
     """)
-    pg.docker("exec", "-i", db, "sh", "-ec",
-              "mkdir -p /catalog/.git/refs/heads; cat > /catalog/profile; "
-              "echo ref: refs/heads/main > /catalog/.git/HEAD; "
-              "echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa > /catalog/.git/refs/heads/main",
-              input=MARKER.encode())
+    return revision, paths
 
 
 def check_sample(db):
@@ -131,7 +215,7 @@ def run():
         root = Path(temp).resolve() / "recovery"
         store.initialize(root, [recovery.ROOT])
         with pg.fresh() as source:
-            populate(source)
+            revision, paths = populate(source)
             check_sample(source)
             original = pg.snapshot(source)
             with patch.object(pg, "dump", concurrent_dump):
@@ -151,6 +235,7 @@ def run():
         require(directory.name == generation and data["database"] == original, "Lost generation A")
         with pg.restored(directory, data) as target:
             check_sample(target)
+            check_restored_catalog(target, revision, paths)
             require(pg.snapshot(target) == original, "Changed recovered data")
         print("Recovered A without source, all owned resources removed")
 

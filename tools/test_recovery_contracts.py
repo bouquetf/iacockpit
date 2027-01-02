@@ -274,6 +274,7 @@ class DeploymentReceiptTests(fixtures.InstalledContainers, RecoveryCase):
     def setUp(self):
         super().setUp()
         self.db, self.app = self.installed_containers()
+        self.network_members = self.members.keys()
         self.entrypoint = recovery.LOCAL_ENTRYPOINT
         self.labels = {"org.opencontainers.image.revision": VERSION["revision"],
                        "io.iacockpit.package": VERSION["package"]}
@@ -295,6 +296,12 @@ class DeploymentReceiptTests(fixtures.InstalledContainers, RecoveryCase):
         self.enterContext(redirect_stdout(io.StringIO()))
 
     def command(self, *args, **kwargs):
+        if args == ("network", "inspect", "--format", "{{json .Containers}}", "shared"):
+            return json.dumps(dict.fromkeys(self.network_members, {}))
+        if args == ("exec", "app", "getent", "ahosts", "db"):
+            if isinstance(self.resolution, subprocess.CalledProcessError):
+                raise self.resolution
+            return self.resolution
         if args[0] == "compose" and args[-3:] == ("config", "--format", "json"):
             return json.dumps(self.config)
         if args == ("container", "ls", "-aq", "--no-trunc"):
@@ -329,6 +336,7 @@ class DeploymentReceiptTests(fixtures.InstalledContainers, RecoveryCase):
     def test_replacement_records_new_verified_generation_and_previous_application(self):
         previous = self.capture()
         self.apply()
+        self.docker.assert_any_call("exec", self.app["Id"], "getent", "ahosts", "db")
         self.rollout.assert_called_once()
         self.check.assert_called_once()
         self.assert_receipt("healthy", backed_up=True)
@@ -361,6 +369,63 @@ class DeploymentReceiptTests(fixtures.InstalledContainers, RecoveryCase):
     def test_installed_host_override_blocks_capture_and_replacement(self):
         self.app["HostConfig"]["ExtraHosts"] = ["DB:192.0.2.10"]
         self.assert_redirect_rejected("database host")
+
+    def test_missing_app_network_blocks_capture_and_replacement(self):
+        self.app["NetworkSettings"]["Networks"].clear()
+        self.assert_redirect_rejected("database network")
+
+    def test_database_absent_from_network_inventory_blocks_capture_and_replacement(self):
+        self.network_members = [self.app["Id"]]
+        self.assert_redirect_rejected("database network")
+
+    def test_failed_getent_blocks_capture_and_replacement_without_disclosing_details(self):
+        self.resolution = subprocess.CalledProcessError(2, ["getent", "private-marker"], stderr=b"private-marker")
+        self.assert_redirect_rejected("^Unverified database network identity$")
+
+    def test_second_app_network_blocks_capture_and_replacement(self):
+        self.app["NetworkSettings"]["Networks"]["other"] = dict(NetworkID="second")
+        self.assert_redirect_rejected("database network")
+
+    def add_peer(self, alias):
+        peer = deepcopy(self.db)
+        peer.update(Id="other", Name="/other")
+        peer["NetworkSettings"]["Networks"]["iacockpit_default"].update(IPAddress="192.0.2.3", Aliases=[alias])
+        self.members["other"] = peer
+
+    def test_unrelated_network_member_allows_replacement(self):
+        self.add_peer("other")
+        self.apply()
+        self.rollout.assert_called_once()
+
+    def test_disjoint_database_and_another_db_alias_block_capture_and_replacement(self):
+        self.add_peer("db")
+        self.db["NetworkSettings"]["Networks"]["iacockpit_default"]["NetworkID"] = "disjoint"
+        self.resolution = "192.0.2.3 STREAM db"
+        self.assert_redirect_rejected("database network")
+
+    def test_disjoint_database_blocks_even_if_the_address_is_reused(self):
+        self.db["NetworkSettings"]["Networks"]["iacockpit_default"]["NetworkID"] = "disjoint"
+        self.assert_redirect_rejected("database network")
+
+    def test_missing_db_alias_blocks_capture_and_replacement(self):
+        self.db["NetworkSettings"]["Networks"]["iacockpit_default"]["Aliases"] = ["other"]
+        self.assert_redirect_rejected("database network")
+
+    def test_competing_alias_blocks_even_if_lookup_returns_only_the_expected_address(self):
+        self.add_peer("DB")
+        self.assert_redirect_rejected("database network")
+
+    def test_wrong_address_blocks_capture_and_replacement(self):
+        self.resolution = "192.0.2.3 STREAM db"
+        self.assert_redirect_rejected("database network")
+
+    def test_multiple_addresses_block_capture_and_replacement(self):
+        self.resolution += "\n192.0.2.3 STREAM db"
+        self.assert_redirect_rejected("database network")
+
+    def test_missing_address_blocks_capture_and_replacement(self):
+        self.resolution = ""
+        self.assert_redirect_rejected("database network")
 
     def test_candidate_host_mapping_blocks_capture_and_replacement(self):
         self.config["services"]["app"]["extra_hosts"] = {"db": "192.0.2.10"}

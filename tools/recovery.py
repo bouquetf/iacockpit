@@ -147,6 +147,38 @@ def check_database_host(extra_hosts):
                 "Unexpected database host override")
 
 
+def check_database_network(db, app):
+    """Match the installed app's db lookup to the selected container on its Compose network."""
+    reason = "Unverified database network identity"
+    application = pg.inspect(app)
+    networks = application.get("NetworkSettings", {}).get("Networks")
+    require(networks and len(networks) == 1, reason)
+    name, = networks
+    network = networks[name].get("NetworkID")
+    require(network, reason)
+    members = json.loads(pg.docker("network", "inspect", "--format", "{{json .Containers}}", network))
+    require(isinstance(members, dict) and {app, db} <= members.keys(), reason)
+
+    # A single DNS response need not expose every container claiming the alias.
+    address = None
+    for identifier in members:
+        item = application if identifier == app else pg.inspect(identifier)
+        endpoint = item["NetworkSettings"]["Networks"].get(name)
+        require(item["Id"] == identifier and endpoint and endpoint.get("NetworkID") == network, reason)
+        names = [item["Name"].lstrip("/"), *(endpoint.get("Aliases") or ()), *(endpoint.get("DNSNames") or ())]
+        owns_alias = any(alias.lower().rstrip(".") == "db" for alias in names)
+        require(owns_alias == (identifier == db), reason)
+        if identifier == db:
+            address = endpoint.get("IPAddress")
+
+    # getent repeats the same address for different socket types.
+    try:
+        lookup = pg.docker("exec", app, "getent", "ahosts", "db")
+    except subprocess.CalledProcessError:
+        raise store.RecoveryError(reason) from None
+    require(address and {line.split()[0] for line in lookup.splitlines() if line.strip()} == {address}, reason)
+
+
 def installed(db, app):
     item = pg.inspect(db)
     check_database_environment(item["Config"].get("Env"))
@@ -341,7 +373,9 @@ def backup(state, db, app, *, release=None, operation=None):
             pg.schema(db, first=True)
             return "empty-first-start"
     require(app, "Installed application required")
-    return capture(storage(state, locations), db, app["Id"], application(app), operation=operation)
+    version = application(app)
+    check_database_network(db, app["Id"])
+    return capture(storage(state, locations), db, app["Id"], version, operation=operation)
 
 
 def diagnostic(error):

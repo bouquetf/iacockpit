@@ -6,7 +6,7 @@ Cette note complète la [procédure de reprise](../../guides/deploiement-local.m
 
 - **Confidentialité.** La base exportée, le catalogue, son historique Git, les fichiers temporaires et les copies interrompues restent en clair. Stockez-les sur un support chiffré de confiance, hors des volumes applicatifs, de Jenkins et de TEST. Réservez les droits au propriétaire et protégez aussi les transferts. Le système, les administrateurs du poste et les personnes contrôlant Docker restent de confiance. Le reçu et les sorties locales peuvent révéler des chemins.
 - **Intégrité.** Gardez ensemble `verified.json` et le dossier de génération correspondant. Les empreintes détectent un écart avec la référence conservée. Si quelqu’un remplace aussi les références, leur concordance ne prouve ni l’origine ni l’authenticité de la copie. Ne restaurez que depuis une source de confiance. Le reçu de mise en service `receipt.json` décrit la tentative et ne remplace aucune pièce.
-- **Installation.** La commande vise la configuration standard sur le port 8080. Une autre valeur de `IACOCKPIT_PORT` entraîne un refus. Conservez l’image installée et les versions compatibles. Une configuration ou un stockage inconnu peut bloquer la mise à jour.
+- **Installation.** La commande vise la configuration standard sur le port 8080. Une autre valeur de `IACOCKPIT_PORT` entraîne un refus. Conservez l’image installée et les versions compatibles. Le contrôle du nom `db` exige un seul réseau applicatif et une adresse IPv4 unique. Il vérifie la résolution depuis le conteneur juste avant la capture. Il ne consulte pas le cache DNS de la JVM et ne protège pas contre un changement de réseau ultérieur. Conservez une configuration stable pendant l’opération.
 - **Catalogue.** Fermez les éditeurs et suspendez les synchronisations et opérations Git pendant la capture. Le montage en lecture seule côté application laisse l’hôte libre d’écrire. Les inventaires avant, pendant et après repèrent les différences observables. Un changement transitoire entre deux lectures peut leur échapper.
 
 ## Incident et reprise
@@ -28,7 +28,7 @@ Sur le plus grand historique essayé, l’écriture concurrente a attendu enviro
 
 ### Protocole reproductible
 
-Depuis cette version de la story, avec Python 3.13.7 sous Windows, Docker local 29.9.2, cgroup v2 et l’image locale PostgreSQL 17.12, exécuter `python -B tools/recovery_capture_probe.py`. Voir la [sonde](../../../tools/recovery_capture_probe.py) et les [mesures brutes](cycles/003/mesures.json).
+Pour reproduire les mesures historiques avec Python 3.13.7 sous Windows, Docker local 29.9.2, cgroup v2 et l’image locale PostgreSQL 17.12, utiliser la version du 30 décembre 2026 et exécuter `python -B tools/recovery_capture_probe.py`. Voir la [sonde](../../../tools/recovery_capture_probe.py) et les [mesures brutes](cycles/003/mesures.json).
 
 - Un essai par taille en série. Source neuve et cible vierge hors réseau, chacune limitée à un processeur, 1 Gio et 128 processus. Deux projets, une action partagée, un historique de mutations très répétitif et le même catalogue synthétique de 10 240 octets au format tar. Aucun préchauffage dédié. Le calcul de référence avant capture peut déjà alimenter les caches.
 - La sonde observe une mise à jour bloquée sur `actions`, son processus et le verrou `SHARE` qui la retient. La colonne « Écriture » va de `pg_locks.waitstart` à `UPDATE … RETURNING clock_timestamp()` du même processus. Elle inclut le traitement jusqu’au retour de la ligne. Les durées intérieure et extérieure du contexte de verrouillage, sur l’horloge monotone de l’hôte, encadrent la détention réelle. L’instrumentation ajoute du temps. La capture complète inclut la restauration de contrôle et le redémarrage, après libération du verrou.
@@ -40,6 +40,10 @@ Depuis cette version de la story, avec Python 3.13.7 sous Windows, Docker local 
 La comparaison SQL trie et agrège les lignes de chaque table. Sur de grandes tables ou des lignes plus longues, la mémoire, les fichiers temporaires et la durée de blocage peuvent augmenter. Prévoyez aussi la place pour les générations précédentes, les archives intermédiaires et la restauration. Le petit catalogue constant ne mesure pas l’effet d’un gros dépôt. Un passage, un seul écrivain et trois tailles ne donnent ni dispersion, ni capacité maximale, ni durée de reprise garantie. Aucun seuil de performance ne découle de cet échantillon.
 
 Les migrations SQL sont celles du dépôt. Le registre Flyway et les références Git sont synthétiques. Le catalogue et la base résident dans le même conteneur source de test. La recette ne lance ni l’application complète ni un déploiement réel. Elle ne démontre ni la lecture d’un dépôt Git complet par l’application ni la récupération de futures sources persistantes.
+
+### Vérification du profil Git
+
+La recette actuelle `python -B tools/recovery_drill.py` et la sonde de capture utilisent Git sur le poste. Leur catalogue contient désormais un vrai commit synthétique. Sa taille peut différer des mesures historiques. Après redémarrage de la cible restaurée, la recette vérifie la révision du projet et relit `profile.yaml` depuis les seuls objets restaurés. Elle retire ensuite un objet sur une copie de test jetable et vérifie que Git refuse la lecture. Cette recette ne lance pas l’application et ne valide pas tous les profils d’un catalogue personnel.
 
 ### Contrat du manifeste
 

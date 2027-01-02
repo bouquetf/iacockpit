@@ -331,6 +331,8 @@ class StorageTests(TemporaryCase):
 
 
 class InstalledContainers:
+    resolution = "192.0.2.2 STREAM db\n192.0.2.2 DGRAM\n192.0.2.2 RAW"
+
     def installed_containers(self):
         database = {"Config": {"Labels": {"com.docker.compose.project": "iacockpit",
                                           "com.docker.compose.service": "db"},
@@ -345,8 +347,13 @@ class InstalledContainers:
         database.update(Id="db", State={"Health": {"Status": "healthy"}})
         app.update(Id="app", Image="sha256:" + "a" * 64, State={"Health": {"Status": "healthy"}})
         app["Config"]["Labels"] = {"com.docker.compose.project": "iacockpit", "com.docker.compose.service": "app"}
-        self.enterContext(patch.object(pg, "inspect", side_effect=lambda name: app if name == "iacockpit-app-1"
-                                       else database))
+        self.members = {"app": app, "db": database}
+        for index, (service, container) in enumerate(self.members.items(), 1):
+            name = "iacockpit-" + service + "-1"
+            endpoint = dict(NetworkID="shared", IPAddress=f"192.0.2.{index}", Aliases=[name, service])
+            container.update(Name="/" + name, NetworkSettings={"Networks": {"iacockpit_default": endpoint}})
+        self.enterContext(patch.object(pg, "inspect", side_effect=lambda name: self.members.get(name) or
+                                       {"iacockpit-app-1": app, "iacockpit-db-1": database}[name]))
         self.enterContext(patch.object(recovery, "check_volume"))
         return database, app
 
@@ -373,10 +380,12 @@ class GenerationTests(InstalledContainers, TemporaryCase):
 
     def installed_backup(self, app, labels):
         image = dict(Id=app["Image"], Config=dict(Labels=labels, Entrypoint=app["Config"]["Entrypoint"]))
-        self.docker.side_effect = ["app", "", json.dumps([image])]
+        self.docker.side_effect = ["app", json.dumps([image]), json.dumps(dict.fromkeys(self.members, {})),
+                                   self.resolution, ""]
         with patch.dict(os.environ, COMPOSE_REMOVE_ORPHANS="", IACOCKPIT_PORT="8080"):
             generation = recovery.backup(self.temp / "local", *recovery.local_state())
-        self.docker.assert_called_with("image", "inspect", app["Image"])
+        self.docker.assert_any_call("image", "inspect", app["Image"])
+        self.docker.assert_any_call("exec", app["Id"], "getent", "ahosts", "db")
         directory, manifest = store.latest(self.root)
         self.assertEqual(directory.name, generation)
         self.restore.assert_called_once()
