@@ -1,5 +1,9 @@
 # Plan d’implémentation des stories
 
+La [story 080](080/story.md) organise la reprise des travaux déjà autorisés
+depuis le poste du coordinateur. Son développement est indépendant des
+stories surveillées et ne modifie pas les décisions de livraison.
+
 ## Fiabilisation des preuves de promotion
 
 La [PR n° 80](https://github.com/bouquetf/iacockpit/pull/80) a intégré [#073](073-done/story.md) après #027 et #071. Le [bilan](073-done/cycles/001/bilan.md) conserve les réserves facultatives et la [matrice](073-done/non-fonctionnel.md) détaille les contrôles de concurrence et de saturation.
