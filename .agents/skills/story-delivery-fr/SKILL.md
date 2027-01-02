@@ -11,7 +11,7 @@ Vérifier le dernier résultat et le bilan de la story. Exiger un GO compatible 
 
 Vérifier la politique du plan et les preuves par outil selon la [grille](../validation-workflow-fr/references/qualite.md). Sans version, maintenir la règle stricte. Sous `errors-v1` (ajouter `--policy errors-v1`) ou `regressions-v1`, rejouer la comparaison pour le candidat combiné propre avec `--combined --target <SHA-cible-avant-intégration>`. Exiger le code 0 et les autres contrôles obligatoires. Suspendre toute livraison sur preuve obligatoire manquante ou régression bloquante.
 
-Appliquer [commit-message](../commit-message/SKILL.md). Proposer des lots ciblés. Ne faire de commit, push ou ouverture de PR que sur demande correspondante, puis contrôler le SHA réellement publié. Revalider le résultat combiné avant fusion. L’approbation humaine, l’exploitation et la production restent hors du workflow automatique.
+Appliquer [commit-message](../commit-message/SKILL.md). Proposer des lots ciblés. Ne faire de commit, push ou ouverture de PR que sur demande correspondante, puis contrôler le SHA réellement publié. Une demande initiale explicite de livraison jusqu’à la PR couvre ces trois opérations après GO vérifié. Une demande de préparation du texte de PR reste locale. Ne pas redemander les opérations déjà couvertes. Revalider le résultat combiné avant fusion. L’approbation humaine, l’exploitation et la production restent hors du workflow automatique.
 
 ## Arrêt obligatoire après Jenkins
 

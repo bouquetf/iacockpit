@@ -1,0 +1,17 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [],
+  "reasons": [],
+  "audit": "20270102-122454-73deea8",
+  "verdict": "GO avec réserves",
+  "constats": [],
+  "cloturees": [
+    "004"
+  ],
+  "nouvelles": [],
+  "restantes": [],
+  "decision": "RENDRE_AVEC_RESERVES",
+  "mandate": "Verify the initial HTTP inventory at continuation and the story scope for every verdict"
+}

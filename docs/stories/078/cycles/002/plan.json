@@ -1,0 +1,34 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/078-human-decisions",
+    "head": "f9afd83d032b77124f09e7c2004862e5ee0abd73"
+  },
+  "audits": [
+    "20270102-032315-0b2493b"
+  ],
+  "attempt": 1,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "001",
+  "objective": "Check HTTP examples and trace workflow requirements",
+  "ordre": [
+    "002"
+  ],
+  "disponibles": [
+    "002"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 99,
+      "dependances": [
+        "001"
+      ],
+      "responsable": "story_realisation",
+      "relecture": "story_relecture",
+      "empreinte": "adf700b2dc514a3d1fb2b3fce5c8704a1bca5b925e4a58a93f0fc821dbda8e14"
+    }
+  }
+}

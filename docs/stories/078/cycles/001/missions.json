@@ -1,0 +1,8 @@
+[
+  {"id":"a78","role":"story_realisation","scope":"task-001","paths":[".agents/skills/story-loop-fr/scripts"],"minutes":15},
+  {"id":"r78","role":"story_relecture","scope":"task-001","paths":[],"minutes":10,"reviews":"a78"},
+  {"id":"v78","role":"story_validation","scope":"story-078","paths":[],"minutes":12},
+  {"id":"b78","role":"story_bilan","scope":"story-078","paths":[],"minutes":5},
+  {"id":"p78","role":"story_release","scope":"story-078","paths":[],"minutes":5},
+  {"id":"t78","role":"qa_trace","scope":"story-078","paths":[],"minutes":5}
+]

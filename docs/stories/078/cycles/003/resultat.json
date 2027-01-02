@@ -1,0 +1,16 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [],
+  "reasons": [],
+  "audit": "20270102-114715-5b399bb",
+  "verdict": "GO avec réserves",
+  "constats": [],
+  "cloturees": [
+    "003"
+  ],
+  "nouvelles": [],
+  "restantes": [],
+  "decision": "RENDRE_AVEC_RESERVES"
+}
