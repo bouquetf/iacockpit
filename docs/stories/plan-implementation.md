@@ -192,6 +192,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#073](073-done/story.md) | Vérifier les mesures avant promotion | #027, #071 | [Preuves de promotion](#fiabilisation-des-preuves-de-promotion) |
 | [#074](074/story.md) | Sauvegarder une instance locale personnalisée | #064 | Port local configurable après #064, sans bloquer #065 |
 | [#077](077/story.md) | Mettre à jour IAFlow vers la version 0.10.0 | Aucun | [Guide du workflow](../guides/workflow.md) |
+| [#087](087/story.md) | Préparer et réutiliser l’émetteur indépendant | #073 | [Procédure d’exploitation](../guides/emetteur-independant.md) |
 
 ## Diagramme de dépendances
 
@@ -256,6 +257,7 @@ flowchart LR
     S029 --> S069
     S029 --> S065
     S064 --> S065
+    S073["073 · Preuves de promotion (terminée)"] --> S087["087 · Émetteur indépendant réutilisable"]
     S077["077 · Mettre à jour IAFlow vers la version 0.10.0"]
     S064 --> S074["074 · Sauvegarder une instance locale personnalisée"]
     S064 --> S003

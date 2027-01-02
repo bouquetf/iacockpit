@@ -5,6 +5,13 @@ description: Préparer les preuves et une proposition de PR après validation sa
 
 # Revue avant PR
 
+En cas d’attestation requise, exécuter au préalable et à la reprise
+`python -B -m ci.issuer ensure --config CONFIG` depuis l’hôte de confiance.
+Suivre la [procédure de l’émetteur](../../../docs/guides/emetteur-independant.md).
+Conserver la même identité et le mandat valide. En cas de blocage, signaler
+la cause à l’exploitant sans relancer Jenkins ni solliciter un nouvel accord
+d’observation.
+
 Appliquer la [politique d’historique linéaire](../../../docs/guides/workflow.md#historique-linéaire) pour toute intégration, y compris les clôtures. Sur une branche divergente, rejouer les commits propres à la story sur la cible actualisée dans une branche de préparation si nécessaire. Revalider le candidat. Exiger une avance rapide locale et zéro commit de fusion dans la plage introduite. Ne jamais réécrire une branche publiée.
 
 Vérifier le dernier résultat et le bilan de la story. Exiger un GO compatible avec les tâches restantes et [story-docs](../story-docs/SKILL.md) pour les changements visibles. Charger story_release et qa_trace. Rapprocher base, diff et SHA testé. Si des fichiers ont changé, invalider et rejouer les contrôles affectés. Consolider critère, scénario, test, résultat, version, guide et réserves dans la proposition de PR. Distinguer preuves locales sur arbre modifié et preuves du commit exact sur clone propre. Ne pas inclure de chemins personnels ni de secrets.

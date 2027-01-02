@@ -7,6 +7,9 @@ description: Plan a bounded change with verifiable acceptance criteria.
 
 Read the request, project conventions and current Git status.
 Identify the user outcome, dependencies and excluded work.
+For a required attestation, plan the [issuer check](../../../docs/guides/emetteur-independant.md)
+before Jenkins. Run the trusted host's ensure command on entry and resume
+with the installation configuration. Never use candidate code to issue a receipt.
 Record a small plan in the existing tracker or response.
 For each acceptance criterion name an observable result, a negative case and a check.
 Identify affected contracts, permissions, data migrations and rollback risks.

@@ -1,0 +1,1 @@
+Le 2 janvier 2027, le coordinateur a communiqué l’issue du [cycle](bilan.md), les résultats de réutilisation et le blocage de l’émission sur l’absence de mandat. La transmission ne vaut aucune autorisation de fusion.

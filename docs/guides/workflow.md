@@ -494,6 +494,14 @@ La référence historique du runner #026 est conservée séparément sous le tag
 
 Après un rebase ou un squash, les anciens SHA peuvent rester divergents. Comparer chaque source enregistrée, branche de préparation et tête de PR à la plage réellement intégrée avec [le vérificateur en lecture seule](../../tools/verify_integration.py). Le [workflow de nettoyage](../../.agents/skills/story-cleanup-fr/SKILL.md) détaille les contrôles de contenu et les suppressions conditionnées au SHA. Inclure les branches locales, distantes, de suivi et les worktrees dédiés. Conserver les espaces modifiés, les branches actives et les preuves uniques. Signaler chaque retrait différé et son motif.
 
+## Disponibilité de l’émetteur
+
+Lorsque la livraison exige une attestation, le coordinateur lance la
+[préparation automatique](emetteur-independant.md) sur l’hôte de confiance
+avant le précontrôle et lors d’une reprise. Il vérifie la même installation
+après une interruption. Aucune saisie de clé ni nouvelle approbation par PR
+pour redémarrer un service habilité.
+
 ## Validation Jenkins avant fusion
 
 Le classement documentaire est prospectif. Il doit être appliqué depuis la
