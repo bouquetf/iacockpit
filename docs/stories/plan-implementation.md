@@ -18,7 +18,7 @@ Les fiches conservent leurs identifiants. Les vagues indiquent des priorités, l
 | --- | --- | --- | --- | --- |
 | 1 | Terminée | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
 | 2 | Terminée | | | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
-| 3 | #077, #029, #059 → #072, [#064 terminée](064-done/story.md) | #036 | [#040 terminée](040-done/story.md) | Après les rapports de #063 et les analyses de #059, réunir les deux pipelines dans Jenkins. La restauration des premières données a été vérifiée sur des données synthétiques. Les brouillons prennent en charge les relations métier. |
+| 3 | #077, #029, #059 → #072, [#064 terminée](064-done/story.md) | [#036 terminée](036-done/story.md) | [#040 terminée](040-done/story.md) | Après les rapports de #063 et les analyses de #059, réunir les deux pipelines dans Jenkins. La restauration des premières données a été vérifiée sur des données synthétiques. Les brouillons prennent en charge les relations métier. |
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
 | 5 | #067 et vérifier les parcours sur le paquet testé | #038 | #045 | **V0.4** — Faire relire une proposition par un second agent et, séparément, saisir des données dans un formulaire généré. |
 | 6 | #068 et vérifier le parcours complet en TEST | #043 | #046, #047 | **V0.5** — Décrire des candidatures et leurs entretiens, corriger la proposition, publier, saisir et filtrer les fiches. |
@@ -47,7 +47,7 @@ Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-je
 
 - **CI/CD** — Les pipelines de #070 sont en service sur le Jenkins permanent depuis #071. Préparer le nettoyage récurrent de #029. Pour #059, compléter les rapports Jenkins de #063 par l’historique SonarQube sans bloquer le déploiement. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
 - **Usage personnel** — La [PR nº 97](https://github.com/bouquetf/iacockpit/pull/97) a intégré [#064](064-done/story.md). Conserver les [limites de la sauvegarde](064-done/limites.md) et attendre #029 pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
-- **Projets et agents** — #037 attend #036. La publication du modèle (#041) peut commencer depuis l’intégration de #040.
+- **Projets et agents** — Le service de [#036](036-done/story.md) conserve les consignes lues par tentative. #037 le raccordera aux sessions réelles. La publication du modèle (#041) peut commencer depuis l’intégration de #040.
 - **Premier outil métier** — #043 réunit #038 et #041. #045 peut avancer dès #042 sur un modèle publié d’essai, puis #046 et #047 en parallèle. Valider ensemble #043, #045 et #046 avant de présenter le parcours conversationnel complet. #044 attend #042 et #043.
 - **Intégration** — Isoler les worktrees, ports, bases et volumes. Réserver les numéros de migrations et coordonner OpenAPI et le client généré. Rejouer les contrôles sur la base actualisée. Après le MVP, les connaissances et la délégation peuvent avancer séparément.
 
@@ -152,7 +152,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#033](033-done/story.md) | Préserver les actions existantes pendant la transition | #031 | Critères de la fiche |
 | [#034](034-done/story.md) | Dialoguer avec un modèle local sans sortie implicite | #031 | GPU-01, LOCAL-02 |
 | [#035](035-done/story.md) | Choisir des profils de projet et d’agents versionnés | #032 | Critères de la fiche |
-| [#036](036/story.md) | Retrouver les consignes réellement utilisées | #035 | SKL-01 |
+| [#036](036-done/story.md) | Retrouver les consignes réellement utilisées | #035 | SKL-01 |
 | [#037](037/story.md) | Suivre une session interactive isolée | #034, #036 | SKL-01 en session locale, du lancement à la reprise (S3, S7, R4) |
 | [#038](038/story.md) | Faire coopérer deux agents avant ma décision | #037 | Critères de la fiche |
 | [#039](039-done/story.md) | Décrire les types de mon domaine | #031, #032 | MOD-01 |
@@ -221,7 +221,7 @@ flowchart LR
     S023["023 · Gérer calendrier, rappels et récurrences locaux"]
     S024["024 · Choisir une prochaine action pour reprendre un projet"]
     S029["029 · Reprendre et nettoyer les essais de CI/CD locale"]
-    S036["036 · Retrouver les consignes réellement utilisées"]
+    S036["036 · Consignes réellement utilisées (terminée)"]
     S037["037 · Suivre une session interactive isolée"]
     S038["038 · Faire coopérer deux agents avant ma décision"]
     S041["041 · Publier une définition approuvée"]
