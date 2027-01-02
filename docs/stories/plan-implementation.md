@@ -2,6 +2,8 @@
 
 ## Fiabilisation des preuves de promotion
 
+La clôture de [#086](086-done/story.md) est préparée dans sa PR après #073. La mise en service du [parcours automatique](../guides/attestation-automatique.md) exige un émetteur habilité. Le déplacement des pièces ne débloque aucune dépendance avant intégration.
+
 La [PR n° 80](https://github.com/bouquetf/iacockpit/pull/80) a intégré [#073](073-done/story.md) après #027 et #071. Le [bilan](073-done/cycles/001/bilan.md) conserve les réserves facultatives et la [matrice](073-done/non-fonctionnel.md) détaille les contrôles de concurrence et de saturation.
 
 Les stories #001, #025, #030, #056, [#057](057-done/story.md) et [#066](066-done/story.md) sont intégrées dans `master`. Le catalogue conserve les liens vers leurs dossiers `-done`. La [tâche facultative 014](025-done/story/task-014.md) de #025 reste ouverte. La [spécification produit](../specification/specification.md) s’applique à la suite du backlog.
@@ -191,7 +193,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#072](072/story.md) | Suivre les PR, les builds et la qualité dans Jenkins | #063, #059, #071 | [Tableau de bord](#tableau-de-bord-jenkins) |
 | [#073](073-done/story.md) | Vérifier les mesures avant promotion | #027, #071 | [Preuves de promotion](#fiabilisation-des-preuves-de-promotion) |
 | [#074](074/story.md) | Sauvegarder une instance locale personnalisée | #064 | Port local configurable après #064, sans bloquer #065 |
-| [#086](086/story.md) | Solliciter automatiquement l’attestation indépendante | #073 | Service habilité requis pour les nouvelles PR soumises à attestation |
+| [#086](086-done/story.md) | Solliciter automatiquement l’attestation indépendante | #073 | Service habilité requis pour les nouvelles PR soumises à attestation |
 | [#077](077/story.md) | Mettre à jour IAFlow vers la version 0.10.0 | Aucun | [Guide du workflow](../guides/workflow.md) |
 
 ## Diagramme de dépendances
@@ -259,7 +261,7 @@ flowchart LR
     S064 --> S065
     S077["077 · Mettre à jour IAFlow vers la version 0.10.0"]
     S064 --> S074["074 · Sauvegarder une instance locale personnalisée"]
-    S073["073 · Preuves de promotion (terminée)"] --> S086["086 · Attestation automatique des PR"]
+    S073["073 · Preuves de promotion (terminée)"] --> S086["086 · Attestation automatique des PR (clôture préparée)"]
     S064 --> S003
     S046 --> S002
     S038 --> S002
