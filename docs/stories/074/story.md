@@ -6,7 +6,7 @@ En tant qu’utilisateur du cockpit, je veux sauvegarder mon instance lorsqu’u
 
 ## Critères d’acceptation
 
-- [ ] CA1 — Sans réglage, conserver le comportement de [#064](../064/story.md) sur 8080. Avec un port local valide explicitement configuré, sauvegarder la même base et le même catalogue, puis vérifier la copie sur une cible vierge. Voir T1 et T2.
+- [ ] CA1 — Sans réglage, conserver le comportement de [#064](../064-done/story.md) sur 8080. Avec un port local valide explicitement configuré, sauvegarder la même base et le même catalogue, puis vérifier la copie sur une cible vierge. Voir T1 et T2.
 - [ ] CA2 — Avant la capture, rapprocher la configuration effective, le port publié sur la boucle locale et l’identité des ressources Compose attendues. Un port seul ou une sonde qui répond ne suffit pas. En cas de port invalide, de configuration inconnue ou de cible ambiguë, expliquer le refus sans révéler de secret, sans repli sur 8080 et sans modifier la dernière copie vérifiée. Voir T1 et T2.
 - [ ] CA3 — Conserver l’[isolation de TEST et de Jenkins](../../specification/ci-cd-locale.md). Si la cible change ou disparaît pendant la vérification, refuser de valider la génération. Une reprise avec la bonne configuration doit réussir sans modifier les ressources étrangères. Voir T3.
 
@@ -37,4 +37,4 @@ Je peux conserver mon port local sans interrompre une autre application pour vé
 
 ## Dépendances
 
-- [#064](../064/story.md) fournit la capture et la restauration isolée. Programmer cette extension après son intégration.
+- [#064](../064-done/story.md) fournit la capture et la restauration isolée. Programmer cette extension après son intégration.

@@ -35,7 +35,7 @@ Les décisions et résultats déjà confirmés restent récupérables après pan
 
 ## Dépendances
 
-- [Story #064](../064/story.md) — Réutiliser la sauvegarde et la restauration vérifiées du socle.
+- [Story #064](../064-done/story.md) — Réutiliser la sauvegarde et la restauration vérifiées du socle.
 
 - [Story #002](../002/story.md) — Changer de projet et reprendre son contexte.
 - [Story #049](../049/story.md) — Reprendre les actions existantes dans le modèle de pilotage.

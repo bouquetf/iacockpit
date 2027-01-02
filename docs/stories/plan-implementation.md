@@ -18,7 +18,7 @@ Les 71 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 | --- | --- | --- | --- | --- |
 | 1 | Terminée | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
 | 2 | Terminée | | | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
-| 3 | #029, #059 → #072, #064 | #036 | [#040 terminée](040-done/story.md) | Après les rapports de #063 et les analyses de #059, réunir les deux pipelines dans Jenkins. Vérifier la récupération des premières données. Les brouillons prennent en charge les relations métier. |
+| 3 | #029, #059 → #072, [#064 terminée](064-done/story.md) | #036 | [#040 terminée](040-done/story.md) | Après les rapports de #063 et les analyses de #059, réunir les deux pipelines dans Jenkins. La restauration des premières données a été vérifiée sur des données synthétiques. Les brouillons prennent en charge les relations métier. |
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
 | 5 | #067 et vérifier les parcours sur le paquet testé | #038 | #045 | **V0.4** — Faire relire une proposition par un second agent et, séparément, saisir des données dans un formulaire généré. |
 | 6 | #068 et vérifier le parcours complet en TEST | #043 | #046, #047 | **V0.5** — Décrire des candidatures et leurs entretiens, corriger la proposition, publier, saisir et filtrer les fiches. |
@@ -37,7 +37,7 @@ Les 71 fiches conservent leurs identifiants. Les vagues indiquent des priorités
 | --- | --- | --- |
 | DEV | Travail isolé par story, contrôles locaux #056 à #058, planification #066 et inspections #060 | Données techniques. Une PR par story. |
 | TEST | #025 détecte la révision, #026 construit, #027 vérifie le candidat, #028 déploie automatiquement le même paquet après succès complet. #070 sépare les pipelines de branche et de master. #071 les a réunis sur le Jenkins permanent. #029 assure reprise et nettoyage. | Données synthétiques par branche. Consulter URL, SHA et rapports, essayer le parcours puis décider de la fusion. |
-| PERSONNEL | [#064](064/story.md) vérifie la récupération. [#065](065/story.md) installe localement un paquet validé du SHA intégré de `master` sur décision distincte. | Données réelles persistantes hors de portée de Jenkins et de TEST. Vérifier la sauvegarde avant mise à jour et préparer le retour arrière. |
+| PERSONNEL | [#064](064-done/story.md) vérifie la récupération. [#065](065/story.md) installe localement un paquet validé du SHA intégré de `master` sur décision distincte. | Données réelles persistantes hors de portée de Jenkins et de TEST. Vérifier la sauvegarde avant mise à jour et préparer le retour arrière. |
 
 Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-jenkins-avant-fusion) sur la révision exacte et attendre une approbation humaine fraîche. Un changement de candidat impose une nouvelle validation et une nouvelle décision. Après intégration, si le SHA diffère, vérifier le nouveau build avant toute promotion personnelle. #003 étend la restauration de #064 aux modèles publiés, profils, historiques et contextes après #049.
 
@@ -46,7 +46,7 @@ Avant fusion, suivre la [validation Jenkins](../guides/workflow.md#validation-je
 - **Validation locale** — La [PR nº 25](https://github.com/bouquetf/iacockpit/pull/25) a intégré le [planificateur local de #066](066-done/story.md). Avec #060, intégrer les décisions du planificateur aux inspections manuelles de [#058](058-done/story.md).
 
 - **CI/CD** — Les pipelines de #070 sont en service sur le Jenkins permanent depuis #071. Préparer le nettoyage récurrent de #029. Pour #059, compléter les rapports Jenkins de #063 par l’historique SonarQube sans bloquer le déploiement. Différer #061, déjà admissible, après stabilisation de #029. Sérialiser les modifications communes du Jenkinsfile et de Compose. Garder les contrôles en vigueur pendant la migration des scripts.
-- **Usage personnel** — Mener #064 en parallèle de #029. Réunir leurs résultats pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
+- **Usage personnel** — La [PR nº 97](https://github.com/bouquetf/iacockpit/pull/97) a intégré [#064](064-done/story.md). Conserver les [limites de la sauvegarde](064-done/limites.md) et attendre #029 pour #065. Tester les pannes sur données synthétiques sans connecter Jenkins au poste personnel.
 - **Projets et agents** — #037 attend #036. La publication du modèle (#041) peut commencer depuis l’intégration de #040.
 - **Premier outil métier** — #043 réunit #038 et #041. #045 peut avancer dès #042 sur un modèle publié d’essai, puis #046 et #047 en parallèle. Valider ensemble #043, #045 et #046 avant de présenter le parcours conversationnel complet. #044 attend #042 et #043.
 - **Intégration** — Isoler les worktrees, ports, bases et volumes. Réserver les numéros de migrations et coordonner OpenAPI et le client généré. Rejouer les contrôles sur la base actualisée. Après le MVP, les connaissances et la délégation peuvent avancer séparément.
@@ -180,7 +180,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#061](061/story.md) | Migrer les scripts Python de CI/CD vers des plugins Jenkins | #026 | Critères de la fiche |
 | [#062](062-done/story.md) | Suivre en direct les stories et le projet | #032 | Critères de la fiche |
 | [#063](063-done/story.md) | Consulter les tests et les métriques de chaque build dans Jenkins | #027, #070 | Critères de la fiche |
-| [#064](064/story.md) | Sauvegarder et restaurer le socle de données | #028 | Restauration isolée avant mise à jour |
+| [#064](064-done/story.md) | Sauvegarder et restaurer le socle de données | #028 | Restauration isolée avant mise à jour |
 | [#065](065/story.md) | Promouvoir une version stable vers mon instance personnelle | #029, #064 | Décision locale et retour arrière |
 | [#066](066-done/story.md) | Choisir les contrôles avant de relancer un cycle | #057 | Ordonnancement local et mesures |
 | [#067](067/story.md) | Enregistrer plusieurs dépôts sur le même Jenkins | #027, #070 | [CI multi-projets](#couverture-de-la-ci-multi-projets) |
@@ -241,7 +241,7 @@ flowchart LR
     S059["059 · Suivre la qualité de la branche principale avec SonarQube"]
     S060["060 · Réduire les validations répétées entre cycles"]
     S061["061 · Migrer les scripts Python de CI/CD vers des plugins Jenkins"]
-    S064["064 · Sauvegarder et restaurer le socle de données"]
+    S064["064 · Sauvegarde et restauration du socle (terminée)"]
     S065["065 · Promouvoir une version stable vers mon instance personnelle"]
     S067["067 · Enregistrer les dépôts"]
     S068["068 · Construire par profil"]

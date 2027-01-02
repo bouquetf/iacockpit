@@ -32,4 +32,4 @@ Je peux continuer à utiliser une version stable pendant les essais des branches
 ## Dépendances
 
 - [Story #029](../029/story.md) — Vérifier que la reprise et la purge des essais préservent l’instance personnelle.
-- [Story #064](../064/story.md) — Disposer d’une sauvegarde restaurée et contrôlée avant migration.
+- [Story #064](../064-done/story.md) — Disposer d’une sauvegarde restaurée et contrôlée avant migration.
