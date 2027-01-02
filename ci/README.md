@@ -188,6 +188,75 @@ La révision approuvée est conservée par le tag `ci/026-runner-source` en deho
 
 Les images officielles Docker fournissent Eclipse Temurin 25 (GPLv2 avec exception Classpath), Node 22.20.0 (MIT), npm 10.9.3 (Artistic-2.0) et PostgreSQL 17 (PostgreSQL License). Gradle, Quarkus et OpenAPI Generator sont sous Apache-2.0, Checkstyle sous LGPL-2.1. Les dépendances transitives gardent leurs propres licences. Aucun service payant supplémentaire requis. Prévoir environ 1,8 Go pour le runner, plus PostgreSQL, les couches de préparation et le cache Docker. Par tentative, limiter le runner à 4 CPU, 8 Gio de RAM, 512 processus et 10 Gio de tmpfs (comptés dans la RAM), la base à 1 CPU et 1 Gio. La sonde prend environ deux minutes après acquisition.
 
+### Profil courant avec Git (#082)
+
+Les commandes sans `--profile` gardent le témoin historique de #026, son SHA
+`bf0c614` et son étiquette. Son inventaire de `web/package.json` diffère de
+celui de la révision `4406f0edffcdc851df7b02df3bf63981b093ad1e` utilisée par
+la sonde courante. Sur un moteur Linux amd64 de confiance, réserver la
+préparation à un seul opérateur et conserver les images déjà étiquetées.
+Le témoin `--witness skipped` crée un module `gateway` fictif. Il est réservé
+au profil `historical`, car le profil `current` contient déjà ce module.
+
+Le profil `current` nécessite la base locale approuvée
+`iacockpit063-release:206cd972706d47309ebfef99ab455840-base` d'identifiant
+`sha256:1ed85e7e05d45e1c2aac7a83456f61880c76ea4a55dd49f2188e3266de5c2a13`.
+Sur un autre poste, transférer l'archive Docker conservée sur l'hôte de
+confiance et contrôler cet identifiant après import. En cas d'absence ou
+d'écart, arrêter la préparation. Ne jamais amorcer Gradle ou npm depuis une
+PR en attente de revue. Seul le Dockerfile de confiance entre dans le
+contexte courant. Le script contrôle la base avant construction et ses
+couches dans le résultat. Il vérifie que l'étiquette du profil `current` est
+libre avant la construction, puis à nouveau juste avant de l'attribuer.
+
+```powershell
+python -B -m unittest ci.test_runner ci.test_broker
+docker pull postgres:17@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a
+python -B -m ci.runner.prepare --profile current
+docker image inspect --format '{{.Id}} {{.Size}}' iacockpit082-runner:4406f0e-git
+python -B -m ci.runner.probe --profile current --git-only
+python -B -m ci.runner.probe --profile current
+```
+
+Arrêter au premier code non nul. Sans cache, APT utilise les index signés de
+Debian bookworm pour Git `1:2.39.5-0+deb12u3` (GPLv2) sans recommandations.
+Avant l'installation sans téléchargement, le SHA-256 de la liste ordonnée
+des archives et de leurs empreintes doit être
+`b78f4a1d9cb536719aa960cd3ab1fac6cbf6e1f01c3d11ea7287df7689c0b7ca`.
+Consulter `/opt/git-packages.sha256` et les licences propres aux dépendances
+dans `/usr/share/doc/<paquet>/copyright`. La couche Git ajoute environ
+136 Mio à la base de 2,55 Go. Pour renouveler une version indisponible,
+revoir les index signés, les versions, les licences et chaque archive sur un
+poste isolé. Faire relire la version et l'empreinte agrégée avant de
+reconstruire et qualifier séparément. Conserver les contrôles du wrapper,
+des caches et des règles.
+
+La sonde Git s'exécute sous UID 1000 dans un conteneur temporaire sans réseau
+ni montage hôte. Elle crée un dépôt nu, écrit un objet par `hash-object -w
+--stdin` et compare les octets relus avec `cat-file blob`. Le code 42 du
+conteneur signale un Git inutilisable ou une relecture incorrecte. La sonde
+complète répète ce contrôle avant PostgreSQL et Gradle. `step.sh` vérifie les
+fichiers du SHA testé avec `/opt/controls.sha256` et `/opt/wrapper.sha256`.
+En cas d'écart, relever le chemin en échec et revoir la base de confiance.
+
+Conserver hors candidat l'identifiant `sha256:…` affiché par la préparation
+et l'identifiant précédent du courtier. Pour la qualification isolée,
+utiliser le nouvel identifiant comme `CI_RUNNER_IMAGE` et vérifier les trois
+cas du journal de consignes, la suite Java entière et le navigateur sur le
+paquet. Après arrêt du runner, relire la tentative avec `ci.evidence` comme
+indiqué plus bas. Comparer `tools.image` dans `builds/<id>/manifest.json`
+et, le cas échéant, dans `combined/manifest.json`, avec l'identifiant
+attendu. Rapprocher le job, le numéro du build, la tentative, les SHA,
+les parents et l'empreinte du paquet. Toute preuve absente ou divergente
+interdit la bascule.
+
+Une intervention sur le courtier partagé exige une autorisation distincte
+et une fenêtre sans build actif. Pour revenir en arrière, contrôler la
+présence de l'ancien identifiant avec `docker image inspect`, le rétablir
+dans la configuration du courtier et vérifier une nouvelle tentative.
+Conserver les anciens rapports, paquets et verdicts. L'image TEST reste
+définie séparément dans `test-runtime.json`.
+
 ### Interface du courtier
 
 Installer les scripts et l'image depuis la version approuvée. Conserver hors candidat l'identifiant immuable affiché par la préparation. Le tag local `iacockpit026-runner:bf0c614` sert à la sonde. Utiliser l'identifiant approuvé pour le courtier et refuser sa disparition. Les constantes `NETWORK`, `RUNNER`, `POSTGRES`, `DATABASE`, `STAGES` et la fonction `command` de `ci.runner.probe` définissent les options et commandes. Reprendre le modèle de la sonde avec ses propres étiquettes de tentative et le nettoyage du courtier.
@@ -493,4 +562,4 @@ python -B -m unittest ci.test_build
 
 Pour les deux dernières commandes, prévoir le runner approuvé pour le témoin historique `bf0c614`, distinct de celui de HEAD si ses dépendances diffèrent. Les tests de cluster couvrent les deux rôles et les refus avant allocation, y compris un routage inversé. Les tests de construction utilisent l’image approuvée par identifiant, configurable par `CI_RUNNER_IMAGE`, un dépôt temporaire indépendant et des piles de test sur ports locaux dynamiques. Ils contrôlent les deux copies concurrentes, la topologie, l’intégrité des rapports et paquets, la perte d’agent et les refus sur six révisions synthétiques. Ne jamais les diriger vers un service permanent.
 
-La sonde `ci.runner.probe` exécute les commandes sur le SHA historique `bf0c614` utilisé pour préparer l’image. Son code de sortie ne donne pas le verdict Jenkins. Ce SHA émet des avertissements React et le test Jenkins historique vérifie son rejet à l’étape web. Pour les deux constructions positives et les six témoins dérivés, `ci.test_build` crée uniquement dans son dépôt temporaire des révisions contenant le fichier corrigé `web/tests/components.test.tsx` et un Jenkinsfile témoin. Le courtier construit toujours les octets Git du SHA admis, sans substitution.
+Par défaut, la sonde `ci.runner.probe` exécute les commandes sur le SHA historique `bf0c614` utilisé pour préparer l’image. Son code de sortie ne donne pas le verdict Jenkins. Ce SHA émet des avertissements React et le test Jenkins historique vérifie son rejet à l’étape web. Pour les deux constructions positives et les six témoins dérivés, `ci.test_build` crée uniquement dans son dépôt temporaire des révisions contenant le fichier corrigé `web/tests/components.test.tsx` et un Jenkinsfile témoin. Le courtier construit toujours les octets Git du SHA admis, sans substitution.

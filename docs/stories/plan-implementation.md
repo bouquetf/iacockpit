@@ -18,7 +18,7 @@ Les fiches conservent leurs identifiants. Les vagues indiquent des priorités, l
 | --- | --- | --- | --- | --- |
 | 1 | Terminée | | | **V0.1** — Retrouver ses projets et actions, interroger un modèle local hors ligne et consulter les contrôles du candidat. |
 | 2 | Terminée | | | **V0.2** — Ouvrir la version de test d’une branche, suivre les écarts du projet et repérer les décisions attendues. |
-| 3 | #077, #029, #059 → #072, [#064 terminée](064-done/story.md) | [#036 terminée](036-done/story.md) | [#040 terminée](040-done/story.md) | Après les rapports de #063 et les analyses de #059, réunir les deux pipelines dans Jenkins. La restauration des premières données a été vérifiée sur des données synthétiques. Les brouillons prennent en charge les relations métier. |
+| 3 | [#082](082/story.md), #077, #029, #059 → #072, [#064 terminée](064-done/story.md) | [#036 terminée](036-done/story.md) | [#040 terminée](040-done/story.md) | Après les rapports de #063 et les analyses de #059, réunir les deux pipelines dans Jenkins. La restauration des premières données a été vérifiée sur des données synthétiques. Les brouillons prennent en charge les relations métier. |
 | 4 | #065, #060, #061 | #037 | #041 → #042 | **V0.3** — Installer explicitement une version stable en local. Publier un modèle et manipuler ses objets par API. |
 | 5 | #067 et vérifier les parcours sur le paquet testé | #038 | #045 | **V0.4** — Faire relire une proposition par un second agent et, séparément, saisir des données dans un formulaire généré. |
 | 6 | #068 et vérifier le parcours complet en TEST | #043 | #046, #047 | **V0.5** — Décrire des candidatures et leurs entretiens, corriger la proposition, publier, saisir et filtrer les fiches. |
@@ -192,6 +192,7 @@ Les références indiquent les contributions au scénario, y compris les contrô
 | [#073](073-done/story.md) | Vérifier les mesures avant promotion | #027, #071 | [Preuves de promotion](#fiabilisation-des-preuves-de-promotion) |
 | [#074](074/story.md) | Sauvegarder une instance locale personnalisée | #064 | Port local configurable après #064, sans bloquer #065 |
 | [#077](077/story.md) | Mettre à jour IAFlow vers la version 0.10.0 | Aucun | [Guide du workflow](../guides/workflow.md) |
+| [#082](082/story.md) | Fournir Git aux tests Java dans le runner Jenkins | #026, #036 | [Contrôles du runner](082/non-fonctionnel.md) |
 
 ## Diagramme de dépendances
 
@@ -309,6 +310,8 @@ flowchart LR
     S003 --> S023
     S053 --> S024
     S002 --> S024
+    S026["026 · Runner de validation (terminée)"] --> S082["082 · Git dans le runner de test"]
+    S036 --> S082
     S036 --> S037
     S037 --> S038
     S041 --> S042

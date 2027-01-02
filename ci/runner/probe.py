@@ -7,7 +7,7 @@ import subprocess
 import time
 import uuid
 
-from .prepare import DATABASE, IMAGE, source
+from .prepare import DATABASE, IMAGES, source
 
 STAGES = ("quick", "java", "web", "contract", "build", "package")
 NETWORK = ("--internal", "-o", "com.docker.network.bridge.gateway_mode_ipv4=isolated")
@@ -29,15 +29,36 @@ POSTGRES = (*LIMITS, "--user=999:999", "--network-alias=db", "--cpus=1", "--memo
             "--tmpfs=/var/run/postgresql:uid=999,gid=999,size=4m", "--tmpfs=/tmp:size=64m",
             "-e", "POSTGRES_USER=iacockpit", "-e", "POSTGRES_PASSWORD=iacockpit")
 
+GIT_PROBE = b"""
+const { execFileSync } = require('node:child_process')
+function git(args, input) {
+  return execFileSync('git', args, { input, stdio: 'pipe', timeout: 5000 })
+}
+try {
+  git(['init', '--bare', 'probe.git'])
+  const blob = Buffer.from('offline runner probe')
+  const oid = git(['-C', 'probe.git', 'hash-object', '-w', '--stdin'], blob).toString().trim()
+  if (!git(['-C', 'probe.git', 'cat-file', 'blob', oid]).equals(blob)) throw Error()
+} catch {
+  console.error('Git unavailable or bare repository round trip failed')
+  process.exit(42)
+}
+"""
+
 
 def docker(*args, data=None, timeout=60):
     return subprocess.check_output(["docker", *args], input=data, timeout=timeout).decode().strip()
 
 
+def check_git(image):
+    docker("run", "--rm", "--pull=never", "--network=none", *RUNNER, "-i", "-w", "/tmp",
+           image, "sh", "-ec", 'test "$(id -u)" = 1000; exec node -', data=GIT_PROBE)
+    print("Git bare repository round trip passed", image, flush=True)
+
+
 @contextmanager
-def sandbox():
-    name = "iacockpit026-" + uuid.uuid4().hex
-    image = docker("image", "inspect", "--format", "{{.Id}}", IMAGE)
+def sandbox(image, profile):
+    name = ("iacockpit026-" if profile == "historical" else "iacockpit082-") + uuid.uuid4().hex
     print("Probe", name, image, flush=True)
     with ExitStack() as stack:
         network = docker("network", "create", *NETWORK, name)
@@ -50,14 +71,21 @@ def sandbox():
         yield container
 
 
-def probe(witness):
+def probe(witness, profile="historical", git_only=False):
+    if witness == "skipped" and profile != "historical":
+        raise ValueError("--witness skipped requires --profile historical")
     deadline = time.monotonic() + 1800
-    with sandbox() as runner:
+    image = docker("image", "inspect", "--format", "{{.Id}}", IMAGES[profile])
+    if profile == "current" or git_only:
+        check_git(image)
+        if git_only:
+            return
+    with sandbox(image, profile) as runner:
         def execute(*args, data=None):
             return docker("exec", "-i", runner, *args, data=data)
 
         execute("mkdir", "/tmp/src")
-        execute("tar", "-xf", "-", "-C", "/tmp/src", data=source())
+        execute("tar", "-xf", "-", "-C", "/tmp/src", data=source(profile))
         execute("sh", "-ec", "test ! -w /opt; test ! -e /var/run/docker.sock; "
                 "test ! -e /tmp/src/.git; awk '$2 == \"00000000\" { exit 1 }' /proc/net/route")
         snapshot = execute("node", "/opt/contract.mjs", "snapshot")
@@ -99,5 +127,9 @@ def command(stage, snapshot):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--witness", choices=["consumer", "missing", "drift", "skipped", "web-skipped"])
-    probe(parser.parse_args().witness)
+    parser.add_argument("--profile", choices=IMAGES, default="historical")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--git-only", action="store_true")
+    modes.add_argument("--witness", choices=["consumer", "missing", "drift", "skipped", "web-skipped"])
+    args = parser.parse_args()
+    probe(args.witness, args.profile, args.git_only)

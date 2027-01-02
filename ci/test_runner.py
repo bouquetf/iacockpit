@@ -3,19 +3,147 @@
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from ci.runner import browser
+from ci.runner import browser, prepare, probe
 from ci.runner.prepare import ROOT, source
 from ci.runner.probe import NETWORK, RUNNER, STAGES, command
 
 
 class RunnerTest(unittest.TestCase):
+    def test_current_profile_uses_only_the_approved_base_and_controls(self):
+        self.assertNotEqual(prepare.IMAGES["historical"], prepare.IMAGES["current"])
+        context = prepare.build_context("current")
+        self.assertEqual(context, prepare.build_context("current"))
+        with tarfile.open(fileobj=io.BytesIO(context)) as files:
+            self.assertEqual(["Dockerfile"], files.getnames())
+            recipe = files.extractfile("Dockerfile").read().decode()
+        self.assertIn("FROM tools AS historical", recipe)
+        current = recipe.split(f"FROM {prepare.BASE} AS current\n")[1]
+        with tarfile.open(fileobj=io.BytesIO(source("current"))) as files:
+            controls = ["web/package-lock.json", "web/package.json", "web/openapitools.json", "web/eslint.config.js",
+                        "web/tsconfig.json", "web/tsconfig.node.json", "web/vite.config.ts",
+                        "config/checkstyle/checkstyle.xml", "config/checkstyle/configuration_1_3.dtd"]
+            inventory = "".join(f"{hashlib.sha256(files.extractfile(path).read()).hexdigest()}  {path}\n"
+                                for path in controls)
+            self.assertIn(hashlib.sha256(inventory.encode()).hexdigest() + "  /opt/controls.sha256", current)
+            for line in (ROOT / "wrapper.sha256").read_text().splitlines():
+                digest, path = line.split()
+                self.assertEqual(digest, hashlib.sha256(files.extractfile(path).read()).hexdigest())
+
+    def test_untrusted_origin_and_changed_git_archive_stop_before_installation(self):
+        current = (ROOT / "Dockerfile").read_text().split(f"FROM {prepare.BASE} AS current\n")[1]
+        # Exercise only the acquisition and installation guard, with no system paths or package manager.
+        commands, end, _ = current.split("RUN ", 1)[1].partition("    apt-get clean;")
+        self.assertTrue(end)
+        commands = commands.replace("/var/cache/apt/archives", ".").replace("/opt/git-packages", "git-packages")
+        commands = commands.replace("apt-get ", "fake_apt ")
+        self.assertIn("b78f4a1d9cb536719aa960cd3ab1fac6cbf6e1f01c3d11ea7287df7689c0b7ca", commands)
+        fake = """
+            fake_apt() {
+                case "$*" in
+                    *"APT::Update::Error-Mode=any -o Acquire::AllowInsecureRepositories=false update")
+                        if [ "$origin" = unsigned ]; then return 100; fi ;;
+                    --download-only*"APT::Get::AllowUnauthenticated=false install git=1:2.39.5-0+deb12u3")
+                        printf modified > git.deb ;;
+                    --no-download*) echo installed; return 99 ;;
+                    *) return 98 ;;
+                esac
+            }
+        """
+        shell = shutil.which("sh") or Path(shutil.which("git")).resolve().parents[1] / "bin/sh.exe"
+        for origin, code in (("unsigned", 100), ("signed", 1)):
+            with self.subTest(origin=origin), tempfile.TemporaryDirectory() as directory:
+                result = subprocess.run([shell, "-c", fake + commands], cwd=directory, capture_output=True,
+                                        env=dict(os.environ, origin=origin), timeout=10)
+                self.assertEqual(code, result.returncode, result.stderr)
+                self.assertNotIn(b"installed", result.stdout)
+                self.assertEqual(origin == "signed", (Path(directory) / "git.deb").exists())
+                if origin == "signed":
+                    self.assertIn(b"git-packages.sha256: FAILED", result.stdout)
+
+    def test_current_profile_refuses_occupied_tag_before_build(self):
+        base = {"Id": prepare.BASE_ID, "RootFS": {"Layers": ["base"]}}
+        with (patch.object(prepare, "inspect_image", return_value=base),
+              patch("subprocess.check_output", return_value=b"occupied") as lookup,
+              patch("subprocess.run", side_effect=AssertionError("Unexpected build")) as run,
+              self.assertRaisesRegex(ValueError, "tag already exists")):
+            prepare.prepare("current")
+        lookup.assert_called_once_with(["docker", "image", "ls", "--quiet", prepare.IMAGES["current"]], timeout=30)
+        run.assert_not_called()
+
+    def test_current_profile_refuses_wrong_base_layers_or_occupied_tag(self):
+        def build(args, **kwargs):
+            self.assertEqual("build", args[1])
+            self.assertEqual("current", args[args.index("--target") + 1])
+            self.assertNotIn("-t", args)
+            Path(args[args.index("--iidfile") + 1]).write_text("result", encoding="ascii")
+
+        base = {"Id": prepare.BASE_ID, "RootFS": {"Layers": ["base"]}}
+        with (patch.object(prepare, "inspect_image", return_value={"Id": "unexpected"}),
+              patch("subprocess.run") as run, self.assertRaisesRegex(ValueError, "base image")):
+            prepare.prepare("current")
+        run.assert_not_called()
+        for layer, reason in [("other", "layers"), ("base", "tag already exists")]:
+            result = {"Id": "result", "RootFS": {"Layers": [layer, "git"]}}
+            with (self.subTest(reason=reason), patch.object(prepare, "inspect_image", side_effect=[base, result]),
+                  patch("subprocess.check_output", side_effect=[b"", b"occupied"]),
+                  patch("subprocess.run", side_effect=build),
+                  self.assertRaisesRegex(ValueError, reason)):
+                prepare.prepare("current")
+
+    def test_git_round_trip_and_redacted_failures(self):
+        node = shutil.which("node")
+        for case in ("available", "missing", "not executable"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+                env.update(HOME=directory, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+                if case != "available":
+                    env["PATH"] = directory
+                if case == "not executable":
+                    (root / ("git.exe" if os.name == "nt" else "git")).write_text("SYNTHETIC_MARKER")
+                result = subprocess.run([node, "-"], input=probe.GIT_PROBE, capture_output=True,
+                                        cwd=directory, env=env, timeout=15)
+                self.assertEqual(0 if case == "available" else 42, result.returncode, result.stderr)
+                self.assertEqual(b"", result.stdout)
+                if case == "available":
+                    self.assertTrue((root / "probe.git/objects").is_dir())
+                    self.assertEqual(b"", result.stderr)
+                else:
+                    self.assertEqual(b"Git unavailable or bare repository round trip failed", result.stderr.strip())
+
+    def test_skipped_witness_is_reserved_for_the_historical_profile(self):
+        with patch.object(probe, "docker", side_effect=AssertionError("Unexpected Docker call")) as docker:
+            with self.assertRaisesRegex(ValueError, "skipped.*historical"):
+                probe.probe("skipped", "current")
+            docker.assert_not_called()
+        with patch.object(probe, "docker", side_effect=subprocess.CalledProcessError(1, "inspect")) as docker:
+            with self.assertRaises(subprocess.CalledProcessError):
+                probe.probe("skipped")
+            docker.assert_called_once_with("image", "inspect", "--format", "{{.Id}}", prepare.IMAGES["historical"])
+
+    def test_git_failure_stops_before_gradle_or_database(self):
+        image = "sha256:" + "a" * 64
+        error = subprocess.CalledProcessError(42, "git probe")
+        with (patch.object(probe, "docker", side_effect=[image, error]) as docker,
+              self.assertRaises(subprocess.CalledProcessError)):
+            probe.probe(None, "current")
+        self.assertEqual(2, docker.call_count)
+        self.assertEqual(prepare.IMAGES["current"], docker.call_args_list[0].args[-1])
+        args = docker.call_args.args
+        for option in ("run", "--rm", "--network=none", "--pull=never", "--user=1000:1000", "--read-only", image):
+            self.assertIn(option, args)
+        self.assertFalse(set(args) & {"-v", "--mount", "--privileged", "--publish"})
+        self.assertEqual(probe.GIT_PROBE, docker.call_args.kwargs["data"])
+
     def test_bootstrap_chain_without_checkout(self):
         with tarfile.open(fileobj=io.BytesIO(source())) as archive:
             self.assertNotIn(".git", archive.getnames())

@@ -24,7 +24,7 @@ RUN sha256sum web/package-lock.json web/package.json web/openapitools.json web/e
 # The distribution lives on the read-only root. Only wrapper lock files are writable.
 RUN sed -i 's/^distributionBase=.*/distributionBase=PROJECT/' gradle/wrapper/gradle-wrapper.properties && \
     mkdir /opt/locks && cd /tmp/home/gradle && find wrapper -type f -name '*.ok' -exec cp --parents {} /opt/locks/ \;
-FROM tools
+FROM tools AS historical
 COPY --from=acquire /opt/coverage /opt/coverage
 COPY --from=acquire /opt/dependencies.sha256 /opt/
 COPY --from=acquire /trusted/gradlew /opt/bootstrap/
@@ -42,3 +42,26 @@ ENV npm_config_offline=true QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://db:543
 USER node
 WORKDIR /tmp
 CMD ["sleep", "infinity"]
+
+# The current profile reuses the reviewed offline caches. prepare.py checks the local image ID.
+FROM iacockpit063-release:206cd972706d47309ebfef99ab455840-base AS current
+USER root
+# APT authenticates the indexes and archives. Pin the entire sorted set before offline installation.
+RUN set -eu; \
+    export LC_ALL=C; \
+    set -- -y --no-install-recommends --no-remove -o APT::Get::AllowUnauthenticated=false install git=1:2.39.5-0+deb12u3; \
+    apt-get -o APT::Update::Error-Mode=any -o Acquire::AllowInsecureRepositories=false update; \
+    apt-get --download-only "$@"; \
+    cd /var/cache/apt/archives; \
+    sha256sum *.deb > /opt/git-packages.sha256; \
+    echo 'b78f4a1d9cb536719aa960cd3ab1fac6cbf6e1f01c3d11ea7287df7689c0b7ca  /opt/git-packages.sha256' | sha256sum -c -; \
+    DEBIAN_FRONTEND=noninteractive apt-get --no-download "$@"; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*
+USER node
+RUN --network=none set -eu; \
+    test "$(id -u)" = 1000; \
+    test "$(git --version)" = "git version 2.39.5"; \
+    echo '80f6c8276bb79a17345820f7950136b7e6b330956ac1e62ad8e3707db00c0f6a  /opt/dependencies.sha256' | sha256sum -c -; \
+    echo '4d93a8de81d792e718115a8600c7672951cbf47c3b664bfa15ddd6c93555a0ac  /opt/controls.sha256' | sha256sum -c -; \
+    echo '8b5ed5059a334ec4fe2a1141a7c3d5e340f476e631ded450bd75f180648ff1d5  /opt/wrapper.sha256' | sha256sum -c -

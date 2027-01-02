@@ -1,0 +1,245 @@
+{
+  "candidate": "916fb2783cb19a93e1f92c821ae9f4ca4496a3e4351a57f47a1c8c31862fb68a",
+  "files": {
+    "ci/runner/Dockerfile": "35024d0818c7d9824b0a6da83391a75c586a735ac11ff01db67ff0a296bc46ea",
+    "ci/runner/probe.py": "fe1438bf99fe09d3cb9b2b596e6793956889471ab33b2f1b3b99b32bb637bb2e",
+    "ci/runner/prepare.py": "b7ec4b168e1eb6db61e5c777567f7e40f12577ab3bd013da924974fd71d6b0c4",
+    "ci/test_runner.py": "fd6d28cb2286039eb7bb2dfdbd0d43a292955450fd3ae300f17058cd732de4c7",
+    "ci/README.md": "cbe750c2333e0fbaa25b24cffddb8455cc0fd3e4536ac320be09815230bb9865"
+  },
+  "runner": {
+    "tag": "iacockpit082-runner:4406f0e-git",
+    "image": "sha256:96d838377c9924b69a5ef03da5707b823ae2bc1f78a95aebb14a5a8fef3004f9",
+    "base": "sha256:1ed85e7e05d45e1c2aac7a83456f61880c76ea4a55dd49f2188e3266de5c2a13",
+    "recipe": "816808d40b946d80d7b72896c52dc996f2502d997fb0c3022d12b73e5255ad8b",
+    "prepare": "2d064b482502bae829481eddd37a793774a6b5718fbc6ec415e3247da6d4388b",
+    "layers": 27,
+    "cached": true,
+    "at": "2027-01-02T12:41:49.330822+01:00"
+  },
+  "finalTests": {
+    "at": "2027-01-02T12:57:56.733722+01:00",
+    "snapshot": "916fb2783cb19a93e1f92c821ae9f4ca4496a3e4351a57f47a1c8c31862fb68a",
+    "argv": "python -B -m unittest ci.test_runner ci.test_broker",
+    "count": 111,
+    "exit": 0,
+    "summary": [
+      "Ran 111 tests in 82.049s",
+      "",
+      "OK"
+    ]
+  },
+  "cli": {
+    "at": "2027-01-02T12:53:49.062755+01:00",
+    "snapshot": "916fb2783cb19a93e1f92c821ae9f4ca4496a3e4351a57f47a1c8c31862fb68a",
+    "occupiedTagRefused": true,
+    "witnessSkippedRefused": true,
+    "runner": "sha256:96d838377c9924b69a5ef03da5707b823ae2bc1f78a95aebb14a5a8fef3004f9",
+    "probe": "fe1438bf99fe09d3cb9b2b596e6793956889471ab33b2f1b3b99b32bb637bb2e"
+  },
+  "probe": {
+    "probe": "fe1438bf99fe09d3cb9b2b596e6793956889471ab33b2f1b3b99b32bb637bb2e",
+    "positive": {
+      "image": "sha256:96d838377c9924b69a5ef03da5707b823ae2bc1f78a95aebb14a5a8fef3004f9",
+      "exit": 0
+    },
+    "negative": {
+      "image": "sha256:1ed85e7e05d45e1c2aac7a83456f61880c76ea4a55dd49f2188e3266de5c2a13",
+      "exit": 42
+    },
+    "network": "none",
+    "uid": 1000,
+    "at": "2027-01-02T12:53:47.956016+01:00"
+  },
+  "refusal": {
+    "image": "sha256:96d838377c9924b69a5ef03da5707b823ae2bc1f78a95aebb14a5a8fef3004f9",
+    "at": "2027-01-02T12:44:06.315754+01:00",
+    "network": "none",
+    "uid": 1000,
+    "unsignedLocalAptIndexExit": 100,
+    "changedSyntheticArchiveRefused": true,
+    "checks": "Real APT and sha256sum on isolated fixtures, no package installed"
+  },
+  "drift": {
+    "at": "2027-01-02T12:48:47.737511+01:00",
+    "revision": "4406f0edffcdc851df7b02df3bf63981b093ad1e",
+    "runner": "sha256:96d838377c9924b69a5ef03da5707b823ae2bc1f78a95aebb14a5a8fef3004f9",
+    "matchedBefore": true,
+    "operation": "Append one space in a disposable copy of web/package.json",
+    "exit": 1,
+    "failed": "web/package.json",
+    "gradleStarted": false
+  },
+  "packagesVerified": 25,
+  "packageInventory": "984deb3a033197a26a0733b255254f8740df7dfb2e9941ea7e5358e2bfe1a1db",
+  "trial": {
+    "attempt": "dfde73c5542a49d1a3335515964f6323",
+    "gitTests": [
+      "InstructionJourneyTest.enforcesTheReferenceLimitBeforeGitAndReplaysAllSixteenReferences",
+      "InstructionJourneyTest.pinsTheOriginalPackageAcrossTransactionsAndRepositoryChanges",
+      "ProfileTest.acceptsOnlyRegularGitModesForTheSameManifestBlob"
+    ],
+    "cleanup": {
+      "at": "2027-01-02T12:48:20.638051+01:00",
+      "after": {
+        "container": [],
+        "network": [],
+        "volume": []
+      },
+      "elapsedSeconds": 349,
+      "clean": true
+    }
+  },
+  "jenkins": {
+    "at": "2027-01-02T12:55:49.053595+01:00",
+    "attempt": "00a25cbe1a614b0f9a2a4460fce5c817",
+    "job": "iacockpit-master",
+    "url": "http://127.0.0.1:54127/job/iacockpit-master/1/",
+    "build": 1,
+    "sha": "4406f0edffcdc851df7b02df3bf63981b093ad1e",
+    "parents": [
+      "7eb046a211fc0f2674dcd114ddeaa2eb078c19ea"
+    ],
+    "tree": "c2cd04be29514616e485c743ee9bd25ba8cd7ee9",
+    "package": "da7a3e0a8d8d4a0fa8ad606de413985e8f4338e7d46bab0e9a97f20eddf4681e",
+    "manifest": "f84a215de0c0eabfa3eba044552600192953a06f0d1e8b250e37453ced2b0889",
+    "stages": [
+      {
+        "id": "quick",
+        "status": "PASS",
+        "report": "423663b3827222daf6842fe5813a7c78a8f0d4c4e1dda23a40a2869e2a7ac714"
+      },
+      {
+        "id": "java",
+        "status": "PASS",
+        "report": "35a257fb0018b4dc13349baba030e6dc91aec8d45c6bb723c739ba785f79faae"
+      },
+      {
+        "id": "web",
+        "status": "PASS",
+        "report": "6223051790bab11fb54f3a2db979656d5f5480b6e760716780d19c8d794994e4"
+      },
+      {
+        "id": "contract",
+        "status": "PASS",
+        "report": "5f5982540c24f036a2eaa59a936905e3ee9fc4b219ab0a269020208d44907665"
+      },
+      {
+        "id": "build",
+        "status": "PASS",
+        "report": "e0f7d288b1a49087e3d13b2c702a2d737772bfb5ade62a79c549e11623bd011b"
+      },
+      {
+        "id": "package",
+        "status": "PASS",
+        "report": "69a5063fbcae55776dd1949868c23081aea6b15986d80934f0d88dab8d464d07"
+      }
+    ],
+    "image": "sha256:96d838377c9924b69a5ef03da5707b823ae2bc1f78a95aebb14a5a8fef3004f9",
+    "summary": [
+      80,
+      120
+    ],
+    "verifiedInputs": true
+  },
+  "java": {
+    "errors": 0,
+    "failures": 0,
+    "flyway": true,
+    "gatewayBoundaryTests": 4,
+    "modules": {
+      ":": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "suites": 28,
+        "tests": 244
+      }
+    },
+    "skipped": 0,
+    "suites": 28,
+    "tests": 244
+  },
+  "python": {
+    "git": "2.47.3",
+    "image": "python:3.13.7-trixie@sha256:a7f3b1fe09b0845ef2e7b675ea3539062dc286bdc82d17da0caae58b03b67543",
+    "loop": {
+      "collected": 16,
+      "durationMs": 568,
+      "errors": 0,
+      "exitCode": 0,
+      "expectedFailures": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 16,
+      "unexpectedSuccesses": 0
+    },
+    "tools": {
+      "collected": 268,
+      "durationMs": 76379,
+      "errors": 0,
+      "exitCode": 0,
+      "expectedFailures": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 268,
+      "unexpectedSuccesses": 0
+    },
+    "version": "3.13.7"
+  },
+  "web": [
+    "Tests 101 passed"
+  ],
+  "browser": {
+    "cases": 45,
+    "passed": 45,
+    "audits": 13,
+    "violations": 0,
+    "incomplete": 0
+  },
+  "notices": {
+    "quick": {
+      "generator": 0,
+      "jvm": 0,
+      "react": 0,
+      "staticWarnings": 1
+    },
+    "java": {
+      "generator": 0,
+      "jvm": 1,
+      "react": 0,
+      "staticWarnings": 0
+    },
+    "web": {
+      "generator": 0,
+      "jvm": 0,
+      "react": 0
+    },
+    "contract": {
+      "generator": 1,
+      "jvm": 0,
+      "react": 0,
+      "staticWarnings": 0
+    },
+    "build": {
+      "generator": 0,
+      "jvm": 0,
+      "react": 0,
+      "staticWarnings": 0
+    },
+    "package": {
+      "generator": 0,
+      "jvm": 0,
+      "react": 0,
+      "staticWarnings": 0
+    }
+  },
+  "durationMs": {
+    "quick": 46612,
+    "java": 48681,
+    "web": 6874,
+    "contract": 21563,
+    "build": 12101,
+    "package": 3920
+  }
+}
