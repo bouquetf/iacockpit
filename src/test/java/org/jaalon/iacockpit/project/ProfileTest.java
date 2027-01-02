@@ -4,10 +4,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.ws.rs.BadRequestException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -73,6 +75,33 @@ class ProfileTest {
         for (String invalid : List.of("HEAD", scoped, broken, "4".repeat(40))) {
             assertThrows(BadRequestException.class, () -> catalog.require(invalid, null));
         }
+    }
+
+    @Test
+    void acceptsOnlyRegularGitModesForTheSameManifestBlob(@TempDir Path temporary) throws IOException {
+        var repository = new InstructionRepository(temporary);
+        String regular = repository.legacy;
+        String executable = repository.revisionWithProfileMode("100755");
+        String link = repository.revisionWithProfileMode("120000");
+        String entry = repository.profileEntry(regular);
+        assertTrue(entry.matches("100644 blob [0-9a-f]{40}\tprofile\\.yaml"));
+        assertEquals(entry.replaceFirst("^100644", "100755"), repository.profileEntry(executable));
+        assertEquals(entry.replaceFirst("^100644", "120000"), repository.profileEntry(link));
+
+        var catalog = new ProfileCatalog();
+        catalog.git = repository;
+        catalog.revisions = Optional.of(List.of(regular, executable));
+        var accepted = catalog.list(null);
+        assertFalse(accepted.rejected());
+        assertEquals(List.of(regular, executable), accepted.profiles().stream().map(ProjectProfile::revision).toList());
+
+        catalog.revisions = Optional.of(List.of(regular, link, executable));
+        var mixed = catalog.list(null);
+        assertTrue(mixed.rejected());
+        assertEquals(accepted.profiles(), mixed.profiles());
+        assertEquals(accepted.profiles().getFirst(), catalog.require(regular, null));
+        assertEquals(accepted.profiles().getLast(), catalog.require(executable, null));
+        assertThrows(BadRequestException.class, () -> catalog.require(link, null));
     }
 
     @Test
