@@ -214,6 +214,15 @@ def ledger(path, rules):
     return states
 
 
+def outstanding_reservations(path, selected=None):
+    """Report open reservations without relying on any rule after a failed check."""
+    try:
+        states = ledger(path, {})
+    except UNAVAILABLE:
+        return []
+    return [item for story, item in states.items() if selected is None or story == selected]
+
+
 def reserve(path, rule, proof):
     token = secrets.token_hex(16)
     with closing(sqlite3.connect(path)) as db, db:
@@ -345,7 +354,9 @@ def main(argv=None):
                 parser.error("Only finish accepts a token and outcome")
             results = list(inspect(args.home, path, args.action, args.story))
     except UNAVAILABLE:
-        print(json.dumps({"results": [result(args.story, "blocked", "request_failed")]}))
+        pending = outstanding_reservations(path, args.story) if args.action == "check" else []
+        failure = result(None if pending else args.story, "blocked", "request_failed")
+        print(json.dumps({"results": [failure, *pending]}))
         return 2
     print(json.dumps({"results": results}))
     return 0

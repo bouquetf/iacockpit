@@ -147,6 +147,38 @@ class LocalIntegrationTests(unittest.TestCase):
             "075": {"status": "reserved", "reason": "reconciliation_required"},
         })
 
+    def test_failed_worker_preserves_reservations_until_rules_recover(self):
+        home = self.home_with_outstanding_reservation()
+        ledger = home / "state.sqlite"
+        worker.resume.reserve(ledger, fixtures.RULE, (1, 3, fixtures.PRIVATE))
+        original = ledger.read_bytes()
+        rules = home / "rules.json"
+        valid = rules.read_text(encoding="utf-8")
+        codex = home / "stub"
+        codex.touch()
+        pending = {story: {"status": "reserved", "reason": "reconciliation_required"}
+                   for story in ("075", "079")}
+        blocked = {"coordinator": {"status": "blocked", "reason": "check-inputs"}}
+        with (patch.object(worker, "sys") as runtime,
+              patch("sys.argv", ["worker", "--home", str(home), "--codex", str(codex)]),
+              patch.object(worker, "run", return_value=b"https://github.com/bouquetf/iacockpit.git") as run,
+              patch.object(worker, "handoff") as agent,
+              patch.object(worker.resume, "finish") as finish):
+            runtime.flags.isolated = runtime.dont_write_bytecode = True
+            for content, code, expected in ((valid, 0, pending), ("{", 2, blocked | pending), (valid, 0, pending)):
+                rules.write_text(content, encoding="utf-8")
+                self.assertEqual(code, worker.main())
+                raw = (home / "status.json").read_text(encoding="utf-8")
+                self.assertNotIn("b" * 32, raw)
+                self.assertNotIn("c" * 32, raw)
+                self.assertNotIn(fixtures.PRIVATE, raw)
+                self.assertEqual(expected, json.loads(raw)["stories"])
+                self.assertEqual(original, ledger.read_bytes())
+                run.assert_called_once_with(["git", "remote", "get-url", "origin"])
+                run.reset_mock()
+            agent.assert_not_called()
+            finish.assert_not_called()
+
     def test_unlisted_reservation_stays_visible_during_handoff(self):
         home = self.home_with_outstanding_reservation()
 

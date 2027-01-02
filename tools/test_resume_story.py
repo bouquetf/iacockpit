@@ -158,6 +158,36 @@ class ResumeTests(unittest.TestCase):
         self.dashboard.assert_not_called()
         self.assertFalse(self.state.exists())
 
+    def test_failed_check_reports_only_matching_open_reservations(self):
+        for story in ("079", "075", "060", "061"):
+            token = resume.reserve(self.state, dict(RULE, story=story), (1, 3, PRIVATE))
+            if story in ("060", "061"):
+                resume.finish(self.state, story, token, "completed" if story == "060" else "blocked")
+        original = self.state.read_bytes()
+        pending = [dict(story=story, status="reserved", reason="reconciliation_required")
+                   for story in ("079", "075")]
+        failure = dict(story=None, status="blocked", reason="request_failed")
+        self.assertCountEqual(pending, self.invoke())
+        self.rules.write_text("{", encoding="utf-8")
+        self.assertCountEqual([failure, *pending], self.invoke(code=2))
+        self.assertCountEqual([failure, pending[0]], self.invoke("check", "--story", "079", code=2))
+        self.assertEqual([dict(failure, story="060")], self.invoke("check", "--story", "060", code=2))
+        self.assertEqual([failure], self.invoke("claim", code=2))
+        self.policy(RULE)
+        self.assertCountEqual(pending, self.invoke("claim"))
+        self.dashboard.assert_not_called()
+        self.assertEqual(original, self.state.read_bytes())
+
+    def test_failed_check_does_not_create_or_repair_the_ledger(self):
+        self.rules.write_text("{", encoding="utf-8")
+        failure = [dict(story=None, status="blocked", reason="request_failed")]
+        self.assertEqual(failure, self.invoke(code=2))
+        self.assertFalse(self.state.exists())
+        self.state.write_bytes(b"broken")
+        self.assertEqual(failure, self.invoke(code=2))
+        self.assertEqual(b"broken", self.state.read_bytes())
+        self.dashboard.assert_not_called()
+
     def test_requires_exact_running_session_without_decision(self):
         for key in ("RunID", "Story", "Cycle", "Revision", "Session", "Decision", "Phase"):
             with self.subTest(key=key):

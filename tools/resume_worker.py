@@ -31,6 +31,13 @@ def call(home, action, story=None):
     return list(resume.inspect(home, home / "state.sqlite", action, story))
 
 
+def public_states(items):
+    return {
+        item["story"] or "invalid": {"status": item["status"], "reason": item["reason"]}
+        for item in items
+    }
+
+
 def publish(home, states):
     stage = home / (uuid.uuid4().hex + ".tmp")
     data = {"pid": os.getpid(), "updated": int(time.time()), "stories": states}
@@ -82,10 +89,7 @@ def tick(home, codex):
         else:
             items = call(home, "check")
     # A handoff can block or stop the loop before it reaches ledger-only reservations.
-    states = {
-        item["story"] or "invalid": {"status": item["status"], "reason": item["reason"]}
-        for item in items
-    }
+    states = public_states(items)
     for item in items:
         if item["status"] != "ready" or (home / "STOP").exists():
             continue
@@ -124,7 +128,9 @@ def main():
         try:
             tick(home, codex)
         except (resume.Refusal, *resume.UNAVAILABLE):
-            publish(home, {"coordinator": {"status": "blocked", "reason": "check-inputs"}})
+            states = public_states(resume.outstanding_reservations(home / "state.sqlite"))
+            states["coordinator"] = {"status": "blocked", "reason": "check-inputs"}
+            publish(home, states)
             if not args.watch:
                 return 2
         if not args.watch:

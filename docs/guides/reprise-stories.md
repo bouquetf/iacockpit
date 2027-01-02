@@ -72,6 +72,14 @@ de `updated` (secondes Unix), puis les états par story. Un passage long peut
 correspondre à un agent actif. La limite d’attente du lanceur est d’une heure
 par agent. Consulter aussi la session locale et les preuves de la story.
 
+Si les règles sont illisibles, le lanceur bloque tout nouveau départ. Tant que
+le registre reste lisible, les réservations ouvertes restent visibles dans
+`status.json` avec le diagnostic global `coordinator/check-inputs`. La commande
+`check` renvoie le code 2. Parcourir tout le tableau `results`, même avec
+`--story`, car le diagnostic `request_failed` peut accompagner la réservation
+de la story demandée. Si le registre est aussi illisible, la seule erreur
+globale ne permet pas de conclure que la file est vide.
+
 | État | Action |
 |---|---|
 | `waiting` | Laisser le prochain passage vérifier le prérequis. |
