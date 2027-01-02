@@ -101,6 +101,21 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(self.run.call_args.args[0][:2], ["git", "fetch"])
         self.assertEqual(self.states()["075"]["status"], "waiting")
 
+    def test_first_publication_uses_the_complete_refreshed_check(self):
+        self.call.side_effect = [[dict(self.wait, reason="master_mismatch")],
+                                 [self.ready, self.wait], [self.claim]]
+
+        def handoff(*args):
+            self.assertEqual(self.states(), {
+                "079": {"status": "claimed", "reason": "verified"},
+                "075": {"status": "waiting", "reason": "external_pending"},
+            })
+            return "completed"
+
+        with patch.object(worker, "handoff", side_effect=handoff) as agent:
+            worker.tick(self.home, self.codex)
+        agent.assert_called_once()
+
     def test_slow_agent_does_not_consume_the_next_story(self):
         second = dict(self.ready, story="075")
         self.call.side_effect = [[self.ready, second], [self.claim], [dict(second, status="reserved")]]
@@ -113,6 +128,56 @@ class WorkerTests(unittest.TestCase):
 
 
 class LocalIntegrationTests(unittest.TestCase):
+    def home_with_outstanding_reservation(self):
+        home = Path(self.enterContext(TemporaryDirectory())).resolve()
+        (home / "rules.json").write_text(json.dumps([fixtures.RULE]), encoding="utf-8")
+        previous = dict(fixtures.RULE, story="075", run="run-2", wait="wait-2")
+        self.enterContext(patch.object(worker.resume.secrets, "token_hex", side_effect=["b" * 32, "c" * 32]))
+        worker.resume.reserve(home / "state.sqlite", previous, (1, 3, "signal"))
+        self.enterContext(patch.object(worker.resume, "dashboard", return_value=[fixtures.snapshot()]))
+        return home
+
+    def assert_publication(self, home, status, reason):
+        raw = (home / "status.json").read_text(encoding="utf-8")
+        self.assertNotIn("b" * 32, raw)
+        self.assertNotIn("c" * 32, raw)
+        self.assertNotIn(fixtures.PRIVATE, raw)
+        self.assertEqual(json.loads(raw)["stories"], {
+            "079": {"status": status, "reason": reason},
+            "075": {"status": "reserved", "reason": "reconciliation_required"},
+        })
+
+    def test_unlisted_reservation_stays_visible_during_handoff(self):
+        home = self.home_with_outstanding_reservation()
+
+        def execute(argv, timeout):
+            self.assertIn("#079", argv[-1])
+            self.assert_publication(home, "claimed", "verified")
+            Path(argv[argv.index("--output-last-message") + 1]).write_text('{"outcome":"completed"}')
+
+        with patch.object(worker, "run", side_effect=execute) as agent:
+            worker.tick(home, home / "stub")
+            self.assert_publication(home, "completed", "agent-result")
+            worker.tick(home, home / "stub")
+        agent.assert_called_once()
+        self.assert_publication(home, "completed", "recorded")
+
+    def test_stop_after_claim_keeps_both_reservations_visible(self):
+        home = self.home_with_outstanding_reservation()
+        publish = worker.publish
+
+        def stop_after_publication(folder, states):
+            publish(folder, states)
+            (folder / "STOP").touch()
+
+        with (patch.object(worker, "publish", side_effect=stop_after_publication),
+              patch.object(worker, "run") as agent):
+            worker.tick(home, home / "stub")
+        agent.assert_not_called()
+        self.assertEqual([(item["story"], item["status"]) for item in worker.call(home, "check")],
+                         [("079", "reserved"), ("075", "reserved")])
+        self.assert_publication(home, "reserved", "reconciliation_required")
+
     def test_dependency_handoff_rechecks_session_after_git_over_two_passes(self):
         def execute(argv, timeout):
             scope = dict(fixtures.DEPENDENCY, proof=[1, fixtures.MASTER])

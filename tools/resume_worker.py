@@ -71,7 +71,6 @@ def handoff(home, codex, story, token):
 
 
 def tick(home, codex):
-    states = {}
     items = call(home, "check")
     if any(item["reason"] == "master_mismatch" for item in items):
         # Refresh only the tracking ref. Never switch branches or overwrite local work.
@@ -82,11 +81,15 @@ def tick(home, codex):
             pass
         else:
             items = call(home, "check")
+    # A handoff can block or stop the loop before it reaches ledger-only reservations.
+    states = {
+        item["story"] or "invalid": {"status": item["status"], "reason": item["reason"]}
+        for item in items
+    }
     for item in items:
-        story = item["story"] or "invalid"
-        states[story] = {"status": item["status"], "reason": item["reason"]}
         if item["status"] != "ready" or (home / "STOP").exists():
             continue
+        story = item["story"] or "invalid"
         try:
             claim, = call(home, "claim", story)
             states[story] = {"status": claim["status"], "reason": claim["reason"]}
