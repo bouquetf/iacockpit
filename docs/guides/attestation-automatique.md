@@ -96,6 +96,12 @@ Le dépôt ne fournit ni service habilité ni certificat d’exploitation.
   le [contrat de promotion](../../ci/README.md#revue-indépendante).
 - `GET` sur la même ressource confirme le même reçu actif après vérification.
 
+Le contrôle de disponibilité dispose de cinq secondes. Les lectures et
+demandes de reçu disposent de 120 secondes par opération réseau afin de
+laisser le vérificateur contrôler Git et Jenkins. Ce délai ne prolonge ni
+la validité de la réponse ni celle du mandat. En cas d’occupation du service
+par un autre contrôle, reprendre après la fin de celui-ci.
+
 Chaque réponse HTTP 200 est un objet `application/json` de 8 Kio maximum.
 Elle contient exactement `protocol` égal à `iacockpit-attestation-v1`,
 `installationSha256`, `nonce` repris de l’en-tête frais `X-Attestation-Nonce`,

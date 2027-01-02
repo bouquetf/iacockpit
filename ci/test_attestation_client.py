@@ -90,6 +90,14 @@ class PreflightTests(ServiceFixture):
         self.assertEqual([call[:2] for call in self.calls], [("GET", "/v1/status")])
         self.connection.close.assert_called_once()
 
+    def test_only_attestation_requests_allow_time_for_synchronous_promotion(self):
+        service = client.Service()
+        binding = {"pr": 1}
+        path = "/v1/attestations/" + observations.digest(binding)
+        for method in ("PUT", "GET"):
+            self.assertEqual(service.exchange(method, path, binding), self.approved)
+        self.assertEqual([call.kwargs["timeout"] for call in self.connect.call_args_list], [5, 120, 120])
+
     def test_missing_installation_and_transport_errors_are_sanitized(self):
         self.pin.unlink()
         self.assertEqual(self.run_cli(client.main)[0], 2)

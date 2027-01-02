@@ -69,7 +69,9 @@ class Service:
         if method == "PUT":
             headers["Content-Type"] = "application/json"
             body = json.dumps(binding, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
-        with closing(http.client.HTTPSConnection("127.0.0.1", 9443, timeout=5, context=self.tls)) as connection:
+        # Both issuance and confirmation can run synchronous promotion checks.
+        timeout = 5 if binding is None else 120
+        with closing(http.client.HTTPSConnection("127.0.0.1", 9443, timeout=timeout, context=self.tls)) as connection:
             connection.request(method, path, body=body, headers=headers)
             response = connection.getresponse()
             if response.status != 200:

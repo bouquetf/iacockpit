@@ -5,5 +5,7 @@
   {"id":"g861","role":"qa_governance","scope":"story-086","paths":[],"minutes":5},
   {"id":"t861","role":"qa_trace","scope":"story-086","paths":[],"minutes":5},
   {"id":"b861","role":"story_bilan","scope":"story-086","paths":[],"minutes":5},
-  {"id":"p861","role":"story_release","scope":"story-086","paths":[],"minutes":5}
+  {"id":"p861","role":"story_release","scope":"story-086","paths":[],"minutes":5},
+  {"id":"c862","role":"story_realisation","scope":"compatibility-087","paths":["ci/attestation_client.py","ci/test_attestation_client.py"],"minutes":8},
+  {"id":"r862","role":"story_relecture","scope":"compatibility-087","paths":[],"minutes":5,"reviews":"c862"}
 ]
