@@ -2,6 +2,7 @@
 
 ## À paraître
 
+- [Story 086](docs/functional/086.md) — Avec un service indépendant habilité, le coordinateur demande automatiquement l’attestation de votre PR. Vous gardez la décision de fusionner.
 - [Story 073](docs/functional/073.md) — Avant une promotion, vérifiez les relevés de concurrence et de saturation du paquet. En cas de blocage, identifiez les mesures manquantes et préparez une nouvelle collecte avec une branche témoin.
 - [Story 064](docs/functional/064.md) — Avant une mise à jour, sauvegardez vos projets, actions et profils, puis vérifiez leur récupération sur une instance isolée. La sauvegarde s’arrête si le nom `db` ne désigne pas clairement la base attendue. Un manifeste incomplet ou mal typé est refusé avant la création de la cible. Conservez la copie vérifiée dans un dossier privé hors de TEST.
 - [Story 036](docs/functional/036.md) — Le service de préparation conserve la version et l’ordre des consignes lues pour chaque tentative. Gardez la révision d’origine disponible et approuvée pour la reprise. La consultation depuis une session d’agent reste à venir.

@@ -83,10 +83,14 @@ def preflight(config):
 
 
 class Registry:
-    def __init__(self, config):
+    def __init__(self, config, *, read_only=False):
         self.config = config
+        self.read_only = read_only
         self.client = Jenkins(config, self.post_guard)
-        with self.transaction() as db:
+        with self.transaction(not read_only) as db:
+            if read_only:
+                self.generation = self.stops(db)
+                return
             version = db.execute("PRAGMA user_version").fetchone()[0]
             binding = (config.key, config.alias, config.port)
             if version == 0:
@@ -118,7 +122,21 @@ class Registry:
 
     @contextmanager
     def transaction(self, write=True):
-        with closing(sqlite3.connect(self.config.state)) as db, db:
+        config = self.config
+        if self.read_only:
+            if write or config.state.resolve(strict=True) != config.state:
+                raise ValueError("Expected an existing read-only registry")
+            connection = sqlite3.connect(config.state.as_uri() + "?mode=ro", uri=True)
+        else:
+            connection = sqlite3.connect(config.state)
+        with closing(connection) as db, db:
+            if self.read_only:
+                # Check the binding in the same live snapshot as the subsequent attempt lookup.
+                db.execute("BEGIN")
+                if (db.execute("PRAGMA user_version").fetchone()[0] != 7
+                        or db.execute("SELECT path,alias,port FROM control").fetchmany(2)
+                        != [(config.key, config.alias, config.port)]):
+                    raise ValueError("Expected the matching current registry")
             db.row_factory = sqlite3.Row
             if write:
                 db.execute("BEGIN IMMEDIATE")

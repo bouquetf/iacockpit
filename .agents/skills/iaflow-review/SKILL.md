@@ -97,6 +97,19 @@ resuming. Handle requested reviews, recover running reviews and present
 reported results without duplicate work. Use session.resumed for a stopped
 session. Never infer approval from a report, a notification or silence.
 
+## Automatic independent attestation
+
+For every new PR requiring a receipt follow the [service procedure](../../../docs/guides/attestation-automatique.md).
+Run `python -B -m ci.attestation_client` before qualification. On verified PR CI
+success run `python -B -m ci.evidence --config CONFIG --promotion-only --pr PR ATTEMPT`
+from trusted controls alongside the independent reading. Do not request
+a manual digest, operator designation or confirmation to launch the client.
+On PENDING resume automatically on the service event with the same inputs.
+Report missing evidence in the same turn and reuse an existing matching
+question. Use the handoff below only for an unresolved exception needing
+human action. Never switch issuers automatically or override a refusal.
+On PASS keep the coverage, review finalization and merge decisions separate.
+
 ## Human handoff for independent attestation
 
 When successful PR CI still lacks a mandatory independent receipt, finish the
