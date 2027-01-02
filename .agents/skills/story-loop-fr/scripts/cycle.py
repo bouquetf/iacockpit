@@ -95,28 +95,107 @@ def diagnostics_policy(plan):
     return policy
 
 
-def read_plan(path):
+def read_record(path):
     def plan_object(pairs):
         require(sum(key == "diagnosticsPolicy" for key, _ in pairs) <= 1,
                 "Duplicate diagnostics policy")
-        return dict(pairs)
+        fields = dict(pairs)
+        require(len(fields) == len(pairs), "Duplicate field in cycle record")
+        return fields
 
-    plan = json.loads(read(path), object_pairs_hook=plan_object)
+    record = json.loads(read(path), object_pairs_hook=plan_object)
+    require(isinstance(record, dict), "Invalid cycle record")
+    return record
+
+
+def read_plan(path):
+    plan = read_record(path)
     return plan, diagnostics_policy(plan)
 
 
-def main():
-    parser = argparse.ArgumentParser()
+def story_fingerprint(story):
+    return hashlib.sha256((story / "story.md").read_bytes()).hexdigest()
+
+
+def audit_index(story, plan, name):
+    require(isinstance(name, str) and re.fullmatch(r"[\w-]+", name) and name not in plan["audits"],
+            "A new audit is required")
+    folder = story / "validation"
+    index = folder / name / "index.md"
+    require(index.resolve().is_relative_to(folder.resolve()), "Audit outside the validation directory")
+    return index.read_bytes()
+
+
+def task_snapshot(story, current):
+    # The regular inventory only fingerprints open prompts.
+    completed = {number: hashlib.sha256((story / "story" / f"task-{number}-done.md").read_bytes()).hexdigest()
+                 for number in current["terminees"]}
+    return dict(current, completedFingerprints=completed)
+
+
+def continuation_scope(last, previous, identity, story, current):
+    plan, _ = read_plan(last / "plan.json")
+    mandate = plan.get("mandate")
+    require(isinstance(mandate, str) and mandate.strip() and mandate == previous.get("mandate"),
+            "Missing or inconsistent mandate")
+    require(previous.get("humanDecisionRequired") is False and previous.get("decision") == "CONTINUER"
+            and previous.get("verdict") == "NO GO" and previous.get("reasons") == [],
+            "The last report does not allow continuation")
+    require(all(type(record.get("attempt")) is int and record["attempt"] == 1 for record in (plan, previous)),
+            "Continuation requires a completed first attempt")
+    for name in ("bilan.md", "transmis.md"):
+        require((last / name).is_file() and read(last / name).strip(), f"Missing or empty {name}")
+    require(plan.get("git") == identity, "Git target changed since the mandate")
+    require(plan.get("storyFingerprint") == story_fingerprint(story), "Story changed since the mandate")
+    audit = audit_index(story, plan, previous.get("audit"))
+    require(previous.get("auditFingerprint") == hashlib.sha256(audit).hexdigest(),
+            "Audit changed since the report")
+    require(current["disponibles"] and previous.get("restantes") == current["ordre"]
+            and previous.get("taskInventory") == task_snapshot(story, current),
+            "Task inventory changed since the report")
+    return dict(continuedAfter=last.name, objective=mandate, mandate=mandate,
+                storyFingerprint=plan["storyFingerprint"])
+
+
+class SingleOption(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        require(getattr(namespace, self.dest) is None, f"Duplicate option {option_string}")
+        setattr(namespace, self.dest, True if self.nargs == 0 else values)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("action", choices=["plan", "debut", "bilan"])
     parser.add_argument("story")
-    parser.add_argument("--audit", help="Nom du dossier de validation de cette vague")
-    parser.add_argument("--nouvelle", action="store_true", help="Relance explicitement demandée après restitution")
-    parser.add_argument("--facultatives", action="store_true", help="Restes vérifiés comme facultatifs")
-    parser.add_argument("--accord", help="Last completed cycle approved by the user")
-    parser.add_argument("--objectif", help="Scope chosen by the user for the next cycle")
+    parser.add_argument("--audit", action=SingleOption, help="Validation directory for this cycle")
+    parser.add_argument("--nouvelle", action=SingleOption, nargs=0, help="Explicitly requested new series")
+    parser.add_argument("--facultatives", action=SingleOption, nargs=0, help="Only optional tasks remain")
+    parser.add_argument("--accord", action=SingleOption, help="Last completed cycle approved by the user")
+    parser.add_argument("--objectif", action=SingleOption, help="Scope chosen by the user for the next cycle")
+    parser.add_argument("--mandat", action=SingleOption, help="Initial objective covering one corrective cycle")
+    parser.add_argument("--poursuivre", action=SingleOption, help="Last cycle reported under the mandate")
     args = parser.parse_args()
     approval = args.accord is not None or args.objectif is not None or args.nouvelle
-    require(not approval or args.action == "debut", "Approval is only valid when starting a cycle")
+    require(args.action == "bilan" or (args.audit is None and not args.facultatives),
+            "Audit options are only valid for a report")
+    require(args.action == "debut" or (not approval and args.mandat is None and args.poursuivre is None),
+            "Start options are only valid when starting a cycle")
+    if args.poursuivre is not None:
+        require(not approval and args.mandat is None, "Use --poursuivre alone")
+    if approval:
+        require(args.accord and args.objectif and args.objectif.strip(),
+                "Approval requires both --accord and a non-empty --objectif")
+        args.objectif = args.objectif.strip()
+    if args.mandat is not None:
+        args.mandat = args.mandat.strip()
+        require(args.mandat, "A mandate requires a non-empty objective")
+        require(not approval or (args.nouvelle and args.objectif == args.mandat),
+                "A new mandate must match the approved objective of a new series")
+    return args
+
+
+def main():
+    args = parse_args()
     m = re.fullmatch(r"(?:story-)?(\d{1,3})", args.story)
     require(m, "Identifiant de story invalide")
     story = Path("docs/stories") / m[1].zfill(3)
@@ -135,30 +214,39 @@ def main():
     last = history[-1] if history else None
     opened = last and not (last / "resultat.json").exists()
     if args.action == "debut":
-        require(not approval or (last and not opened), "No completed cycle awaiting approval")
+        require((args.accord is None and args.poursuivre is None) or (last and not opened),
+                "No completed cycle awaiting approval or continuation")
+        require(not args.mandat or not last or args.nouvelle, "A mandate must start a series")
         if opened:
             old, _ = read_plan(last / "plan.json")
             require(old["git"] == identity, "Reprise impossible sans vérifier le changement de cible Git")
+            if "mandate" in old:
+                require(old.get("storyFingerprint") == story_fingerprint(story), "Story changed since the mandate")
             print("REPRISE", last)
             return
         attempt = 1
         scope = {}
         if last:
-            require(args.accord == last.name and args.objectif and args.objectif.strip(),
-                    "Obtain user approval first, then supply --accord " + last.name + " and --objectif")
-            scope = dict(approvedAfter=last.name, objective=args.objectif.strip())
-            previous = json.loads(read(last/"resultat.json"))
-            require((last/"bilan.md").is_file(), "Rédiger le bilan avant toute nouvelle vague")
-            require((last/"transmis.md").is_file(), "Present the report before starting another cycle")
-            if previous["decision"] in {"RENDRE", "RENDRE_AVEC_RESERVES", "INCOHERENCE"}:
-                require(args.nouvelle, "Validation terminée ou incohérente. Rendre la main.")
+            previous = read_record(last / "resultat.json")
+            if args.poursuivre is not None:
+                require(args.poursuivre == last.name, "Continuation must reference the last completed cycle")
+                scope = continuation_scope(last, previous, identity, story, current)
             else:
-                require(previous["decision"] != "PAUSE" or args.nouvelle,
-                        "Pause. Vérifier le déblocage avant la reprise explicite.")
+                require(args.accord == last.name,
+                        "Obtain user approval first, then supply --accord " + last.name + " and --objectif")
+                scope = dict(approvedAfter=last.name, objective=args.objectif)
+                require((last/"bilan.md").is_file(), "Write the report before starting another cycle")
+                require((last/"transmis.md").is_file(), "Present the report before starting another cycle")
+                require(previous["decision"] in {"CONTINUER", "PAUSE", "RENDRE", "RENDRE_AVEC_RESERVES", "INCOHERENCE"},
+                        "Unknown cycle decision")
+                require(previous["decision"] == "CONTINUER" or args.nouvelle,
+                        "A pause or completed validation requires an explicit new series")
             if previous["decision"] == "CONTINUER":
                 require(not args.nouvelle, "Cannot reset an active cycle budget")
                 attempt = previous.get("attempt", 1) + 1
                 require(attempt <= MAX_CYCLES, "Cycle budget exhausted")
+        if args.mandat:
+            scope.update(mandate=args.mandat, storyFingerprint=story_fingerprint(story))
         dest = cycles / f"{int(last.name)+1 if last else 1:03d}"
         audits = [p.name for p in (story/"validation").glob("*") if p.is_dir()]
         dest.mkdir(parents=True, exist_ok=False)
@@ -170,10 +258,11 @@ def main():
     before, policy = read_plan(last / "plan.json")
     require(before["git"] == identity, "La cible Git a changé")
     name = args.audit
-    require(name and re.fullmatch(r"[\w-]+",name) and name not in before["audits"], "Audit neuf requis")
-    index = story / "validation" / name / "index.md"
-    require(index.resolve().is_relative_to((story / "validation").resolve()), "Audit hors cible")
-    title = read(index).splitlines()[0].strip().strip("*")
+    audit = audit_index(story, before, name)
+    lines = audit.decode("utf-8-sig").splitlines()
+    require(lines, "Empty audit index")
+    body = "\n".join(lines)
+    title = lines[0].strip().strip("*")
     verdict = re.search(r"\b(NO GO|GO avec réserves|GO)$", title)
     require(verdict, "Verdict absent ou ambigu dans le titre")
     closed = sorted(set(before["ordre"]) & set(current["terminees"]))
@@ -186,12 +275,21 @@ def main():
                 "Contenu du prompt modifié à la clôture #" + n)
         require(not list(prompt.parent.glob(f"task-{n}-examples.http")), "Exemple non clôturé #" + n)
     issues = sorted(set(re.findall(r"\b[A-Z]+\d+\b", " ".join(
-        line.split("]")[0] for line in read(index).splitlines() if line.startswith("| [") and ".md)" in line))))
-    prev = json.loads(read(history[-2]/"resultat.json")) if len(history)>1 else {}
+        line.split("]")[0] for line in lines if line.startswith("| [") and ".md)" in line))))
+    prev = read_record(history[-2] / "resultat.json") if len(history) > 1 else {}
     attempt = before.get("attempt", 1)
-    causes = sorted(set(re.findall(r"(?m)^- Cause stable : ([a-z0-9][a-z0-9._-]*)[ \t]*$", read(index))))
+    mandate = before.get("mandate")
+    if "mandate" in before:
+        require(isinstance(mandate, str) and mandate.strip(), "Invalid mandate")
+        require(type(before.get("attempt")) is int and 1 <= attempt <= MAX_CYCLES, "Invalid mandate attempt")
+    causes = sorted(set(re.findall(r"(?m)^- Cause stable : ([a-z0-9][a-z0-9._-]*)[ \t]*$", body)))
     reasons = []
     if verdict[1] == "NO GO":
+        if mandate and before.get("storyFingerprint") != story_fingerprint(story):
+            reasons.append("story-changed")
+        if mandate and any(before["taches"][n]["empreinte"] != current["taches"][n]["empreinte"]
+                           for n in set(before["ordre"]).intersection(current["ordre"])):
+            reasons.append("prompt-changed")
         if attempt >= MAX_CYCLES:
             reasons.append("cycle-budget")
         if attempt > 1 and prev.get("verdict") == "NO GO":
@@ -201,7 +299,7 @@ def main():
                 reasons.append("no-closure")
         if not current["ordre"]:
             reasons.append("no-action")
-        if re.search(r"(?m)^- Blocage externe : oui[ \t]*$", read(index)):
+        if re.search(r"(?m)^- Blocage externe : oui[ \t]*$", body):
             reasons.append("external-blocker")
     repeated = bool(reasons)
     if args.facultatives:
@@ -209,9 +307,15 @@ def main():
                 "Justifier les tâches facultatives dans reserves.md")
         require(all(t["priorite"] != 0 for t in current["taches"].values()), "Priorité P0 encore ouverte")
     decision = decide(verdict[1], current["ordre"], repeated, args.facultatives)
-    result = dict(diagnosticsPolicy=policy, humanDecisionRequired=True,
+    can_continue = decision == "CONTINUER" and mandate is not None
+    result = dict(diagnosticsPolicy=policy, humanDecisionRequired=not can_continue,
                   attempt=attempt, causes=causes, reasons=reasons, audit=name, verdict=verdict[1], constats=issues, cloturees=closed,
                   nouvelles=created, restantes=current["ordre"], decision=decision)
+    if mandate:
+        result["mandate"] = mandate
+    if can_continue:
+        result["auditFingerprint"] = hashlib.sha256(audit).hexdigest()
+        result["taskInventory"] = task_snapshot(story, current)
     save(last/"resultat.json", result)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
