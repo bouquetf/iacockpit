@@ -15,6 +15,16 @@ Appliquer [commit-message](../commit-message/SKILL.md). Proposer des lots ciblé
 
 ## Arrêt obligatoire après Jenkins
 
+Pour les nouvelles PR soumises à attestation, appliquer par défaut la
+[procédure automatique](../../../docs/guides/attestation-automatique.md).
+Depuis les contrôles de confiance, lancer `python -B -m ci.attestation_client`
+avant qualification puis, après succès vérifié, lancer directement
+`python -B -m ci.evidence --config CONFIG --promotion-only --pr PR ATTEMPT`.
+Rapprocher toute reprise avec la même demande. En cas de blocage, consigner
+la cause et poursuivre les contrôles indépendants. Réserver la demande de
+fusion aux dossiers complets avec revue finalisée.
+
+
 Créer une PR distincte par story. Indiquer clairement son numéro cible dans le titre, par exemple `[#031] Sécuriser les mutations de la passerelle`. Vérifier cette correspondance avant la fusion. Après commit et push, appliquer la [validation Jenkins avant fusion](../../../docs/guides/workflow.md#validation-jenkins-avant-fusion). Vérifier le SHA distant, suivre le build de confiance jusqu’au résultat terminal et rapprocher SUCCESS, PASS et le SHA testé. Refuser toute preuve partielle ou limitée aux métadonnées. Présenter le résultat avec la PR et les réserves. Consigner les branches sources avant tout rejeu, leurs pointes, la branche publiée et la cible avant fusion. Demander alors l’accord explicite pour ce SHA et, séparément dans la même demande, le retrait après intégration des branches distantes dédiées nommées. Arrêter. Un accord de fusion seul ne vaut pas autorisation de suppression distante. Interdire toute fusion automatique ou fondée sur un accord antérieur au résultat. Revérifier la tête et la cible avant fusion et reprendre la validation et la demande d’accord en cas de changement. Cette règle couvre également la PR de clôture.
 
 ## Après intégration dans master

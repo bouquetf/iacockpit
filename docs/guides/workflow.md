@@ -496,6 +496,12 @@ Après un rebase ou un squash, les anciens SHA peuvent rester divergents. Compar
 
 ## Validation Jenkins avant fusion
 
+Le coordinateur exécute par défaut l’[attestation automatique](attestation-automatique.md)
+pour chaque nouvelle PR exigeant un reçu. Il contrôle le service avant la
+qualification et lance `--promotion-only --pr` dès que le succès Jenkins
+est vérifié. Le demandeur conserve les décisions de revue et de fusion.
+
+
 Le classement documentaire est prospectif. Il doit être appliqué depuis la
 version de confiance du workflow. Un ancien dossier exigeant une attestation
 reste bloqué tant que cette obligation n’a pas été satisfaite. Une modification
@@ -608,7 +614,7 @@ Les deux délais partent de l’accusé local d’admission. `queueMs` mesure l�
 
 Pour une qualification de paquet, avant le build, obtenir un accord distinct pour la [collecte et le rejeu hors ligne](../../ci/README.md#relevés-de-concurrence-et-de-saturation). Sur la même installation, vérifier les trois rôles `runner`, `app` et `browser` avec la même paire de tentatives simultanées du candidat et d’une branche témoin autorisée. Archiver obligatoirement la copie hôte `observations/<tentative>.json` avec le [dossier de promotion](deploiement-local.md#préparer-la-décision). Toute promotion de paquet reste soumise à ces contrôles, même sur une clôture documentaire. La revue documentaire seule ne demande aucune promotion. Si les relevés manquent, conserver les originaux et demander un nouvel accord pour reprendre avec un témoin et refaire la revue.
 
-Pour la promotion du paquet, après revue indépendante et avant fermeture de Jenkins, exécuter [`--promotion-only` et archiver la sortie complète dans `promotion.txt`](../../ci/README.md#revue-indépendante). Cette commande relit Jenkins, le registre, les références et les preuves sans mettre de déploiement TEST en file. Seul le code 0 avec `Promotion PASS` permet de demander la revue de fusion. `FAIL` signale un contrôle en échec ou une limite dépassée. `BLOCKED` exige une nouvelle collecte ou une vérification des entrées. Après correction, conserver les deux tentatives et consulter chaque identifiant aux largeurs 80 et 120. Seule la commande distincte `--promotion` peut mettre le paquet vérifié en file pour TEST. Vérifier la santé, la version et le bandeau de l’instance active. Un échec conserve la dernière TEST saine. Aucune fusion automatique. Le déploiement personnel nécessite un accord distinct sur la cible, le SHA et l’empreinte.
+Avant fermeture de Jenkins, conserver la [preuve privée de promotion](attestation-automatique.md#parcours-standard) produite par `--promotion-only --pr` sous le nom `promotion.txt`. Dans le [circuit manuel](../../ci/README.md#circuit-manuel) uniquement, conserver à cette place la sortie complète de `--promotion-only` avec l’empreinte approuvée. Cette commande relit Jenkins, le registre, les références et les preuves sans mettre de déploiement TEST en file. Seul le code 0 avec `Promotion PASS` permet de demander la revue de fusion. `FAIL` signale un contrôle en échec ou une limite dépassée. `BLOCKED` exige une nouvelle collecte ou une vérification des entrées. Après correction, conserver les deux tentatives et consulter chaque identifiant aux largeurs 80 et 120. Seule la commande distincte `--promotion` peut mettre le paquet vérifié en file pour TEST. Vérifier la santé, la version et le bandeau de l’instance active. Un échec conserve la dernière TEST saine. Aucune fusion automatique. Le déploiement personnel nécessite un accord distinct sur la cible, le SHA et l’empreinte.
 
 ## Déploiement après intégration
 

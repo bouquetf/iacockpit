@@ -16,6 +16,16 @@ Run `python -B tools/linear_history.py` from the trusted repository root on setu
 
 ## Jenkins and human approval before merging
 
+For new PRs requiring independent attestation, use the [automatic service
+procedure](docs/guides/attestation-automatique.md) by default. From trusted
+controls run `python -B -m ci.attestation_client` before qualification. On
+verified Jenkins success run `python -B -m ci.evidence --config CONFIG --promotion-only --pr PR ATTEMPT`
+without asking the requester to supply a digest or start the command.
+Reconcile pending requests automatically on service updates. If blocked,
+publish the cause, owner and resumption condition. Never infer issuance
+from observation access. Preserve parallel review and the human decisions.
+
+
 Open a separate pull request for each story. Include its target story number in the title (for example, [#031] Secure gateway mutations). After committing and pushing a story, verify the remote branch SHA and run the trusted Jenkins build on that exact revision. Follow [the release gate](docs/guides/workflow.md#validation-jenkins-avant-fusion). Wait for a terminal status and verify the build evidence. Report the result and stop for fresh user approval before merging the PR. Approval to push or open a PR is insufficient. Never enable auto-merge. Recheck the PR head and target before merging. A new candidate invalidates the previous result and approval.
 
 Classify the exact target and PR head with `python -B -m tools.delivery_scope STORY BASE HEAD` before scheduling package qualification. Follow the documentation review in the release guide only for independently confirmed documentation changes with no package action. Require Jenkins, the independent reading and fresh human merge approval. Never infer a receipt, reuse an approval, or change the status of an earlier promotion. Reassess on a new head or target. Use full controls when uncertain.

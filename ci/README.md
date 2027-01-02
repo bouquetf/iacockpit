@@ -174,7 +174,7 @@ Le banc affiche le démarrage (construction incluse), les images, un échantillo
 Depuis une installation de confiance du dépôt, avec Git, Python 3.13, Node pour les tests locaux et Docker Linux amd64 avec BuildKit et pont isolé. Ne jamais lancer ces commandes depuis le dépôt candidat. La suite Python crée des piles Jenkins de test sur des ports locaux dynamiques.
 
 ```powershell
-python -B -m unittest ci.test_runner ci.test_ci ci.test_python_checks ci.test_broker
+python -B -m unittest ci.test_runner ci.test_ci ci.test_python_checks ci.test_broker ci.test_attestation_client
 docker pull python:3.13.7-trixie@sha256:a7f3b1fe09b0845ef2e7b675ea3539062dc286bdc82d17da0caae58b03b67543
 python -B -m ci.runner.prepare
 python -B -m ci.runner.probe
@@ -295,6 +295,16 @@ Le serveur et Chromium se partagent les plafonds du runner après construction. 
 
 ### Revue indépendante
 
+Pour les nouvelles PR soumises à attestation, suivre la [procédure
+automatique](../docs/guides/attestation-automatique.md). Le coordinateur
+exécute le précontrôle puis `--promotion-only --pr` depuis la version de
+confiance. Le client ne fournit aucun émetteur. Les instructions manuelles
+ci-dessous restent disponibles pour les dossiers existants et les reprises
+explicitement autorisées.
+
+#### Circuit manuel
+
+
 Dans un autre terminal de confiance, choisir la tentative du registre. Garder l’inventaire et les exports privés. Protéger `reviews/` comme le registre et ne jamais y copier un verdict du candidat.
 
 ```powershell
@@ -382,7 +392,7 @@ $env:CI_CANDIDATE_SHA = git rev-parse HEAD
 python -B -m ci.qualify_probe "$env:CI_CANDIDATE_SHA" --copies 2
 python -B -m ci.qualify_probe "$env:CI_CANDIDATE_SHA" --boundaries
 python -B -m ci.qualify_probe "$env:CI_CANDIDATE_SHA" --concurrency
-python -B -m unittest ci.test_broker.PromotionTests ci.test_runner.BrowserTests
+python -B -m unittest ci.test_broker.PromotionTests ci.test_runner.BrowserTests ci.test_attestation_client
 python -B -m unittest ci.test_broker ci.test_ci ci.test_runner ci.test_python_checks
 python -B tools/workflow.py
 ```
