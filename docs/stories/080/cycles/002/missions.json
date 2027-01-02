@@ -1,0 +1,9 @@
+[
+  {"id":"a2","role":"story_realisation","scope":"080-002","minutes":12,"paths":["tools/resume_story.py","tools/test_resume_story.py","tools/test_resume_worker.py"]},
+  {"id":"s2","role":"qa_securite","scope":"080-002","minutes":6,"paths":[],"reviews":"a2"},
+  {"id":"i2","role":"qa_increment","scope":"080-002","minutes":6,"paths":[],"reviews":"a2"},
+  {"id":"v2","role":"story_validation","scope":"080-002","minutes":15,"paths":[]},
+  {"id":"t2","role":"qa_trace","scope":"080-002","minutes":4,"paths":[],"reviews":"a2"},
+  {"id":"g2","role":"qa_governance","scope":"080-002","minutes":4,"paths":[]},
+  {"id":"b2","role":"story_bilan","scope":"080-002","minutes":4,"paths":[]}
+]

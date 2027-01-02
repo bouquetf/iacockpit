@@ -1,0 +1,121 @@
+[
+  {
+    "id": "m0",
+    "role": "story_planning",
+    "scope": "080-001",
+    "minutes": 4,
+    "paths": []
+  },
+  {
+    "id": "m1",
+    "role": "qa_readiness",
+    "scope": "080-001",
+    "minutes": 4,
+    "paths": []
+  },
+  {
+    "id": "m2",
+    "role": "design_architecture",
+    "scope": "080-001",
+    "minutes": 4,
+    "paths": []
+  },
+  {
+    "id": "m3",
+    "role": "qa_securite",
+    "scope": "080-001",
+    "minutes": 4,
+    "paths": []
+  },
+  {
+    "id": "m4",
+    "role": "story_realisation",
+    "scope": "080-001",
+    "minutes": 15,
+    "paths": [
+      "tools/resume_story.py",
+      "tools/test_resume_story.py"
+    ]
+  },
+  {
+    "id": "m5",
+    "role": "story_relecture",
+    "scope": "080-001",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "m4"
+  },
+  {
+    "id": "m6",
+    "role": "qa_increment",
+    "scope": "080-001",
+    "minutes": 15,
+    "paths": [],
+    "reviews": "m4"
+  },
+  {
+    "id": "m7",
+    "role": "story_validation",
+    "scope": "080-001",
+    "minutes": 15,
+    "paths": []
+  },
+  {
+    "id": "m8",
+    "role": "story_realisation",
+    "scope": "080-001",
+    "minutes": 10,
+    "paths": [
+      "tools/resume_worker.py",
+      "tools/test_resume_worker.py"
+    ]
+  },
+  {
+    "id": "m9",
+    "role": "qa_robustesse",
+    "scope": "080-001",
+    "minutes": 6,
+    "paths": [],
+    "reviews": "m8"
+  },
+  {
+    "id": "m10",
+    "role": "story_bilan",
+    "scope": "080-001",
+    "minutes": 3,
+    "paths": []
+  },
+  {
+    "id": "m11",
+    "role": "story_realisation",
+    "scope": "080-001",
+    "minutes": 10,
+    "paths": [
+      "tools/resume_story.py",
+      "tools/test_resume_story.py"
+    ]
+  },
+  {
+    "id": "m12",
+    "role": "story_relecture",
+    "scope": "080-001",
+    "minutes": 6,
+    "paths": [],
+    "reviews": "m11"
+  },
+  {
+    "id": "m13",
+    "role": "qa_trace",
+    "scope": "080-001",
+    "minutes": 4,
+    "paths": [],
+    "reviews": "m11"
+  },
+  {
+    "id": "m14",
+    "role": "qa_governance",
+    "scope": "080-001",
+    "minutes": 4,
+    "paths": []
+  }
+]

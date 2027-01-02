@@ -1,0 +1,1 @@
+Le bilan du cycle 001 a été transmis avec le NO GO, les 41 tests réussis, B01 et l’arrêt du lanceur. La réponse « Ok, continue » autorise le cycle 002 sur B01 et la réactivation locale pour #075 et #079 après validation favorable. Aucune autorisation de publication ou de fusion.

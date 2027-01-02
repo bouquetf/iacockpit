@@ -1,0 +1,24 @@
+{
+  "diagnosticsPolicy": "errors-v1",
+  "humanDecisionRequired": true,
+  "attempt": 1,
+  "causes": [
+    "resume.handoff.stale-dashboard"
+  ],
+  "reasons": [],
+  "audit": "20270102-121245-4406f0e",
+  "verdict": "NO GO",
+  "constats": [
+    "B01"
+  ],
+  "cloturees": [
+    "001"
+  ],
+  "nouvelles": [
+    "002"
+  ],
+  "restantes": [
+    "002"
+  ],
+  "decision": "CONTINUER"
+}

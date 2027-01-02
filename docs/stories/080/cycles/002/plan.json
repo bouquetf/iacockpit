@@ -1,0 +1,32 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/080-automatic-resumption",
+    "head": "4406f0edffcdc851df7b02df3bf63981b093ad1e"
+  },
+  "audits": [
+    "20270102-121245-4406f0e"
+  ],
+  "attempt": 2,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "001",
+  "objective": "Corriger B01, vérifier le refus de remise après Git et réactiver le coordinateur pour #075 et #079 uniquement après validation favorable",
+  "ordre": [
+    "002"
+  ],
+  "disponibles": [
+    "002"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 0,
+      "dependances": [],
+      "responsable": "story_realisation",
+      "relecture": "qa_securite",
+      "empreinte": "37f9f67df8312d3cae6f0d1668ae384fb7ca22b44497bca6d514eb9b88147679"
+    }
+  }
+}
