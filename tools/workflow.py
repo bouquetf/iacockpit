@@ -10,7 +10,8 @@ from pathlib import Path, PureWindowsPath
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".agents/skills"
 PROFILES = ROOT / ".codex/agents"
-WORKFLOW = """story-orchestrator-fr story-plan-fr story-prepare-fr story-design-fr
+INDEPENDENT_READERS = {"iaflow_pr_reviewer", "iaflow_alignment_verifier"}
+WORKFLOW = """iaflow-pr-review story-orchestrator-fr story-plan-fr story-prepare-fr story-design-fr
 story-quality-fr story-nfr-fr story-loop-fr story-task-fr validation-workflow-fr
 validation-tasks-fr story-bilan-fr story-docs story-delivery-fr story-cleanup-fr iaflow-deploy project-build project-deploy project-rollback
 tasks-en story-en specification-en
@@ -45,7 +46,7 @@ def check_missions(rows, profiles):
                         or re.search(r"\.(test|spec)\.", path.name), "Tests only")
         if "reviews" in row:
             author = seen.get(row["reviews"])
-            require(not writer and (role.startswith("qa_") or role == "story_relecture")
+            require(not writer and (role.startswith("qa_") or role == "story_relecture" or role in INDEPENDENT_READERS)
                     and author and author["paths"] and author["scope"] == row["scope"],
                     "Review needs a separate earlier author in the same scope")
         seen[key] = row
@@ -97,8 +98,11 @@ def verify():
     for path in PROFILES.glob("*.toml"):
         spec = tomllib.loads(path.read_text(encoding="utf-8-sig"))
         require(spec["name"] == path.stem and spec["developer_instructions"].strip(), str(path))
+        if path.stem in INDEPENDENT_READERS:
+            require(spec.get("sandbox_mode") == "read-only", f"{path.stem} must be read-only")
         profiles.add(path.stem)
     require("iaflow_deployer" in profiles, "Missing deployment agent")
+    require(INDEPENDENT_READERS <= profiles, f"Missing independent profiles: {sorted(INDEPENDENT_READERS - profiles)}")
     for name in WORKFLOW:
         path = SKILLS / name / "SKILL.md"
         text = path.read_text(encoding="utf-8-sig")
