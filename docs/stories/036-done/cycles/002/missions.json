@@ -1,0 +1,66 @@
+[
+  {
+    "id": "a2",
+    "role": "fix_backend",
+    "scope": "task-002",
+    "minutes": 10,
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/project/InstructionJourneyTest.java"
+    ]
+  },
+  {
+    "id": "r2",
+    "role": "qa_robustesse",
+    "scope": "task-002",
+    "minutes": 8,
+    "paths": [],
+    "reviews": "a2"
+  },
+  {
+    "id": "i2",
+    "role": "qa_increment",
+    "scope": "task-002",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "a2"
+  },
+  {
+    "id": "a3",
+    "role": "fix_backend",
+    "scope": "task-003",
+    "minutes": 10,
+    "paths": [
+      "src/test/java/org/jaalon/iacockpit/project/InstructionJourneyTest.java"
+    ]
+  },
+  {
+    "id": "r3",
+    "role": "qa_robustesse",
+    "scope": "task-003",
+    "minutes": 8,
+    "paths": [],
+    "reviews": "a3"
+  },
+  {
+    "id": "i3",
+    "role": "qa_increment",
+    "scope": "task-003",
+    "minutes": 10,
+    "paths": [],
+    "reviews": "a3"
+  },
+  {
+    "id": "v20",
+    "role": "story_validation",
+    "scope": "036",
+    "minutes": 50,
+    "paths": []
+  },
+  {
+    "id": "b2",
+    "role": "story_bilan",
+    "scope": "036",
+    "minutes": 5,
+    "paths": []
+  }
+]

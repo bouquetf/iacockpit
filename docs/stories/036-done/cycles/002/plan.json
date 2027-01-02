@@ -1,0 +1,41 @@
+{
+  "git": {
+    "racine": ".",
+    "branche": "story/036",
+    "head": "a9f96ce1eb9c588b4b57bbc43f0b67fb801ff3ec"
+  },
+  "audits": [
+    "20261230-0020-a9f96ce"
+  ],
+  "attempt": 2,
+  "diagnosticsPolicy": "errors-v1",
+  "approvedAfter": "001",
+  "objective": "002 conflit divergent avec 409 et trace unique puis 003 reprise au retour de Git sans nouvelle trace, validation indépendante, sans session agent",
+  "ordre": [
+    "002",
+    "003"
+  ],
+  "disponibles": [
+    "002",
+    "003"
+  ],
+  "terminees": [
+    "001"
+  ],
+  "taches": {
+    "002": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_robustesse",
+      "empreinte": "26c15ac487098f79add27d52d9116fd41eda45602e969e89e3f44197c399252c"
+    },
+    "003": {
+      "priorite": 1,
+      "dependances": [],
+      "responsable": "fix_backend",
+      "relecture": "qa_robustesse",
+      "empreinte": "338b48a4c3d462bbe6e655c49b53aa270038e91a9b3c935ace426d2faf77313f"
+    }
+  }
+}

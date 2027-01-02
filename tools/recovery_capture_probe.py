@@ -103,11 +103,11 @@ def measure(root, db, size, operation):
     locked = pg.locked
 
     @contextmanager
-    def measured_lock(source):
+    def measured_lock(source, names):
         require(source == db, "Unexpected capture source")
         with ThreadPoolExecutor(max_workers=2) as pool:
             start = time.monotonic_ns()
-            with locked(db):
+            with locked(db, names):
                 acquired = time.monotonic_ns()
                 with sample_memory(db, pool, result):
                     writer = pool.submit(write_action, db, size)

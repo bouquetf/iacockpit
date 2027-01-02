@@ -327,17 +327,19 @@ def capture(root, db, app, version, *, operation=None):
     directory = store.generation(root)
     dump = directory / "postgres.dump"
     catalog = directory / "catalog.tar"
-    with pg.locked(db):
+    migrations = pg.schema(db)["migrations"]
+    names = pg.tables_for(migrations)
+    with pg.locked(db, names):
         sources = identity(db), identity(app)
-        schema = pg.schema(db)
+        schema = pg.schema(db, expected_migrations=migrations)
         before = pg.catalog(app, directory / "before.tar")
         instant = datetime.now(timezone.utc).isoformat()
-        database = pg.snapshot(db)
+        database = pg.snapshot(db, names)
         pg.dump(db, dump)
         files = pg.catalog(app, catalog)
         after = pg.catalog(app, directory / "after.tar")
         require(before == files == after, "Catalog changed during backup")
-        require(pg.snapshot(db) == database and pg.schema(db) == schema, "Database changed during backup")
+        require(pg.snapshot(db, names) == database and pg.schema(db) == schema, "Database changed during backup")
         require((identity(db), identity(app)) == sources, "Source changed during backup")
     for part in ("before.tar", "after.tar"):
         (directory / part).unlink()

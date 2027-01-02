@@ -563,6 +563,33 @@ class MountTests(InstalledContainers, unittest.TestCase):
 
 
 class CoverageTests(TemporaryCase):
+    def test_backup_schema_and_table_inventory_must_match(self):
+        data = dict(schema=dict(postgres="170001", migrations=pg.MIGRATIONS_16),
+                    database=database_snapshot("1|t"))
+        with self.assertRaisesRegex(ValueError, "Restored database mismatch"):
+            pg.validate_database(data)
+        del data["database"]["tables"]["instruction_journal"]
+        pg.validate_database(data)
+        data["schema"]["migrations"] = pg.MIGRATIONS
+        with self.assertRaisesRegex(ValueError, "Restored database mismatch"):
+            pg.validate_database(data)
+        with self.assertRaisesRegex(ValueError, "Incompatible schema"):
+            pg.tables_for(dict(pg.MIGRATIONS_16, unknown=0))
+
+    def test_postgres_rejects_mixed_journal_and_migration_versions(self):
+        def replies(names, migrations):
+            objects = "\n".join([name + ":r:p" for name in names] + ["audit_log_id_seq:S:p"])
+            history = "\n".join(f"{name[1:6]}|{name}|{checksum}|t" for name, checksum in migrations.items())
+            return ["170001", "", objects, history]
+
+        for names, versions in ((pg.TABLES, pg.MIGRATIONS_16), (pg.TABLES_16, pg.MIGRATIONS)):
+            with self.subTest(names=names), patch.object(pg, "sql", side_effect=replies(names, versions)), \
+                    self.assertRaisesRegex(ValueError, "Flyway history"):
+                pg.schema("db")
+        with patch.object(pg, "sql", side_effect=replies(pg.TABLES_16, pg.MIGRATIONS_16)), \
+                self.assertRaisesRegex(ValueError, "Incompatible schema"):
+            pg.schema("db", expected_migrations=pg.MIGRATIONS)
+
     def test_postgres_clients_use_local_endpoints(self):
         self.docker.side_effect = None
         self.docker.return_value = "transaction"
