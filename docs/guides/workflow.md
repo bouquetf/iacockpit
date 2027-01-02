@@ -452,7 +452,7 @@ Noter dans le suivi l’objectif demandé, la story, la cible, les limites et le
 | GO confirmé, éventuellement avec réserves facultatives | Mettre à jour la documentation applicable. Si la livraison jusqu’à la PR est déjà demandée, enchaîner les contrôles de livraison, le commit, le push et la PR. Une simple demande de réalisation se termine au bilan. |
 | Fusion, suppression distante, déploiement | Conserver les décisions explicites prévues par le guide. Présenter fusion et retrait des branches nommées ensemble avec deux choix distincts. Attendre les preuves de chaque étape. |
 
-Exemple pour « réaliser la story 031 jusqu’à validation ». Le coordinateur exécute ces commandes à des moments distincts depuis la racine.
+Exemple pour une réalisation jusqu’à validation. Remplacer `031` par une story active et `001` par son dernier cycle terminé. Exécuter les commandes à des moments distincts depuis la racine. Formuler un objectif court, sans secret ni donnée personnelle. Le texte du mandat figure en clair dans le plan, le résultat et la sortie du bilan.
 
 ```powershell
 python -B .agents/skills/story-loop-fr/scripts/cycle.py debut 031 --mandat "Valider les mutations de la passerelle"
@@ -460,7 +460,9 @@ python -B .agents/skills/story-loop-fr/scripts/cycle.py debut 031 --mandat "Vali
 python -B .agents/skills/story-loop-fr/scripts/cycle.py debut 031 --poursuivre 001
 ```
 
-La seconde commande exige CONTINUER et `humanDecisionRequired=false`. Vérifier aussi que toutes les corrections, y compris les nouvelles tâches issues de l’audit, répondent à l’objectif et restent dans les moyens autorisés. Le script contrôle les empreintes et le budget. Il ne juge ni le sens des prompts ni les droits de publication. Après deux cycles au maximum, une nouvelle série exige une demande motivée.
+La seconde commande exige CONTINUER et `humanDecisionRequired=false`. Le script compare au bilan les tâches ouvertes et terminées, y compris le nom et le contenu de leurs exemples HTTP. Un ajout, une suppression, un renommage ou une modification après le bilan bloque la reprise avant la création du plan. Examiner alors la différence en suivant les [règles de reprise](../../.agents/skills/story-loop-fr/references/reprise.md).
+
+Vérifier aussi que toutes les corrections, y compris les nouvelles tâches issues de l’audit, répondent à l’objectif et restent dans les moyens autorisés. Le script contrôle les empreintes et le budget. Il ne juge ni le sens des prompts ni les droits de publication. Après deux cycles au maximum, une nouvelle série exige une demande motivée.
 
 Sans mandat, notamment en mode « un cycle » ou pour un ancien plan, conserver le choix explicite. Après réponse, utiliser par exemple `debut 031 --accord 001 --objectif "Vérifier les inspections"`. Pour une nouvelle série autorisée, suivre les [règles de reprise](../../.agents/skills/story-loop-fr/references/reprise.md). Un cycle encore ouvert reprend avec `debut 031` sans réécrire son plan.
 

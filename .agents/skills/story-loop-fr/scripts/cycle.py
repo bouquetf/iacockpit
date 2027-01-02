@@ -126,11 +126,33 @@ def audit_index(story, plan, name):
     return index.read_bytes()
 
 
-def task_snapshot(story, current):
+def example_fingerprints(story):
+    return {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sorted((story / "story").glob("task-*-examples*.http"))}
+
+
+def examples_match(plan, examples, closed, created):
+    expected = plan["exampleFingerprints"].copy()
+    for number in closed:
+        name = f"task-{number}-examples.http"
+        done = f"task-{number}-examples-done.http"
+        if name in expected:
+            if done in expected:
+                return False
+            expected[done] = expected.pop(name)
+    # Validation can add tasks with their own examples.
+    for number in set(created) - set(plan["terminees"]):
+        name = f"task-{number}-examples.http"
+        if name in examples:
+            expected.setdefault(name, examples[name])
+    return expected == examples
+
+
+def task_snapshot(story, current, examples):
     # The regular inventory only fingerprints open prompts.
     completed = {number: hashlib.sha256((story / "story" / f"task-{number}-done.md").read_bytes()).hexdigest()
                  for number in current["terminees"]}
-    return dict(current, completedFingerprints=completed)
+    return dict(current, completedFingerprints=completed, exampleFingerprints=examples)
 
 
 def continuation_scope(last, previous, identity, story, current):
@@ -150,11 +172,12 @@ def continuation_scope(last, previous, identity, story, current):
     audit = audit_index(story, plan, previous.get("audit"))
     require(previous.get("auditFingerprint") == hashlib.sha256(audit).hexdigest(),
             "Audit changed since the report")
+    examples = example_fingerprints(story)
     require(current["disponibles"] and previous.get("restantes") == current["ordre"]
-            and previous.get("taskInventory") == task_snapshot(story, current),
+            and previous.get("taskInventory") == task_snapshot(story, current, examples),
             "Task inventory changed since the report")
     return dict(continuedAfter=last.name, objective=mandate, mandate=mandate,
-                storyFingerprint=plan["storyFingerprint"])
+                storyFingerprint=plan["storyFingerprint"], exampleFingerprints=examples)
 
 
 class SingleOption(argparse.Action):
@@ -246,7 +269,8 @@ def main():
                 attempt = previous.get("attempt", 1) + 1
                 require(attempt <= MAX_CYCLES, "Cycle budget exhausted")
         if args.mandat:
-            scope.update(mandate=args.mandat, storyFingerprint=story_fingerprint(story))
+            scope.update(mandate=args.mandat, storyFingerprint=story_fingerprint(story),
+                         exampleFingerprints=example_fingerprints(story))
         dest = cycles / f"{int(last.name)+1 if last else 1:03d}"
         audits = [p.name for p in (story/"validation").glob("*") if p.is_dir()]
         dest.mkdir(parents=True, exist_ok=False)
@@ -284,6 +308,13 @@ def main():
         require(type(before.get("attempt")) is int and 1 <= attempt <= MAX_CYCLES, "Invalid mandate attempt")
     causes = sorted(set(re.findall(r"(?m)^- Cause stable : ([a-z0-9][a-z0-9._-]*)[ \t]*$", body)))
     reasons = []
+    examples = None
+    if mandate and "exampleFingerprints" in before:
+        require(isinstance(before["exampleFingerprints"], dict), "Invalid example fingerprints")
+        examples = example_fingerprints(story)
+        if not examples_match(before, examples, closed, created):
+            require(verdict[1] == "NO GO", "HTTP examples changed since the mandate")
+            reasons.append("example-changed")
     if verdict[1] == "NO GO":
         if mandate and before.get("storyFingerprint") != story_fingerprint(story):
             reasons.append("story-changed")
@@ -307,7 +338,8 @@ def main():
                 "Justifier les tâches facultatives dans reserves.md")
         require(all(t["priorite"] != 0 for t in current["taches"].values()), "Priorité P0 encore ouverte")
     decision = decide(verdict[1], current["ordre"], repeated, args.facultatives)
-    can_continue = decision == "CONTINUER" and mandate is not None
+    # Legacy mandates can finish, but lack the baseline for automatic continuation.
+    can_continue = decision == "CONTINUER" and mandate is not None and examples is not None
     result = dict(diagnosticsPolicy=policy, humanDecisionRequired=not can_continue,
                   attempt=attempt, causes=causes, reasons=reasons, audit=name, verdict=verdict[1], constats=issues, cloturees=closed,
                   nouvelles=created, restantes=current["ordre"], decision=decision)
@@ -315,7 +347,7 @@ def main():
         result["mandate"] = mandate
     if can_continue:
         result["auditFingerprint"] = hashlib.sha256(audit).hexdigest()
-        result["taskInventory"] = task_snapshot(story, current)
+        result["taskInventory"] = task_snapshot(story, current, examples)
     save(last/"resultat.json", result)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

@@ -123,6 +123,99 @@ class LoopTest(unittest.TestCase):
         self.task("003")
         refused("Task inventory")
 
+    def test_continuation_checks_open_and_closed_http_examples(self):
+        initial = self.tasks / "task-001-examples.http"
+        initial.write_bytes(b"GET /original\r\n")
+        self.cmd("debut", "--mandat", "Initial scope")
+        closed = initial.rename(self.tasks / "task-001-examples-done.http")
+        self.close("001")
+        self.task("002", "001")
+        pending = self.tasks / "task-002-examples.http"
+        pending.write_bytes(b"GET /correction\n")
+        result = self.audit("first", "NO GO")
+        self.assertEqual(result["decision"], "CONTINUER")
+        self.delivered()
+
+        def refused():
+            with self.assertRaisesRegex(ValueError, "Task inventory"):
+                self.cmd("debut", "--poursuivre", "001")
+            self.assertFalse((self.root / "cycles/002").exists())
+
+        for path, other in ((closed, initial), (pending, self.tasks / "task-002-examples-done.http")):
+            original = path.read_bytes()
+            path.write_bytes(original + b"GET /changed\n")
+            refused()
+            path.unlink()
+            refused()
+            other.write_bytes(original)
+            refused()
+            path.write_bytes(original)
+            refused()
+            other.unlink()
+        self.cmd("debut", "--poursuivre", "001")
+        self.assertIn("REPRISE", self.cmd("debut"))
+        pending.rename(self.tasks / "task-002-examples-done.http")
+        self.close("002")
+        self.assertEqual(self.audit("second", "GO")["decision"], "RENDRE")
+
+    def test_mandate_pauses_when_an_initial_http_example_changes(self):
+        example = self.tasks / "task-001-examples.http"
+        example.write_bytes(b"GET /initial\n")
+        self.cmd("debut", "--mandat", "Initial scope")
+        example.write_bytes(b"GET /changed\n")
+        result = self.audit("first", "NO GO")
+        self.assertEqual((result["decision"], result["reasons"]), ("PAUSE", ["example-changed"]))
+        self.assertIs(result["humanDecisionRequired"], True)
+
+    def test_mandate_checks_http_example_content_at_closure(self):
+        example = self.tasks / "task-001-examples.http"
+        example.write_bytes(b"GET /initial\n")
+        self.cmd("debut", "--mandat", "Initial scope")
+        closed = example.rename(self.tasks / "task-001-examples-done.http")
+        closed.write_bytes(b"GET /changed\n")
+        self.close("001")
+        self.task("002")
+        result = self.audit("first", "NO GO")
+        self.assertEqual((result["decision"], result["reasons"]), ("PAUSE", ["example-changed"]))
+
+    def test_mandate_rejects_go_when_a_completed_http_example_disappears(self):
+        self.close("001")
+        example = self.tasks / "task-001-examples-done.http"
+        example.write_bytes(b"GET /original\n")
+        self.cmd("debut", "--mandat", "Initial scope")
+        example.unlink()
+        with self.assertRaisesRegex(ValueError, "HTTP examples changed"):
+            self.audit("first", "GO")
+        self.assertFalse((self.root / "cycles/001/resultat.json").exists())
+
+    def test_legacy_mandate_without_example_fingerprints_can_finish_manually(self):
+        self.cmd("debut", "--mandat", "Initial scope")
+        plan = self.root / "cycles/001/plan.json"
+        legacy = json.loads(plan.read_bytes())
+        del legacy["exampleFingerprints"]
+        plan.write_text(json.dumps(legacy), encoding="utf8")
+        result = self.audit("first", "NO GO")
+        self.assertEqual(result["decision"], "CONTINUER")
+        self.assertIs(result["humanDecisionRequired"], True)
+        self.delivered()
+        with self.assertRaises(ValueError):
+            self.cmd("debut", "--poursuivre", "001")
+        self.restart()
+        (self.tasks / "task-001-examples-done.http").write_bytes(b"GET /manual\n")
+        self.close("001")
+        self.assertEqual(self.audit("second", "GO")["decision"], "RENDRE")
+
+    def test_legacy_inventory_without_example_fingerprints_requires_approval(self):
+        self.cmd("debut", "--mandat", "Initial scope")
+        result = self.audit("first", "NO GO")
+        self.delivered()
+        result["taskInventory"].pop("exampleFingerprints", None)
+        (self.root / "cycles/001/resultat.json").write_text(json.dumps(result), encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "Task inventory"):
+            self.cmd("debut", "--poursuivre", "001")
+        self.assertFalse((self.root / "cycles/002").exists())
+        self.restart()
+
     def test_mandate_does_not_override_a_pause_or_carry_over_to_a_new_series(self):
         self.cmd("debut", "--mandat", "Initial scope")
         result = self.audit("first", "NO GO", "- Blocage externe : oui")
