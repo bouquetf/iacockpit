@@ -107,19 +107,25 @@ def check_restored_catalog(db, revision, paths):
             raise ValueError("Missing Git profile object accepted")
 
 
-def populate(db):
+def migrate(db, versions, *, installed=0):
     migrations = recovery.ROOT / "src/main/resources/db/migration"
     require({path.name for path in migrations.glob("*.sql")} == set(pg.MIGRATIONS), "Migration drift")
-    # Apply the real SQL files and provide a synthetic Flyway installation ledger.
-    pg.sql(db, """CREATE TABLE flyway_schema_history (
-        installed_rank integer PRIMARY KEY, version text, script text, checksum integer, success boolean
-    )""")
-    for rank, (name, checksum) in enumerate(pg.MIGRATIONS.items(), 1):
+    for rank, (name, checksum) in enumerate(versions.items(), 1):
+        if rank <= installed:
+            continue
         body = (migrations / name).read_bytes()
         require(recovery.checksum(body) == checksum, "Migration checksum drift")
         pg.sql(db, body.decode() + f"""
             INSERT INTO flyway_schema_history VALUES ({rank},'{name[1:6]}','{name}',{checksum},true);
         """)
+
+
+def populate(db, versions=pg.MIGRATIONS):
+    # Apply the real SQL files and provide a synthetic Flyway installation ledger.
+    pg.sql(db, """CREATE TABLE flyway_schema_history (
+        installed_rank integer PRIMARY KEY, version text, script text, checksum integer, success boolean
+    )""")
+    migrate(db, versions)
     revision, paths = install_catalog(db)
     profile = json.dumps(dict(revision=revision, manifest=MANIFEST))
     pg.sql(db, f"""
@@ -215,7 +221,15 @@ def run():
         root = Path(temp).resolve() / "recovery"
         store.initialize(root, [recovery.ROOT])
         with pg.fresh() as source:
-            revision, paths = populate(source)
+            revision, paths = populate(source, pg.MIGRATIONS_16)
+            recovery.capture(root, source, source, VERSION)
+            _, legacy = store.latest(root)
+            require(legacy["schema"]["migrations"] == pg.MIGRATIONS_16, "Legacy backup mismatch")
+            print("Pre-upgrade 1.6 backup restored and verified after restart")
+            migrate(source, pg.MIGRATIONS, installed=len(pg.MIGRATIONS_16))
+            journal = json.dumps(dict(revision=revision, step="proposal", agent="model-designer",
+                                      skill="modeling", reads=["skills/modeling/SKILL.md"]))
+            pg.sql(source, f"INSERT INTO instruction_journal VALUES ('{P1}', gen_random_uuid(), '{journal}')")
             check_sample(source)
             original = pg.snapshot(source)
             with patch.object(pg, "dump", concurrent_dump):
@@ -235,6 +249,8 @@ def run():
         require(directory.name == generation and data["database"] == original, "Lost generation A")
         with pg.restored(directory, data) as target:
             check_sample(target)
+            restored = pg.sql(target, f"SELECT journal FROM instruction_journal WHERE project_id='{P1}'")
+            require(json.loads(restored) == json.loads(journal), "Instruction journal mismatch")
             check_restored_catalog(target, revision, paths)
             require(pg.snapshot(target) == original, "Changed recovered data")
         print("Recovered A without source, all owned resources removed")

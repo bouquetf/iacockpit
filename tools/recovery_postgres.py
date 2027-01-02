@@ -21,7 +21,7 @@ CLIENT_ENV = ("env", *(arg for key in REDIRECTS for arg in ("-u", key)))
 LOCAL_DATABASE = ("-h", "/var/run/postgresql", "-p", "5432", "-U", "iacockpit", "-d", "iacockpit")
 PSQL = (*CLIENT_ENV, "psql", "-XqAt", "-v", "ON_ERROR_STOP=1", *LOCAL_DATABASE)
 TIMES = "created_at:timestamptz updated_at:timestamptz"
-COLUMNS = {
+COLUMNS_16 = {
     "actions": "id:uuid title:varchar description:text state:varchar primary_project_id:uuid "
                "revision:int8 owner_id:varchar " + TIMES,
     "action_planning": "action_id:uuid planned_date:date timezone:varchar precision:varchar status:varchar " + TIMES,
@@ -34,9 +34,11 @@ COLUMNS = {
     "projects": "id:uuid name:varchar description:text status:varchar revision:int8 owner_id:varchar "
                 + TIMES + " profile:jsonb",
 }
+COLUMNS = {**COLUMNS_16, "instruction_journal": "project_id:uuid attempt_id:uuid journal:jsonb"}
+TABLES_16 = (*COLUMNS_16, "flyway_schema_history")
 TABLES = (*COLUMNS, "flyway_schema_history")
 # Flyway versions and signed CRC32 checksums, in installation order.
-MIGRATIONS = {
+MIGRATIONS_16 = {
     "V1.0.0__Initial_Setup.sql": 398936059,
     "V1.1.0__projects.sql": -484500740,
     "V1.2.0__actions.sql": -1529024846,
@@ -45,6 +47,15 @@ MIGRATIONS = {
     "V1.5.0__project_profile.sql": -1987714810,
     "V1.6.0__model_drafts.sql": 573404098,
 }
+MIGRATIONS = {**MIGRATIONS_16, "V1.7.0__instruction_journal.sql": -278747253}
+
+
+def tables_for(migrations):
+    # Only the previous installed schema and the complete current schema are restorable.
+    if same_json(migrations, MIGRATIONS_16):
+        return TABLES_16
+    require(same_json(migrations, MIGRATIONS), "Incompatible schema")
+    return TABLES
 
 
 @cache
@@ -77,7 +88,7 @@ def sql(db, query):
     return docker("exec", "-i", db, *PSQL, input=query.encode())
 
 
-def schema(db, *, first=False):
+def schema(db, *, first=False, expected_migrations=None):
     version = sql(db, "SHOW server_version_num")
     require(int(version) // 10000 == 17, "PostgreSQL 17 required")
     require(not sql(db, """
@@ -92,42 +103,48 @@ def schema(db, *, first=False):
     if first:
         require(not objects, "Missing app for existing data")
         return
-    require(objects == {t + ":r:p" for t in TABLES} | {"audit_log_id_seq:S:p"}, "Unknown relations")
+    legacy = "instruction_journal:r:p" not in objects
+    migrations = MIGRATIONS_16 if legacy else MIGRATIONS
+    names = tables_for(migrations)
+    require(objects == {t + ":r:p" for t in names} | {"audit_log_id_seq:S:p"}, "Unknown relations")
     history = sql(db, """
         SELECT version,script,checksum,success FROM public.flyway_schema_history ORDER BY installed_rank
     """)
-    expected = [f"{name[1:6]}|{name}|{checksum}|t" for name, checksum in MIGRATIONS.items()]
+    expected = [f"{name[1:6]}|{name}|{checksum}|t" for name, checksum in migrations.items()]
     require(history.splitlines() == expected, "Incompatible Flyway history")
+    if expected_migrations is not None:
+        require(same_json(migrations, expected_migrations), "Incompatible schema")
     columns = sql(db, """
         SELECT c.relname, string_agg(a.attname::text || ':' || t.typname::text, ' ' ORDER BY a.attnum)
         FROM pg_class c JOIN pg_attribute a ON c.oid = a.attrelid JOIN pg_type t ON t.oid = a.atttypid
         WHERE c.relnamespace='public'::regnamespace AND c.relkind='r' AND a.attnum > 0
           AND NOT a.attisdropped AND c.relname <> 'flyway_schema_history' GROUP BY c.relname
     """)
-    require(dict(row.split("|", 1) for row in columns.splitlines()) == COLUMNS, "Unknown table columns")
-    return dict(postgres=version, migrations=MIGRATIONS)
+    expected_columns = COLUMNS_16 if legacy else COLUMNS
+    require(dict(row.split("|", 1) for row in columns.splitlines()) == expected_columns, "Unknown table columns")
+    return dict(postgres=version, migrations=migrations)
 
 
-def snapshot(db):
+def snapshot(db, names=TABLES):
     # Hash canonical rows in the database, including IDs, links, history and JSON.
     queries = [f"""
         SELECT '{table}',count(*),encode(sha256(convert_to(
             coalesce(string_agg(to_jsonb(t)::text, chr(10) ORDER BY to_jsonb(t)::text COLLATE "C"),''),
             'UTF8')), 'hex') FROM public.{table} AS t
-    """ for table in TABLES]
+    """ for table in names]
     rows = sql(db, "SET TIME ZONE 'UTC'; SET DateStyle='ISO, YMD'; " + ";".join(queries))
     tables = {}
     for row in rows.splitlines():
         table, count, digest = row.split("|")
         tables[table] = dict(rows=int(count), sha256=digest)
-    require(set(tables) == set(TABLES), "Incomplete database comparison")
+    require(set(tables) == set(names), "Incomplete database comparison")
     return dict(tables=tables, sequence=sql(db, "SELECT last_value,is_called FROM public.audit_log_id_seq"))
 
 
 @contextmanager
-def locked(db):
+def locked(db, names=TABLES):
     """Keep the same psql session alive until the last source comparison."""
-    tables = ", ".join("public." + table for table in TABLES)
+    tables = ", ".join("public." + table for table in names)
     session = "iac064-" + uuid4().hex
     begin = ("BEGIN; SET LOCAL lock_timeout='10s'; SET LOCAL idle_in_transaction_session_timeout='6min'; "
              f"LOCK TABLE {tables} IN SHARE MODE;\n")
@@ -135,7 +152,7 @@ def locked(db):
         SELECT a.pid,a.xact_start FROM pg_stat_activity a JOIN pg_locks l ON a.pid=l.pid
         WHERE a.application_name='{session}' AND a.state='idle in transaction'
           AND l.mode='ShareLock' AND l.locktype='relation' AND l.granted
-        GROUP BY a.pid,a.xact_start HAVING count(*)={len(TABLES)}
+        GROUP BY a.pid,a.xact_start HAVING count(*)={len(names)}
     """
     with subprocess.Popen(["docker", "--host", endpoint(), "exec", "-i", "-e", "PGAPPNAME=" + session,
                            db, *PSQL], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
@@ -305,14 +322,14 @@ def fresh(*, keep=False, operation=None):
 def validate_database(data):
     schema_info = data.get("schema")
     require(isinstance(schema_info, dict) and set(schema_info) == {"postgres", "migrations"}
-            and matches("17[0-9]{4}", schema_info["postgres"])
-            and same_json(schema_info["migrations"], MIGRATIONS), "Incompatible schema")
+            and matches("17[0-9]{4}", schema_info["postgres"]), "Incompatible schema")
+    names = tables_for(schema_info["migrations"])
     database = data.get("database")
     reason = "Restored database mismatch"
     require(isinstance(database, dict) and set(database) == {"tables", "sequence"}
             and matches(r"[1-9][0-9]*\|[tf]", database["sequence"]), reason)
     tables = database["tables"]
-    require(isinstance(tables, dict) and set(tables) == set(TABLES), reason)
+    require(isinstance(tables, dict) and set(tables) == set(names), reason)
     for table in tables.values():
         require(isinstance(table, dict) and set(table) == {"rows", "sha256"}
                 and type(table["rows"]) is int and table["rows"] >= 0
@@ -322,6 +339,8 @@ def validate_database(data):
 @contextmanager
 def restored(directory, data, *, keep=False, operation=None):
     validate_database(data)
+    migrations = data["schema"]["migrations"]
+    names = tables_for(migrations)
     with fresh(keep=keep, operation=operation) as db:
         with (directory / "postgres.dump").open("rb") as source:
             docker("exec", "-i", db, *CLIENT_ENV, "pg_restore", "--exit-on-error", *LOCAL_DATABASE,
@@ -333,8 +352,8 @@ def restored(directory, data, *, keep=False, operation=None):
             if restart:
                 docker("restart", db)
                 ready(db)
-            schema(db)
-            require(snapshot(db) == data["database"], "Restored database mismatch")
+            schema(db, expected_migrations=migrations)
+            require(snapshot(db, names) == data["database"], "Restored database mismatch")
             check = directory.parent / (uuid4().hex + ".tar")
             try:
                 require(catalog(db, check) == data["catalog"], "Restored catalog mismatch")
