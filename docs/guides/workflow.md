@@ -441,6 +441,43 @@ Pour chaque contrôle manuel, transmettre le critère, la cible autorisée, la r
 
 Sans intégration native, ouvrir le SKILL.md de chaque étape et transmettre au client le contenu du profil correspondant dans .codex/agents. Déclarer les limitations de contexte. Respecter la [gouvernance](../architecture/gouvernance-agents.md). Les contrôles Python vérifient les déclarations, sans exécuter les modèles ni créer les permissions système.
 
+## Mise à jour d’IAFlow
+
+Le [verrou du projet](../../.iaflow/workflow.lock) suit IAFlow 0.10.0. Pour
+mettre à niveau une installation existante, arrêter l’ancien moniteur avec
+`iaflow dashboard stop` et mettre à jour ensemble la CLI et les lecteurs du
+journal. Examiner `iaflow update --dry-run` avant d’appliquer `iaflow update`.
+Vérifier `iaflow doctor` et `iaflow capabilities`, puis exécuter
+`iaflow dashboard rebuild`. Si le suivi était actif, relancer
+`iaflow dashboard watch` dans un terminal dédié. Recharger la page indiquée
+par la reconstruction. Les journaux v1 restent utilisables tels quels.
+
+## Carte des stories et état du dépôt
+
+La carte regroupe les stories par `runId`. Pour afficher une story avant son
+démarrage, ajouter une entrée au tableau JSON privé `iaflow/dashboard/plan.json`
+dans le répertoire indiqué par `git rev-parse --git-common-dir`, puis lancer
+`iaflow dashboard rebuild`. Reprendre l’objet du [catalogue](../stories/plan-implementation.md)
+et les prérequis encore ouverts de la session. Par exemple, adapter le
+`runId` suivant pour suivre #065 tant que #029 et #064 restent à intégrer.
+
+```json
+[
+  {"runId":"exemple","story":"065","dependsOn":["029","064"],"outcome":"Promouvoir une version stable vers mon instance personnelle"}
+]
+```
+
+Conserver une seule entrée par couple `runId` et `story`. Ce fichier facultatif
+est partagé entre les worktrees. Il ne lance aucune tâche et reste distinct du
+plan d’exécution de `iaflow dispatch`.
+
+Dans `iaflow dashboard status --json`, `Workspace.Checked` indique si l’analyse
+Git a abouti. Vérifier aussi la cible, les modifications de tous les worktrees,
+les branches en attente et les PR ouvertes ou en brouillon vers `master`.
+Si `UnavailableSources` signale un fichier illisible, corriger le plan privé ou
+actualiser le cache GitHub selon le fichier indiqué, puis reconstruire la vue.
+Une session arrêtée ou un build vert ne prouve pas l’intégration.
+
 ## Clôture après fusion
 
 Une story conserve son numéro pendant la validation et la revue. Après confirmation de sa livraison dans `master`, suivre [la clôture](../../.agents/skills/story-delivery-fr/SKILL.md) dans un worktree propre sur la dernière révision intégrée. Par exemple, `python -B tools/complete_stories.py 001` déplace `docs/stories/001/` vers [001-done](../stories/001-done/story.md). Les tâches facultatives restent visibles. Le planificateur considère les prérequis livrés comme satisfaits. Ce changement est indépendant de la suppression du worktree.

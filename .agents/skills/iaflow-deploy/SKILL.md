@@ -16,6 +16,26 @@ project runbook. Without either, report blocked. With delegation
 disabled, follow the same steps in the parent and disclose that substitution.
 Always report a deployment outcome separately from integration and cleanup.
 
+## Optional read-only reconciliation
+
+Read the deploy plan from the trusted checkout. Check each selected event once
+before reporting its outcome. Use after-ci for terminal delivery builds including
+failures and cancellations, and after-merge for confirmed default branch integrations.
+These checks also apply to manual deployments. Only the checks run on these events.
+
+Use the project's trusted read-only probes for the named environment.
+For ensure-running verify service availability and readiness. For ensure-current
+compare the running artifact identity and digest with verified evidence for the
+remote default branch tip. Recheck the tip after probing. Never use a candidate
+as the target. Report each requested result with the observed and expected
+identities where available. Missing evidence, failed probes or a moving tip
+block a claim of success. Report drift or downtime and the next required action.
+Never restart, promote or roll back during reconciliation. A CI result alone
+cannot trigger rollout. Continue the existing after-merge procedure only on
+confirmed integration. Manual rollout still requires a separate request.
+
+## Deployment procedure
+
 1. Read the trusted project runbook and required checks. Identify the repository,
    environment, default branch and full remote tip. Verify the merged revision
    and its relationship to the tested source, including tree equality for a
